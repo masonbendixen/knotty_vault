@@ -318,6 +318,14 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.11 (11/30/2026)**: Mason asked for Part H to run on its own from a blank database, and, in his note on Part I, for "membership" in place of "subscription" everywhere. Both are the new **3.8**. Built, not shipped. What changed:
+  - **Part H stands alone.** It starts with the database helper. Then two new test-helper commands set Kit up: **`add_good_card`** saves Square's sandbox test card as Kit's default, and **`start_membership --product=gold-couples`** signs Kit up as **Start today** does. Then the billing run charges December, as before. Checked live against the sandbox on a scratch database.
+    - Square's test card saves as VISA ending **5858**, not 1111. The walkthrough says so.
+  - **"Membership" everywhere people read it**, about 45 places: **Cancel Membership** (Part I), **Keep Membership**, **Membership Details**, **Membership Created!**, the staff pages (**Memberships**, **Create Membership**, **Upgrade Membership**, **Membership Revenue Summary**), the product kind, six emails and the server's messages. The renewal email's subject is now "… Gold Couple's Membership Payment Confirmation".
+    - Kept: the verb **Subscribe**, the calendar feed's "subscribe", and what only developers see. Part I's answer says why.
+  - Walkthroughs updated: Parts B, D, H and I, and Phase 9's page names.
+  - Gates: in 3.8.
+  - **Before your next hand test:** close the test helper and stop the server, then rebuild both. Both were running, so neither has these changes, and the new commands are only in the new test helper.
 - **v0.10 (11/30/2026)**: Mason hand-tested Phase 3 and noted nine things in *Testing Phase 3 locally*, the last after trying the first fixes. Each now has an answer under it, marked "→", and the fixes are the new **3.7**. Built, not shipped. What changed:
   - **Fixed:**
     - **User Information** didn't show **Gold member** to someone on another person's membership. It read only their own subscriptions. It now reads the membership summary, which names what each membership grants. **Shared with you** shows the same badge.
@@ -1479,7 +1487,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
 1. Menu ▸ **My Membership**. On **Knotty Yoga Silver Membership**, click **Subscribe**.
 2. Leave **Start today** chosen. Under **Payment Method**, **Card** shows **Add new card...**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**.
 3. Click **Subscribe & pay $58.67**.
-   - Expect: **Subscription Created!**, with **View My Membership**.
+   - Expect: **Membership Created!**, with **View My Membership**. (It read **Subscription Created!** before 3.8.)
 4. Click **View My Membership**.
    - Expect one card, **Knotty Yoga Silver Membership**, with a green **Active** badge and a **Silver member** badge. It says **Silver member**, not `silver_member` (T24).
    - **This period**: Nov 20, 2026 – Nov 30, 2026
@@ -1541,7 +1549,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Under **Past memberships**: **Knotty Yoga Silver Membership**, "Nov 20, 2026 – ended Nov 20, 2026", "Upgraded to Knotty Yoga Gold Couple's Membership".
    - Mason- Where is Past memberships?
      - → I couldn't reproduce it afterwards: your database has Silver ended by the upgrade, and on your site **Past memberships** lists it (checked 11/30). The likely cause: the page decided what had ended by the browser's clock. The upgrade ends the old membership at the server's "now", so a browser clock even a moment behind the server's kept Silver out until a later reload. It now goes by the server's list of current memberships, so the browser's clock can't matter (3.7). If it happens again, tell me whether a reload brought it back.
-5. If mail is set up locally: exactly one email to Kit, "… — Your membership has been updated". It says the subscription was upgraded, gives **Previous Plan** Silver and **New Plan** Gold Couple's, **Prorated Charge: $51.33** and **Next Billing Date: December 1, 2026**. There's no separate receipt.
+5. If mail is set up locally: exactly one email to Kit, "… — Your membership has been updated", headed **Membership Updated**. It says "Your membership has been upgraded.", gives **Previous Plan** Silver and **New Plan** Gold Couple's, **Prorated Charge: $51.33** and **Next Billing Date: December 1, 2026**. There's no separate receipt.
 
 **Part E: a second person on the membership (3.3).** Kit, then Mason2 in the private window.
 1. Kit: Menu ▸ **Profile** ▸ **Purchase Sharing**. Type `masonbendixen@hotmail.com` in **Email address** and click **Send Request**.
@@ -1599,15 +1607,21 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - No "Changing to" line. **Next charge**: Dec 1, 2026 · $300.00. Mason2 has no **until** mark.
    - **Past memberships** still lists only Silver. The called-off Gold never ran, so it isn't there.
 
-**Part H: the next month's charge, one email (3.5; OQ-36).** The test helper, then Kit. Leave the site running.
-1. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu and sends real email.
-2. With **Subscriptions** highlighted, press Enter.
-   - Expect three rows, newest first. The product names are cut off at 15 letters, so go by **status**: the called-off Gold (`cancelled`), Kit's Gold Couple's (`active`), and Silver (`cancelled`).
-3. Press the down arrow once to highlight the `active` row, then press **a**.
-   - Expect: **Command mode.** with `advance_subscription_billing --subscription_id=` and that row's id already typed. Press Enter.
-   - Expect: "Subscription *N* next_billing set to 1 hour ago."
-4. Type `run_billing` and press Enter.
-   - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub *N*: charged". Square's sandbox has charged VISA ••••1111 $300.00 for December.
+**Part H: the next month's charge, one email (3.5; OQ-36).** The database helper and the test helper, then Kit. *(v0.11: Part H stands alone. It starts from a blank database and sets Kit up with the test helper, so run it after Part G or on its own.)*
+1. **Blank database.** Stop **knottyyoga_the_server.exe** and close any test helper. Run **knottyyoga_database_helper.exe** (its launch settings pass `--recreate_database`), then start **knottyyoga_the_server.exe** again. `ng serve` can keep running.
+   - Kit now has no card and no membership, and any window signed in before is signed out.
+2. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu and sends real email. Press **:** for **Command mode**.
+3. Type `add_good_card --email=kiteagle@gmail.com` and press Enter.
+   - Expect: "Added VISA ending 5858 (Good) for Kit Williams, as their default card." Square's sandbox saved it as **Saved Cards** would. Its test card ends in 5858, not 1111.
+4. Type `start_membership --email=kiteagle@gmail.com --product=gold-couples` and press Enter. This is **Subscribe**'s **Start today**.
+   - Expect, on November 30: "Membership 1: Kit Williams on Knotty Yoga Gold Couple's Membership. Charged $10.00 to VISA ending 5858 for 1 of 30 days."
+   - Then: "Next charge: December 1, 2026, by the billing run. To run it now: advance_subscription_billing --subscription_id=1, then run_billing."
+   - On another day the charge is $300.00 × the days left, today included, ÷ the days in the month. After 4 PM Pacific on the 30th the server's day is already December 1: it charges $300.00 for 31 of 31 days, and every date below moves a month later.
+   - If mail is set up locally: Kit gets the welcome email, "Welcome to Knotty Yoga Gold Couple's Membership!".
+5. Type `advance_subscription_billing --subscription_id=1` and press Enter.
+   - Expect: "Subscription 1 next_billing set to 1 hour ago."
+6. Type `run_billing` and press Enter.
+   - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub 1: charged". Square's sandbox has charged VISA ••••5858 $300.00 for December.
    - Mason- I got this error: `knotty [Mason]> run_billing` `Error: Command 'run_billing' failed: CURL error: Problem with the SSL CA cert (path? access rights?)`
      - → Fixed (3.7). The HTTP client looks for `certs\cacert.pem` in the folder the program starts in, and the build only put one beside the server. The build now puts one beside the test helper too. I also copied it beside the test helper you have open, so `run_billing` there should work now, without a rebuild. Checked with the new build on a scratch copy of your database: `run_billing` reached Square.
    - Mason- I now get:
@@ -1624,25 +1638,34 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
          Different request parameters used for the same idempotency_key: sub_billing_2_1796083200000000.
      ```
      - → My fault, and fixed (3.7). Square remembers every idempotency key its sandbox account has seen, and a renewal's key was only the membership's id and month. When I checked the declining card earlier today, I ran billing on a scratch copy of your database, so membership 2's December charge went to Square under that key, with the Decline card. Your run sent the same key with VISA ••••1111, and Square refused it. The same thing would have happened every time you restarted the walkthrough from a blank database, where membership 2 and Dec 1 come round again. The key now adds when the membership was created, which differs from one database to the next: `sub_bill_2_20261201_` and then that time.
-     - Kit is now **Payment Past Due**: Square's refusal was handled like a decline, and if mail is set up, Kit got a payment-failed email. To carry on, as Kit: **My Membership** ▸ **Details** ▸ **Retry Payment**. A retry makes a new key each time, so it works on the build you have running now. Expect **Active**, then carry on from step 5. You'll get one payment confirmation email, as in step 7.
-     - From a blank database, with the new build, step 4 works as written.
-5. Type `quit` and press Enter.
-6. Kit: reload **My Membership**.
+     - Kit is now **Payment Past Due**: Square's refusal was handled like a decline, and if mail is set up, Kit got a payment-failed email. To carry on, as Kit: **My Membership** ▸ **Details** ▸ **Retry Payment**. A retry makes a new key each time, so it works on the build you have running now. Expect **Active**, then carry on from step 7. You'll get one payment confirmation email, as in step 9.
+     - From a blank database, with the new build, step 6 works as written.
+7. Type `quit` and press Enter.
+8. Kit: click **Sign In** and sign in as `kiteagle@gmail.com` with password `kit`. Menu ▸ **My Membership**.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
      - **This period**: Dec 1, 2026 – Dec 31, 2026
      - **Next charge**: Jan 1, 2027 · $300.00
-     - **Seats (2 of 2)**: Kit Williams, Mason2 Bendixen. Both seats carried over to December.
-7. If mail is set up locally: **exactly one** new email to Kit, "Knotty Yoga — Knotty Yoga Gold Couple's Membership Subscription Payment Confirmation". Before 3.5 a second one, "Knotty Yoga - Payment Confirmation", came with it.
-   - **Subscription:** Knotty Yoga Gold Couple's Membership
+     - **Card on file**: VISA ••••5858
+     - **Seats (1 of 2)**: Kit Williams. The seat carried over to December.
+9. If mail is set up locally: after the welcome, **exactly one** new email to Kit, "Knotty Yoga — Knotty Yoga Gold Couple's Membership Payment Confirmation". Before 3.5 a second one, "Knotty Yoga - Payment Confirmation", came with it, and before 3.8 the subject ended "Membership Subscription Payment Confirmation".
+   - **Membership:** Knotty Yoga Gold Couple's Membership
    - **Amount:** $300.00
    - **Billing Period:** December 1, 2026 – December 31, 2026. Before 3.5 it read "– January 1, 2027".
-   - **Card:** VISA ending 1111
+   - **Card:** VISA ending 5858
    - **Next Billing Date:** January 1, 2027
 
 **Part I: cancelling (3.3's "Ends" badge).** Kit. Do this last, since it ends the membership.
-1. Click **Details** ▸ **Cancel Subscription** ▸ **Confirm Cancellation**, then **Back to My Membership**.
+1. Click **Details**, then **Cancel Membership**, the red outlined button beside **Change Payment Method**.
+   - Expect: a **Cancel Membership** card, "Your membership will remain active until the end of the current billing period.", an optional **Reason for cancellation**, and the buttons **Confirm Cancellation** and **Keep Membership**.
+2. Click **Confirm Cancellation**, then **Back to My Membership**.
    - Expect: the badge reads **Ends Dec 31, 2026**, grey: Part H paid for December. (Skip Part H, and it reads **Ends Nov 30, 2026**.) **Next charge**: None. No **Change membership**; **Details** is still there.
    - Mason- Should this say cancel subscription since the language has morphed to membership for all other places? Can you change this case and do a global search to make this consistent?
+     - → Yes, and done (3.8): **Cancel Membership**, and **Keep Membership** on the confirm. The search found about 45 more, all changed:
+       - your own pages: **Membership Details**, the subscribe page's **Membership Created!** (Part B, step 3), and the error messages
+       - the staff pages: **Manage Products** ▸ **Memberships**, **Create Membership**, **Upgrade Membership**, **Membership Revenue**, and the product kind, now **Membership**
+       - the emails: "… Gold Couple's Membership Payment Confirmation", "Your membership payment…", "Membership Updated", and three more that said "subscription"
+       - the server's messages, such as "Membership not found" and "Cannot cancel membership"
+     - Kept on purpose: the verb **Subscribe** (the tier cards, **Subscribe & pay**), which reads naturally for a monthly membership. Tell me if you'd rather it said **Join**. Also kept: the calendar feed's "subscribe", which isn't about memberships, and the developer tools (Manage Data's table names and the test helper's own words).
 
 **Not checkable by hand, so covered by the automated tests:**
 - the billing run on the 1st: the waiting tier charged and granted, its seats carried over, and the person who came off left behind (`ChangeProductSwitchCarriesSeatsThroughTheBillingRun`, `ChangeProductToFewerSeatsNamesExactlyWhoComesOff`)
@@ -1659,13 +1682,16 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
 - *(v0.10)* **Past memberships** with the browser's clock behind the server's (`my-membership.spec.ts`, `my-subscriptions.component.spec.ts`)
 - *(v0.10)* more than ten people you share with: **People you share with** shows ten and "and N more: search for them below" (`seat-assignment.component.spec.ts`)
 - *(v0.10)* the test helper's declining card for someone with no saved card, or with production Square (`AddSandboxDecliningCardRefusals`)
+- *(v0.11)* the test helper's good card with production Square, or one Square refuses (`AddSandboxApprovingCardRefusals`)
+- *(v0.11)* cancelling someone else's membership: "Cannot cancel membership", and it stays active (`CancelSomeoneElsesSaysCannotCancelMembership`)
+- *(v0.11)* every member and staff email saying "membership", never "subscription" (a `SaysMembershipNotSubscription` test per email)
 
 ### 3.5 One email per renewal *(business_logic/payment; OQ-36, added in v0.9)*
 - [x] A monthly renewal, and a retry after a failed one, send one email: the billing confirmation, which carries the receipt (amount, card, period, next billing date).
   - *As built:* `ProcessBillingForSubscription` and `RetryBilling` set `PayCardRequest::suppressConfirmationEmail`, as signup (2.4) and an upgrade (3.1) already did. Before, `PayWithCard` sent its own "… - Payment Confirmation" as well.
 - [x] *Found while building, fixed:* the billing period ended on the wrong day. The stored end is the next 1st, so the email read "December 1, 2026 – January 1, 2027". It now gives the last day, December 31, as the welcome email and My Membership do.
 - [x] *Found while building, fixed:* both billing subjects hard-coded "Knotty Yoga". They now take the studio's name from its settings (`mail_sender_name`), as the change emails do:
-  - "Knotty Yoga — Knotty Yoga Gold Couple's Membership Subscription Payment Confirmation"
+  - "Knotty Yoga — Knotty Yoga Gold Couple's Membership Subscription Payment Confirmation" *(3.8 drops "Subscription": "… Membership Payment Confirmation")*
   - "Knotty Yoga — Payment Failed for Knotty Yoga Gold Couple's Membership"
 - [x] Tests (`SubscriptionHelperTest`), each under another studio's name:
   - `RenewalSendsOneEmailWithTheReceipt`: exactly one email, to the payer, with that name in the subject, the amount, the card, the period ending on its last day, and the next billing date.
@@ -1730,6 +1756,64 @@ Mason ran *Testing Phase 3 locally* on 11/30 and noted eight things, then a nint
   - C++ is v0.9's 5,636 plus seven new tests: five with the first fixes, then two for the renewal key. Angular is 4,290 plus 21 new specs; the renewal key changed no UI, so Angular wasn't rerun for it.
   - On Windows, the server and the test helper didn't relink: Mason had both running, which locks their files. The tests and the database helper did. For the scratch check I linked a copy of the new test helper into my scratch folder. Linux built all four programs.
   - The first Linux run was stopped for low memory, with nothing failed. The rerun, on six cores, passed.
+
+### 3.8 Part H on its own, and "membership" everywhere *(added in v0.11, 11/30)*
+Mason asked for two things: Part H to run from a blank database with the database helper and the test helper, and, from his note on Part I, "membership" in place of "subscription" wherever a member or staff member reads it. Lower layers first:
+
+**Part H from a blank database**
+- [x] **A good sandbox card, saved as the card form saves it** *(business_logic/payment)*. `CardHelper::AddSandboxApprovingCard` saves Square's sandbox test card token `cnon:card-nonce-ok` for a person through `CreateCard`, so it makes their Square customer if they have none, then the card at Square. It names the card "Good" and makes it their default. It refuses unless Square is in sandbox mode. The sandbox names the card VISA ending **5858**, not 1111.
+  - Tests: `AddSandboxApprovingCardSavesSquaresTestCardAsTheirDefault` (the customer is made once, Square is sent the token, the card is the default, and a second one becomes the default), `AddSandboxApprovingCardRefusals` (production Square calls nothing; a card Square refuses saves nothing).
+- [x] **Test helper: `add_good_card` and `start_membership`** *(test_helper)*.
+  - `add_good_card --email=…` (Cards) calls the helper above.
+  - `start_membership --email=… --product=gold-couples` (Subscriptions) does what **Subscribe**'s **Start today** does: `SubscriptionHelper::CreateSubscription` on the person's default card, charging this month's days now and leaving the 1st to the billing run. It says what it charged and how to run the next charge now. It refuses an unknown product code (and names `list_products --kind=subscription`) and someone with no default card (and names `add_good_card`).
+  - Both take `--email` or `--person_id`, or default to the current user, through one shared `ResolveCommandPerson`, which `add_declining_card` now uses too. `--product` is a new command-line flag, so both work one-shot as well.
+  - The test helper has no unit-test harness. Its commands are glue over the helpers, which are tested (`CreateSubscription` by `SubscriptionHelperTest`). The commands themselves were checked live, below.
+- [x] **Checked live, 11/30**, against Square's sandbox, on a new empty scratch database (`--install_schema` with `HONUWARE_DB_NAME` set, and email off). It's dropped now. Mason's database wasn't touched.
+  - `add_good_card`: "Added VISA ending 5858 (Good) for Kit Williams, as their default card."
+  - `start_membership --product=gold-couples`: "Membership 1 … Charged $10.00 to VISA ending 5858 for 1 of 30 days." Next charge December 1.
+  - `advance_subscription_billing --subscription_id=1` then `run_billing`: "Charged: 1". The membership's period moved to December, still **Active**, with two charges (the $10.00 and then $300.00) and Kit's seat carried over.
+  - *Found while checking:* `--recreate_database` always drops and recreates the database named **knottyyoga**. `HONUWARE_DB_NAME` doesn't change that, so it can't be pointed at a scratch database. `--install_schema` into an empty database can. Nothing changes here; it's only for local use.
+- [x] **Part H rewritten** to start from a blank database: the database helper, `add_good_card`, `start_membership`, then the billing run, and Kit signs in to check. It's no longer tied to Parts A–G. Part I still follows either Part G or Part H.
+
+**"Membership" where people read it** *(Mason's note on Part I)*
+The rule: the noun becomes "membership". Kept on purpose:
+- the verb **Subscribe** (tier cards, **Subscribe & pay**)
+- the calendar feed's "subscribe", which isn't about memberships
+- what only developers see: code, routes, the API's field names, the product kind's stored value `subscription`, Manage Data's table names (`create_database.cpp`), and the test helper's own words
+
+Lower layers first:
+- [x] **Emails** *(business_logic/payment)*:
+  - Renewal: subject "… Gold Couple's Membership Payment Confirmation" (the "Subscription" before "Payment" is gone), headed **Membership Payment Confirmation**, "Your membership payment has been processed successfully.", and **Membership:** in place of **Subscription:**
+  - Failed renewal: **Membership Payment Failed**, "your membership payment", **Membership:**
+  - Change: **Membership Updated**, "Your membership has been upgraded." / "Your membership change has been scheduled.", "You can manage your membership from your account portal…"
+  - Card expiring: "…interruption to your memberships."
+  - Access expiring: "If your membership renews monthly, your access will renew automatically…"
+  - Gift permission request: "…available seats on their membership."
+  - Tests: a `SaysMembershipNotSubscription` test in each mail's test file, plus the welcome email's (`subscription_created_mail_test.cpp`, already clean). Each checks the new words and that "ubscription" appears nowhere in the body or subject.
+- [x] **Server messages** *(business_logic/payment + endpoints)*: "Membership not found", "Not your membership", "Membership is not active", "Membership is not past due", "That product isn't a membership", "Cannot cancel membership", "Cannot extend grace period (membership may not be past due)", and the payment notes staff see ("Membership billing: …", "Admin membership cancellation…", "Membership upgraded to …").
+  - Tests: `SubscriptionsTest` checks the new details (not found, not yours, not past due), and the new `CancelSomeoneElsesSaysCannotCancelMembership` checks the cancel refusal and that the membership stays active. `SubscriptionHelperTest`'s subjects and messages are updated.
+- [x] **Seeded permission descriptions** *(seed data)*: "…products, events, memberships, and pricing." and "Permission to manage memberships, billing, and grace periods." Only a new database gets them; the production reinstall (OQ-6) will.
+- [x] **Member pages** *(ui)*:
+  - The membership's page: **Membership Details**, **Cancel Membership** and its confirm card, **Keep Membership**, "Your membership will remain active…", "Failed to cancel membership…"
+  - Subscribe: **Membership Created!**, **Membership Details**, and its error messages
+  - The shop and checkout: the product kind shows as **Membership**
+- [x] **Staff pages** *(ui)*:
+  - The Manage Products tile **Memberships** ("View and manage active memberships")
+  - The list: **Memberships**, **Create Membership**, and its loading, empty and error text
+  - **Membership Revenue Summary**, with **Past Due Memberships** and **Cancelled Memberships**
+  - The membership's page: **Upgrade Membership**, **Cancel Membership**, **Keep Membership**, "Membership cancelled. Refund…", and "member" for "subscriber"
+  - **Create Membership**: the title, the **Membership** field, **Membership Created**, "Membership for … has been created.", **View Membership**
+  - The product kind reads **Membership** on Products, New Product, the product's page (**Active Memberships**) and Pricing Overview
+  - The mock server's messages match the real server's.
+  - Specs: each page's spec checks the new labels and that the old ones are gone. The cancel buttons gain `data-test` names (`cancel-membership`, `keep-membership`).
+- [x] **Walkthroughs**: Part B (**Membership Created!**), Part D (the change email), Part H (the renewal email), Part I (**Cancel Membership**). Phase 9's items now name **Memberships**, **Membership Revenue** and **Upgrade Membership**. Older sections, release notes and answered questions keep the words of their time.
+- [ ] Gates on both platforms:
+
+  | Gate | Windows | Linux |
+  |---|---|---|
+  | knottyyoga C++ | *running* | *running* |
+  | Angular `ui/` (Karma) | *running* | *running* |
+  | `ng build` (production), `eslint`, `tsc` on the app and specs | *running* | — |
 
 ---
 
@@ -2275,9 +2359,11 @@ T29, T32–T37, G19, and P6–P8.
   |---|---|
   | **Classes & scheduling** | Class Schedules, Schedule Grid, Close Classes, Scheduling Exceptions, Attendance Templates, Skills, Class Tags, Locations, Room Schedules |
   | **Staff** | Instructors, Who's Teaching What, Shift Requests, Time Off Requests, Service Providers, Roles |
-  | **Memberships & sales** | Products, Pricing Overview, Price Schedules, Membership Tiers, Subscriptions, Entitlements, Event Sessions, Bundles, New Workshop, Cancellation Policies (8.13) |
+  | **Memberships & sales** | Products, Pricing Overview, Price Schedules, Membership Tiers, Memberships, Entitlements, Event Sessions, Bundles, New Workshop, Cancellation Policies (8.13) |
   | **Discounts & credits** | Vouchers, Coupons, Comps, Refund Effectiveness |
-  | **Reports** | Enrollment Trends, Open-Seat Heatmap, Room Occupancy, Subscription Revenue |
+  | **Reports** | Enrollment Trends, Open-Seat Heatmap, Room Occupancy, Membership Revenue |
+
+  *(v0.11: the **Subscriptions** tile is **Memberships** since 3.8, and its revenue page is **Membership Revenue Summary**.)*
   | **Website** | Site Theme, Fonts, Page Content, Studio Settings (2.8) |
 
 - [ ] Each tile is shown only to people who can use it. Today only **Roles** is filtered (P7).
@@ -2334,12 +2420,12 @@ T29, T32–T37, G19, and P6–P8.
   - forward: plans and bookings over the derived schedule
   - both count recurring classes, not only materialized sessions
 - [ ] **Who's Teaching What** counts recurring classes from the derived schedule (P8).
-- [ ] **Subscription Revenue:** totals by month, and counts labelled as counts (P8).
+- [ ] **Membership Revenue** (was Subscription Revenue until 3.8): totals by month, and counts labelled as counts (P8).
 - [ ] Each report links to the others in a **Reports** row, so they're found together (T37).
 - [ ] Tests through each helper on a fixed clock; specs.
 
 ### 9.9 Staff change a member's membership as the member does *(ui: manage subscriptions; OQ-54, added in v0.9)*
-- [ ] The admin subscription page's **Upgrade Subscription** becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
+- [ ] The staff membership page's **Upgrade Membership** (**Upgrade Subscription** until 3.8) becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
   - The panel is shared, not copied, so the member's page and the staff page can't drift apart. The confirm names the member ("We'll charge $51.33 to Kit's VISA ••••1111…").
 - [ ] Specs: the panel on the admin page, an upgrade, a switch, and fewer seats choosing who comes off.
 
