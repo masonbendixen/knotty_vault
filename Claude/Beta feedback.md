@@ -1442,10 +1442,10 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 
 **The amounts are for a test on November 20.** Like **Start today**, an upgrade charges by the day, today included, in UTC months until 3.6 (OQ-35): the price difference × the days left ÷ the days in the month. On the 20th that's 11 of November's 30 days. After 4 PM Pacific the server's day is already the 21st, 10 days. On another day, work it out the same way and expect it to the cent.
 
-| On the… | Silver, **Start today** | Silver to Gold Couple's | Silver to Gold | Gold Couple's to Gold Family |
-|---|---|---|---|---|
-| 20th (11 days) | $58.67 | $51.33 | $14.67 | $36.67 |
-| 21st (10 days) | $53.33 | $46.67 | $13.33 | $33.33 |
+| On the…        | Silver, **Start today** | Silver to Gold Couple's | Silver to Gold | Gold Couple's to Gold Family |
+| -------------- | ----------------------- | ----------------------- | -------------- | ---------------------------- |
+| 20th (11 days) | $58.67                  | $51.33                  | $14.67         | $36.67                       |
+| 21st (10 days) | $53.33                  | $46.67                  | $13.33         | $33.33                       |
 
 The dates below are for November too. In December, read "Dec 1, 2026" as January 1, and so on.
 
@@ -1585,8 +1585,11 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Expect: "Subscription *N* next_billing set to 1 hour ago."
 4. Type `run_billing` and press Enter.
    - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub *N*: charged". Square's sandbox has charged VISA ••••1111 $300.00 for December.
-5. Type `quit` and press Enter.
-6. Kit: reload **My Membership**.
+   - Mason- I got this error: knotty [Mason]> run_billing
+                           Error: Command 'run_billing' failed: CURL error: Problem with the SSL CA cert (path? access rights?)
+knotty [Mason]>
+1. Type `quit` and press Enter.
+2. Kit: reload **My Membership**.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
      - **This period**: Dec 1, 2026 – Dec 31, 2026
      - **Next charge**: Jan 1, 2027 · $300.00
