@@ -1609,8 +1609,21 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub *N*: charged". Square's sandbox has charged VISA ••••1111 $300.00 for December.
    - Mason- I got this error: `knotty [Mason]> run_billing` `Error: Command 'run_billing' failed: CURL error: Problem with the SSL CA cert (path? access rights?)`
      - → Fixed (3.7). The HTTP client looks for `certs\cacert.pem` in the folder the program starts in, and the build only put one beside the server. The build now puts one beside the test helper too. I also copied it beside the test helper you have open, so `run_billing` there should work now, without a rebuild. Checked with the new build on a scratch copy of your database: `run_billing` reached Square.
-5. Type `quit` and press Enter.
-6. Kit: reload **My Membership**.
+ - Mason- I now get:
+```
+knotty [Mason]> advance_subscription_billing --subscription_id=2
+                                                                Subscription 2 next_billing set to 1 hour ago.
+Run 'run_billing' to process it.
+knotty [Mason]> run_billing
+                           Billing complete.
+  Total due: 1
+  Charged: 0
+  Failed: 1
+  Sub 2: FAILED
+    Different request parameters used for the same idempotency_key: sub_billing_2_1796083200000000.
+```
+1. Type `quit` and press Enter.
+2. Kit: reload **My Membership**.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
      - **This period**: Dec 1, 2026 – Dec 31, 2026
      - **Next charge**: Jan 1, 2027 · $300.00
