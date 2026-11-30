@@ -1486,7 +1486,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Mason- It says "Failed to save card."
 1. Menu ▸ **My Membership** ▸ **Details** ▸ **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**.
    - Expect: **Card on file** reads VISA ••••0002.
-   - Mason- I co
+   - Mason- I couldn't create the decline card.
 1. Click **Change membership**.
    - Expect: a **Change membership** panel inside the card, with the four other tiers, each with its monthly price. Silver itself isn't offered.
      - **Knotty Yoga Silver Couple's Membership**: "**Upgrade** — $29.33 today, then $240.00 a month"
@@ -1502,7 +1502,8 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - The confirm stays open.
 6. Reload the page.
    - Expect: still **Knotty Yoga Silver Membership**, **Active**, **Silver member**, with Kit's seat and the same period and next charge. No **Past memberships**.
-7. Put the good card back: **Details** ▸ **Change Payment Method**, choose **VISA ••••1111 (Good)**, click **Save**, and click **Back to My Membership**.
+   - Mason- I can't test this flow with the declined card.
+1. Put the good card back: **Details** ▸ **Change Payment Method**, choose **VISA ••••1111 (Good)**, click **Save**, and click **Back to My Membership**.
 
 **Part D: an upgrade, from the Memberships page (3.1, 3.3).** Still Kit.
 1. Click **Memberships** in the header.
@@ -1518,7 +1519,8 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
      - **Next charge**: Dec 1, 2026 · $300.00
      - **Seats (1 of 2)**: Kit Williams. The seat moved over.
    - Under **Past memberships**: **Knotty Yoga Silver Membership**, "Nov 20, 2026 – ended Nov 20, 2026", "Upgraded to Knotty Yoga Gold Couple's Membership".
-5. If mail is set up locally: exactly one email to Kit, "… — Your membership has been updated". It says the subscription was upgraded, gives **Previous Plan** Silver and **New Plan** Gold Couple's, **Prorated Charge: $51.33** and **Next Billing Date: December 1, 2026**. There's no separate receipt.
+   - Mason- Where is Past memberships?
+1. If mail is set up locally: exactly one email to Kit, "… — Your membership has been updated". It says the subscription was upgraded, gives **Previous Plan** Silver and **New Plan** Gold Couple's, **Prorated Charge: $51.33** and **Next Billing Date: December 1, 2026**. There's no separate receipt.
 
 **Part E: a second person on the membership (3.3).** Kit, then Mason2 in the private window.
 1. Kit: Menu ▸ **Profile** ▸ **Purchase Sharing**. Type `masonbendixen@hotmail.com` in **Email address** and click **Send Request**.
