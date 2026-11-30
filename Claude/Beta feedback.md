@@ -1642,6 +1642,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
 **Part I: cancelling (3.3's "Ends" badge).** Kit. Do this last, since it ends the membership.
 1. Click **Details** ▸ **Cancel Subscription** ▸ **Confirm Cancellation**, then **Back to My Membership**.
    - Expect: the badge reads **Ends Dec 31, 2026**, grey: Part H paid for December. (Skip Part H, and it reads **Ends Nov 30, 2026**.) **Next charge**: None. No **Change membership**; **Details** is still there.
+   - Mason- Should this say cancel subscription since the language has morphed to membership for all other places? Can you change this case and do a global search to make this consistent?
 
 **Not checkable by hand, so covered by the automated tests:**
 - the billing run on the 1st: the waiting tier charged and granted, its seats carried over, and the person who came off left behind (`ChangeProductSwitchCarriesSeatsThroughTheBillingRun`, `ChangeProductToFewerSeatsNamesExactlyWhoComesOff`)
