@@ -328,7 +328,8 @@ Please create a plan with phases of implementation. Within each phase, please re
     - The test helper's **`add_declining_card`** gives someone a saved card that Square's sandbox declines, since the sandbox won't save its decline card. Part C uses it.
     - **Seat Assignments** lists up to ten people you share with, to click without searching (your request, and part of 4.6).
   - **No change:** **Details** works. The walkthrough now says which button it is.
-  - Gates: GATES_PENDING
+  - Gates, on the same pin: C++ Windows 5,641 passed, Linux 5,641 passed. Angular Windows 4,311 passed, Linux 4,311 passed. Details in 3.7.
+  - **Before your next hand test:** close the test helper and stop the server, then rebuild. Both were running, so neither picked up these changes.
 - **v0.9 (11/20/2026)**: Mason answered OQ-32 to OQ-54. What changed:
   - **Built now: one email per renewal** (OQ-36, new **3.5**). A monthly renewal, and a retry after a failed one, now send only the billing confirmation, which carries the receipt. Before, `PayWithCard` sent its own payment confirmation as well.
     - *Found while building, and fixed:* that email gave the period as "December 1, 2026 – January 1, 2027". It now ends on the period's last day, December 31. Both billing subjects (paid and failed) also hard-coded "Knotty Yoga". They now take the studio's name from its settings, as the change emails do.
@@ -1546,7 +1547,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Expect: "Sharing request sent successfully."
 2. Private window: sign in as `masonbendixen@hotmail.com` with password `mason`. Menu ▸ **Profile** ▸ **Purchase Sharing**. Under **Pending Requests for You**, click **Accept** beside Kit Williams.
 3. Kit: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments** (1/2 seats assigned), under **People you share with**, click **Mason2 Bendixen**. (Typing `Mason2` in **Search people to assign** and picking **Mason2 Bendixen** still works too.)
-   - Expect: 2/2 seats assigned, and **People you share with** goes away: there's no one left to seat.
+   - Expect: 2/2 seats assigned. **People you share with** and the search go away, since both seats are taken.
    - Mason- This works but it would be nice to see five or ten people listed that I have setup to do membership sharing with and click from that list in addition to the searching support.
      - → Done (3.7). **Seat Assignments** lists up to ten of the people you share with who don't have a seat, by name, above the search. Click one to seat them. With more than ten it says "and 3 more: search for them below". 4.6's new seat card keeps it.
 4. Click **Back to My Membership**.
@@ -1696,7 +1697,17 @@ Mason ran *Testing Phase 3 locally* on 11/30 and noted eight things. Each is ans
 - [x] **Past memberships goes by the server** *(ui; Part D)*. It decided what had ended by comparing the end date with the browser's clock. An upgrade ends the old membership at the server's "now", so a browser clock a moment behind kept it out of **Past memberships**. It now lists every ended or cancelled membership the summary doesn't count as current. I couldn't reproduce Mason's miss afterwards (his site lists Silver), so this removes the likely cause rather than a seen one. Specs with the browser's clock a minute behind.
 - [x] **People you share with, one click** *(ui: Seat Assignments; Mason's request, part of 4.6)*. Above the search, **Seat Assignments** lists up to ten of the people you share with who don't have a seat, by name. Clicking one seats them. With more than ten it says "and N more: search for them below". Specs, including a long name at 300 px.
 - [x] **Details** *(Part B)*: no change. **Details** opens the membership's page with **Back to My Membership**, checked on Mason's site and by `subscription-detail.component.spec.ts`. What Mason describes is the **Change membership** panel, so step 5 now names the button.
-- [ ] Gates on both platforms.
+- [x] Gates on both platforms, on the same pin `838045f`:
+
+  | Gate | Windows | Linux |
+  |---|---|---|
+  | knottyyoga C++ | 5,641 passed | 5,641 passed (pinned volume; database helper, server and test helper all built) |
+  | Angular `ui/` (Karma) | 4,311 passed | 4,311 passed (CI's `node:22-bookworm` + chromium run) |
+  | `ng build` (production), `eslint` on the changed files, `tsc` on the app and specs | clean | — |
+
+  - C++ is v0.9's 5,636 plus five new tests. Angular is 4,290 plus 21 new specs.
+  - On Windows, the server and the test helper didn't relink: Mason had both running, which locks their files. The tests and the database helper did. For the scratch check I linked a copy of the new test helper into my scratch folder. Linux built all four programs.
+  - The first Linux run was stopped for low memory, with nothing failed. The rerun, on six cores, passed.
 
 ---
 
