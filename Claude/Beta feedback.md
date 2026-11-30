@@ -1476,15 +1476,18 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Buttons **Change membership** and **Details**.
 5. Click **Details**.
    - Expect: the membership's page, with **Silver member** in words, and a back link that reads **Back to My Membership**. Click it.
-6. Menu ▸ **Profile** ▸ **User Information**.
+   - Mason- It does not say Back to My Membership. There are buttons for the other membership icons, a red Never mind button, and a Back to account backlink
+1. Menu ▸ **Profile** ▸ **User Information**.
    - Expect: **Memberships:** **Silver member** (T24).
 
 **Part C: a declined upgrade changes nothing (3.1).** Still Kit.
 1. Menu ▸ **Profile** ▸ **Saved Cards**. Click **Add Card**. Type `Decline` in **Friendly name (optional)**, enter Square's decline card `4000 0000 0000 0002` with any future date, CVV and ZIP, and click **Save Card**.
    - The sandbox may refuse to save this card. If it does, write down its message here and go on to Part D. The decline then rests on its automated tests (`ChangeProductDeclinedUpgrade…`, both server and page).
-2. Menu ▸ **My Membership** ▸ **Details** ▸ **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**.
+   - Mason- It says "Failed to save card."
+1. Menu ▸ **My Membership** ▸ **Details** ▸ **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**.
    - Expect: **Card on file** reads VISA ••••0002.
-3. Click **Change membership**.
+   - Mason- I co
+1. Click **Change membership**.
    - Expect: a **Change membership** panel inside the card, with the four other tiers, each with its monthly price. Silver itself isn't offered.
      - **Knotty Yoga Silver Couple's Membership**: "**Upgrade** — $29.33 today, then $240.00 a month"
      - **Knotty Yoga Gold Membership**: "**Upgrade** — $14.67 today, then $200.00 a month"
