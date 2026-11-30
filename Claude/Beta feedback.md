@@ -318,6 +318,17 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.10 (11/30/2026)**: Mason hand-tested Phase 3 and noted eight things in *Testing Phase 3 locally*. Each now has an answer under it, marked "→", and the fixes are the new **3.7**. Built, not shipped. What changed:
+  - **Fixed:**
+    - **User Information** didn't show **Gold member** to someone on another person's membership. It read only their own subscriptions. It now reads the membership summary, which names what each membership grants. **Shared with you** shows the same badge.
+    - **The test helper couldn't reach Square** ("Problem with the SSL CA cert"). The build now puts the CA bundle beside it.
+    - **A card Square refused** showed only "Failed to save card." Saved Cards and the card picker now show Square's reason.
+    - **Past memberships** compared the end date with the browser's clock, which can run behind the server's. It now goes by the server's list of current memberships. I couldn't reproduce the miss itself, so this removes its likely cause.
+  - **New:**
+    - The test helper's **`add_declining_card`** gives someone a saved card that Square's sandbox declines, since the sandbox won't save its decline card. Part C uses it.
+    - **Seat Assignments** lists up to ten people you share with, to click without searching (your request, and part of 4.6).
+  - **No change:** **Details** works. The walkthrough now says which button it is.
+  - Gates: GATES_PENDING
 - **v0.9 (11/20/2026)**: Mason answered OQ-32 to OQ-54. What changed:
   - **Built now: one email per renewal** (OQ-36, new **3.5**). A monthly renewal, and a retry after a failed one, now send only the billing confirmation, which carries the receipt. Before, `PayWithCard` sent its own payment confirmation as well.
     - *Found while building, and fixed:* that email gave the period as "December 1, 2026 – January 1, 2027". It now ends on the period's last day, December 31. Both billing subjects (paid and failed) also hard-coded "Knotty Yoga". They now take the studio's name from its settings, as the change emails do.
@@ -1436,7 +1447,7 @@ T5, T6, T8, T13, T24 and A4, plus F6.
 Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Kit, and a private one for Mason2 (Parts E and F).
 
 **Setting up**
-1. **Server build.** A normal **x64-Debug** build. Phase 3 changes only knottyyoga, so the pinned honuware is fine. Part H also uses **knottyyoga_test_helper.exe** from the same build.
+1. **Server build.** A normal **x64-Debug** build. Phase 3 changes only knottyyoga, so the pinned honuware is fine. Parts C and H also use **knottyyoga_test_helper.exe** from the same build. Close any open test helper and stop the server first: a program that's running can't be rebuilt (v0.10's fixes need both rebuilt).
 2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. That creates Phase 3's two new columns, and starts Kit with no membership, no saved card and no sharing.
 3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`.
 
@@ -1474,36 +1485,43 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - **Card on file**: VISA ••••1111
    - **Seats (1 of 1)**: Kit Williams
    - Buttons **Change membership** and **Details**.
-5. Click **Details**.
+5. Click **Details**, the outlined button beside the red **Change membership**.
    - Expect: the membership's page, with **Silver member** in words, and a back link that reads **Back to My Membership**. Click it.
    - Mason- It does not say Back to My Membership. There are buttons for the other membership icons, a red Never mind button, and a Back to account backlink
-1. Menu ▸ **Profile** ▸ **User Information**.
+     - → What you describe is the **Change membership** panel: the other tiers' cards with **Choose**, and **Never mind**. **Back to account** is My Membership's own back link, so the page never changed. **Details** opens the membership's page with **Back to My Membership**. I checked it on your site (11/30), and `subscription-detail.component.spec.ts` checks it too. The step now says which button to click. If **Details** itself opened the panel, tell me: that would be a bug.
+6. Menu ▸ **Profile** ▸ **User Information**.
    - Expect: **Memberships:** **Silver member** (T24).
 
 **Part C: a declined upgrade changes nothing (3.1).** Still Kit.
-1. Menu ▸ **Profile** ▸ **Saved Cards**. Click **Add Card**. Type `Decline` in **Friendly name (optional)**, enter Square's decline card `4000 0000 0000 0002` with any future date, CVV and ZIP, and click **Save Card**.
-   - The sandbox may refuse to save this card. If it does, write down its message here and go on to Part D. The decline then rests on its automated tests (`ChangeProductDeclinedUpgrade…`, both server and page).
+1. Menu ▸ **Profile** ▸ **Saved Cards**. Click **Add Card**, enter Square's decline card `4000 0000 0000 0002` with any future date, CVV and ZIP, and click **Save Card**.
+   - Expect: a red message giving Square's reason, and no new card. The sandbox won't save this card at all. Click **Cancel**.
    - Mason- It says "Failed to save card."
-1. Menu ▸ **My Membership** ▸ **Details** ▸ **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**.
+     - → Square refusing the card is expected. "Failed to save card." was the page hiding Square's reason, which it now shows (3.7). The next step adds a card that saves and then declines.
+2. **Give Kit a card that declines.** Run **knottyyoga_test_helper.exe**. Press **:** for **Command mode**, type `add_declining_card --email=kiteagle@gmail.com` and press Enter.
+   - Expect: "Added VISA ending 0002 (Decline) for Kit Williams. Square's sandbox declines every charge to it."
+   - Type `quit` and press Enter.
+3. Menu ▸ **My Membership** ▸ **Details** ▸ **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**.
    - Expect: **Card on file** reads VISA ••••0002.
    - Mason- I couldn't create the decline card.
-1. Click **Change membership**.
+     - → Step 2 creates it now (3.7). Square's sandbox declines every charge to that card, so it saves like any other.
+4. Click **Change membership**.
    - Expect: a **Change membership** panel inside the card, with the four other tiers, each with its monthly price. Silver itself isn't offered.
      - **Knotty Yoga Silver Couple's Membership**: "**Upgrade** — $29.33 today, then $240.00 a month"
      - **Knotty Yoga Gold Membership**: "**Upgrade** — $14.67 today, then $200.00 a month"
      - **Knotty Yoga Gold Couple's Membership**: "**Upgrade** — $51.33 today, then $300.00 a month"
      - **Knotty Yoga Gold Family Membership**: "**Upgrade** — $88.00 today, then $400.00 a month"
    - Each has **Choose**, and the panel ends with **Never mind**.
-4. On Gold, click **Choose**.
+5. On Gold, click **Choose**.
    - Expect: **Upgrade to Knotty Yoga Gold Membership**, and "We'll charge $14.67 to VISA ••••0002 today for the 11 days left in this month, and you move to Knotty Yoga Gold Membership now. From Dec 1, 2026 it's $200.00 a month."
    - Buttons **Confirm** and **Back**. Nothing has been charged yet.
-5. Click **Confirm**.
-   - Expect: **Confirming...** with a spinner, then a red message under the text that starts "Upgrade charge failed:", gives Square's reason, and ends "Nothing has changed."
+6. Click **Confirm**.
+   - Expect: **Confirming...** with a spinner, then a red message under the text that starts "Upgrade charge failed:", gives Square's reason, and ends "Nothing has changed." The sandbox's reason for this card is "Authorization error: 'GENERIC_DECLINE'".
    - The confirm stays open.
-6. Reload the page.
+7. Reload the page.
    - Expect: still **Knotty Yoga Silver Membership**, **Active**, **Silver member**, with Kit's seat and the same period and next charge. No **Past memberships**.
    - Mason- I can't test this flow with the declined card.
-1. Put the good card back: **Details** ▸ **Change Payment Method**, choose **VISA ••••1111 (Good)**, click **Save**, and click **Back to My Membership**.
+     - → Steps 2 and 3 give Kit the card, so this part runs now.
+8. Put the good card back: **Details** ▸ **Change Payment Method**, choose **VISA ••••1111 (Good)**, click **Save**, and click **Back to My Membership**.
 
 **Part D: an upgrade, from the Memberships page (3.1, 3.3).** Still Kit.
 1. Click **Memberships** in the header.
@@ -1520,22 +1538,25 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
      - **Seats (1 of 2)**: Kit Williams. The seat moved over.
    - Under **Past memberships**: **Knotty Yoga Silver Membership**, "Nov 20, 2026 – ended Nov 20, 2026", "Upgraded to Knotty Yoga Gold Couple's Membership".
    - Mason- Where is Past memberships?
-1. If mail is set up locally: exactly one email to Kit, "… — Your membership has been updated". It says the subscription was upgraded, gives **Previous Plan** Silver and **New Plan** Gold Couple's, **Prorated Charge: $51.33** and **Next Billing Date: December 1, 2026**. There's no separate receipt.
+     - → I couldn't reproduce it afterwards: your database has Silver ended by the upgrade, and on your site **Past memberships** lists it (checked 11/30). The likely cause: the page decided what had ended by the browser's clock. The upgrade ends the old membership at the server's "now", so a browser clock even a moment behind the server's kept Silver out until a later reload. It now goes by the server's list of current memberships, so the browser's clock can't matter (3.7). If it happens again, tell me whether a reload brought it back.
+5. If mail is set up locally: exactly one email to Kit, "… — Your membership has been updated". It says the subscription was upgraded, gives **Previous Plan** Silver and **New Plan** Gold Couple's, **Prorated Charge: $51.33** and **Next Billing Date: December 1, 2026**. There's no separate receipt.
 
 **Part E: a second person on the membership (3.3).** Kit, then Mason2 in the private window.
 1. Kit: Menu ▸ **Profile** ▸ **Purchase Sharing**. Type `masonbendixen@hotmail.com` in **Email address** and click **Send Request**.
    - Expect: "Sharing request sent successfully."
 2. Private window: sign in as `masonbendixen@hotmail.com` with password `mason`. Menu ▸ **Profile** ▸ **Purchase Sharing**. Under **Pending Requests for You**, click **Accept** beside Kit Williams.
-3. Kit: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments** (1/2 seats assigned), type `Mason2` in **Search people to assign** and pick **Mason2 Bendixen**.
-   - Expect: 2/2 seats assigned.
+3. Kit: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments** (1/2 seats assigned), under **People you share with**, click **Mason2 Bendixen**. (Typing `Mason2` in **Search people to assign** and picking **Mason2 Bendixen** still works too.)
+   - Expect: 2/2 seats assigned, and **People you share with** goes away: there's no one left to seat.
    - Mason- This works but it would be nice to see five or ten people listed that I have setup to do membership sharing with and click from that list in addition to the searching support.
-1. Click **Back to My Membership**.
+     - → Done (3.7). **Seat Assignments** lists up to ten of the people you share with who don't have a seat, by name, above the search. Click one to seat them. With more than ten it says "and 3 more: search for them below". 4.6's new seat card keeps it.
+4. Click **Back to My Membership**.
    - Expect: **Seats (2 of 2)**: Kit Williams, Mason2 Bendixen.
 5. Mason2: Menu ▸ **My Membership**.
-   - Expect: no membership card and no tier cards. Under **Shared with you**: **Knotty Yoga Gold Couple's Membership**, "Shared by Kit Williams".
+   - Expect: no membership card and no tier cards. Under **Shared with you**: **Knotty Yoga Gold Couple's Membership** with a **Gold member** badge, and "Shared by Kit Williams".
 6. Mason2: Menu ▸ **Profile** ▸ **User Information**.
    - Expect: **Memberships:** **Gold member**.
    - Mason- This pathway does not show Gold member. Oddly enough, when I click on profile itself, there is a pill for Knotty Yoga Gold Couple's Membership
+     - → A real bug, fixed (3.7). User Information read only Mason2's own subscriptions, and the seat is on Kit's. It now reads the membership summary, which counts a seat on someone else's membership. Profile's pill comes from different code: it falls back to the purchases shared with you, which is why it found Gold Couple's.
 
 **Part F: to fewer seats, choosing who comes off (3.1, 3.3; OQ-3).** Kit.
 1. Menu ▸ **My Membership** ▸ **Change membership**.
@@ -1585,11 +1606,10 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Expect: "Subscription *N* next_billing set to 1 hour ago."
 4. Type `run_billing` and press Enter.
    - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub *N*: charged". Square's sandbox has charged VISA ••••1111 $300.00 for December.
-   - Mason- I got this error: knotty [Mason]> run_billing
-                           Error: Command 'run_billing' failed: CURL error: Problem with the SSL CA cert (path? access rights?)
-knotty [Mason]>
-1. Type `quit` and press Enter.
-2. Kit: reload **My Membership**.
+   - Mason- I got this error: `knotty [Mason]> run_billing` `Error: Command 'run_billing' failed: CURL error: Problem with the SSL CA cert (path? access rights?)`
+     - → Fixed (3.7). The HTTP client looks for `certs\cacert.pem` in the folder the program starts in, and the build only put one beside the server. The build now puts one beside the test helper too. I also copied it beside the test helper you have open, so `run_billing` there should work now, without a rebuild. Checked with the new build on a scratch copy of your database: `run_billing` reached Square.
+5. Type `quit` and press Enter.
+6. Kit: reload **My Membership**.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
      - **This period**: Dec 1, 2026 – Dec 31, 2026
      - **Next charge**: Jan 1, 2027 · $300.00
@@ -1617,6 +1637,9 @@ knotty [Mason]>
 - someone else's membership (404), and the waiting membership itself refused
 - cancelling a membership with a switch waiting, which calls the switch off
 - **Shared with you** paging past five, and My Membership paging past ten (`pagination.spec.ts`)
+- *(v0.10)* **Past memberships** with the browser's clock behind the server's (`my-membership.spec.ts`, `my-subscriptions.component.spec.ts`)
+- *(v0.10)* more than ten people you share with: **People you share with** shows ten and "and N more: search for them below" (`seat-assignment.component.spec.ts`)
+- *(v0.10)* the test helper's declining card for someone with no saved card, or with production Square (`AddSandboxDecliningCardRefusals`)
 
 ### 3.5 One email per renewal *(business_logic/payment; OQ-36, added in v0.9)*
 - [x] A monthly renewal, and a retry after a failed one, send one email: the billing confirmation, which carries the receipt (amount, card, period, next billing date).
@@ -1655,6 +1678,25 @@ Lower layers first:
 - [ ] Walkthrough: *Testing Phase 3 locally*'s note "after 4 PM Pacific the server's day is already the 21st" goes, and the amounts table loses its second row.
 
 When to build it is OQ-35. My recommendation is next, before Phases 2 and 3 ship, so the period dates, **Start today** amounts and upgrade prices testers see are right from the first release that has them.
+
+### 3.7 Fixes from Mason's hand test *(added in v0.10, 11/30)*
+Mason ran *Testing Phase 3 locally* on 11/30 and noted eight things. Each is answered under its step, with a "→". Five were bugs or gaps, fixed here; one was a request, built here; two weren't reproducible, and one of those gets a fix that removes its likely cause. Lower layers first:
+
+- [x] **The membership summary names what each membership grants** *(business_logic/payment)*. `PaidMembership` and `HeldMembership` gain `grantedPermissionName` ("gold_member"), read from the tier's entitlement rule through the permissions table helper. The summary's `paid_for` and `seat_on` carry it as `granted_permission_name`, left out when the tier grants nothing.
+  - Tests: `GetMembershipSummaryNamesThePermissionEachMembershipGrants` (the payer's and the seat holder's), `MembershipsNameThePermissionTheyGrant` (the conversion), and the endpoint's `MembershipSummaryForAMember`.
+- [x] **A saved card the sandbox always declines** *(business_logic/payment + test helper; Part C)*. Square's sandbox won't save its decline card, 4000 0000 0000 0002, which is where Part C stopped. It does decline every charge to the card-on-file id `ccof:customer-card-id-declined` (Square's sandbox test values). `CardHelper::AddSandboxDecliningCard` saves that id for a person as **VISA ••••0002 (Decline)**, with the Square customer of a card they've already saved. It refuses unless Square is in sandbox mode. The id is unique, so asking for someone else moves the card to them.
+  - The test helper's new **`add_declining_card --email=…`** (Cards) calls it.
+  - Tests: `AddSandboxDecliningCardCopiesTheirCustomer`, `AddSandboxDecliningCardMovesToTheNextPersonWhoAsks`, `AddSandboxDecliningCardRefusals`.
+  - Checked 11/30 on a scratch copy of Mason's database: Kit got the card, and `run_billing` on Kit's due membership came back from Square's sandbox with "Authorization error: 'GENERIC_DECLINE'". A stranger's email and someone with no saved card were each refused with a message. The scratch database is dropped.
+- [x] **The test helper finds the CA bundle** *(test_helper/CMakeLists.txt; Part H)*. "Problem with the SSL CA cert" came from the HTTP client, which reads `certs/cacert.pem` relative to the folder it starts in. The build copied it only beside the server. The test helper now gets its own copy, so `run_billing` reaches Square. The same scratch check proved it. I also copied the bundle beside the test helper Mason had open, so his window works without a rebuild.
+- [x] **A refused card says why** *(ui: Saved Cards and the card picker; Part C)*. Both said "Failed to save card." whatever the server answered. They now show the server's reason, which for a card Square refuses is Square's own: `failureMessageOf` in `shared/utils/pay-once.ts`. Specs for the helper and both pages.
+- [x] **User Information counts a seat on someone else's membership** *(ui; Part E)*. It read only the person's own `active` subscriptions, so Mason2, on Kit's Gold Couple's, wasn't shown as a **Gold member**. It now reads the membership summary: the memberships they pay for and sit on, and their seats on others'. A cancelled membership still running counts until it ends. `membershipPermissions` in `my-membership.ts`, with specs; the page's spec is rewritten around the summary.
+  - My Membership's **Shared with you** card gains the same badge, **Gold member**.
+  - *Noticed, not changed:* Profile's membership pill (the one Mason saw) takes the first `active` subscription the person pays for, else the first purchase shared with them, of any kind. So it could name a class pack. It belongs with 5.4's My Account rework.
+- [x] **Past memberships goes by the server** *(ui; Part D)*. It decided what had ended by comparing the end date with the browser's clock. An upgrade ends the old membership at the server's "now", so a browser clock a moment behind kept it out of **Past memberships**. It now lists every ended or cancelled membership the summary doesn't count as current. I couldn't reproduce Mason's miss afterwards (his site lists Silver), so this removes the likely cause rather than a seen one. Specs with the browser's clock a minute behind.
+- [x] **People you share with, one click** *(ui: Seat Assignments; Mason's request, part of 4.6)*. Above the search, **Seat Assignments** lists up to ten of the people you share with who don't have a seat, by name. Clicking one seats them. With more than ten it says "and N more: search for them below". Specs, including a long name at 300 px.
+- [x] **Details** *(Part B)*: no change. **Details** opens the membership's page with **Back to My Membership**, checked on Mason's site and by `subscription-detail.component.spec.ts`. What Mason describes is the **Change membership** panel, so step 5 now names the button.
+- [ ] Gates on both platforms.
 
 ---
 
@@ -1718,6 +1760,7 @@ T9–T12, G17 and A6, plus F8–F11.
   - Seat 1 reads "**You**" (the `[assignments]` bug fixed), and **Assign to myself** never shows to someone already seated.
   - When no seat is taken yet (a second membership, 2.2), the card asks "**Who is this membership for?**" It offers **Me**, the people you already share with, and the invite field.
   - Each empty seat shows the people you already share with as buttons, then "Or invite someone new" with an email field and an **Invite** button. Enter works too. That is Gifford's and Ashley's "pick from the people I already share with" (G17, A6). With a handful of people, buttons save the extra tap a dropdown needs.
+    - *Built early, in v0.10 (3.7), at Mason's request:* today's **Seat Assignments** lists up to ten of the people you share with as buttons, with "and N more: search for them below". The new card reuses it and adds the invite field.
   - "No one by that name" shows when a search matches nobody (G17).
   - The sharing link goes to `/my/sharing`.
   - While a switch to fewer seats waits, the empty seat says why it can't be filled: "You're switching to Gold on Jan 1, 2027, which has 1 seat." It offers no invite field (OQ-48, 4.3).
