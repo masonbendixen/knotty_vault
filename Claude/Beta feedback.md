@@ -1807,13 +1807,17 @@ Lower layers first:
   - The mock server's messages match the real server's.
   - Specs: each page's spec checks the new labels and that the old ones are gone. The cancel buttons gain `data-test` names (`cancel-membership`, `keep-membership`).
 - [x] **Walkthroughs**: Part B (**Membership Created!**), Part D (the change email), Part H (the renewal email), Part I (**Cancel Membership**). Phase 9's items now name **Memberships**, **Membership Revenue** and **Upgrade Membership**. Older sections, release notes and answered questions keep the words of their time.
-- [ ] Gates on both platforms:
+- [x] Gates on both platforms, on the same pin `838045f`:
 
   | Gate | Windows | Linux |
   |---|---|---|
-  | knottyyoga C++ | *running* | *running* |
-  | Angular `ui/` (Karma) | *running* | *running* |
-  | `ng build` (production), `eslint`, `tsc` on the app and specs | *running* | — |
+  | knottyyoga C++ | 5,653 passed | 5,653 passed (pinned volume; database helper, server and test helper all built) |
+  | Angular `ui/` (Karma) | 4,321 passed | 4,321 passed (CI's `node:22-bookworm` + chromium run) |
+  | `ng build` (production), `eslint` on the changed files, `tsc` on the app and specs | clean | — |
+
+  - C++ is v0.10's 5,643 plus ten new tests: two for the good card, seven emails, one endpoint. Angular is 4,311 plus ten new specs.
+  - The card tests were rerun on Windows after the live check changed their expected card to 5858: 21 passed. The Linux run had them already.
+  - On Windows, the test helper and the server didn't relink, because you have both running. The tests and the database helper did. The live check used a copy of the new test helper linked into my scratch folder. Linux built all four programs.
 
 ---
 
