@@ -318,10 +318,11 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
-- **v0.10 (11/30/2026)**: Mason hand-tested Phase 3 and noted eight things in *Testing Phase 3 locally*. Each now has an answer under it, marked "→", and the fixes are the new **3.7**. Built, not shipped. What changed:
+- **v0.10 (11/30/2026)**: Mason hand-tested Phase 3 and noted nine things in *Testing Phase 3 locally*, the last after trying the first fixes. Each now has an answer under it, marked "→", and the fixes are the new **3.7**. Built, not shipped. What changed:
   - **Fixed:**
     - **User Information** didn't show **Gold member** to someone on another person's membership. It read only their own subscriptions. It now reads the membership summary, which names what each membership grants. **Shared with you** shows the same badge.
     - **The test helper couldn't reach Square** ("Problem with the SSL CA cert"). The build now puts the CA bundle beside it.
+    - **A renewal was refused**: "Different request parameters used for the same idempotency_key". A renewal's key was only the membership's id and month, which repeat in every database sharing the Square account. This one collided with my own scratch check. The key now includes when the membership was created.
     - **A card Square refused** showed only "Failed to save card." Saved Cards and the card picker now show Square's reason.
     - **Past memberships** compared the end date with the browser's clock, which can run behind the server's. It now goes by the server's list of current memberships. I couldn't reproduce the miss itself, so this removes its likely cause.
   - **New:**
@@ -1609,21 +1610,24 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub *N*: charged". Square's sandbox has charged VISA ••••1111 $300.00 for December.
    - Mason- I got this error: `knotty [Mason]> run_billing` `Error: Command 'run_billing' failed: CURL error: Problem with the SSL CA cert (path? access rights?)`
      - → Fixed (3.7). The HTTP client looks for `certs\cacert.pem` in the folder the program starts in, and the build only put one beside the server. The build now puts one beside the test helper too. I also copied it beside the test helper you have open, so `run_billing` there should work now, without a rebuild. Checked with the new build on a scratch copy of your database: `run_billing` reached Square.
- - Mason- I now get:
-```
-knotty [Mason]> advance_subscription_billing --subscription_id=2
-                                                                Subscription 2 next_billing set to 1 hour ago.
-Run 'run_billing' to process it.
-knotty [Mason]> run_billing
-                           Billing complete.
-  Total due: 1
-  Charged: 0
-  Failed: 1
-  Sub 2: FAILED
-    Different request parameters used for the same idempotency_key: sub_billing_2_1796083200000000.
-```
-1. Type `quit` and press Enter.
-2. Kit: reload **My Membership**.
+   - Mason- I now get:
+     ```
+     knotty [Mason]> advance_subscription_billing --subscription_id=2
+                                                                     Subscription 2 next_billing set to 1 hour ago.
+     Run 'run_billing' to process it.
+     knotty [Mason]> run_billing
+                                Billing complete.
+       Total due: 1
+       Charged: 0
+       Failed: 1
+       Sub 2: FAILED
+         Different request parameters used for the same idempotency_key: sub_billing_2_1796083200000000.
+     ```
+     - → My fault, and fixed (3.7). Square remembers every idempotency key its sandbox account has seen, and a renewal's key was only the membership's id and month. When I checked the declining card earlier today, I ran billing on a scratch copy of your database, so membership 2's December charge went to Square under that key, with the Decline card. Your run sent the same key with VISA ••••1111, and Square refused it. The same thing would have happened every time you restarted the walkthrough from a blank database, where membership 2 and Dec 1 come round again. The key now adds when the membership was created, which differs from one database to the next: `sub_bill_2_20261201_` and then that time.
+     - Kit is now **Payment Past Due**: Square's refusal was handled like a decline, and if mail is set up, Kit got a payment-failed email. To carry on, as Kit: **My Membership** ▸ **Details** ▸ **Retry Payment**. A retry makes a new key each time, so it works on the build you have running now. Expect **Active**, then carry on from step 5. You'll get one payment confirmation email, as in step 7.
+     - From a blank database, with the new build, step 4 works as written.
+5. Type `quit` and press Enter.
+6. Kit: reload **My Membership**.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
      - **This period**: Dec 1, 2026 – Dec 31, 2026
      - **Next charge**: Jan 1, 2027 · $300.00
@@ -1694,10 +1698,14 @@ Lower layers first:
 When to build it is OQ-35. My recommendation is next, before Phases 2 and 3 ship, so the period dates, **Start today** amounts and upgrade prices testers see are right from the first release that has them.
 
 ### 3.7 Fixes from Mason's hand test *(added in v0.10, 11/30)*
-Mason ran *Testing Phase 3 locally* on 11/30 and noted eight things. Each is answered under its step, with a "→". Five were bugs or gaps, fixed here; one was a request, built here; two weren't reproducible, and one of those gets a fix that removes its likely cause. Lower layers first:
+Mason ran *Testing Phase 3 locally* on 11/30 and noted eight things, then a ninth after trying the first fixes. Each is answered under its step, with a "→". Six were bugs or gaps, fixed here; one was a request, built here; two weren't reproducible, and one of those gets a fix that removes its likely cause. Lower layers first:
 
 - [x] **The membership summary names what each membership grants** *(business_logic/payment)*. `PaidMembership` and `HeldMembership` gain `grantedPermissionName` ("gold_member"), read from the tier's entitlement rule through the permissions table helper. The summary's `paid_for` and `seat_on` carry it as `granted_permission_name`, left out when the tier grants nothing.
   - Tests: `GetMembershipSummaryNamesThePermissionEachMembershipGrants` (the payer's and the seat holder's), `MembershipsNameThePermissionTheyGrant` (the conversion), and the endpoint's `MembershipSummaryForAMember`.
+- [x] **A renewal's idempotency key is unique to its database** *(business_logic/payment; Part H, Mason's second note)*. The monthly charge's key was `sub_billing_` plus the membership's id and the period's start. Square remembers keys across the whole account, and every database using it shares that: one recreated for a hand test, a copy, another studio on the same sandbox. Ids and months repeat across those, so a second database's charge reused the first's key with a different card, and Square refused it: "Different request parameters used for the same idempotency_key". `SubscriptionHelper::RenewalIdempotencyKey` adds the membership's `created_us`: `sub_bill_2_20261201_` and then that time, 45 characters at most (Square's limit). It's still the same on a rerun of the same month, so a run that fails after Square charged can't charge twice.
+  - What tripped it was my scratch check of the declining card, which billed membership 2's December from a copy of Mason's database. A copy shares `created_us` too, so even the new key can't protect against that; checks that charge Square now bill a membership created in the scratch copy.
+  - Retries (`sub_retry_`) and upgrades (`sub_upgrade_`) already put the time of the attempt in the key, and refunds use a random one.
+  - Tests: `RenewalIdempotencyKeyNamesTheMembershipItsMonthAndItsCreation` (the format, Mason's month, another database's membership 2, a 10-digit id within 45), `ProcessBillingSendsSquareTheRenewalKey` (what Square is sent, and the reader carrying `created_us`).
 - [x] **A saved card the sandbox always declines** *(business_logic/payment + test helper; Part C)*. Square's sandbox won't save its decline card, 4000 0000 0000 0002, which is where Part C stopped. It does decline every charge to the card-on-file id `ccof:customer-card-id-declined` (Square's sandbox test values). `CardHelper::AddSandboxDecliningCard` saves that id for a person as **VISA ••••0002 (Decline)**, with the Square customer of a card they've already saved. It refuses unless Square is in sandbox mode. The id is unique, so asking for someone else moves the card to them.
   - The test helper's new **`add_declining_card --email=…`** (Cards) calls it.
   - Tests: `AddSandboxDecliningCardCopiesTheirCustomer`, `AddSandboxDecliningCardMovesToTheNextPersonWhoAsks`, `AddSandboxDecliningCardRefusals`.
