@@ -329,7 +329,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     - The test helper's **`add_declining_card`** gives someone a saved card that Square's sandbox declines, since the sandbox won't save its decline card. Part C uses it.
     - **Seat Assignments** lists up to ten people you share with, to click without searching (your request, and part of 4.6).
   - **No change:** **Details** works. The walkthrough now says which button it is.
-  - Gates, on the same pin: C++ Windows 5,641 passed, Linux 5,641 passed. Angular Windows 4,311 passed, Linux 4,311 passed. Details in 3.7.
+  - Gates, on the same pin: C++ Windows 5,643 passed, Linux 5,643 passed. Angular Windows 4,311 passed, Linux 4,311 passed. Details in 3.7.
   - **Before your next hand test:** close the test helper and stop the server, then rebuild. Both were running, so neither picked up these changes.
 - **v0.9 (11/20/2026)**: Mason answered OQ-32 to OQ-54. What changed:
   - **Built now: one email per renewal** (OQ-36, new **3.5**). A monthly renewal, and a retry after a failed one, now send only the billing confirmation, which carries the receipt. Before, `PayWithCard` sent its own payment confirmation as well.
@@ -1722,11 +1722,11 @@ Mason ran *Testing Phase 3 locally* on 11/30 and noted eight things, then a nint
 
   | Gate | Windows | Linux |
   |---|---|---|
-  | knottyyoga C++ | 5,641 passed | 5,641 passed (pinned volume; database helper, server and test helper all built) |
+  | knottyyoga C++ | 5,643 passed | 5,643 passed (pinned volume; database helper, server and test helper all built) |
   | Angular `ui/` (Karma) | 4,311 passed | 4,311 passed (CI's `node:22-bookworm` + chromium run) |
   | `ng build` (production), `eslint` on the changed files, `tsc` on the app and specs | clean | — |
 
-  - C++ is v0.9's 5,636 plus five new tests. Angular is 4,290 plus 21 new specs.
+  - C++ is v0.9's 5,636 plus seven new tests: five with the first fixes, then two for the renewal key. Angular is 4,290 plus 21 new specs; the renewal key changed no UI, so Angular wasn't rerun for it.
   - On Windows, the server and the test helper didn't relink: Mason had both running, which locks their files. The tests and the database helper did. For the scratch check I linked a copy of the new test helper into my scratch folder. Linux built all four programs.
   - The first Linux run was stopped for low memory, with nothing failed. The rerun, on six cores, passed.
 
