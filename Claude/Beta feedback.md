@@ -1528,12 +1528,14 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
 2. Private window: sign in as `masonbendixen@hotmail.com` with password `mason`. Menu ▸ **Profile** ▸ **Purchase Sharing**. Under **Pending Requests for You**, click **Accept** beside Kit Williams.
 3. Kit: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments** (1/2 seats assigned), type `Mason2` in **Search people to assign** and pick **Mason2 Bendixen**.
    - Expect: 2/2 seats assigned.
-4. Click **Back to My Membership**.
+   - Mason- This works but it would be nice to see five or ten people listed that I have setup to do membership sharing with and click from that list in addition to the searching support.
+1. Click **Back to My Membership**.
    - Expect: **Seats (2 of 2)**: Kit Williams, Mason2 Bendixen.
 5. Mason2: Menu ▸ **My Membership**.
    - Expect: no membership card and no tier cards. Under **Shared with you**: **Knotty Yoga Gold Couple's Membership**, "Shared by Kit Williams".
 6. Mason2: Menu ▸ **Profile** ▸ **User Information**.
    - Expect: **Memberships:** **Gold member**.
+   - Mason- This pathway does not show Gold member. Oddly enough, when I click on profile itself, there is a pill for Knotty Yoga Gold Couple's Membership
 
 **Part F: to fewer seats, choosing who comes off (3.1, 3.3; OQ-3).** Kit.
 1. Menu ▸ **My Membership** ▸ **Change membership**.
