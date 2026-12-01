@@ -318,6 +318,12 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.12 (11/30/2026)**: Mason reran Part H and noted that `start_membership` charged a full month, and two billing runs charged January and February. He also felt the first purchase shouldn't be on the command line. The answer is under Part H's last step, and the changes are the new **3.9**. Built, not shipped. What changed:
+  - **Not a bug.** He ran it at 10:46 PM on 11/30, already December 1 in UTC, when the server counts months (OQ-35). So **Start today** charged December in full, on the site as well. Each billing run then bills one more month.
+  - **The billing commands say which month.** `advance_subscription_billing` names the month it makes due. `run_billing` gives each charge's amount and month, e.g. "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". Checked live on a scratch database.
+  - **Part H buys on the site.** Kit subscribes with **Start today** and the 4111 card, then the test helper runs the billing once. Its dates are for a test in December, with the rule for other days up front. Part I's **Ends** date follows.
+  - Gates: in 3.9.
+  - **The server didn't relink**, since it was running. Nothing it shows changed in 3.9, so Part H works with the one you have; rebuild it when you next stop it. The test helper did relink.
 - **v0.11 (11/30/2026)**: Mason asked for Part H to run on its own from a blank database, and, in his note on Part I, for "membership" in place of "subscription" everywhere. Both are the new **3.8**. Built, not shipped. What changed:
   - **Part H stands alone.** It starts with the database helper. Then two new test-helper commands set Kit up: **`add_good_card`** saves Square's sandbox test card as Kit's default, and **`start_membership --product=gold-couples`** signs Kit up as **Start today** does. Then the billing run charges December, as before. Checked live against the sandbox on a scratch database.
     - Square's test card saves as VISA ending **5858**, not 1111. The walkthrough says so.
@@ -1607,21 +1613,34 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - No "Changing to" line. **Next charge**: Dec 1, 2026 · $300.00. Mason2 has no **until** mark.
    - **Past memberships** still lists only Silver. The called-off Gold never ran, so it isn't there.
 
-**Part H: the next month's charge, one email (3.5; OQ-36).** The database helper and the test helper, then Kit. *(v0.11: Part H stands alone. It starts from a blank database and sets Kit up with the test helper, so run it after Part G or on its own.)*
+**Part H: the next month's charge, one email (3.5; OQ-36).** The database helper, Kit, then the test helper. *(v0.12: Kit buys the membership on the site, and the test helper only runs the billing. Part H still stands alone: it starts from a blank database, so run it after Part G or on its own.)*
+
+**The dates are for a test in December 2026.** In January, read every month one later, and so on. **Start today** charges $300.00 × the days left in the month, today included, ÷ the days in the month. The server counts days in UTC until 3.6 (OQ-35), so on a month's last day after 4 PM Pacific its day is already the 1st. **Start today** then charges the whole of the next month, and every month below moves one later. That's what happened in your 11/30 run.
+
 1. **Blank database.** Stop **knottyyoga_the_server.exe** and close any test helper. Run **knottyyoga_database_helper.exe** (its launch settings pass `--recreate_database`), then start **knottyyoga_the_server.exe** again. `ng serve` can keep running.
    - Kit now has no card and no membership, and any window signed in before is signed out.
-2. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu and sends real email. Press **:** for **Command mode**.
-3. Type `add_good_card --email=kiteagle@gmail.com` and press Enter.
-   - Expect: "Added VISA ending 5858 (Good) for Kit Williams, as their default card." Square's sandbox saved it as **Saved Cards** would. Its test card ends in 5858, not 1111.
-4. Type `start_membership --email=kiteagle@gmail.com --product=gold-couples` and press Enter. This is **Subscribe**'s **Start today**.
-   - Expect, on November 30: "Membership 1: Kit Williams on Knotty Yoga Gold Couple's Membership. Charged $10.00 to VISA ending 5858 for 1 of 30 days."
-   - Then: "Next charge: December 1, 2026, by the billing run. To run it now: advance_subscription_billing --subscription_id=1, then run_billing."
-   - On another day the charge is $300.00 × the days left, today included, ÷ the days in the month. After 4 PM Pacific on the 30th the server's day is already December 1: it charges $300.00 for 31 of 31 days, and every date below moves a month later.
+2. Kit: click **Sign In** and sign in as `kiteagle@gmail.com` with password `kit`. Menu ▸ **My Membership**.
+   - Expect: "You don't have a membership yet. Choose one to start:", and the five membership cards, each with **Subscribe**.
+3. On **Knotty Yoga Gold Couple's Membership**, click **Subscribe**.
+   - Expect: **Subscribe to Knotty Yoga Gold Couple's Membership**, with **Start today** chosen under **When to Start**. The line under it names the month this charge is for:
+     - on December 1: "$300.00 today for December, then $300.00 on the 1st of each month."
+     - later in December, "for the rest of December". On December 10, for example: "$212.90 today for the rest of December, then $300.00 on the 1st of each month."
+4. Under **Payment Method**, **Card** shows **Add new card...**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**.
+5. Click **Subscribe & pay**, which shows the amount from step 3.
+   - Expect: **Membership Created!**, "Your first payment of" that amount "has been processed.", an **Assign Your Seats** card for the 2 seats, and **View My Membership**. Kit already holds a seat, so leave the seats alone.
    - If mail is set up locally: Kit gets the welcome email, "Welcome to Knotty Yoga Gold Couple's Membership!".
-5. Type `advance_subscription_billing --subscription_id=1` and press Enter.
-   - Expect: "Subscription 1 next_billing set to 1 hour ago."
-6. Type `run_billing` and press Enter.
-   - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub 1: charged". Square's sandbox has charged VISA ••••5858 $300.00 for December.
+6. Click **View My Membership**.
+   - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
+     - **This period**: from the server's today to Dec 31, 2026
+     - **Next charge**: Jan 1, 2027 · $300.00
+     - **Card on file**: VISA ••••1111
+     - **Seats (1 of 2)**: Kit Williams
+7. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu and sends real email. Press **:** for **Command mode**.
+8. Type `advance_subscription_billing --subscription_id=1` and press Enter. Do this **once**: each pass of this step and the next charges Kit for one more month.
+   - Expect: "Subscription 1 next_billing set to 1 hour ago. Its next charge is for January 1, 2027 to January 31, 2027."
+   - Then: "Run 'run_billing' to charge it. Each advance_subscription_billing and run_billing charges one more month."
+9. Type `run_billing` and press Enter.
+   - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". Square's sandbox has charged VISA ••••1111.
    - Mason- I got this error: `knotty [Mason]> run_billing` `Error: Command 'run_billing' failed: CURL error: Problem with the SSL CA cert (path? access rights?)`
      - → Fixed (3.7). The HTTP client looks for `certs\cacert.pem` in the folder the program starts in, and the build only put one beside the server. The build now puts one beside the test helper too. I also copied it beside the test helper you have open, so `run_billing` there should work now, without a rebuild. Checked with the new build on a scratch copy of your database: `run_billing` reached Square.
    - Mason- I now get:
@@ -1638,28 +1657,32 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
          Different request parameters used for the same idempotency_key: sub_billing_2_1796083200000000.
      ```
      - → My fault, and fixed (3.7). Square remembers every idempotency key its sandbox account has seen, and a renewal's key was only the membership's id and month. When I checked the declining card earlier today, I ran billing on a scratch copy of your database, so membership 2's December charge went to Square under that key, with the Decline card. Your run sent the same key with VISA ••••1111, and Square refused it. The same thing would have happened every time you restarted the walkthrough from a blank database, where membership 2 and Dec 1 come round again. The key now adds when the membership was created, which differs from one database to the next: `sub_bill_2_20261201_` and then that time.
-     - Kit is now **Payment Past Due**: Square's refusal was handled like a decline, and if mail is set up, Kit got a payment-failed email. To carry on, as Kit: **My Membership** ▸ **Details** ▸ **Retry Payment**. A retry makes a new key each time, so it works on the build you have running now. Expect **Active**, then carry on from step 7. You'll get one payment confirmation email, as in step 9.
-     - From a blank database, with the new build, step 6 works as written.
-7. Type `quit` and press Enter.
-8. Kit: click **Sign In** and sign in as `kiteagle@gmail.com` with password `kit`. Menu ▸ **My Membership**.
-   - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
-     - **This period**: Dec 1, 2026 – Dec 31, 2026
-     - **Next charge**: Jan 1, 2027 · $300.00
-     - **Card on file**: VISA ••••5858
-     - **Seats (1 of 2)**: Kit Williams. The seat carried over to December.
-9. If mail is set up locally: after the welcome, **exactly one** new email to Kit, "Knotty Yoga — Knotty Yoga Gold Couple's Membership Payment Confirmation". Before 3.5 a second one, "Knotty Yoga - Payment Confirmation", came with it, and before 3.8 the subject ended "Membership Subscription Payment Confirmation".
-   - **Membership:** Knotty Yoga Gold Couple's Membership
-   - **Amount:** $300.00
-   - **Billing Period:** December 1, 2026 – December 31, 2026. Before 3.5 it read "– January 1, 2027".
-   - **Card:** VISA ending 5858
-   - **Next Billing Date:** January 1, 2027
-   - Mason- The first start_membership --email=kiteagle@gmail.com --product=gold-couples caused the $300 full month to get purchased instead of the rest of the month like you said. The following two advance_subscription_billing / run_billing pairs caused January and then February to be purchased. I am not sure that there is a bug or if your understanding of test helper is wrong.
+     - Kit is now **Payment Past Due**: Square's refusal was handled like a decline, and if mail is set up, Kit got a payment-failed email. To carry on, as Kit: **My Membership** ▸ **Details** ▸ **Retry Payment**. A retry makes a new key each time, so it works on the build you have running now. Expect **Active**, then carry on from step 10. You'll get one payment confirmation email, as in step 12.
+     - From a blank database, with the new build, step 9 works as written.
+10. Type `quit` and press Enter.
+11. Kit: reload **My Membership**.
+    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
+      - **This period**: Jan 1, 2027 – Jan 31, 2027
+      - **Next charge**: Feb 1, 2027 · $300.00
+      - **Card on file**: VISA ••••1111
+      - **Seats (1 of 2)**: Kit Williams. The seat carried over to January.
+12. If mail is set up locally: after the welcome, **exactly one** new email to Kit, "Knotty Yoga — Knotty Yoga Gold Couple's Membership Payment Confirmation". Before 3.5 a second one, "Knotty Yoga - Payment Confirmation", came with it, and before 3.8 the subject ended "Membership Subscription Payment Confirmation".
+    - **Membership:** Knotty Yoga Gold Couple's Membership
+    - **Amount:** $300.00
+    - **Billing Period:** January 1, 2027 – January 31, 2027. Before 3.5 it ended on the next 1st, "– February 1, 2027".
+    - **Card:** VISA ending 1111
+    - **Next Billing Date:** February 1, 2027
+    - Mason- The first start_membership --email=kiteagle@gmail.com --product=gold-couples caused the $300 full month to get purchased instead of the rest of the month like you said. The following two advance_subscription_billing / run_billing pairs caused January and then February to be purchased. I am not sure that there is a bug or if your understanding of test helper is wrong.
+      - → Neither, and the test helper did what **Start today** does. Your database shows `start_membership` ran at 10:46 PM on November 30. The server counts months in UTC (OQ-35), and in UTC that was already December 1, so it charged the whole of December: $300.00 "for 31 of 31 days", next charge January 1. The old step 4 mentioned this for after 4 PM, but it was easy to miss, and the steps after it gave November's dates. **Start today** on the site would have charged the same.
+      - Each `advance_subscription_billing` and `run_billing` pair then bills the next month: the first January, and the second February. That's how it stands in for a month going by. Neither command said which month it was billing, so I've fixed that (3.9). `advance_subscription_billing` names the month it makes due, and `run_billing` gives the amount and the month it charged, e.g. "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". I reran your exact sequence tonight on a scratch database, also after 4 PM: December, then January, then February, each named.
+      - You're right about the command line. Kit now buys on the site (steps 2–6), with the card form's 4111 card, as in Part B. The test helper only runs the billing (steps 7–10). `add_good_card` and `start_membership` stay in the test helper for quick setups.
+      - The real fix for buying in the evening is 3.6, months in the studio's time zone. That's still OQ-35 under Open questions.
 
 **Part I: cancelling (3.3's "Ends" badge).** Kit. Do this last, since it ends the membership.
 1. Click **Details**, then **Cancel Membership**, the red outlined button beside **Change Payment Method**.
    - Expect: a **Cancel Membership** card, "Your membership will remain active until the end of the current billing period.", an optional **Reason for cancellation**, and the buttons **Confirm Cancellation** and **Keep Membership**.
 2. Click **Confirm Cancellation**, then **Back to My Membership**.
-   - Expect: the badge reads **Ends Dec 31, 2026**, grey: Part H paid for December. (Skip Part H, and it reads **Ends Nov 30, 2026**.) **Next charge**: None. No **Change membership**; **Details** is still there.
+   - Expect: a grey badge with **Ends** and the last day Kit has paid for. After Part H in December that's **Ends Jan 31, 2027**, since the billing run paid for January. After Part G, on the walkthrough's November dates, it's **Ends Nov 30, 2026**. **Next charge**: None. No **Change membership**; **Details** is still there.
    - Mason- Should this say cancel subscription since the language has morphed to membership for all other places? Can you change this case and do a global search to make this consistent?
      - → Yes, and done (3.8): **Cancel Membership**, and **Keep Membership** on the confirm. The search found about 45 more, all changed:
        - your own pages: **Membership Details**, the subscribe page's **Membership Created!** (Part B, step 3), and the error messages
@@ -1686,6 +1709,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
 - *(v0.11)* the test helper's good card with production Square, or one Square refuses (`AddSandboxApprovingCardRefusals`)
 - *(v0.11)* cancelling someone else's membership: "Cannot cancel membership", and it stays active (`CancelSomeoneElsesSaysCannotCancelMembership`)
 - *(v0.11)* every member and staff email saying "membership", never "subscription" (a `SaysMembershipNotSubscription` test per email)
+- *(v0.12)* a second billing run charging the month after the first, and a declined renewal naming its month (`EachBillingRunChargesTheNextMonthAndSaysWhich`, `ADeclinedRenewalSaysWhichMonthItWasFor`). Part H runs the billing once.
 
 ### 3.5 One email per renewal *(business_logic/payment; OQ-36, added in v0.9)*
 - [x] A monthly renewal, and a retry after a failed one, send one email: the billing confirmation, which carries the receipt (amount, card, period, next billing date).
@@ -1721,7 +1745,7 @@ Lower layers first:
 - [ ] **Emails** format their dates in the studio's zone (`FormatDateFromMicroseconds(us, zone)`): the welcome, renewal, change, seat and failed-payment emails.
 - [ ] **Endpoints**: subscription and change-preview responses carry the studio's zone, as events already carry their facility's.
 - [ ] **UI**: My Membership, the detail page, the subscribe page and the admin pages format membership dates in that zone. Today they use UTC on purpose (`subscription-signup.component.ts`). Specs at 6 PM Pacific on the 30th.
-- [ ] Walkthrough: *Testing Phase 3 locally*'s note "after 4 PM Pacific the server's day is already the 21st" goes, and the amounts table loses its second row.
+- [ ] Walkthrough: *Testing Phase 3 locally*'s note "after 4 PM Pacific the server's day is already the 21st" goes, and the amounts table loses its second row. Part H's rule for a month's last evening goes too (v0.12).
 
 When to build it is OQ-35. My recommendation is next, before Phases 2 and 3 ship, so the period dates, **Start today** amounts and upgrade prices testers see are right from the first release that has them.
 
@@ -1774,7 +1798,7 @@ Mason asked for two things: Part H to run from a blank database with the databas
   - `start_membership --product=gold-couples`: "Membership 1 … Charged $10.00 to VISA ending 5858 for 1 of 30 days." Next charge December 1.
   - `advance_subscription_billing --subscription_id=1` then `run_billing`: "Charged: 1". The membership's period moved to December, still **Active**, with two charges (the $10.00 and then $300.00) and Kit's seat carried over.
   - *Found while checking:* `--recreate_database` always drops and recreates the database named **knottyyoga**. `HONUWARE_DB_NAME` doesn't change that, so it can't be pointed at a scratch database. `--install_schema` into an empty database can. Nothing changes here; it's only for local use.
-- [x] **Part H rewritten** to start from a blank database: the database helper, `add_good_card`, `start_membership`, then the billing run, and Kit signs in to check. It's no longer tied to Parts A–G. Part I still follows either Part G or Part H.
+- [x] **Part H rewritten** to start from a blank database: the database helper, `add_good_card`, `start_membership`, then the billing run, and Kit signs in to check. It's no longer tied to Parts A–G. Part I still follows either Part G or Part H. *(3.9 moves the purchase back onto the site.)*
 
 **"Membership" where people read it** *(Mason's note on Part I)*
 The rule: the noun becomes "membership". Kept on purpose:
@@ -1819,6 +1843,18 @@ Lower layers first:
   - C++ is v0.10's 5,643 plus ten new tests: two for the good card, seven emails, one endpoint. Angular is 4,311 plus ten new specs.
   - The card tests were rerun on Windows after the live check changed their expected card to 5858: 21 passed. The Linux run had them already.
   - On Windows, the test helper and the server didn't relink, because you have both running. The tests and the database helper did. The live check used a copy of the new test helper linked into my scratch folder. Linux built all four programs.
+
+### 3.9 Part H buys on the site, and the billing run names its month *(added in v0.12, 11/30)*
+Mason reran Part H on 11/30 at 10:46 PM. `start_membership` charged all of December, and two billing runs then charged January and February. Nothing was broken: in UTC it was already December 1 (OQ-35), and each billing run stands in for one more month. But neither command said which month it billed, and the walkthrough's dates were November's. His view: the first purchase shouldn't be on the command line. Lower layers first:
+
+- [x] **A billing result names its period** *(business_logic/payment)*. `BillingResult` gains `period` (`BillingPeriod`: start, and the next 1st), set as soon as the run has worked it out, so a decline names its month too. `SubscriptionHelper::NextBillingPeriod` gives the period a membership's next charge pays for (from the end of the current one to the 1st after), and `ProcessBillingForSubscription` now charges exactly that. `DescribeBillingPeriod` writes it as "January 1, 2027 to January 31, 2027", with the last day the renewal email uses.
+  - Tests: `NextBillingPeriodStartsWhereThisOneEndsAndNamesItsLastDay` (December, and February in a leap year), `EachBillingRunChargesTheNextMonthAndSaysWhich` (two runs in a row bill the next two months, as Mason saw), `ADeclinedRenewalSaysWhichMonthItWasFor` (and a missing membership names none).
+- [x] **The test helper says which month** *(test_helper)*.
+  - `advance_subscription_billing` names the month it makes due: "Subscription 1 next_billing set to 1 hour ago. Its next charge is for January 1, 2027 to January 31, 2027." It adds that each pass with `run_billing` charges one more month, or says `run_billing` won't charge a membership that isn't active. It now refuses an unknown membership ("Membership 99 not found.") instead of updating nothing.
+  - `run_billing` gives each charge's amount and month: "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". A failure names its month too.
+- [x] **Checked live, 11/30**, on a new empty scratch database, with email off, after 4 PM Pacific as Mason's run was. `start_membership` charged $300.00 for 31 of 31 days, and the two passes named and charged January, then February. An unknown membership was refused. The scratch database is dropped; Mason's wasn't touched.
+- [x] **Part H rewritten**: from a blank database, Kit subscribes on the site with **Start today** and the card form's 4111 card, as in Part B, then the test helper runs the billing once. The dates are for a test in December, with the rule for other days and for a month's last evening up front. Part I's **Ends** date follows from it. Mason's note is answered under Part H's last step.
+- [ ] Gates on both platforms, on the same pin `838045f`.
 
 ---
 
@@ -2571,7 +2607,7 @@ T30, T31, T41 and G18.
 - → v0.3: still waiting, as you said. Nothing else depends on them.
 
 **OQ-35 — Months are UTC months** *(2.3)*
-- The planner, and the billing run before it, count months in UTC. In Pacific time, a month starts at 4 PM (5 PM in winter) on the last day of the month before. Bought at 6 PM on November 30, **Start today** charges December's full price. A membership "starting December 1" opens at 4 PM on November 30.
+- The planner, and the billing run before it, count months in UTC. In Pacific time, a month starts at 4 PM (5 PM in summer) on the last day of the month before. Bought at 6 PM on November 30, **Start today** charges December's full price. A membership "starting December 1" opens at 4 PM on November 30.
 - The pages show their dates in UTC so they read "December 1", not "November 30".
 - **Default:** leave it until the studio's time zone is a setting. The cost is a few evening hours of free access at each month's turn.
 - Is that acceptable for now?
@@ -2580,6 +2616,7 @@ T30, T31, T41 and G18.
 - → Plan: yes, as its own item: **3.6**, *Months in the studio's time zone*. It's written up, not built. It reaches the planner, signup, the billing run, five emails, the pages, and a migration that moves live memberships onto the studio's midnight. That's too much to fold into 3.5's email fix without asking.
 - **Default:** build 3.6 next, before Phases 2 and 3 ship, so the first release with **Start today** and upgrades counts the studio's days (one to two days, with tests). Phase 4 starts after it.
 - Build 3.6 next, or ship Phases 2 and 3 first and do it after?
+- → v0.12: your Part H rerun hit this. At 10:46 PM on 11/30, **Start today** charged all of December, because in UTC it was already December 1. A member buying that evening would be charged the same way. 3.6 is what fixes it. Until then, Part H gives the evening rule up front.
 
 ### Resolved 11/20/2026
 
