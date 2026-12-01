@@ -1854,7 +1854,14 @@ Mason reran Part H on 11/30 at 10:46 PM. `start_membership` charged all of Decem
   - `run_billing` gives each charge's amount and month: "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". A failure names its month too.
 - [x] **Checked live, 11/30**, on a new empty scratch database, with email off, after 4 PM Pacific as Mason's run was. `start_membership` charged $300.00 for 31 of 31 days, and the two passes named and charged January, then February. An unknown membership was refused. The scratch database is dropped; Mason's wasn't touched.
 - [x] **Part H rewritten**: from a blank database, Kit subscribes on the site with **Start today** and the card form's 4111 card, as in Part B, then the test helper runs the billing once. The dates are for a test in December, with the rule for other days and for a month's last evening up front. Part I's **Ends** date follows from it. Mason's note is answered under Part H's last step.
-- [ ] Gates on both platforms, on the same pin `838045f`.
+- [x] Gates on both platforms, on the same pin `838045f`:
+
+  | Gate | Windows | Linux |
+  |---|---|---|
+  | knottyyoga C++ | 5,656 passed | 5,656 passed (pinned volume; database helper, server and test helper all built) |
+
+  - That's v0.11's 5,653 plus the three new tests. Nothing in `ui/` changed, so Angular stays at 4,321.
+  - On Windows the server didn't relink, because it was running. The tests, the database helper and the test helper did.
 
 ---
 
