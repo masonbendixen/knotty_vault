@@ -1653,6 +1653,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - **Billing Period:** December 1, 2026 – December 31, 2026. Before 3.5 it read "– January 1, 2027".
    - **Card:** VISA ending 5858
    - **Next Billing Date:** January 1, 2027
+   - Mason- The first start_membership --email=kiteagle@gmail.com --product=gold-couples caused the $300 full month to get purchased instead of the rest of the month like you said. The following two advance_subscription_billing / run_billing pairs caused January and then February to be purchased. I am not sure that there is a bug or if your understanding of test helper is wrong.
 
 **Part I: cancelling (3.3's "Ends" badge).** Kit. Do this last, since it ends the membership.
 1. Click **Details**, then **Cancel Membership**, the red outlined button beside **Change Payment Method**.
