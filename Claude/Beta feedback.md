@@ -1794,7 +1794,15 @@ Lower layers first:
   - Your one membership, cancelled, ran January. Its period, next charge and cancellation date moved from 4 PM on December 31 and January 31 to midnight Pacific on January 1 and February 1. Its two charges and two entitlements moved with it.
   - The first period's start, 10:59 AM on December 1 (a **Start today**), stayed where it was.
   - A second `--migrate` applied nothing and changed nothing.
-- [ ] GATES_PLACEHOLDER
+- [x] Gates on both platforms, on the same pin `838045f`:
+
+  | Gate | Windows | Linux |
+  |---|---|---|
+  | knottyyoga C++ | 5,686 passed | 5,686 passed (pinned volume; database helper, server and test helper all built) |
+  | Angular `ui/` | 4,346 passed | 4,346 passed |
+
+  - That's v0.12's 5,656 plus 30 new C++ tests, and 4,321 plus 25 new specs. `ng build` is clean, apart from the old size warnings on stylesheets 3.6 didn't touch. Lint is clean on the changed files.
+  - On Windows all four programs are built from this code: the server, the database helper, the test helper and the tests. Neither the server nor the test helper was running.
 
 #### Testing 3.6 locally
 Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Kit, and a private one for Mason (Part B).
@@ -1802,7 +1810,7 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 **Do this between 4 PM and midnight Pacific.** In those hours UTC is already tomorrow, which is when the old code got it wrong. Earlier in the day the two agree on the date, so the steps pass but prove nothing new.
 
 **Setting up**
-1. **Server build.** Close any open test helper and stop the server, then do a normal **x64-Debug** build. 3.6 changes only knottyyoga, so the pinned honuware is fine. Part C uses **knottyyoga_test_helper.exe** from the same build.
+1. **Server build.** Your **x64-Debug** build already has 3.6: all four programs relinked during the gates. If you rebuild, close any open test helper and stop the server first. 3.6 changes only knottyyoga, so the pinned honuware is fine. Part C uses **knottyyoga_test_helper.exe** from the same build.
 2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. A new database has the studio's zone, Pacific, and Kit has no card and no membership.
 3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. If `ng serve` is already running, reload the browser tab after the server is up: the page reads the studio's zone when it loads.
 
