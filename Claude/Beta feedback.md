@@ -481,7 +481,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     5. Several smaller ones, listed under the phase that fixes each: the Pricing Overview shows staff permissions as price columns (9.6), Who's Teaching What misses every recurring class (9.8), and an invitation is lost if the email's capital letters differ (4.1).
   - Thomas's feedback is ordered first, as asked. His "most critical issue" (paying twice, three memberships) is Phase 2, sharing a couple's membership is Phase 4, and the conversion funnel is Phases 3, 5 and 6.
   - **Releases:** Phase 1 goes out alone, as soon as it is green. Phase 2 goes next. The rest ship together after verification (Phase 13).
-- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then.
+- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then. *(v0.13: Phase 3 took `0014` and 3.6 took `0015`, so Phase 4.1 is `0016` and 6.4's are `0017` and `0018`.)*
 - **Who builds (standing agreement, Finishing website OQ-18).** The Overview's line "I will build the C++ server and run tests myself" is superseded. **Claude builds and runs the tests on both Windows and Linux, fixes what fails, and reports the result for each platform** ("Windows: N passed. Linux: M passed."). Claude says so before long or destructive runs. Git stays Mason's: Claude only reads history. Mason commits, pushes and tags, unless he asks Claude to tag.
 - **Three repos.** Some items change the framework:
   - `server_components` (honuware C++), pinned by `GIT_TAG` in both knottyyoga and CommunityFinder
@@ -1246,7 +1246,7 @@ Every payment goes to Square's sandbox: a local Debug database is seeded with th
 2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. Phase 2 changes no tables, but a blank database starts Kit with no membership, no saved card and no store credit.
 3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`.
 
-**The amounts are for a test on November 19.** **Start today** charges by the day, today included, in UTC months (OQ-35). On the 19th that's 12 of November's 30 days of the $200.00 Gold price, so **$80.00**. After 4 PM Pacific the server's day is already the 20th, which is 11 days, **$73.33**.
+**The amounts are for a test on November 19.** **Start today** charges by the day, today included, in the studio's months (Pacific since 3.6, v0.13). On the 19th that's 12 of November's 30 days of the $200.00 Gold price, so **$80.00**, morning or evening.
 
 **Part A: a declined card leaves nothing behind (2.1, 2.3, 2.4)**
 1. Click **Sign In**, and sign in as `kiteagle@gmail.com` with password `kit`.
@@ -1360,7 +1360,7 @@ T5, T6, T8, T13, T24 and A4, plus F6.
   - *As built:* the purchase is the new tier less a discount, so its total is the prorated difference. A decline cancels that purchase and returns `Upgrade charge failed: <Square's reason>`. The old membership, its entitlement, its seats and any scheduled change are untouched (`ChangeProductDeclinedUpgradeLeavesEverythingIntact`).
   - The change email carries the receipt, so the upgrade sends one email, not two (as 2.4).
 - [x] **What an upgrade costs:** the price difference, prorated over the days left in the period (OQ-2, decided).
-  - *As built:* a new `PlanUpgradeCharge` in `subscription_start_planner`, not `CalculateProratedCharge`. It counts the days the way **Start today** does: today included, UTC months until 3.6 (OQ-35). So a member who started mid-month and upgrades pays for the same days twice over at the two prices, never more. That fixes OQ-41's first bug: the old code credited the old tier's full price.
+  - *As built:* a new `PlanUpgradeCharge` in `subscription_start_planner`, not `CalculateProratedCharge`. It counts the days the way **Start today** does: today included, in the studio's months since 3.6 (UTC months before). So a member who started mid-month and upgrades pays for the same days twice over at the two prices, never more. That fixes OQ-41's first bug: the old code credited the old tier's full price.
   - The whole month on the 1st, 16 days on the 15th of a 30-day month, one day on the last day, and February's 28 (`SubscriptionStartPlannerTest.Upgrade…`).
 - [x] **Downgrades** stay at period end. The new subscription's first entitlement carries the seat holders over.
   - **Fewer seats** (OQ-3, decided): the change must name who comes off (`remove_person_ids`), exactly enough to fit. Without that, the server refuses with **`CHOOSE_WHO_TO_REMOVE`** and lists the seat holders. The payer may name themselves.
@@ -1467,12 +1467,11 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. That creates Phase 3's two new columns, and starts Kit with no membership, no saved card and no sharing.
 3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`.
 
-**The amounts are for a test on November 20.** Like **Start today**, an upgrade charges by the day, today included, in UTC months until 3.6 (OQ-35): the price difference × the days left ÷ the days in the month. On the 20th that's 11 of November's 30 days. After 4 PM Pacific the server's day is already the 21st, 10 days. On another day, work it out the same way and expect it to the cent.
+**The amounts are for a test on November 20.** Like **Start today**, an upgrade charges by the day, today included, in the studio's months (Pacific since 3.6, v0.13): the price difference × the days left ÷ the days in the month. On the 20th that's 11 of November's 30 days, morning or evening. On another day, work it out the same way and expect it to the cent.
 
 | On the…        | Silver, **Start today** | Silver to Gold Couple's | Silver to Gold | Gold Couple's to Gold Family |
 | -------------- | ----------------------- | ----------------------- | -------------- | ---------------------------- |
 | 20th (11 days) | $58.67                  | $51.33                  | $14.67         | $36.67                       |
-| 21st (10 days) | $53.33                  | $46.67                  | $13.33         | $33.33                       |
 
 The dates below are for November too. In December, read "Dec 1, 2026" as January 1, and so on.
 
@@ -1615,7 +1614,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
 
 **Part H: the next month's charge, one email (3.5; OQ-36).** The database helper, Kit, then the test helper. *(v0.12: Kit buys the membership on the site, and the test helper only runs the billing. Part H still stands alone: it starts from a blank database, so run it after Part G or on its own.)*
 
-**The dates are for a test in December 2026.** In January, read every month one later, and so on. **Start today** charges $300.00 × the days left in the month, today included, ÷ the days in the month. The server counts days in UTC until 3.6 (OQ-35), so on a month's last day after 4 PM Pacific its day is already the 1st. **Start today** then charges the whole of the next month, and every month below moves one later. That's what happened in your 11/30 run.
+**The dates are for a test in December 2026.** In January, read every month one later, and so on. **Start today** charges $300.00 × the days left in the month, today included, ÷ the days in the month. Since 3.6 (v0.13) the server counts the studio's days, so a month's last evening is still that month. *(Before 3.6 it counted UTC days, so after 4 PM Pacific on a month's last day it charged the whole of the next month. That's what happened in your 11/30 run.)*
 
 1. **Blank database.** Stop **knottyyoga_the_server.exe** and close any test helper. Run **knottyyoga_database_helper.exe** (its launch settings pass `--recreate_database`), then start **knottyyoga_the_server.exe** again. `ng serve` can keep running.
    - Kit now has no card and no membership, and any window signed in before is signed out.
@@ -1631,7 +1630,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
    - If mail is set up locally: Kit gets the welcome email, "Welcome to Knotty Yoga Gold Couple's Membership!".
 6. Click **View My Membership**.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
-     - **This period**: from the server's today to Dec 31, 2026
+     - **This period**: from today to Dec 31, 2026
      - **Next charge**: Jan 1, 2027 · $300.00
      - **Card on file**: VISA ••••1111
      - **Seats (1 of 2)**: Kit Williams
@@ -1677,6 +1676,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
       - Each `advance_subscription_billing` and `run_billing` pair then bills the next month: the first January, and the second February. That's how it stands in for a month going by. Neither command said which month it was billing, so I've fixed that (3.9). `advance_subscription_billing` names the month it makes due, and `run_billing` gives the amount and the month it charged, e.g. "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". I reran your exact sequence tonight on a scratch database, also after 4 PM: December, then January, then February, each named.
       - You're right about the command line. Kit now buys on the site (steps 2–6), with the card form's 4111 card, as in Part B. The test helper only runs the billing (steps 7–10). `add_good_card` and `start_membership` stay in the test helper for quick setups.
       - The real fix for buying in the evening is 3.6, months in the studio's time zone. That's still OQ-35 under Open questions.
+      - → v0.13: 3.6 is built. Bought at 10:46 PM on November 30, **Start today** now charges one day of November, $10.00 for Gold Couple's ($300.00 ÷ 30), and the next charge is December 1. *Testing 3.6 locally* under 3.6 checks it on an evening.
 
 **Part I: cancelling (3.3's "Ends" badge).** Kit. Do this last, since it ends the membership.
 1. Click **Details**, then **Cancel Membership**, the red outlined button beside **Change Payment Method**.
@@ -1731,23 +1731,123 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
   That's Phase 3's 5,634 plus the two new tests.
 - [x] Hand test: *Testing Phase 3 locally*, **Part H**.
 
-### 3.6 Months in the studio's time zone *(business_logic/payment + migration + endpoints + ui; OQ-35, planned in v0.9, not built)*
-A membership month runs midnight to midnight **UTC**. In Pacific time, the 1st begins at 4 PM on the last day of the month (5 PM in summer). Someone who chooses **Start today** at 6 PM on November 30 is charged as if it were December 1: the whole of December now, instead of one day of November now and December on the 1st. An upgrade that evening is priced by December's days too. The studio's time zone already exists as a setting: `default_studio_timezone`, seeded `America/Los_Angeles`, which the instructor digests read. Only the membership code ignores it.
+### 3.6 Months in the studio's time zone *(business_logic/payment + migration + endpoints + ui; OQ-35, planned in v0.9, built in v0.13)*
+A membership month ran midnight to midnight **UTC**. In Pacific time, the 1st began at 4 PM on the last day of the month (5 PM in summer). Someone who chose **Start today** at 6 PM on November 30 was charged as if it were December 1: the whole of December now, instead of one day of November now and December on the 1st. An upgrade that evening was priced by December's days too. The studio's time zone already existed as a setting: `default_studio_timezone`, seeded `America/Los_Angeles`, which the instructor digests read. Only the membership code ignored it. Now months run midnight to midnight in that zone, and a studio without one stays on UTC.
 
 Lower layers first:
-- [ ] **One studio-month helper** *(business_logic/payment)*. It gives an instant's month start and the next month start in a zone, by date token: `LocalDateTokenUs` → `StartOfContainingMonthUs` / `EndOfContainingMonthUs` on the token → `CalendarDateWallClockToUs(token, 0, zone)`. It also gives a period's last day as a date, never "the end minus 24 hours", which is a DST bug in any zone whose clocks change on a month's last day (see the wall-clock gotcha). App-side for now, so no honuware pin bump. Unit tests: across both DST changes, a zone east of UTC, and `UTC` itself.
-- [ ] **The planner takes the zone** *(subscription_start_planner)*. It covers **Start today**'s days, **Start on the 1st**'s date, and the upgrade's days. The existing tests pass `UTC` and keep their numbers. New Pacific tests:
+- [x] **One studio-month helper** *(business_logic/payment)*. It gives an instant's month start and the next month start in a zone, by date token: `LocalDateTokenUs` → `StartOfContainingMonthUs` / `EndOfContainingMonthUs` on the token → `CalendarDateWallClockToUs(token, 0, zone)`. It also gives a period's last day as a date, never "the end minus 24 hours", which is a DST bug in any zone whose clocks change on a month's last day (see the wall-clock gotcha). App-side for now, so no honuware pin bump. Unit tests: across both DST changes, a zone east of UTC, and `UTC` itself.
+  - *As built:* `business_logic/payment/studio_month.h`. It has `LoadStudioTimezone` (the setting, or UTC when it's empty), `StudioMidnightUs`, `StudioMonthStartUs` and `StudioNextMonthStartUs`, the day counts, `FormatStudioDate`, and `FormatStudioLastDay`. A period's last day is the date of the moment before its end.
+  - Nine tests in `studio_month_test.cpp`: 6 PM Pacific on the 30th is still November, 12:30 AM on the 1st is the new month, the months the clocks go back and forward, a zone east of UTC, UTC itself, and the setting.
+- [x] **The planner takes the zone** *(subscription_start_planner)*. It covers **Start today**'s days, **Start on the 1st**'s date, and the upgrade's days. The existing tests pass `UTC` and keep their numbers. New Pacific tests:
   - 6 PM on November 30 is still November: one day charged.
   - 12:30 AM on December 1 is December.
   - An upgrade at 6 PM on the 30th pays for November's last day, not December's 31.
-- [ ] **Signup and the billing run** use the helper for each new period's end, and for the entitlement's dates (`SubscriptionHelper`). `GetDueForBilling` compares instants, so it needs no change.
-- [ ] **Existing memberships** *(migration, the next free number when built)*. A live membership's period end, next billing date and current entitlement end move from UTC midnight to the studio's midnight on the same date. Until they move, the billing run would read a Pacific "December 1" that starts at 4 PM on November 30 as November, and give it an eight-hour month. It must be idempotent, as the others are. Its test seeds UTC-midnight rows, runs it twice, and reads the result through `GetSubscription`.
-- [ ] **Emails** format their dates in the studio's zone (`FormatDateFromMicroseconds(us, zone)`): the welcome, renewal, change, seat and failed-payment emails.
-- [ ] **Endpoints**: subscription and change-preview responses carry the studio's zone, as events already carry their facility's.
-- [ ] **UI**: My Membership, the detail page, the subscribe page and the admin pages format membership dates in that zone. Today they use UTC on purpose (`subscription-signup.component.ts`). Specs at 6 PM Pacific on the 30th.
-- [ ] Walkthrough: *Testing Phase 3 locally*'s note "after 4 PM Pacific the server's day is already the 21st" goes, and the amounts table loses its second row. Part H's rule for a month's last evening goes too (v0.12).
+  - *As built:* `PlanSubscriptionStart` and `PlanUpgradeCharge` take the zone. There are ten Pacific tests (`SubscriptionStartPlannerTest.Pacific…`): the three above, plus:
+    - the first day after the clocks go back, and a day in the month they go forward
+    - **Start on the 1st** and **rest of the month free** on the 30th's evening
+    - a later month starting at the studio's midnight
+    - an upgrade that counts days, not hours
+  - A later month ("2027-03") still arrives as a date and starts at the studio's midnight on that 1st.
+- [x] **Signup and the billing run** use the helper for each new period's end, and for the entitlement's dates (`SubscriptionHelper`). `GetDueForBilling` compares instants, so it needs no change.
+  - *As built:* `SubscriptionHelper` reads the zone once per call. It uses it for the period's end, the next charge, the entitlement's dates and every date it writes into an email.
+  - `StartTodayOnAPacificEveningIsThatDayNotTheNextMonth` signs up at 6 PM on November 30: $1.67 for one day of a $50.00 membership, then December 1.
+  - `NextBillingPeriodIsTheStudiosMonth` bills December, then March, whose end moves an hour with the clocks. `StudioTimezoneIsTheSetting` follows the setting.
+  - Renewal idempotency keys are unchanged: a Pacific midnight is on the same UTC date.
+- [x] **Existing memberships** *(migration, the next free number when built)*. A live membership's period end, next billing date and current entitlement end move from UTC midnight to the studio's midnight on the same date. Until they move, the billing run would read a Pacific "December 1" that starts at 4 PM on November 30 as November, and give it an eight-hour month. It must be idempotent, as the others are. Its test seeds UTC-midnight rows, runs it twice, and reads the result through `GetSubscription`.
+  - *As built:* `app/0015_membership_months_in_studio_time`. It moves every boundary that sits at UTC midnight on a 1st to the studio's midnight on the same date:
+    - a membership's period start and end, next charge, and cancellation date
+    - its charges' periods
+    - its entitlements' dates, and the leave dates of seats on them
+  - Class packs and other entitlements aren't touched. Grace periods aren't either, since they aren't month boundaries. Every boundary moves by the same rule, so they stay lined up: a period's end is still the next charge, and a charge's period is still its entitlement's.
+  - The period start moves too, which the plan didn't say. Left at UTC midnight, a renewed membership's period would show as starting November 30 on the pages.
+  - It reads the zone straight from the settings table, decrypting it as the server does (`HONUWARE_SECRET_KEY`). A studio with no zone changes nothing, and a second run changes nothing.
+  - Three tests: an encrypted Pacific setting, a plain New York one, and a studio with none. Each reads back through `GetSubscription`, `DescribeBillingPeriod`, and the entitlement and seat helpers, then runs again.
+  - It took `0015`, so 4.1's is now `0016`, and 6.4's are `0017` and `0018`.
+- [x] **Emails** format their dates in the studio's zone (`FormatDateFromMicroseconds(us, zone)`): the welcome, renewal, change, seat and failed-payment emails.
+  - *As built:* all five, through `SubscriptionHelper`. The welcome on that evening reads "You've been charged $1.67 for November 30. Your next charge is $50.00 on December 1." (`DescribeStartTodayOnThePacificEveningOfTheThirtieth`).
+  - The test helper's `start_membership`, `advance_subscription_billing` and `run_billing` name their dates in the zone too.
+- [x] **Endpoints**: subscription and change-preview responses carry the studio's zone, as events already carry their facility's.
+  - *As built, differently:* one public **`GET /api/studio_timezone`** instead, which the page loads once at start-up. Every membership page needs the zone, including the subscribe page before anyone signs in. One small call is simpler than adding the zone to six responses. Three tests: signed out, a changed setting, and an empty setting (UTC). The previews' and plans' numbers were already the server's.
+- [x] **UI**: My Membership, the detail page, the subscribe page and the admin pages format membership dates in that zone. Today they use UTC on purpose (`subscription-signup.component.ts`). Specs at 6 PM Pacific on the 30th.
+  - *As built:* `StudioTimeService` loads the zone at start-up, as the branding does. If the call fails, or the browser doesn't know the zone, it uses UTC. The formatters are in `shared/utils/studio-dates.ts`.
+  - These pages changed: My Membership and its wording, the member's **Membership Details**, the subscribe page, and these staff pages:
+    - **Memberships**: its **Year** and **Month** filters now start on the studio's month, not the browser's
+    - **Create Membership**: its later months count from the studio's month, as the server does
+    - a membership's own page
+    - **Entitlements**
+    - a membership product's page
+  - Each has a spec at 6 PM Pacific on November 30. The helpers have their own spec, covering March 14 2027 (23 hours long) and a zone east of UTC.
+  - The mock server's studio is UTC, matching its UTC start plans.
+- [x] Walkthrough: *Testing Phase 3 locally*'s note "after 4 PM Pacific the server's day is already the 21st" goes, and the amounts table loses its second row. Part H's rule for a month's last evening goes too (v0.12).
+  - *As built:* done, and Phase 2's note on the 20th goes as well. Part H's last answer points here.
 
-When to build it is OQ-35. My recommendation is next, before Phases 2 and 3 ship, so the period dates, **Start today** amounts and upgrade prices testers see are right from the first release that has them.
+**Gates** *(v0.13)*: GATES_PLACEHOLDER
+
+#### Testing 3.6 locally
+Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Kit, and a private one for Mason (Part B).
+
+**Do this between 4 PM and midnight Pacific.** In those hours UTC is already tomorrow, which is when the old code got it wrong. Earlier in the day the two agree on the date, so the steps pass but prove nothing new.
+
+**Setting up**
+1. **Server build.** Close any open test helper and stop the server, then do a normal **x64-Debug** build. 3.6 changes only knottyyoga, so the pinned honuware is fine. Part C uses **knottyyoga_test_helper.exe** from the same build.
+2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. A new database has the studio's zone, Pacific, and Kit has no card and no membership.
+3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. If `ng serve` is already running, reload the browser tab after the server is up: the page reads the studio's zone when it loads.
+
+**The amounts are for December 2026.** On the evening of December *D*, **Start today** for Gold Couple's charges $300.00 × (32 − *D*) ÷ 31, rounded to the cent:
+
+| Evening of  | Now                 | Before 3.6                                |
+| ----------- | ------------------- | ----------------------------------------- |
+| December 1  | $300.00, 31 days    | $290.32, 30 days, from December 2         |
+| December 2  | $290.32, 30 days    | $280.65, 29 days                          |
+| December 3  | $280.65, 29 days    | $270.97, 28 days                          |
+| December 31 | $9.68, one day      | $300.00, all of January                   |
+
+Below, *D* is today's date and *$X* is today's amount.
+
+**Part A: buying in the evening (3.6's planner, signup, emails and member pages).** Kit.
+1. Click **Sign In**, and sign in as `kiteagle@gmail.com` with password `kit`. Menu ▸ **My Membership**.
+   - Expect: "You don't have a membership yet. Choose one to start:", and the five membership cards.
+2. On **Knotty Yoga Gold Couple's Membership**, click **Subscribe**.
+   - Expect, under **When to Start**:
+     - **Start today**, with "*$X* today for the rest of December, then $300.00 on the 1st of each month." On December 1 it's "$300.00 today for December, then …".
+     - **Start on January 1**, with "Nothing today. $300.00 on January 1, then on the 1st of each month."
+   - Before 3.6, on December 1's evening, it said "$290.32 today for the rest of December": the server's day was already the 2nd. On December 31's evening, **Start today** was all of January, and the other choice was **Start on February 1**.
+3. Under **Payment Method**, **Card** shows **Add new card...**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**.
+4. Keep **Start today** and click **Subscribe & pay**, which shows *$X*.
+   - Expect: **Membership Created!**, and "Your first payment of *$X* has been processed."
+   - If mail is set up locally: Kit's welcome email, "Welcome to Knotty Yoga Gold Couple's Membership!", says "You've been charged *$X* for December *D*–31. Your next charge is $300.00 on January 1." (On the 31st, "for December 31.") **Access from:** is December *D*, 2026.
+5. Click **View My Membership**.
+   - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**.
+     - **This period**: Dec *D*, 2026 – Dec 31, 2026. Before 3.6, it began a day later.
+     - **Next charge**: Jan 1, 2027 · $300.00
+6. Click **Details**.
+   - Expect: under **Membership Details**, **Current Period** reads December *D*, 2026 – December 31, 2026, and **Next Billing Date** reads January 1, 2027.
+
+**Part B: the staff pages (3.6's admin pages).** Mason, in a private window.
+1. Sign in as `masonbendixen@gmail.com` with password `pass`.
+2. Go to **Admin ▸ Manage Products** and open the **Memberships** card.
+   - Expect: **Year** reads 2026 and **Month** reads December, the studio's month. On December 31's evening, before 3.6, they read January, from the browser's own clock, and Kit's membership wasn't listed.
+   - Kit's row: **Current Period** "Dec *D*, 2026 - Dec 31, 2026", and **Next Billing** "Jan 1, 2027".
+3. Click Kit's row.
+   - Expect: **Current Period** "Dec *D*, 2026 – Dec 31, 2026", **Next Billing Date** "Jan 1, 2027", and under **Billing History** one row for that period, *$X*.
+
+**Part C: the next month's charge names January (3.6's billing run).** The test helper, then Kit.
+1. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu and sends real email. Press **:** for **Command mode**.
+2. Type `advance_subscription_billing --subscription_id=1` and press Enter. Do this **once**.
+   - Expect: "Subscription 1 next_billing set to 1 hour ago. Its next charge is for January 1, 2027 to January 31, 2027."
+3. Type `run_billing` and press Enter.
+   - Expect: **Billing complete.**, **Charged: 1**, and "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027".
+4. Type `quit` and press Enter. Kit: reload **My Membership**.
+   - Expect: **This period** Jan 1, 2027 – Jan 31, 2027, and **Next charge** Feb 1, 2027 · $300.00.
+   - If mail is set up locally: one new email, "… Gold Couple's Membership Payment Confirmation", with **Billing Period:** January 1, 2027 – January 31, 2027 and **Next Billing Date:** February 1, 2027.
+
+**Not checkable by hand, so covered by the automated tests:**
+- the months the clocks change: November (30 days, one of them 25 hours long) and March (one day 23 hours long), in the planner, the billing run and the page's last-day dates (`studio_month_test.cpp`, `SubscriptionStartPlannerTest.Pacific…`, `NextBillingPeriodIsTheStudiosMonth`, `studio-dates.spec.ts`)
+- an upgrade on a Pacific evening, priced by that month's days (`PacificUpgradeAtSixPmOnTheThirtiethChargesOneDay`)
+- **Start on a later month**, from the server, and **Create Membership**'s list of later months on a month's last evening (`PacificLaterMonthStartsAtTheStudiosMidnight`, `create-subscription.component.spec.ts`)
+- a studio east of UTC, and one with no zone (UTC)
+- existing memberships moving to the studio's midnight: the migration's three tests, and a live run on a copy of your database (see the gates above)
+- the start-up call failing, or naming a zone the browser doesn't know: the pages use UTC (`studio-time.service.spec.ts`)
 
 ### 3.7 Fixes from Mason's hand test *(added in v0.10, 11/30)*
 Mason ran *Testing Phase 3 locally* on 11/30 and noted eight things, then a ninth after trying the first fixes. Each is answered under its step, with a "→". Six were bugs or gaps, fixed here; one was a request, built here; two weren't reproducible, and one of those gets a fix that removes its likely cause. Lower layers first:
@@ -1873,7 +1973,7 @@ T9–T12, G17 and A6, plus F8–F11.
 - [ ] `gift_permissions.entitlement_id` and `gift_permission_invitations.entitlement_id`: nullable foreign keys to `entitlements`.
 - [ ] `gift_permission_invitations.invited_email` is stored lower-cased. Lookups lower-case too (P9).
 - [ ] The CLAUDE.md new-column checklist: admin column data info, friendly names, and the display template.
-- [ ] Migration **`app/0015_sharing_invites_name_a_seat`** (renumbered in v0.8: Phase 3 took `0014_membership_changes`): adds both columns if missing. It is idempotent. Existing invitations aren't lower-cased, because production is reinstalled (D8).
+- [ ] Migration **`app/0016_sharing_invites_name_a_seat`** (renumbered in v0.8: Phase 3 took `0014_membership_changes`; and in v0.13: 3.6 took `0015_membership_months_in_studio_time`): adds both columns if missing. It is idempotent. Existing invitations aren't lower-cased, because production is reinstalled (D8).
 - [ ] Tests: the columns exist on a new database and after the migration; a mixed-case invitation is found by the registration lookup.
 
 ### 4.2 Table helpers *(sql_util/table_helpers)*
@@ -2086,11 +2186,11 @@ T14–T17, A1–A3 and A9.
   - the error
 
 ### 6.4 Which class is right for me *(db_schema + table helpers + seed + ui)*
-- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0016_classes_sort_order`** (renumbered in v0.8) and the admin metadata checklist.
+- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0017_classes_sort_order`** (renumbered in v0.8 and v0.13) and the admin metadata checklist.
   - `TableHelpers::Classes` orders by `sort_order`, then name.
   - Seed order: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
   - A **Sort order** field in Class Schedules' class dialog.
-- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0017_class_prepares_for`** (renumbered in v0.8), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
+- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0018_class_prepares_for`** (renumbered in v0.8 and v0.13), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
   - Beginner Knotty Yoga → Knotty Yoga, Beginner Partner Acro
   - Knotty Yoga → Handstands, Aerial Rope, Beginner Partner Acro
   - Beginner Partner Acro → Intermediate Partner Acro
@@ -2566,7 +2666,7 @@ T30, T31, T41 and G18.
   - each start choice's charge and dates, with the billing run driven forward to the 1st (2.3)
   - one booking cancelled from a two-item cart refunds only its share, and matches the cancel preview (2.9, 8.13)
 - [ ] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 13 runs it.
-- [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0017 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
+- [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0018 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
 
 ### 12.3 Hand-testing walkthrough
 - [ ] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.
