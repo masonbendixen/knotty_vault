@@ -318,6 +318,13 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.13 (12/1/2026)**: Mason asked for the rest of Phase 3, with hand-testing steps for what the automated tests don't cover. That's **3.6**, months in the studio's time zone, which answers OQ-35. 3.4's release box is still yours. Built, not shipped. What changed:
+  - **Months run midnight to midnight in the studio's zone**, `default_studio_timezone` (Pacific), instead of UTC. Bought at 6 PM on November 30, **Start today** now charges one day of November, and the next charge is December 1. Upgrades, **Start on the 1st**, later months, the billing run and the five membership emails all count the studio's days. Your 11/30 Part H run is the case it fixes.
+  - **Migration `app/0015_membership_months_in_studio_time`** moves live memberships, their charges, entitlements and seats from UTC midnight to the studio's midnight on the same date. So Phase 4.1's migration is now `0016`, and 6.4's are `0017` and `0018`.
+  - **The pages read the zone once at start-up**, from a new public `GET /api/studio_timezone`, not from each membership response as planned. My Membership, the detail and subscribe pages, and the staff Memberships, Create Membership, Entitlements and product pages all show the studio's dates. The staff filters and later-month lists count from the studio's month.
+  - **The evening notes are gone** from Phase 2's and Phase 3's walkthroughs and from Part H: the same day gives the same amount, morning or evening.
+  - **New walkthrough:** *Testing 3.6 locally*, under 3.6, to run between 4 PM and midnight Pacific.
+  - Gates: in 3.6.
 - **v0.12 (11/30/2026)**: Mason reran Part H and noted that `start_membership` charged a full month, and two billing runs charged January and February. He also felt the first purchase shouldn't be on the command line. The answer is under Part H's last step, and the changes are the new **3.9**. Built, not shipped. What changed:
   - **Not a bug.** He ran it at 10:46 PM on 11/30, already December 1 in UTC, when the server counts months (OQ-35). So **Start today** charged December in full, on the site as well. Each billing run then bills one more month.
   - **The billing commands say which month.** `advance_subscription_billing` names the month it makes due. `run_billing` gives each charge's amount and month, e.g. "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". Checked live on a scratch database.
@@ -1675,7 +1682,7 @@ The dates below are for November too. In December, read "Dec 1, 2026" as January
       - → Neither, and the test helper did what **Start today** does. Your database shows `start_membership` ran at 10:46 PM on November 30. The server counts months in UTC (OQ-35), and in UTC that was already December 1, so it charged the whole of December: $300.00 "for 31 of 31 days", next charge January 1. The old step 4 mentioned this for after 4 PM, but it was easy to miss, and the steps after it gave November's dates. **Start today** on the site would have charged the same.
       - Each `advance_subscription_billing` and `run_billing` pair then bills the next month: the first January, and the second February. That's how it stands in for a month going by. Neither command said which month it was billing, so I've fixed that (3.9). `advance_subscription_billing` names the month it makes due, and `run_billing` gives the amount and the month it charged, e.g. "Sub 1: charged $300.00 for January 1, 2027 to January 31, 2027". I reran your exact sequence tonight on a scratch database, also after 4 PM: December, then January, then February, each named.
       - You're right about the command line. Kit now buys on the site (steps 2–6), with the card form's 4111 card, as in Part B. The test helper only runs the billing (steps 7–10). `add_good_card` and `start_membership` stay in the test helper for quick setups.
-      - The real fix for buying in the evening is 3.6, months in the studio's time zone. That's still OQ-35 under Open questions.
+      - The real fix for buying in the evening is 3.6, months in the studio's time zone. That was OQ-35 under Open questions.
       - → v0.13: 3.6 is built. Bought at 10:46 PM on November 30, **Start today** now charges one day of November, $10.00 for Gold Couple's ($300.00 ÷ 30), and the next charge is December 1. *Testing 3.6 locally* under 3.6 checks it on an evening.
 
 **Part I: cancelling (3.3's "Ends" badge).** Kit. Do this last, since it ends the membership.
@@ -1747,6 +1754,7 @@ Lower layers first:
     - **Start on the 1st** and **rest of the month free** on the 30th's evening
     - a later month starting at the studio's midnight
     - an upgrade that counts days, not hours
+    - a check that the tests' Pacific times are the moments they're named for
   - A later month ("2027-03") still arrives as a date and starts at the studio's midnight on that 1st.
 - [x] **Signup and the billing run** use the helper for each new period's end, and for the entitlement's dates (`SubscriptionHelper`). `GetDueForBilling` compares instants, so it needs no change.
   - *As built:* `SubscriptionHelper` reads the zone once per call. It uses it for the period's end, the next charge, the entitlement's dates and every date it writes into an email.
@@ -1781,7 +1789,12 @@ Lower layers first:
 - [x] Walkthrough: *Testing Phase 3 locally*'s note "after 4 PM Pacific the server's day is already the 21st" goes, and the amounts table loses its second row. Part H's rule for a month's last evening goes too (v0.12).
   - *As built:* done, and Phase 2's note on the 20th goes as well. Part H's last answer points here.
 
-**Gates** *(v0.13)*: GATES_PLACEHOLDER
+- [x] **Migration checked live, 12/1**, on a scratch copy of your local database. Nothing was billed, the copy is dropped, and yours wasn't touched.
+  - Its `schema_migrations` was empty, as after a `--recreate_database`, so `--migrate` replayed all 18 migrations.
+  - Your one membership, cancelled, ran January. Its period, next charge and cancellation date moved from 4 PM on December 31 and January 31 to midnight Pacific on January 1 and February 1. Its two charges and two entitlements moved with it.
+  - The first period's start, 10:59 AM on December 1 (a **Start today**), stayed where it was.
+  - A second `--migrate` applied nothing and changed nothing.
+- [ ] GATES_PLACEHOLDER
 
 #### Testing 3.6 locally
 Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Kit, and a private one for Mason (Part B).
@@ -1802,20 +1815,20 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 | December 3  | $280.65, 29 days    | $270.97, 28 days                          |
 | December 31 | $9.68, one day      | $300.00, all of January                   |
 
-Below, *D* is today's date and *$X* is today's amount.
+Below, *D* is today's date and *X* is today's amount from the table.
 
 **Part A: buying in the evening (3.6's planner, signup, emails and member pages).** Kit.
 1. Click **Sign In**, and sign in as `kiteagle@gmail.com` with password `kit`. Menu ▸ **My Membership**.
    - Expect: "You don't have a membership yet. Choose one to start:", and the five membership cards.
 2. On **Knotty Yoga Gold Couple's Membership**, click **Subscribe**.
    - Expect, under **When to Start**:
-     - **Start today**, with "*$X* today for the rest of December, then $300.00 on the 1st of each month." On December 1 it's "$300.00 today for December, then …".
+     - **Start today**, with "*X* today for the rest of December, then $300.00 on the 1st of each month." On December 1 it's "$300.00 today for December, then …".
      - **Start on January 1**, with "Nothing today. $300.00 on January 1, then on the 1st of each month."
    - Before 3.6, on December 1's evening, it said "$290.32 today for the rest of December": the server's day was already the 2nd. On December 31's evening, **Start today** was all of January, and the other choice was **Start on February 1**.
 3. Under **Payment Method**, **Card** shows **Add new card...**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**.
-4. Keep **Start today** and click **Subscribe & pay**, which shows *$X*.
-   - Expect: **Membership Created!**, and "Your first payment of *$X* has been processed."
-   - If mail is set up locally: Kit's welcome email, "Welcome to Knotty Yoga Gold Couple's Membership!", says "You've been charged *$X* for December *D*–31. Your next charge is $300.00 on January 1." (On the 31st, "for December 31.") **Access from:** is December *D*, 2026.
+4. Keep **Start today** and click **Subscribe & pay**, which shows *X*.
+   - Expect: **Membership Created!**, and "Your first payment of *X* has been processed."
+   - If mail is set up locally: Kit's welcome email, "Welcome to Knotty Yoga Gold Couple's Membership!", says "You've been charged *X* for December *D*–31. Your next charge is $300.00 on January 1." (On the 31st, "for December 31.") **Access from:** is December *D*, 2026.
 5. Click **View My Membership**.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**.
      - **This period**: Dec *D*, 2026 – Dec 31, 2026. Before 3.6, it began a day later.
@@ -1826,10 +1839,10 @@ Below, *D* is today's date and *$X* is today's amount.
 **Part B: the staff pages (3.6's admin pages).** Mason, in a private window.
 1. Sign in as `masonbendixen@gmail.com` with password `pass`.
 2. Go to **Admin ▸ Manage Products** and open the **Memberships** card.
-   - Expect: **Year** reads 2026 and **Month** reads December, the studio's month. On December 31's evening, before 3.6, they read January, from the browser's own clock, and Kit's membership wasn't listed.
-   - Kit's row: **Current Period** "Dec *D*, 2026 - Dec 31, 2026", and **Next Billing** "Jan 1, 2027".
+   - Expect: **Year** reads 2026 and **Month** reads December, the studio's month.
+   - Kit's row: **Current Period** "Dec *D*, 2026 - Dec 31, 2026", and **Next Billing** "Jan 1, 2027". Before 3.6, the period began a day later.
 3. Click Kit's row.
-   - Expect: **Current Period** "Dec *D*, 2026 – Dec 31, 2026", **Next Billing Date** "Jan 1, 2027", and under **Billing History** one row for that period, *$X*.
+   - Expect: **Current Period** "Dec *D*, 2026 – Dec 31, 2026", **Next Billing Date** "Jan 1, 2027", and under **Billing History** one row for that period, *X*.
 
 **Part C: the next month's charge names January (3.6's billing run).** The test helper, then Kit.
 1. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu and sends real email. Press **:** for **Command mode**.
@@ -1846,7 +1859,7 @@ Below, *D* is today's date and *$X* is today's amount.
 - an upgrade on a Pacific evening, priced by that month's days (`PacificUpgradeAtSixPmOnTheThirtiethChargesOneDay`)
 - **Start on a later month**, from the server, and **Create Membership**'s list of later months on a month's last evening (`PacificLaterMonthStartsAtTheStudiosMidnight`, `create-subscription.component.spec.ts`)
 - a studio east of UTC, and one with no zone (UTC)
-- existing memberships moving to the studio's midnight: the migration's three tests, and a live run on a copy of your database (see the gates above)
+- existing memberships moving to the studio's midnight: the migration's three tests, and the live run on a copy of your database above
 - the start-up call failing, or naming a zone the browser doesn't know: the pages use UTC (`studio-time.service.spec.ts`)
 
 ### 3.7 Fixes from Mason's hand test *(added in v0.10, 11/30)*
@@ -2713,6 +2726,10 @@ T30, T31, T41 and G18.
 - → Plan: still waiting. They're seed text (8.10), so they can arrive any time before Phase 13's reinstall.
 - → v0.3: still waiting, as you said. Nothing else depends on them.
 
+### Resolved 12/1/2026
+
+*Your answer to v0.12.*
+
 **OQ-35 — Months are UTC months** *(2.3)*
 - The planner, and the billing run before it, count months in UTC. In Pacific time, a month starts at 4 PM (5 PM in summer) on the last day of the month before. Bought at 6 PM on November 30, **Start today** charges December's full price. A membership "starting December 1" opens at 4 PM on November 30.
 - The pages show their dates in UTC so they read "December 1", not "November 30".
@@ -2724,10 +2741,12 @@ T30, T31, T41 and G18.
 - **Default:** build 3.6 next, before Phases 2 and 3 ship, so the first release with **Start today** and upgrades counts the studio's days (one to two days, with tests). Phase 4 starts after it.
 - Build 3.6 next, or ship Phases 2 and 3 first and do it after?
 - → v0.12: your Part H rerun hit this. At 10:46 PM on 11/30, **Start today** charged all of December, because in UTC it was already December 1. A member buying that evening would be charged the same way. 3.6 is what fixes it. Until then, Part H gives the evening rule up front.
+- Mason (12/1), asking for 3.6 to be built: "Can we implement the remainin phase 3 items and instructions on how to manually test if your automated tests don't cover everything."
+- → Built in v0.13 (3.6), before Phases 2 and 3 ship. Months now run midnight to midnight in `default_studio_timezone`, and a migration moves live memberships onto the studio's midnight. *Testing 3.6 locally* has the walkthrough, best run between 4 PM and midnight Pacific.
 
 ### Resolved 11/20/2026
 
-*Your answers to v0.7 and v0.8. OQ-33 to OQ-47 came out of building Phase 2, and OQ-48 to OQ-54 out of Phase 3. OQ-35 is still open, above.*
+*Your answers to v0.7 and v0.8. OQ-33 to OQ-47 came out of building Phase 2, and OQ-48 to OQ-54 out of Phase 3. OQ-35 was answered later, in Resolved 12/1/2026 above.*
 
 **OQ-32 — Manage Products for someone who isn't an admin** *(1.1)*
 - Building Phase 1 turned up about fifteen tables that Manage Products pages save but no permission grants. Among them are booking windows, instructors, the home page and About sections, and provider availability. 1.1 has the list.
