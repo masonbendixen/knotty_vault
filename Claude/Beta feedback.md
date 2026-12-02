@@ -3387,6 +3387,7 @@ T30, T31, T41 and G18.
     - The staff page loses **Prorate for remaining days** unticked, which charged the full price for a part month.
 
     Say if either should stay.
+    - Mason- I don't want the staff page to lose any options. I want staff to be able to choose between subscribe next month and get this month free OR prorate.
 
 **OQ-30 — Database connections per site** *(7.6)*
 - **Default:** 4, so four requests run at once. The t3.small and the RDS instance have room; to confirm against RDS's connection limit.
