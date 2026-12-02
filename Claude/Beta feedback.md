@@ -2010,33 +2010,43 @@ Mason reran Part H on 11/30 at 10:46 PM. `start_membership` charged all of Decem
 T9–T12, G17 and A6, plus F8–F11.
 
 ### 4.1 Schema: an invitation remembers the seat *(db_schema + migration)*
-- [ ] `gift_permissions.entitlement_id` and `gift_permission_invitations.entitlement_id`: nullable foreign keys to `entitlements`.
-- [ ] `gift_permission_invitations.invited_email` is stored lower-cased. Lookups lower-case too (P9).
-- [ ] The CLAUDE.md new-column checklist: admin column data info, friendly names, and the display template.
-- [ ] Migration **`app/0016_sharing_invites_name_a_seat`** (renumbered in v0.8: Phase 3 took `0014_membership_changes`; and in v0.13: 3.6 took `0015_membership_months_in_studio_time`): adds both columns if missing. It is idempotent. Existing invitations aren't lower-cased, because production is reinstalled (D8).
-- [ ] Tests: the columns exist on a new database and after the migration; a mixed-case invitation is found by the registration lookup.
+- [x] `gift_permissions.entitlement_id` and `gift_permission_invitations.entitlement_id`: nullable foreign keys to `entitlements`.
+  - *As built:* `ON DELETE CASCADE`, the rule every foreign key the schema code makes gets. Deleting an entitlement, which only Manage Data can do, deletes the requests and invitations that name its seat.
+- [x] `gift_permission_invitations.invited_email` is stored lower-cased. Lookups lower-case too (P9).
+- [x] The CLAUDE.md new-column checklist: admin column data info, friendly names, and the display template.
+  - *As built:* the friendly name is **Seat Offered** on both tables. Neither gets column data info: a foreign key column already gets its picker from the display template, and `entitlements` had one.
+- [x] Migration **`app/0016_sharing_invites_name_a_seat`** (renumbered in v0.8: Phase 3 took `0014_membership_changes`; and in v0.13: 3.6 took `0015_membership_months_in_studio_time`): adds both columns if missing. It is idempotent. Existing invitations aren't lower-cased, because production is reinstalled (D8).
+- [x] Tests: the columns exist on a new database and after the migration; a mixed-case invitation is found by the registration lookup.
 
 ### 4.2 Table helpers *(sql_util/table_helpers)*
-- [ ] `GiftPermissions` and `GiftPermissionInvitations` read and write `entitlement_id`. The invitation lookup is case-insensitive.
-- [ ] Tests for both, in their existing test files.
+- [x] `GiftPermissions` and `GiftPermissionInvitations` read and write `entitlement_id`. The invitation lookup is case-insensitive.
+- [x] Tests for both, in their existing test files.
 
 ### 4.3 Business logic: invite a person to a seat *(business_logic/payment)*
-- [ ] `MembershipSharingHelper::InviteToSeat(payerId, entitlementId, email)`, in a new `membership_sharing_helper.{h,cpp}`. It returns one of:
+- [x] `MembershipSharingHelper::InviteToSeat(payerId, entitlementId, email)`, in a new `membership_sharing_helper.{h,cpp}`. It returns one of:
   - **`Seated`**: the person already accepted the payer before; the seat is assigned now.
   - **`RequestSent`**: an account exists; a pending request is made that names the seat.
   - **`InvitationSent`**: no account; an invitation is stored by email, naming the seat.
   - **`NoFreeSeat`**, **`NotYourMembership`**, **`AlreadySeated`**, **`Yourself`**.
-- [ ] **Accepting** (the existing `AcceptRequest`): when the request names a seat and one is free, the seat is assigned in the same transaction. If the membership is now full, the permission is still accepted, and the payer gets an email saying the seat is full.
-- [ ] **Registering** (`ProcessInvitationsForNewUser`) carries the seat onto the request it makes.
-- [ ] **No new seat while a switch to fewer seats waits** (OQ-48, added in v0.9). With a switch to fewer seats waiting (3.1), assigning or inviting anyone to that membership's seat is refused with **`SWITCH_WAITING`**. **Seat Assignments**' existing assign gets the same refusal. Otherwise someone seated after the switch was chosen, and not named to come off, is dropped on the 1st with no email.
+  - *As built:* also **`SwitchWaiting`** (OQ-48), **`InvalidEmail`**, **`MembershipEnded`** and **`NotFound`**, each with a sentence for the page. They're checked in that order: not found, not yours, ended, a switch waiting, not an address, your own address, already on it, no seat free.
+  - *As built:* **a request or invitation doesn't hold a seat.** With one seat free, Mason can invite three people; whoever accepts first takes it. The others are accepted without a seat, and Mason is emailed why.
+  - *As built:* **a membership's seat follows it from month to month.** Each month's charge makes a new entitlement, so a request sent in November names November's. Accepting in December puts them on December's, and through an upgrade onto the new tier. It doesn't follow into a switch that's waiting and not charged yet.
+- [x] **Accepting** (the existing `AcceptRequest`): when the request names a seat and one is free, the seat is assigned in the same transaction. If the membership is now full, the permission is still accepted, and the payer gets an email saying the seat is full.
+  - *As built:* in `MembershipSharingHelper::AcceptRequest`. A switch waiting, or a membership that has ended, is accepted without a seat too, and the payer's email gives that reason instead: "Kit Williams accepted, but isn't on your Knotty Yoga Gold Couple's Membership yet".
+  - *As built:* asking again after a decline reopens the same request, now naming the seat.
+- [x] **Registering** (`ProcessInvitationsForNewUser`) carries the seat onto the request it makes.
+- [x] **No new seat while a switch to fewer seats waits** (OQ-48, added in v0.9). With a switch to fewer seats waiting (3.1), assigning or inviting anyone to that membership's seat is refused with **`SWITCH_WAITING`**. **Seat Assignments**' existing assign gets the same refusal. Otherwise someone seated after the switch was chosen, and not named to come off, is dropped on the 1st with no email.
   - Calling the switch off (**Keep**, 3.1) lifts the refusal. Removing a person is still allowed.
   - Tests: the refusal from both paths, and the assign working again after **Keep**.
-- [ ] **Emails, with links** built from `branding.websiteUrl` (D5), the address URL-encoded as the reset link does:
+  - *As built:* staff are refused too, on the staff membership page's seat card: the seat would be dropped on the 1st whoever filled it.
+- [x] **Emails, with links** built from `branding.websiteUrl` (D5), the address URL-encoded as the reset link does:
   - **Request:** "Thomas Potthast wants to share his Gold Couple's membership with you." **Accept or decline** → the Sharing page.
   - **Invitation:** the same sentence. **Create your account** → registration with the email filled in and a return to Sharing. **Already have an account? Sign in** → sign-in with the same return.
   - **Seated:** "You're now on Thomas's Gold Couple's membership", linking to My Membership. This is a new email.
   - The copy says *membership*, not massages and spa visits.
-- [ ] Tests:
+  - *As built:* the copy says **"their"**, not "his", since we don't know anyone's pronouns: "Thomas Potthast wants to share their Knotty Yoga Gold Couple's Membership with you" is the request's and the invitation's subject. A request that names no seat (one sent from **Add a person**) says "wants to share with you at Knotty Yoga".
+  - *As built:* a fourth email, to the payer, when someone accepts and isn't seated (above). It links to My Membership.
+- [x] Tests:
   - each outcome, read through the assignment reader and `GetGiftPermissions`
   - accept takes the seat; accept with no seat free accepts without one and emails the payer
   - registration with different capitals finds the invitation
@@ -2044,24 +2054,33 @@ T9–T12, G17 and A6, plus F8–F11.
   - no brand literal in the templates
 
 ### 4.4 Endpoints
-- [ ] `POST /api/entitlements/<id>/invite` `{email}`: the outcome and a sentence.
-- [ ] `GET /api/gift_permissions` gains each person's seat (the membership name) for the Sharing page.
-- [ ] Endpoint tests for every outcome, plus 401/404.
-- [ ] The register CSRF bootstrap path is unchanged: only signed-in calls are added.
+- [x] `POST /api/entitlements/<id>/invite` `{email}`: the outcome and a sentence.
+  - *As built:* a refusal such as **no seat free** is an ordinary answer, a 200 with its `result` and sentence, so the card can show it. Only "no such membership" (404) and "someone else's" (403) are errors.
+- [x] `GET /api/gift_permissions` gains each person's seat (the membership name) for the Sharing page.
+  - *As built:* also what each pending request and invitation offers, and `shared_with_me` for OQ-52. Accepting answers with `result` (`seated`, `seat_not_taken` or `accepted`) and the sentence the page shows.
+  - *As built, in 4.6:* `GET /api/entitlements/<id>/assignments` gains `switch_waiting_message`, so the seat card can say why the seat stays empty before anyone tries to fill it.
+- [x] Endpoint tests for every outcome, plus 401/404.
+- [x] The register CSRF bootstrap path is unchanged: only signed-in calls are added.
 
 ### 4.5 Registration keeps where you were going *(@honuware/ui: auth)*
-- [ ] The login page's **Register** link carries `returnUrl`.
-- [ ] Register reads `?email=` (pre-fills it) and `?returnUrl=`. It keeps `returnUrl` in `sessionStorage` through check-email and verify.
-- [ ] After activation, login uses the stored `returnUrl` when it has no query parameter, still through `sanitizeReturnUrl`.
-- [ ] Library specs for each step, including a hostile `returnUrl`.
-- [ ] `@honuware/ui` minor release; install; Angular gates.
+- [x] The login page's **Register** link carries `returnUrl`.
+- [x] Register reads `?email=` (pre-fills it) and `?returnUrl=`. It keeps `returnUrl` in `sessionStorage` through check-email and verify.
+  - *As built:* in **`localStorage`**, not `sessionStorage`. The activation link opens a new tab, and a new tab starts with empty `sessionStorage`. It's checked by `sanitizeReturnUrl` when it's kept and again when it's used, never kept for the home page, and forgotten at the next sign-in.
+- [x] After activation, login uses the stored `returnUrl` when it has no query parameter, still through `sanitizeReturnUrl`.
+- [x] Library specs for each step, including a hostile `returnUrl`.
+- [ ] `@honuware/ui` minor release; install; Angular gates. *(Mason)*
+  - Version **0.5.0**, already bumped in `projects/honuware-ui/package.json`. The app is still on 0.3.1, so this also brings 0.4.0's configurable image upload limit.
+  - Then `npm install @honuware/ui@0.5.0 --save-exact` in `ui/`. Until then, Phase 4 works except one thing: someone who registers from an invitation lands on the home page, not Sharing. The banner shows them the request there.
 
 ### 4.6 One Sharing page and a two-field seat card *(ui)*
-- [ ] **Sharing** replaces **Purchase Sharing**. Its URL is `/my/sharing`, and the old one redirects to it.
+- [x] **Sharing** replaces **Purchase Sharing**. Its URL is `/my/sharing`, and the old one redirects to it.
   - **Waiting for you** comes first: each request with **Accept** and **Decline**, naming the membership and seat.
   - **People you share with**: each person, their status (**Invited**, **Waiting for them**, **Sharing**) and the seat they hold ("On your Gold Couple's membership"). **Remove** asks to confirm.
   - **Add a person**: one email field and an **Invite** button.
-- [ ] **The seat card** (after Subscribe and on My Membership):
+  - *As built:* the sections run **Waiting for you**, **People you share with**, **Add a person**, **Shared with you** (below) and **People who share with you**, each five to a page. The My Account tile is **Sharing** now, "The people you share memberships and class packs with".
+  - *As built:* **Remove** is on everyone you share with, everyone waiting for you to answer, and everyone who shares with you. Invited addresses have none: the server has no way to cancel an invitation yet (OQ-56). Removing someone doesn't take them off a seat (OQ-55).
+  - *As built:* accepting shows the server's sentence in green at the top: "You're on Thomas's Knotty Yoga Gold Couple's Membership now."
+- [x] **The seat card** (after Subscribe and on My Membership):
   - Seat 1 reads "**You**" (the `[assignments]` bug fixed), and **Assign to myself** never shows to someone already seated.
   - When no seat is taken yet (a second membership, 2.2), the card asks "**Who is this membership for?**" It offers **Me**, the people you already share with, and the invite field.
   - Each empty seat shows the people you already share with as buttons, then "Or invite someone new" with an email field and an **Invite** button. Enter works too. That is Gifford's and Ashley's "pick from the people I already share with" (G17, A6). With a handful of people, buttons save the extra tap a dropdown needs.
@@ -2069,9 +2088,16 @@ T9–T12, G17 and A6, plus F8–F11.
   - "No one by that name" shows when a search matches nobody (G17).
   - The sharing link goes to `/my/sharing`.
   - While a switch to fewer seats waits, the empty seat says why it can't be filled: "You're switching to Gold on Jan 1, 2027, which has 1 seat." It offers no invite field (OQ-48, 4.3).
-- [ ] **Shared with you, everything** (OQ-52, added in v0.9). My Membership's **Shared with you** lists memberships only (3.3). **Sharing** also lists what else is shared with you, such as class packs, each with the payer's name, so they're findable in one place again.
-- [ ] **The banner** (D5): signed in with a request waiting, the home page and My Account show "**Thomas Potthast** wants to share his **Gold Couple's** membership with you", with **Accept** and **Decline**.
-- [ ] Specs: each section, each outcome's message, the banner, the redirect, Enter on the field, and the seated state. Mock and network methods, with `ServerAccess.mock.spec.ts` cases.
+  - *As built:* **the `[assignments]` bug** was the cart and the three booking pages passing an empty list, and Subscribe passing none. The card now reads its own seats when it opens, so every page shows who's on it.
+  - *As built:* the search field shows only when you share with more people than the ten buttons show. Sharing with no one, the card says "Invite someone by email"; otherwise "Or invite someone new". A class pack's card asks "Who is this for?".
+  - *As built:* the sentence after **Invite** is the server's, green when an email went out and amber when it was refused ("Every seat on your … is taken."). The switch-waiting sentence reads "You're switching to Knotty Yoga Gold Membership on January 1, 2027, which has 1 seat, so no one new can join before then."
+  - *As built:* the staff membership page's card has no invite field. Only the person who pays can share by email.
+- [x] **Shared with you, everything** (OQ-52, added in v0.9). My Membership's **Shared with you** lists memberships only (3.3). **Sharing** also lists what else is shared with you, such as class packs, each with the payer's name, so they're findable in one place again.
+  - *As built:* each reads "From Thomas Potthast" and the last day it's good for, "Through Dec 31, 2026", in the studio's time zone.
+- [x] **The banner** (D5): signed in with a request waiting, the home page and My Account show "**Thomas Potthast** wants to share his **Gold Couple's** membership with you", with **Accept** and **Decline**.
+  - *As built:* "**Thomas Potthast** wants to share their **Knotty Yoga Gold Couple's Membership** with you." It shows three requests at most, then "And 2 more waiting for you on Sharing." After **Accept** it says what happened, with **See My Membership** (seated) or **See Sharing**, and the page re-reads the membership, so the members-only home rows and My Account's membership name appear without a reload.
+- [x] Specs: each section, each outcome's message, the banner, the redirect, Enter on the field, and the seated state. Mock and network methods, with `ServerAccess.mock.spec.ts` cases.
+  - *As built:* also the booking page's "book for someone else" hint, which said "purchase sharing": "After payment, we'll email this address an invitation to share with you."
 
 ### 4.7 Ship it
 - [ ] Mutation check: the seat not taken on accept; the lookup case-sensitive again; the link dropped from each email; `[assignments]` unbound.
