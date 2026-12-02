@@ -2100,8 +2100,113 @@ T9–T12, G17 and A6, plus F8–F11.
   - *As built:* also the booking page's "book for someone else" hint, which said "purchase sharing": "After payment, we'll email this address an invitation to share with you."
 
 ### 4.7 Ship it
-- [ ] Mutation check: the seat not taken on accept; the lookup case-sensitive again; the link dropped from each email; `[assignments]` unbound.
-- [ ] Hand-testing walkthrough, written when built. Two browsers: Mason buys Gold Couple's; Kit is invited by email; a brand-new address is invited and registers from the email.
+- [x] Mutation check: the seat not taken on accept; the lookup case-sensitive again; the link dropped from each email; `[assignments]` unbound.
+  - *As built:* each mutation was put in, built and run, then taken out. Every one failed tests:
+    - **The seat not taken on accept:** 5 tests, among them `AcceptRequestPutsThemOnTheSeat`, `AcceptRequestFollowsAnUpgrade` and the endpoint's `AcceptPutsThemOnTheSeatOffered`.
+    - **The invitation lookup case-sensitive again**, in both the table helper and the helper, since each backs up the other: 5 tests, among them `GetPendingByEmailIgnoresCapitals` and `AcceptRequestFromAnInvitationAfterRegistering`.
+    - **The link dropped from each email**, all five links in the four emails: 9 tests, at least one per email.
+    - **`[assignments]` unbound** became "the card doesn't read its own seats", since it no longer needs the binding: 2 specs, `loads the seats itself, so a page that passes none still shows them` and the switch-waiting one.
+- [x] Hand-testing walkthrough, written when built. Two browsers: Mason buys Gold Couple's; Kit is invited by email; a brand-new address is invited and registers from the email.
+  - *As built:* *Testing Phase 4 locally*, below.
+
+#### Testing Phase 4 locally
+Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Mason, and a private one for Kit and then for a brand-new person (Part D).
+
+**Setting up**
+1. **Server build.** A normal **x64-Debug** build. Phase 4 changes only knottyyoga's server, so the pinned honuware is fine. Stop the server first: a program that's running can't be rebuilt.
+2. **The library, for Part D's last step.** Release `@honuware/ui` **0.5.0** and run `npm install @honuware/ui@0.5.0 --save-exact` in `ui\` (4.5's last box). Without it, everything works except where registering from an invitation lands you: the home page instead of **Sharing**.
+3. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. That creates 4.1's two new columns, and starts everyone with no membership, no saved card and no sharing.
+4. **Mail.** Part D registers a brand-new address, so it needs the activation email. That's `masonbendixen+share1@gmail.com`, which lands in your own Gmail. Mail works locally once the database helper's launch settings have the Gmail app password (`server/SERVER.md`, *Gmail app password for outgoing mail*).
+5. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`.
+
+**Part A: share from the seat card (4.3, 4.6).** Mason.
+1. Click **Sign In**, and sign in as `masonbendixen@gmail.com` with password `pass`.
+2. Click **Memberships** in the header. On **Knotty Yoga Gold Couple's Membership**, click **Subscribe**.
+3. Leave **Start today** chosen. Under **Payment Method**, **Card** shows **Add new card...**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**. Click **Subscribe & pay**.
+   - Expect: **Membership Created!**, and under it **Assign Your Seats** with "1/2 seats assigned".
+   - The one seat reads **You**, with no email beside it. There's no **Assign to myself** button.
+   - "Invite someone by email", an **Email address** field and an **Invite** button, then **See everyone you share with**.
+4. Type `kit` in **Email address** and click **Invite**.
+   - Expect, in amber: "Enter an email address, like name@example.com." The field keeps `kit`.
+5. Clear the field, type `KitEagle@Gmail.com`, capitals and all, and press Enter.
+   - Expect, in green: "We've emailed Kit Williams. They'll be on your Knotty Yoga Gold Couple's Membership once they accept." The field empties.
+   - Still "1/2 seats assigned": a request doesn't hold the seat.
+6. Click **See everyone you share with**.
+   - Expect the page titled **Sharing**. Under **People you share with**: Kit Williams, `kiteagle@gmail.com`, "Offered a seat on your Knotty Yoga Gold Couple's Membership", an amber **Waiting for them**, and **Remove**.
+   - Then **Add a person**, with **Email address** and **Invite**.
+7. If you can read Kit's mailbox: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you", with **Accept or decline**.
+
+**Part B: the banner (4.6, D5).** Kit, in the private window.
+1. Sign in as `kiteagle@gmail.com` with password `kit`.
+   - Expect, at the top of the home page: "**Mason Bendixen** wants to share their **Knotty Yoga Gold Couple's Membership** with you.", with **Accept** and **Decline**.
+2. Open the menu under your name and click **Profile**.
+   - Expect: the same request under **Welcome, Kit**, and no membership name under the welcome.
+   - The tiles include **Sharing**, "The people you share memberships and class packs with", where **Purchase Sharing** was.
+3. Click **Accept**.
+   - Expect, in green: "You're on Mason's Knotty Yoga Gold Couple's Membership now.", with **See My Membership**. The request is gone.
+   - **Knotty Yoga Gold Couple's Membership** appears under **Welcome, Kit** without a reload.
+4. Click **See My Membership**.
+   - Expect: under **Shared with you**, **Knotty Yoga Gold Couple's Membership** and "Shared by Mason Bendixen".
+5. Menu ▸ **Profile** ▸ **Sharing**.
+   - Expect: no **Waiting for you**. Under **Shared with you**: **Knotty Yoga Gold Couple's Membership**, "From Mason Bendixen", and "Through" this month's last day (in December, "Through Dec 31, 2026").
+   - Under **People who share with you**: Mason Bendixen, with **Remove**.
+
+**Part C: Mason sees Kit on it (4.6).** Mason, in the ordinary window.
+1. Menu ▸ **My Membership** ▸ **Details**.
+   - Expect, in **Seat Assignments**: "2/2 seats assigned", **You**, and Kit Williams with `kiteagle@gmail.com`. No invite field, since both seats are taken. **See everyone you share with** is still there.
+2. Menu ▸ **Profile** ▸ **Sharing**.
+   - Expect: Kit Williams, "On your Knotty Yoga Gold Couple's Membership", a green **Sharing**, and **Remove**.
+
+**Part D: a brand-new person registers from the email (4.3, 4.5).** Mason, then the private window.
+1. Mason: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments**, click the **✕** beside Kit Williams.
+   - Expect: "1/2 seats assigned". Under **People you share with**, a **Kit Williams** button, then "Or invite someone new".
+2. Type `masonbendixen+share1@gmail.com` in **Email address** and click **Invite**.
+   - Expect, in green: "We've emailed masonbendixen+share1@gmail.com. They'll be on your Knotty Yoga Gold Couple's Membership once they create an account and accept."
+3. Menu ▸ **Profile** ▸ **Sharing**.
+   - Expect: under **People you share with**, a row with only `masonbendixen+share1@gmail.com`, "Offered a seat on your Knotty Yoga Gold Couple's Membership", a blue **Invited**, and no **Remove** (OQ-56). Kit Williams is still **Sharing**, with no "On your …" line now.
+4. Private window: open the menu under Kit's name, click **Sign Out**, and confirm with **Log Out**.
+5. In your Gmail: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you". It says "Create a free account with this email address (masonbendixen+share1@gmail.com), then accept.", with **Create your account**, then "Already have an account? **Sign in**".
+6. Right-click **Create your account**, copy the link, and paste it into the **private** window. (The ordinary window is signed in as you, and a signed-in browser is sent away from registration.)
+   - Expect: **Create Account**, with **Email** already filled in as `masonbendixen+share1@gmail.com`.
+7. Type `Share` in **First name**, `Tester` in **Last name**, and `share` in **Password** and **Reenter password**. Click **Register**.
+   - Expect: the page asking you to check your email.
+8. In your Gmail, copy the activation email's link into the private window.
+   - Expect: "Verifying your email...", then **Sign In**.
+9. Sign in as `masonbendixen+share1@gmail.com` with password `share`.
+   - Expect: **Sharing**, not the home page. Under **Waiting for you**: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you.", with **Accept** and **Decline**.
+   - Without 0.5.0 installed you land on the home page instead, with the same request in the banner.
+10. Click **Accept**.
+    - Expect, in green at the top: "You're on Mason's Knotty Yoga Gold Couple's Membership now." The request moves to **Shared with you** and **People who share with you**.
+11. Mason: reload **Details**.
+    - Expect: "2/2 seats assigned": **You**, and Share Tester with `masonbendixen+share1@gmail.com`.
+
+**Part E: Remove asks first (4.6).** Mason.
+1. Menu ▸ **Profile** ▸ **Sharing**. Beside Kit Williams, click **Remove**.
+   - Expect a box, **Stop sharing?**: "Stop sharing with Kit Williams? You can ask again later.", with **Remove** and **Cancel**.
+2. Click **Cancel**.
+   - Expect: Kit Williams is still listed.
+3. Click **Remove** again, then **Remove** in the box.
+   - Expect: Kit Williams is gone. Share Tester is still **Sharing**, "On your Knotty Yoga Gold Couple's Membership".
+
+**Part F: a second membership asks who it's for (2.2, 4.6).** Mason.
+1. Click **Memberships**. On **Knotty Yoga Silver Membership**, click **Subscribe**.
+   - Expect the warning: "You're on **Knotty Yoga Gold Couple's Membership** membership.", with **I want an additional membership** and **Change my membership instead**.
+2. Tick **I want an additional membership**. Leave **Start today**, choose **VISA ••••1111 (Good)** in **Card**, and click **Subscribe & pay**.
+   - Expect: **Membership Created!** and "0/1 seats assigned". You aren't on it: you already have a seat on Gold Couple's.
+   - "**Who is this membership for?**", then **Me**, then **Share Tester** under **People you share with**, then "Or invite someone new" with the email field.
+3. Click **Share Tester**.
+   - Expect: "1/1 seats assigned", Share Tester.
+   - In your Gmail: "You're now on Mason's Knotty Yoga Silver Membership", with **See My Membership**.
+
+**Part G: no one new joins while a switch to fewer seats waits (OQ-48).** Mason.
+1. Menu ▸ **My Membership**. On **Knotty Yoga Gold Couple's Membership**, click **Change membership**, and on **Knotty Yoga Gold Membership** click **Choose**.
+   - Expect the box from Phase 3's Part F: Gold has 1 seat, so choose who comes off on the 1st.
+2. Tick **Share Tester** and click **Confirm**.
+3. Click **Details**. In **Seat Assignments**, click the **✕** beside Share Tester.
+   - Expect: "1/2 seats assigned", and in place of the buttons and the email field: "You're switching to Knotty Yoga Gold Membership on January 1, 2027, which has 1 seat, so no one new can join before then." (Run in another month, the date is the 1st of the next one.)
+4. Back on **My Membership**, call the switch off with **Keep** (Phase 3's Part G).
+5. Open **Details** again.
+   - Expect: the sentence is gone, and **Share Tester** and the email field are back.
 
 ---
 
