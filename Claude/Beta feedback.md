@@ -1841,15 +1841,18 @@ Below, *D* is today's date and *X* is today's amount from the table.
    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**.
      - **This period**: Dec *D*, 2026 – Dec 31, 2026. Before 3.6, it began a day later.
      - **Next charge**: Jan 1, 2027 · $300.00
-6. Click **Details**.
+ - Mason- It shows Current Period December 2, 2026 – January 1, 2027
+1. Click **Details**.
    - Expect: under **Membership Details**, **Current Period** reads December *D*, 2026 – December 31, 2026, and **Next Billing Date** reads January 1, 2027.
+   - Mason- Mason- It shows Current Period December 2, 2026 – January 1, 2027
 
 **Part B: the staff pages (3.6's admin pages).** Mason, in a private window.
 1. Sign in as `masonbendixen@gmail.com` with password `pass`.
 2. Go to **Admin ▸ Manage Products** and open the **Memberships** card.
    - Expect: **Year** reads 2026 and **Month** reads December, the studio's month.
    - Kit's row: **Current Period** "Dec *D*, 2026 - Dec 31, 2026", and **Next Billing** "Jan 1, 2027". Before 3.6, the period began a day later.
-3. Click Kit's row.
+   - Mason- I
+1. Click Kit's row.
    - Expect: **Current Period** "Dec *D*, 2026 – Dec 31, 2026", **Next Billing Date** "Jan 1, 2027", and under **Billing History** one row for that period, *X*.
 
 **Part C: the next month's charge names January (3.6's billing run).** The test helper, then Kit.
