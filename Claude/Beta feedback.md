@@ -2139,7 +2139,8 @@ T9–T12, G17 and A6, plus F8–F11.
 Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Mason, and a private one for Kit and then for a brand-new person (Part D).
 
 **Setting up**
-1. **Server build.** A normal **x64-Debug** build. Phase 4 changes only knottyyoga's server, so the pinned honuware is fine. Stop the server first: a program that's running can't be rebuilt.
+1. **Server build.** A normal **x64-Debug** build. Stop the server first: a program that's running can't be rebuilt.
+   - 4.8 also changes honuware: new accounts are stored lower-cased. That reaches your build only after you push `server_components` and the pin is bumped. Every step below works on the old pin too: sign-in already ignored capitals, and nothing here registers an address with capitals.
 2. **The library, for Part D's last step.** Release `@honuware/ui` **0.5.0** and run `npm install @honuware/ui@0.5.0 --save-exact` in `ui\` (4.5's last box). Without it, everything works except where registering from an invitation lands you: the home page instead of **Sharing**.
 3. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. That creates 4.1's two new columns, and starts everyone with no membership, no saved card and no sharing.
 4. **Mail.** Part D registers a brand-new address, so it needs the activation email. That's `masonbendixen+share1@gmail.com`, which lands in your own Gmail. Mail works locally once the database helper's launch settings have the Gmail app password (`server/SERVER.md`, *Gmail app password for outgoing mail*).
@@ -2154,17 +2155,21 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
    - "Invite someone by email", an **Email address** field and an **Invite** button, then **See everyone you share with**.
 4. Type `kit` in **Email address** and click **Invite**.
    - Expect, in amber: "Enter an email address, like name@example.com." The field keeps `kit`.
-5. Clear the field, type `KitEagle@Gmail.com`, capitals and all, and press Enter.
-   - Expect, in green: "We've emailed Kit Williams. They'll be on your Knotty Yoga Gold Couple's Membership once they accept." The field empties.
-   - Still "1/2 seats assigned": a request doesn't hold the seat.
-6. Click **See everyone you share with**.
-   - Expect the page titled **Sharing**. Under **People you share with**: Kit Williams, `kiteagle@gmail.com`, "Offered a seat on your Knotty Yoga Gold Couple's Membership", an amber **Waiting for them**, and **Remove**.
+5. Clear the field and type `KitEagle@Gmail.com`, capitals and all. Don't press anything; stop typing for a moment.
+   - Expect, under the field (4.9): a **Kit Williams** button, and "Choose them to save them a seat. It's theirs once they accept."
+   - Type one more letter: the button goes. Delete it: the button comes back.
+6. Click **Kit Williams**.
+   - Expect, in green: "We've saved Kit Williams a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they accept." The field empties.
+   - "1/2 seats assigned · 1 saved". Under **You**, a row for Kit Williams, `kiteagle@gmail.com`, an amber **Waiting for them** and a **✕**.
+   - The email field is gone: one seat is yours and the other is saved for Kit.
+7. Click **See everyone you share with**.
+   - Expect the page titled **Sharing**. Under **People you share with**: Kit Williams, `kiteagle@gmail.com`, "A seat saved on your Knotty Yoga Gold Couple's Membership", an amber **Waiting for them**, and **Remove**.
    - Then **Add a person**, with **Email address** and **Invite**.
-7. If you can read Kit's mailbox: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you", with **Accept or decline**.
+8. If you can read Kit's mailbox: "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you". It says "To start using it, accept purchase sharing from Mason. Your seat is saved until you do.", with **Accept purchase sharing**.
 
 **Part B: the banner (4.6, D5).** Kit, in the private window.
-1. Sign in as `kiteagle@gmail.com` with password `kit`.
-   - Expect, at the top of the home page: "**Mason Bendixen** wants to share their **Knotty Yoga Gold Couple's Membership** with you.", with **Accept** and **Decline**.
+1. Sign in as `KitEagle@Gmail.com`, capitals and all, with password `kit` (OQ-57).
+   - Expect, at the top of the home page: "**Mason Bendixen** is sharing their **Knotty Yoga Gold Couple's Membership** with you. Accept to start using it.", with **Accept** and **Decline**.
 2. Open the menu under your name and click **Profile**.
    - Expect: the same request under **Welcome, Kit**, and no membership name under the welcome.
    - The tiles include **Sharing**, "The people you share memberships and class packs with", where **Purchase Sharing** was.
@@ -2183,32 +2188,44 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 2. Menu ▸ **Profile** ▸ **Sharing**.
    - Expect: Kit Williams, "On your Knotty Yoga Gold Couple's Membership", a green **Sharing**, and **Remove**.
 
-**Part D: a brand-new person registers from the email (4.3, 4.5).** Mason, then the private window.
+**Part D: a mistyped address is called off, and a brand-new person registers from the email (4.3, 4.5, 4.9).** Mason, then the private window.
 1. Mason: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments**, click the **✕** beside Kit Williams.
    - Expect: "1/2 seats assigned". Under **People you share with**, a **Kit Williams** button, then "Or invite someone new".
-2. Type `masonbendixen+share1@gmail.com` in **Email address** and click **Invite**.
-   - Expect, in green: "We've emailed masonbendixen+share1@gmail.com. They'll be on your Knotty Yoga Gold Couple's Membership once they create an account and accept."
-3. Menu ▸ **Profile** ▸ **Sharing**.
-   - Expect: under **People you share with**, a row with only `masonbendixen+share1@gmail.com`, "Offered a seat on your Knotty Yoga Gold Couple's Membership", a blue **Invited**, and no **Remove** (OQ-56). Kit Williams is still **Sharing**, with no "On your …" line now.
-4. Private window: open the menu under Kit's name, click **Sign Out**, and confirm with **Log Out**.
-5. In your Gmail: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you". It says "Create a free account with this email address (masonbendixen+share1@gmail.com), then accept.", with **Create your account**, then "Already have an account? **Sign in**".
-6. Right-click **Create your account**, copy the link, and paste it into the **private** window. Stay in the private window until step 10: it remembers where the new person was going, and the ordinary one stays signed in as you.
-   - Expect: **Create Account**, with **Email** already filled in as `masonbendixen+share1@gmail.com`.
-7. Type `Share` in **First name**, `Tester` in **Last name**, and `share` in **Password** and **Reenter password**. Click **Register**.
-   - Expect: **Check your email**.
-8. In your Gmail, copy the activation email's link into the private window.
-   - Expect: "Verifying your email...", then **Log In**.
-9. Log in as `masonbendixen+share1@gmail.com` with password `share`.
-   - Expect: **Sharing**, not the home page. Under **Waiting for you**: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you.", with **Accept** and **Decline**.
-   - Without 0.5.0 installed you land on the home page instead, with the same request in the banner.
-10. Click **Accept**.
+2. Type `masonbendixen+shar1@gmail.com`, missing its "e", in **Email address**, and stop typing for a moment.
+   - Expect, under the field: "No one has an account with that address yet. Invite emails them a link to join." No name button.
+3. Click **Invite**.
+   - Expect, in green: "We've saved masonbendixen+shar1@gmail.com a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they create an account and accept."
+   - "1/2 seats assigned · 1 saved", and a row for `masonbendixen+shar1@gmail.com` with a blue **Invited** and a **✕**. The email field is gone.
+4. Menu ▸ **Profile** ▸ **Sharing**.
+   - Expect: under **People you share with**, a row with only `masonbendixen+shar1@gmail.com`, "A seat saved on your Knotty Yoga Gold Couple's Membership", a blue **Invited**, and **Remove** (OQ-56). Kit Williams is still **Sharing**, with no "On your …" line now.
+5. Beside `masonbendixen+shar1@gmail.com`, click **Remove**.
+   - Expect a box, **Cancel the invitation?**: "Cancel the invitation to masonbendixen+shar1@gmail.com? The seat saved for them is free again.", with **Remove** and **Cancel**.
+6. Click **Remove** in the box.
+   - Expect: the row is gone.
+7. Menu ▸ **My Membership** ▸ **Details**.
+   - Expect: "1/2 seats assigned", no "saved", and the email field back.
+8. Type `masonbendixen+share1@gmail.com` and click **Invite**.
+   - Expect, in green: "We've saved masonbendixen+share1@gmail.com a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they create an account and accept."
+9. Private window: open the menu under Kit's name, click **Sign Out**, and confirm with **Log Out**.
+10. In your Gmail: "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you". It says "To start using it, create a free account with this email address (masonbendixen+share1@gmail.com), then accept purchase sharing. Your seat is saved until you do.", with **Create your account**, then "Already have an account? **Sign in**".
+    - Gmail delivers every `masonbendixen+…` address to you, so the mistyped one's email (step 3) is there too. Use the newer one, for `+share1`.
+11. Right-click **Create your account**, copy the link, and paste it into the **private** window. Stay in the private window until step 15: it remembers where the new person was going, and the ordinary one stays signed in as you.
+    - Expect: **Create Account**, with **Email** already filled in as `masonbendixen+share1@gmail.com`.
+12. Type `Share` in **First name**, `Tester` in **Last name**, and `share` in **Password** and **Reenter password**. Click **Register**.
+    - Expect: **Check your email**.
+13. In your Gmail, copy the activation email's link into the private window.
+    - Expect: "Verifying your email...", then **Log In**.
+14. Log in as `masonbendixen+share1@gmail.com` with password `share`.
+    - Expect: **Sharing**, not the home page. Under **Waiting for you**: "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you. Accept to start using it.", with **Accept** and **Decline**.
+    - Without 0.5.0 installed you land on the home page instead, with the same request in the banner.
+15. Click **Accept**.
     - Expect, in green at the top: "You're on Mason's Knotty Yoga Gold Couple's Membership now." The request moves to **Shared with you** and **People who share with you**.
-11. Mason: reload **Details**.
-    - Expect: "2/2 seats assigned": **You**, and Share Tester with `masonbendixen+share1@gmail.com`.
+16. Mason: reload **Details**.
+    - Expect: "2/2 seats assigned", no "saved": **You**, and Share Tester with `masonbendixen+share1@gmail.com`.
 
-**Part E: Remove asks first (4.6).** Mason.
+**Part E: Remove asks first (4.6, OQ-55).** Mason.
 1. Menu ▸ **Profile** ▸ **Sharing**. Beside Kit Williams, click **Remove**.
-   - Expect a box, **Stop sharing?**: "Stop sharing with Kit Williams? You can ask again later.", with **Remove** and **Cancel**.
+   - Expect a box, **Stop sharing?**: "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later.", with **Remove** and **Cancel**.
 2. Click **Cancel**.
    - Expect: Kit Williams is still listed.
 3. Click **Remove** again, then **Remove** in the box.
@@ -2238,33 +2255,65 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 
 ### 4.8 Account addresses stored lower-cased *(server_components: platform; OQ-57, added in v0.15)*
 Mason (12/2): "email should not be case sensitive. Let's fix this to be lowercase normalized now."
-- [ ] `People::AddPerson` and `People::UpdatePerson` store the address trimmed and lower-cased. `LookupPersonByEmail` and `VerifyPersonEmail` trim what they're given.
-- [ ] Framework migration **`honuware/0004_lower_case_emails`**: lower-cases addresses already stored. It is idempotent.
-- [ ] Tests: register as `Kit@Example.COM` and read back `kit@example.com`; sign in with other capitals; a profile change of address; the migration, twice.
-- [ ] knottyyoga: a booking's "for someone else" address (`intended_for_email`) is stored lower-cased and matched ignoring capitals, so a booking made for `Kit@Example.com` moves to Kit when they accept.
+- [x] `People::AddPerson` and `People::UpdatePerson` store the address trimmed and lower-cased. `LookupPersonByEmail` and `VerifyPersonEmail` trim what they're given.
+  - *As built:* one function, `People::NormalizePersonEmail`, does the trimming and lower-casing for all four.
+  - *As built:* **OQ-57's premise was wrong, and I should have checked it.** honuware's `people.email` is `CITEXT`, a case-insensitive text type, so sign-in and every lookup already ignored capitals. Someone registered as `Kit@Example.com` could sign in as `kit@example.com`, and sharing found them. What changes now: the address is stored as lower case and without stray spaces. Emails, pages and Manage Data show it the same way everywhere, and `" kit@example.com"` with a space is no longer a different account.
+- [x] Framework migration **`honuware/0004_lower_case_emails`**: lower-cases addresses already stored. It is idempotent.
+  - *As built:* it compares the address as plain text. Compared as `CITEXT`, `Kit@` and `kit@` are equal, so the rows needing it would never match. The unique index is case-insensitive already, so two rows can't collide when lower-cased.
+- [x] Tests: register as `Kit@Example.COM` and read back `kit@example.com`; sign in with other capitals; a profile change of address; the migration, twice.
+  - *As built:* `NormalizePersonEmailTrimsAndLowerCases`, `AddPersonStoresTheAddressLowerCasedAndTrimmed`, `UpdatePersonStoresANewAddressLowerCased`, `VerifyPersonEmailFindsTheAccountWhateverTheCapitals`, `LoginIgnoresCapitalsAndSpacesInTheAddress` and `LowerCaseEmailsMigrationLowerCasesStoredAddresses`, which runs it twice. `AddPersonEmailCaseInsensitive` now expects the lower-cased address back.
+- [x] knottyyoga: a booking's "for someone else" address (`intended_for_email`) is stored lower-cased and matched ignoring capitals, so a booking made for `Kit@Example.com` moves to Kit when they accept.
+  - *As built:* `Purchases::SetIntendedForEmail` stores it trimmed and lower-cased, and `GetPurchasesByIntendedForEmail` matches the same way. `PurchasesTest.IntendedForEmailIgnoresCapitals` and `GiftPermissionHelperTest.AcceptRequestTransfersABookingTypedWithCapitals`. `FindPersonByEmail` no longer tries the address twice: one lookup of the trimmed address, which `CITEXT` matches whatever the capitals.
+  - *As built:* no app migration for older rows. Production is reinstalled (D8), as `app/0016` already notes.
 - [ ] The honuware pin bump in knottyyoga and CommunityFinder, after Mason pushes `server_components`. *(Mason, then Claude)*
 
 ### 4.9 A seat saved for the person you pick *(table helpers + business_logic/payment + endpoints; Mason 12/2 and OQ-56, added in v0.15)*
 Mason (12/2): "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now. The actual sharing won't take affect until the person receiving accepts it but the shared membership should take affect right when they accept the purchase sharing. In this flow, I would like the email to the person to say that they are having a membership shared with them but that they have to accept purchase sharing."
-- [ ] **A request or invitation that names a seat saves it** for that person until they accept, decline, or the payer withdraws it. This replaces 4.3's "a request or invitation doesn't hold a seat": with one seat free, a second person can't be offered it.
+- [x] **A request or invitation that names a seat saves it** for that person until they accept, decline, or the payer withdraws it. This replaces 4.3's "a request or invitation doesn't hold a seat": with one seat free, a second person can't be offered it.
   - Inviting, **Assign to myself**, the people-you-share-with buttons and staff assigning all count saved seats as taken.
   - Offering the same person the same seat again sends the email again. It doesn't take a second seat.
   - Accepting takes the saved seat. It still follows the membership from month to month and through an upgrade (4.3).
-- [ ] **Look a person up by address:** `MembershipSharingHelper::FindPersonForSeat`. Only the person who pays, on a membership that hasn't ended, with a seat free. It answers with the person's name when the address is an account, and a sentence for every case: they'll be asked, they're seated at once, already on it, already waiting, your own address, no account yet.
-- [ ] **Cancel an invitation** (OQ-56): `GiftPermissionHelper::CancelInvitation`, the person who sent it only. A pending request is withdrawn with the existing **Remove**.
-- [ ] **Emails** (Mason's wording): a request or invitation naming a seat says "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you", then that to start using it they accept purchase sharing, and that their seat is saved until then. The link reads **Accept purchase sharing**.
-- [ ] **Endpoints:**
+  - *As built:* nothing new is stored. A pending request or invitation already names its seat (`app/0016`), so a seat is free when the people on it plus the pending offers naming it are fewer than its seats. The person a seat is saved for is the exception: they can still be seated in it, by accepting or by staff.
+  - *As built:* there is one request per pair of people. Offering Kit a seat on another membership moves the saved seat there, and the first one is free again.
+  - *As built:* the sentences say so: "We've saved Kit Williams a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they accept.", and with every seat held or saved, "Every seat on your … is taken or saved for someone who hasn't answered yet." Staff assigning the last unsaved seat are told "Every free seat is saved for someone who hasn't answered yet."
+  - *As built:* three things still seat someone without asking about saved seats: creating a membership (the payer's own seat), a switch taking effect, and the billing run's renewal. None of them adds a person, so none can take a saved seat from someone else.
+  - *As built:* `ARequestSavesTheSeatForThem`, `AnInvitationSavesTheSeatToo`, `OfferingTheSameSeatAgainEmailsAgain`, `InvitingTheSameAddressAgainKeepsOneSavedSeat`, `StaffCanSeatThePersonTheSeatIsSavedFor`, `CallingAnOfferOffFreesTheSeat`, `ASavedSeatFollowsAnUpgrade` and `AnOfferOfAnotherMembershipSavesNothingHere`.
+- [x] **Look a person up by address:** `MembershipSharingHelper::FindPersonForSeat`. Only the person who pays, on a membership that hasn't ended, with a seat free. It answers with the person's name when the address is an account, and a sentence for every case: they'll be asked, they're seated at once, already on it, already waiting, your own address, no account yet.
+  - *As built:* it runs the same checks as **Invite**, in the same order, and offers nothing. The answers are `will_ask`, `will_seat`, `already_offered` and `no_account`, plus **Invite**'s refusals. A name comes back only with the first three and with `already_seated`.
+  - *As built:* this does let the person who pays learn whether an address has an account, and whose name it is. That's what you asked for. It's limited to someone paying for a live membership with a seat free, one address at a time; anyone else gets the 403 or 404 that **Invite** gives.
+  - *As built:* `FindPersonForSeatNamesSomeoneWithAnAccount`, `…SaysWhenTheyreSeatedStraightAway`, `…SaysWhoseSeatIsSaved`, `…WithNoAccount`, `…RefusesLikeInviteToSeat` and `…RefusedWhileASwitchWaits`.
+- [x] **Cancel an invitation** (OQ-56): `GiftPermissionHelper::CancelInvitation`, the person who sent it only. A pending request is withdrawn with the existing **Remove**.
+  - *As built:* it deletes the invitation, and the seat it saved is free again. Someone else's, or one that already became a request, is refused. `CancelInvitationCallsItOff`, `CancelInvitationRefusesSomeoneElses`, `CancelInvitationRefusesOneThatBecameARequest`, and the table helper's `DeleteRemovesOnlyThatInvitation`.
+- [x] **Emails** (Mason's wording): a request or invitation naming a seat says "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you", then that to start using it they accept purchase sharing, and that their seat is saved until then. The link reads **Accept purchase sharing**.
+  - *As built:* the request says "To start using it, accept purchase sharing from Mason. Your seat is saved until you do." The invitation says "To start using it, create a free account with this email address (…), then accept purchase sharing. Your seat is saved until you do." The subject of both is "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you". A request with no seat keeps "… wants to share with you" and **Accept or decline**.
+  - *As built:* the page they land on is called **Sharing** (4.6), not Purchase Sharing. The email keeps your phrase, since it names the step, and the page's **Accept** button is right under the sentence.
+- [x] **Endpoints:**
   - `POST /api/entitlements/<id>/find_person` `{email}`: `result`, `message`, and the name when there is one.
   - `GET /api/entitlements/<id>/assignments` gains `offers`, the saved seats, for the payer and staff only.
   - `DELETE /api/gift_permission_invitations/<id>`.
-- [ ] Tests for each, in the helpers' and endpoints' own test files.
+  - *As built:* `offers` lists each saved seat's kind (`request` or `invitation`), its id, the address, and the name for a request. Someone who only holds a seat doesn't get it. Cancelling answers 400 for an invitation that isn't the caller's or isn't waiting, the same as **Remove** on a request.
+- [x] Tests for each, in the helpers' and endpoints' own test files.
+  - *As built:* endpoints: `GetAssignmentsListsTheSavedSeats`, `GetAssignmentsHidesTheSavedSeatsFromSomeoneOnASeat`, six `PostFindPerson…` tests, and three `CancelInvitation…` tests. `payment_key_value_table_test.cpp` has the two new conversions.
 
 ### 4.10 The seat card names them as you type *(ui; OQ-55, OQ-56, added in v0.15)*
-- [ ] Typing a whole address in **Email address** looks it up. An account shows a button with the person's name, and clicking it saves them a seat. Other answers show their sentence, such as "No one has an account with that address yet."
-- [ ] Saved seats are rows on the card, with **Waiting for them** or **Invited** and a **✕** that withdraws the offer.
-- [ ] **Sharing:** an **Invited** row gets **Remove**, which cancels the invitation (OQ-56). **Remove**'s confirm says what happens to seats (OQ-55): "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later."
-- [ ] The banner and **Waiting for you** read "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you. Accept to start using it."
-- [ ] Specs for each, plus mock and network methods with `ServerAccess.mock.spec.ts` cases.
+- [x] Typing a whole address in **Email address** looks it up. An account shows a button with the person's name, and clicking it saves them a seat. Other answers show their sentence, such as "No one has an account with that address yet."
+  - *As built:* the lookup waits until typing pauses for 0.3 seconds, and only for something shaped like an address: one "@", a dot after it, no spaces. A button shows for `will_ask` and `will_seat`. Clicking it is the same as **Invite**, which still works without waiting.
+  - *As built:* the name goes the moment the address changes, so it never sits under an address it doesn't belong to, and an answer that arrives after more typing is dropped. A lookup that fails says nothing; **Invite** still says what went wrong.
+- [x] Saved seats are rows on the card, with **Waiting for them** or **Invited** and a **✕** that withdraws the offer.
+  - *As built:* under the people on it, each with an hourglass, the name and address (or just the address), and the badge in the Sharing page's tones. The count reads "1/2 seats assigned · 1 saved". When every seat is held or saved, **Me**, the buttons and the email field go, as they do when the seats are full.
+  - *As built:* **✕** withdraws a request (the same call as **Remove**) or cancels an invitation, then the card reads its seats again. Staff pages show the rows without **✕**: only the person who pays calls an offer off.
+- [x] **Sharing:** an **Invited** row gets **Remove**, which cancels the invitation (OQ-56). **Remove**'s confirm says what happens to seats (OQ-55): "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later."
+  - *As built:* each row's confirm fits it:
+    - **Sharing:** the line above.
+    - **Waiting for them:** "Stop sharing with Kit Williams? The seat saved for them is free again. You can ask again later."
+    - **Invited:** **Cancel the invitation?**, "Cancel the invitation to `kit@example.com`? The seat saved for them is free again."
+    - **People who share with you:** "Stop sharing with Thomas Potthast? You keep any seat you hold now. You can ask again later."
+    - The seat sentence is left out when the request or invitation names no seat.
+  - *As built:* the seat line on a request or invitation reads "A seat saved on your …" in place of "Offered a seat on your …".
+- [x] The banner and **Waiting for you** read "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you. Accept to start using it."
+  - *As built:* a request with no seat still reads "… wants to share with you."
+- [x] Specs for each, plus mock and network methods with `ServerAccess.mock.spec.ts` cases.
+  - *As built:* the mock saves seats, looks people up and cancels invitations as the server does, with the server's sentences, so `ng serve -c local` behaves the same. Accepting while a switch waits now answers as the server does, too.
 
 ### 4.11 Ship it *(added in v0.15)*
 - [ ] Mutation check: a saved seat not counted; the lookup answering for someone else's membership; addresses stored as typed again.
@@ -2947,12 +2996,17 @@ T30, T31, T41 and G18.
 - → Plan: still waiting. They're seed text (8.10), so they can arrive any time before Phase 13's reinstall.
 - → v0.3: still waiting, as you said. Nothing else depends on them.
 
+### Resolved 12/2/2026
+
+*Your answers to v0.14.*
+
 **OQ-55 — Remove on Sharing doesn't take them off a seat** *(4.6)*
 - **Remove** on **Sharing** stops the sharing: you can't put them on anything new. A seat they already hold stays until you take them off it with the **✕** in **Seat Assignments**. It's also how today's **Purchase Sharing** works.
 - So after Part E of *Testing Phase 4 locally*, someone you've "removed" can still book with your membership, until you clear their seat too.
 - **Default:** as built, with the confirm saying so: "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later." That's a one-line change.
 - Or should **Remove** also take them off every seat you pay for (a small server change, with tests)?
 - Mason- Let's go with the default.
+- → Built in v0.15 (4.10). The confirm says it, word for word. Each kind of row now has its own confirm. A request or invitation that saved a seat says the seat is free again, and **Remove** on someone who shares with you says "You keep any seat you hold now." Part E checks the first.
 
 **OQ-56 — An invitation can't be called off** *(4.6)*
 - An **Invited** row on **Sharing** has no **Remove**, because the server has no way to cancel an invitation yet. It waits until someone registers with that address, and then it becomes a request they can decline.
@@ -2960,6 +3014,7 @@ T30, T31, T41 and G18.
 - **Default:** leave it until someone asks. A cancel is about half a day: an endpoint, the button, and tests.
 - Or add it before Phase 4 ships?
 - Mason- We should be able to cancel a request. If someone mistypes an email, that should be recoverable.
+- → Built in v0.15 (4.9, 4.10). An **Invited** row on **Sharing** has **Remove**, and the seat card has a **✕** on each saved seat. Either one cancels the invitation and frees the seat it saved. A request could already be withdrawn with **Remove**, and the card's **✕** does that too. Part D now mistypes an address and cancels it.
 
 **OQ-57 — An account registered with capitals** *(4.3; honuware)*
 - Sharing ignores capitals: it tries the address as typed, then lower-cased, and invitations are stored lower-cased. Accounts are different. Registration keeps the address as typed, and sign-in matches it exactly. That's honuware's code, not Phase 4's.
@@ -2967,6 +3022,8 @@ T30, T31, T41 and G18.
 - **Default:** fix it in honuware before Phase 13's reinstall: lower-case the address at registration and at sign-in, with tests. That's about half a day across the server and the library, and nothing needs migrating, since production is reinstalled (D8).
 - Do it then, sooner, or leave it?
 - Mason- email should not be case sensitive. Let's fix this to be lowercase normalized now.
+- → Correction: the question was wrong. honuware's `people.email` is `CITEXT`, a type that compares without regard to capitals. Sign-in and every lookup already ignored them, and `Kit@Example.com` was found from `kit@example.com`. I described the code without checking the column's type.
+- → Built in v0.15 (4.8) anyway, since you asked for lower-case storage. New and changed addresses are stored trimmed and lower-cased, and the migration `honuware/0004_lower_case_emails` lower-cases the ones already there. A booking's "for someone else" address is stored the same way. It's in `server_components`, so it reaches the app with the next pin bump: yours to push, then mine to bump.
 
 ### Resolved 12/1/2026
 
