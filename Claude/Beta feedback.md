@@ -318,6 +318,16 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.16 (12/2/2026)**: Mason asked for Phase 5, *The newcomer's path*. Built, not shipped. No new library release: both stay on honuware `0512548` and `@honuware/ui` 0.5.0. What changed:
+  - **Intro workshops have a page of their own** (5.1). **Upcoming Events** with `?type=intro` is headed **Intro Workshops**. When none is scheduled, it says so, with **Email us** to the studio's contact address. Every intro-workshop link goes there: the second Get Started step, the About block's new **Find an intro workshop**, a "New here? **Start with an intro workshop**" line in the home page's Get Started band, and My Membership's.
+  - **Memberships compare two tiers** (5.2). Silver and Gold are a card each, with your descriptions and the sizes as radio buttons: **Just me**, **Couple** and **Family (3)**, each with its price and what a person saves. Under them, **What each membership includes** marks each class ✓, ✓ with approval, or —, read from the same rules the door checks. "Browse bookable services →" is gone.
+  - **The subscribe page opens before you sign in** (5.2, OQ-14). A visitor sees the tier, size, start choices and amounts, then **Sign in** or **Create an account**. Both come back to the same page with the size and start choice kept.
+  - **Get Started looks first and commits last** (5.3, OQ-8). Six steps in your order. **What to expect** is your FAQ under three headings, with a **contact us** link to the studio's address. The steps now render Markdown and have anchors.
+  - **My Account starts with your membership** (5.4). The card shows each membership you pay for, with My Membership's badge and dates, and each you're on, with "Shared by …", then **Manage membership**. Without one, it says "You don't have a membership yet", with **Choose a membership** and **Try an intro workshop**. The tiles are in four groups. **My Schedule** is **My Weekly Plan**, on the tile and the page.
+  - **Favorite Instructors shows their next classes** (5.4). Each card leads to the instructor's page and lists their next three classes, each linking to its class page, from one call.
+  - **No membership, no dead end** (5.5). The home page's **Upcoming classes** row is for members only. My Weekly Plan and its **Upcoming** tab tell someone without a membership "You need a membership to plan classes", with the same two buttons.
+  - **Seed only:** the tier text, the About button, the steps and the members-only row reach a fresh database, and production gets them with the reinstall (D8). There's no new migration; 0017 and 0018 stay with 6.4.
+  - **New walkthrough:** *Testing Phase 5 locally*, under 5.6. No new questions.
 - **v0.15 (12/2/2026)**: Mason answered OQ-55, OQ-56 and OQ-57, and asked for more: "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now." Built as 4.8–4.11, not shipped. **Later on 12/2:** Mason pushed `server_components` as `0512548`, and both apps are pinned to it. knottyyoga's pinned gates passed 5,858 on Windows and Linux, and CommunityFinder's 2,579 on both (4.8's last box). Then Mason released `@honuware/ui` 0.5.0 and installed it in both apps. The Angular tests pass on Windows and Linux: knottyyoga 4,441 and CommunityFinder 629 (4.5's last box). What changed:
   - **The name shows as you type** (4.10). On the seat card, an address that belongs to an account shows a button with the person's name once you stop typing. Clicking it is the same as **Invite**. Other addresses get a sentence, such as "No one has an account with that address yet. Invite emails them a link to join."
   - **Choosing someone saves them the seat** (4.9). A request or invitation that names a seat now holds it until they accept, decline, or you call it off, so no one else can be offered it. Accepting puts them on it straight away, as before. The card lists saved seats under the people on it, with **Waiting for them** or **Invited** and a **✕**, and counts them: "1/2 seats assigned · 1 saved". Staff can't give a saved seat away either.
@@ -2404,7 +2414,7 @@ T1–T4, T27, G1, G7 and G13–G16.
   - **Gold:** "More advanced classes that also bring in elements of circus acrobatics, plus our specialty classes in handstands, aerial and partner acrobatics."
   - Seed test through the catalog reader.
   - Approved as written here (OQ-9).
-  - *As built:* `SeedAppDataTest.EveryMembershipCarriesItsTiersDescription`, through the catalog. Like every seed change in this phase, it reaches only a database that's created fresh. There's no migration: 0017 and 0018 are kept for 6.4. On a database you keep, edit the text in **Manage Products**.
+  - *As built:* `SeedAppDataTest.EveryMembershipCarriesItsTiersDescription`, through the catalog. Like every seed change in this phase (the About button, the Get Started steps, the members-only Upcoming classes row), it reaches only a database created fresh. Production gets them with the reinstall (D8), so there's no migration, and 0017 and 0018 stay with 6.4. On a database you keep, edit them in **Manage Products** and **Page Content**.
 - [x] **"Browse bookable services →"** comes off Memberships (G13).
 - [x] **Look before you sign up** (G14; OQ-14, option A): the subscribe page opens signed out.
   - The route's sign-in guard comes off (`shop.routes.ts:20`).
@@ -2502,7 +2512,133 @@ T1–T4, T27, G1, G7 and G13–G16.
 
 ### 5.6 Ship it *(added in v0.16)*
 - [ ] **Gates** (pinned honuware `0512548`, `@honuware/ui` 0.5.0): C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint.
-- [ ] The walkthrough, *Testing Phase 5 locally*, below.
+- [x] The walkthrough, *Testing Phase 5 locally*, below.
+  - No mutation check this time: none of Phase 5 guards money or access. The door rules 5.2 lists are read from the same rows the door checks, and `EachTierListsTheClassesItsMembersCanAttend` tries every listed class at the door.
+
+#### Testing Phase 5 locally
+Use two windows: a private one for a visitor who becomes Kit, and an ordinary one for Mason (Parts E and H). The one charge goes to Square's sandbox, so no real money moves.
+
+**Setting up**
+1. **Server build.** A normal **x64-Debug** build. Stop the server first: a program that's running can't be rebuilt. It's still pinned to honuware `0512548`, and `ui\` is still on `@honuware/ui` **0.5.0**.
+2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. A fresh database is the only way to see this phase's new text: the tier descriptions, the About button, the six Get Started steps, and the Upcoming classes row for members only. Everyone starts with no membership and no favorites.
+3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. No mail is needed.
+
+**Part A: a visitor finds the intro workshops (5.1, 5.5).** The private window, not signed in.
+1. Open the home page.
+   - Expect: no **Upcoming classes** row; the page opens on the big photo.
+   - Further down, the **Get Started** band: "The Get Started guide walks through your first visit, memberships and how classes work.", **Show me how**, and under it "New here? **Start with an intro workshop**".
+2. Click **Start with an intro workshop**.
+   - Expect: the heading **Intro Workshops**, with **See all events** beside it, and no **Series & workshops coming up**.
+   - "No intro workshop is on the calendar right now. **Email us** and we'll set one up." A blank database schedules none.
+   - Clicking **Email us** starts an email to the studio's contact address (Site Theme's **Contact email**). Close it without sending.
+3. Click **See all events**.
+   - Expect: the heading **Upcoming Events**, and no **See all events**.
+4. **About ▸ About Knotty Yoga**. Find the block that ends "Please come to our next intro workshop."
+   - Expect: its button reads **Find an intro workshop**. Clicking it opens **Intro Workshops**.
+
+**Part B: Get Started (5.3).** Still not signed in.
+1. Click **Get Started** in the header.
+   - Expect six numbered steps, in this order, each with its button:
+     1. **What to expect**, with **See All Classes**
+     2. **Try an intro workshop**, with **See intro workshops**
+     3. **Find the classes for you**, with **See the class schedule**
+     4. **Meet the instructors**, with **Meet the instructors**
+     5. **Pick a membership**, with **Compare memberships**
+     6. **Create your account and plan your week**, with **Plan my week**
+   - Step 1 has three headings: **Is Knotty Yoga right for me?**, **What to wear** and **What to bring**, each over your text. "contact us", in the first, is a link.
+   - Step 6 ends on check-in at the door, workshops booked on their own pages, and "My Account ▸ Notifications".
+2. Click **contact us**.
+   - Expect: an email to the same address as **Email us**. Close it.
+3. Click **See intro workshops**.
+   - Expect: **Intro Workshops**. Go back.
+4. Click **Compare memberships**.
+   - Expect: **Memberships**, where Part C starts.
+
+**Part C: Memberships before an account (5.2).** Still not signed in.
+1. On **Memberships**:
+   - Expect two cards, **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**. Silver's text begins "This is our introductory option", and Gold's "These are more advanced classes".
+   - Silver: **Just me** at \$160/month, already chosen, and **Couple** at \$240/month, with "\$120 each, save \$40 a person". No Family.
+   - Gold: **Just me** at \$200/month; **Couple** at \$300/month, with "\$150 each, save \$50 a person"; **Family (3)** at \$400/month, with "\$133.33 each, save \$66.67 a person".
+   - No "Browse bookable services →".
+2. Under the cards, **What each membership includes**, with a column for each card:
+   - **Beginner Knotty Yoga**: ✓ under both.
+   - **Knotty Yoga** and **Beginner Partner Acro**: — under Silver, ✓ under Gold.
+   - **Handstands**, **Aerial Rope** and **Intermediate Partner Acro**: — under Silver, and ✓ "with approval" under Gold.
+   - Under the table: "With approval: an instructor approves you for the class first."
+3. On the Gold card, choose **Couple**, then click **Subscribe**.
+   - Expect: **Subscribe to Knotty Yoga Gold Couple's Membership**. Under **Membership Details**: \$300.00/mo, **Size** **Couple**, and Gold's text.
+   - Under **When to Start**: **Start today**, with today's part-month amount then "\$300.00 on the 1st of each month", and **Start on** the 1st of next month, with "Nothing today."
+   - Then "Sign in or create an account to continue", with **Sign in** and **Create an account**. There's no **Payment Method** and no subscribe button.
+4. Choose **Start on** (the 1st), then click **Sign in**. Sign in as Kit: the address from Phase 4's Part B, password `kit`.
+   - Expect: back on **Subscribe to Knotty Yoga Gold Couple's Membership**, with **Size** still **Couple** and **Start on** still chosen.
+   - **Payment Method** shows now, and the button reads **Subscribe**, since nothing is charged today. Don't press it.
+
+**Part D: Kit without a membership (5.4, 5.5).** Kit, in the private window.
+1. Open the menu under your name and click **Profile**.
+   - Expect, under **Welcome, Kit**: a card saying "You don't have a membership yet", with **Choose a membership** and **Try an intro workshop**.
+   - Then the tiles in four groups, each under its heading:
+     - **Classes**: My Weekly Plan, Today's Classes, My Bookings, Workshops & Series, Attendance History
+     - **Membership & payments**: My Membership, Purchase History, Saved Cards, Vouchers & Credits
+     - **People**: Sharing, Favorite Instructors ("Instructors you follow and their next classes")
+     - **Profile & settings**: User Information, Change Password, Notifications, My Skills
+   - There's no **My Schedule** tile.
+2. Click **Try an intro workshop**, then go back. Click **Choose a membership**, then go back.
+   - Expect: **Intro Workshops**, then **Memberships**.
+3. Click **My Weekly Plan**.
+   - Expect: the page heading **My Weekly Plan**. Under the **My Weekly Plan** tab, no classes; instead, "You need a membership to plan classes", with **Choose a membership** and **Try an intro workshop**.
+4. Click the **Upcoming** tab.
+   - Expect: the same block.
+5. Go to the home page.
+   - Expect: still no **Upcoming classes** row. The **Get Started** band now reads "Not sure what to do next? The Get Started guide walks through booking, memberships and planning your week.", with **Show me how** and "New here? **Start with an intro workshop**".
+
+**Part E: an intro workshop on the calendar (5.1).** Mason, in the ordinary window, then Kit.
+1. Sign in as Mason, password `pass`. Go to **Admin ▸ Manage Products** and open the **Event Sessions** card. Click **Create Event Session**.
+2. For **Product**, choose **Intro Workshop**. Set **Start Time** to `6:00 PM` and **End Time** to `7:00 PM`. Pick a **Date** in the next week. Leave the rest as it is and click **Create Session**.
+   - Expect: back on **Event Sessions**, with the new session listed.
+3. Kit, in the private window: on the home page, click **Start with an intro workshop**.
+   - Expect: under **Intro Workshops**, a card for **Intro Workshop** on the day you chose, at 6:00 PM. The "No intro workshop…" line is gone.
+4. Click **See all events**.
+   - Expect: the same card under **Upcoming Events**.
+
+**Part F: Kit becomes a member (5.2, 5.4, 5.5).** Kit.
+1. Click **Memberships**. On the Gold card, choose **Couple** and click **Subscribe**.
+   - Expect: no sign-in card this time, since Kit is signed in. **Payment Method** shows straight away.
+2. Leave **Start today** chosen. Add the card as in Phase 4's Part A, step 3, then click **Subscribe & pay**.
+   - Expect: **Membership Created!** Leave the second seat for Part H.
+3. Menu ▸ **Profile**.
+   - Expect, under **Welcome, Kit**: **Knotty Yoga Gold Couple's Membership**, a green **Active**, and its dates, from today to the month's last day (in December, ending "Dec 31, 2026"). Then **Manage membership**.
+   - Click **Manage membership**. Expect: **My Membership**.
+4. Menu ▸ **Profile** ▸ **My Weekly Plan**.
+   - Expect: this week's classes to tick, including **Beginner Knotty Yoga**, **Knotty Yoga** and **Beginner Partner Acro**. No "You need a membership…".
+5. Go to the home page.
+   - Expect: the **Upcoming classes** row at the top, and no **Get Started** band.
+
+**Part G: Favorite Instructors (5.4).** Kit.
+1. **About ▸ Instructors**. Click the heart (**Add to favorites**) on **Caleb Ault**'s card, then on **Beth Cooper**'s.
+2. Menu ▸ **Profile** ▸ **Favorite Instructors**.
+   - Expect two cards, each with the photo, the name, the bio and **Next classes**, three lines each, like "Thu, Dec 3, 5:00 PM" then the class.
+   - Beth: the next three Wednesdays at 5:00 PM, each **Beginner Knotty Yoga**.
+   - Caleb: the next three of Sunday 10:00 AM, Monday 5:00 PM and Thursday 5:00 PM, each **Beginner Knotty Yoga**.
+3. Click **Beginner Knotty Yoga** on one of the lines.
+   - Expect: that class's page. Go back.
+4. Click **Caleb Ault**.
+   - Expect: Caleb's instructor page, with the heart filled in. Go back.
+5. Click **Remove** on Beth's card.
+   - Expect: only Caleb's card is left.
+
+**Part H: a seat on someone else's membership (5.4).** Kit, then Mason.
+1. Kit: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments**, type Mason's address in **Email address**, and click the **Mason Bendixen** button that appears.
+   - Expect: "We've saved Mason Bendixen a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they accept."
+2. Mason, in the ordinary window: go to the home page.
+   - Expect: "**Kit Williams** is sharing their **Knotty Yoga Gold Couple's Membership** with you." Click **Accept**.
+3. Menu ▸ **Profile**.
+   - Expect, under **Welcome, Mason**: **Knotty Yoga Gold Couple's Membership**, a green **Active**, and "Shared by Kit Williams", with no dates. Then **Manage membership**.
+
+**What the automated tests cover instead**
+- A member with no eligible classes. My Weekly Plan's "No eligible classes yet…" ends with **See all classes**, and the Upcoming tab says "No upcoming classes you're eligible for. Add some from **My Weekly Plan** first, or **see all classes**." No seeded membership gets there.
+- A membership check that fails: the plan pages treat you as a member, and My Account shows no card.
+- The **Past due** and "Ends …" badges on the My Account card, and a family with someone on a seat.
+- Each Get Started step's anchor, and the signed-out subscribe page not asking for the membership summary.
 
 ---
 
