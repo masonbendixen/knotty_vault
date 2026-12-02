@@ -318,6 +318,16 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.15 (12/2/2026)**: Mason answered OQ-55, OQ-56 and OQ-57, and asked for more: "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now." Built as 4.8–4.11, not shipped. Two steps are yours: push `server_components`, then I bump the pin (4.8's last box). What changed:
+  - **The name shows as you type** (4.10). On the seat card, an address that belongs to an account shows a button with the person's name once you stop typing. Clicking it is the same as **Invite**. Other addresses get a sentence, such as "No one has an account with that address yet. Invite emails them a link to join."
+  - **Choosing someone saves them the seat** (4.9). A request or invitation that names a seat now holds it until they accept, decline, or you call it off, so no one else can be offered it. Accepting puts them on it straight away, as before. The card lists saved seats under the people on it, with **Waiting for them** or **Invited** and a **✕**, and counts them: "1/2 seats assigned · 1 saved". Staff can't give a saved seat away either.
+  - **The emails say it your way** (4.9): "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you", then "To start using it, accept purchase sharing from Mason. Your seat is saved until you do.", with **Accept purchase sharing**. The banner and **Waiting for you** say "… is sharing their … with you. Accept to start using it."
+  - **An invitation can be called off** (OQ-56). **Remove** on an **Invited** row, or the card's **✕**, cancels it and frees its seat.
+  - **Remove says what happens to seats** (OQ-55): "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later." Requests and invitations say their saved seat is free again.
+  - **Addresses are stored lower-cased** (OQ-57, 4.8). OQ-57 was wrong: account addresses are a case-insensitive type, so sign-in and lookups already ignored capitals. The answer under it says so. As you asked, honuware now stores new and changed addresses trimmed and lower-cased, and the migration `honuware/0004_lower_case_emails` fixes the ones already there. A booking's "for someone else" address is stored the same way. No app migration.
+  - **Mutation check:** four mutations, each caught (4.11).
+  - **Walkthrough:** *Testing Phase 4 locally* updated. Part A picks Kit by name, Part D cancels a mistyped invitation, and Part E has the new confirm. No new questions.
+  - Gates: honuware 1,975 on Windows and Linux. knottyyoga 5,832 on Windows and on pinned Linux, and 5,858 on Linux against the local honuware. CommunityFinder 2,579 on Linux against the local honuware. Angular 4,441 on Windows and Linux.
 - **v0.14 (12/1/2026)**: Mason asked for Phase 4, *Share a membership in one step*. Built, not shipped. 4.5's last box is yours: releasing `@honuware/ui` **0.5.0** and installing it. What changed:
   - **Invite from the seat card.** After **Subscribe** and on My Membership, an empty seat offers the people you already share with and an email field.
     - If they've already accepted you, they're seated at once and emailed.
@@ -2322,7 +2332,13 @@ Mason (12/2): "If someone types an email address that exists in the system for w
     - **Someone other than the payer let through**, which is what lets the lookup answer for someone else's membership: 4 tests, among them the lookup's own `FindPersonForSeatRefusesLikeInviteToSeat` and the endpoint's `PostFindPersonNotThePayer`.
     - **A booking's "for someone else" address stored as typed:** 2 tests, `IntendedForEmailIgnoresCapitals` and `AcceptRequestTransfersABookingTypedWithCapitals`.
     - **Accounts stored as typed** (honuware's `AddPerson` and `UpdatePerson`): 4 tests, among them `AddPersonStoresTheAddressLowerCasedAndTrimmed` and `LoginIgnoresCapitalsAndSpacesInTheAddress`.
-- [ ] Gates: honuware on Windows and Linux; knottyyoga on Windows and Linux; CommunityFinder on Linux against the local honuware; Angular on Windows and Linux.
+- [x] Gates: honuware on Windows and Linux; knottyyoga on Windows and Linux; CommunityFinder on Linux against the local honuware; Angular on Windows and Linux.
+  - *As built:*
+    - honuware, with 4.8: **1,975 passed on Windows and 1,975 on Linux**, up from 1,949.
+    - knottyyoga on the pinned honuware: **5,832 passed on Windows and 5,832 on Linux**, up from 5,798. All four programs built on Linux. On Windows your running server held its program, so the rest were built by name and the server was linked to a spare copy, which linked cleanly.
+    - knottyyoga against the local honuware, with 4.8: **5,858 passed** on Linux. The extra 26 are honuware's own tests that aren't in the pin yet.
+    - CommunityFinder against the local honuware: **2,579 passed** on Linux.
+    - Angular `ui/`: **4,441 passed on Windows and 4,441 on Linux**, up from 4,415. `ng build` and lint are clean.
 - [x] The walkthrough, *Testing Phase 4 locally*, updated for 4.8–4.10.
   - *As built:* Part A picks Kit by name as the address is typed and sees the saved seat. Part B signs Kit in with capitals and reads the new banner. Part D mistypes an address, cancels it from **Sharing**, then invites the right one. Part E's confirm says Kit keeps any seat.
 
