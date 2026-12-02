@@ -2931,6 +2931,7 @@ T30, T31, T41 and G18.
 - So someone who registered as `Kit@Example.com` is found only if you type exactly that. Invite `kit@example.com`, and you get an invitation that never turns into a request, since they've already registered. Each seeded account is lower-case, so the walkthrough doesn't hit it.
 - **Default:** fix it in honuware before Phase 13's reinstall: lower-case the address at registration and at sign-in, with tests. That's about half a day across the server and the library, and nothing needs migrating, since production is reinstalled (D8).
 - Do it then, sooner, or leave it?
+- Mason- email should not be case sensitive. Let's fix this to be lowercase normalized now.
 
 ### Resolved 12/1/2026
 
