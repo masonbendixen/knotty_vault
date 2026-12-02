@@ -318,6 +318,28 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.14 (12/1/2026)**: Mason asked for Phase 4, *Share a membership in one step*. Built, not shipped. 4.5's last box is yours: releasing `@honuware/ui` **0.5.0** and installing it. What changed:
+  - **Invite from the seat card.** After **Subscribe** and on My Membership, an empty seat offers the people you already share with and an email field.
+    - If they've already accepted you, they're seated at once and emailed.
+    - If they have an account, they get a request that names the seat, and **Accept** puts them on it.
+    - If they have no account, they get an invitation. Registering from its link turns it into the same request.
+    - Each outcome answers with a sentence, and refusals such as "Every seat on your … is taken." are sentences too, not errors.
+  - **The seat card reads its own seats.** Seat 1 says **You**, and **Assign to myself** no longer shows to someone already seated. The cart, booking and **Subscribe** pages had passed it an empty list. A membership nobody's on yet asks "**Who is this membership for?**", with **Me**.
+  - **Sharing** replaces **Purchase Sharing**, at `/my/sharing`. The old address redirects there, the My Account tile is renamed to match, and **Remove** asks first. It has five sections:
+    - **Waiting for you**
+    - **People you share with**, with each person's status and seat
+    - **Add a person**
+    - **Shared with you**, which now includes class packs (OQ-52)
+    - **People who share with you**
+  - **The banner** (D5): signed in with a request waiting, the home page and My Account show it with **Accept** and **Decline**, three at most. Accepting refreshes the page's membership without a reload.
+  - **No one new while a switch to fewer seats waits** (OQ-48). Inviting and assigning are refused with a sentence naming the switch, for staff too. The seat card says it before anyone tries. **Keep** lifts it.
+  - **Emails with links:** the request (**Accept or decline**), the invitation (**Create your account**, **Sign in**), and two new ones: "You're now on Mason's …" to someone seated, and "… accepted, but isn't on your … yet" to the payer. They say "their", not "his".
+  - **Addresses ignore capitals** for sharing: invitations are stored lower-cased, and the account lookup tries the address as typed, then lower-cased. Accounts themselves don't, which is OQ-57.
+  - **Migration `app/0016_sharing_invites_name_a_seat`** gives requests and invitations the seat they offer. 6.4's are still `0017` and `0018`.
+  - **`@honuware/ui` 0.5.0** (4.5): **Create Account** fills in the email from the link and keeps the way back to **Sharing** through activation, which opens a new tab. It's bumped, built and tested, not released. The app is still on 0.3.1, so the install also brings 0.4.0's image upload limit. Tested against a packed 0.5.0: the app builds, and its 4,414 specs passed.
+  - **Mutation check:** four mutations, each caught (4.7).
+  - **New walkthrough:** *Testing Phase 4 locally*, under 4.7. New questions: OQ-55 (Remove leaves the seat), OQ-56 (no way to call off an invitation) and OQ-57 (capitals in account emails).
+  - Gates: C++ 5,798 on Windows and on pinned Linux, with all four programs built on Linux. Angular 4,415 on Windows and Linux. `@honuware/ui` 566 on Windows and Linux.
 - **v0.13.1 (12/1/2026)**: Mason ran *Testing 3.6 locally* at 6:15 PM. My Membership and **Membership Details** both showed December 2, 2026 – January 1, 2027. Answered under Part A's step 5. What changed:
   - **The server had it right.** It charged $300.00 for all of December, and the membership runs from 6:15 PM on December 1 to midnight Pacific on January 1, next charge January 1. That's the same check run directly on your database, read-only.
   - **The pages were in UTC.** They fetched the studio's zone once, when the tab loaded, and if that one fetch failed they stayed on UTC until the next reload. A fresh load against your server gets Pacific (checked headless, signed out), so your tab most likely loaded while the server was stopped or still starting. Signing in doesn't reload the tab.
@@ -2108,6 +2130,10 @@ T9–T12, G17 and A6, plus F8–F11.
     - **`[assignments]` unbound** became "the card doesn't read its own seats", since it no longer needs the binding: 2 specs, `loads the seats itself, so a page that passes none still shows them` and the switch-waiting one.
 - [x] Hand-testing walkthrough, written when built. Two browsers: Mason buys Gold Couple's; Kit is invited by email; a brand-new address is invited and registers from the email.
   - *As built:* *Testing Phase 4 locally*, below.
+- [x] **Gates** (on the pinned honuware, app and library):
+  - C++ **5,798 passed on Windows and 5,798 on Linux**, up from 5,686. All four programs built on Linux.
+  - Angular `ui/` **4,415 passed on Windows and 4,415 on Linux**, up from 4,353. `ng build` and lint are clean.
+  - `@honuware/ui` 0.5.0: **566 passed on Windows and 566 on Linux**, and lint is clean. Packed and installed into a copy of `ui/` in Docker, the app built and its 4,414 specs passed. That was before the last seat-card spec was added.
 
 #### Testing Phase 4 locally
 Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Mason, and a private one for Kit and then for a brand-new person (Part D).
