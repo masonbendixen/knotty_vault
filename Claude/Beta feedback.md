@@ -318,7 +318,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
-- **v0.15 (12/2/2026)**: Mason answered OQ-55, OQ-56 and OQ-57, and asked for more: "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now." Built as 4.8–4.11, not shipped. Two steps are yours: push `server_components`, then I bump the pin (4.8's last box). What changed:
+- **v0.15 (12/2/2026)**: Mason answered OQ-55, OQ-56 and OQ-57, and asked for more: "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now." Built as 4.8–4.11, not shipped. **Later on 12/2:** Mason pushed `server_components` as `0512548`, and both apps are pinned to it. knottyyoga's pinned gates passed 5,858 on Windows and Linux, and CommunityFinder's 2,579 on both (4.8's last box). What changed:
   - **The name shows as you type** (4.10). On the seat card, an address that belongs to an account shows a button with the person's name once you stop typing. Clicking it is the same as **Invite**. Other addresses get a sentence, such as "No one has an account with that address yet. Invite emails them a link to join."
   - **Choosing someone saves them the seat** (4.9). A request or invitation that names a seat now holds it until they accept, decline, or you call it off, so no one else can be offered it. Accepting puts them on it straight away, as before. The card lists saved seats under the people on it, with **Waiting for them** or **Invited** and a **✕**, and counts them: "1/2 seats assigned · 1 saved". Staff can't give a saved seat away either.
   - **The emails say it your way** (4.9): "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you", then "To start using it, accept purchase sharing from Mason. Your seat is saved until you do.", with **Accept purchase sharing**. The banner and **Waiting for you** say "… is sharing their … with you. Accept to start using it."
@@ -2275,7 +2275,13 @@ Mason (12/2): "email should not be case sensitive. Let's fix this to be lowercas
 - [x] knottyyoga: a booking's "for someone else" address (`intended_for_email`) is stored lower-cased and matched ignoring capitals, so a booking made for `Kit@Example.com` moves to Kit when they accept.
   - *As built:* `Purchases::SetIntendedForEmail` stores it trimmed and lower-cased, and `GetPurchasesByIntendedForEmail` matches the same way. `PurchasesTest.IntendedForEmailIgnoresCapitals` and `GiftPermissionHelperTest.AcceptRequestTransfersABookingTypedWithCapitals`. `FindPersonByEmail` no longer tries the address twice: one lookup of the trimmed address, which `CITEXT` matches whatever the capitals.
   - *As built:* no app migration for older rows. Production is reinstalled (D8), as `app/0016` already notes.
-- [ ] The honuware pin bump in knottyyoga and CommunityFinder, after Mason pushes `server_components`. *(Mason, then Claude)*
+- [x] The honuware pin bump in knottyyoga and CommunityFinder, after Mason pushes `server_components`. *(Mason, then Claude)*
+  - *As built (12/2):*
+    - Mason pushed `0512548` ("Store account emails trimmed and lower-cased"), and its CI passed.
+    - Both apps' `CMakeLists.txt` `GIT_TAG` now point at it. knottyyoga moves from `838045f`, which also brings in `0b249be`'s schema check, upload limit and CSRF exemption. CommunityFinder moves from `0b249be`.
+    - Pinned gates, all four programs built on each platform: **knottyyoga 5,858 passed on Windows and 5,858 on Linux; CommunityFinder 2,579 on Windows and 2,579 on Linux.** knottyyoga is up 26 from 5,832; those are honuware's own tests, now in the pin.
+    - Both Windows trees and the Linux pinned volumes cloned `0512548`.
+    - Files to commit: `server/knottyyoga_server/CMakeLists.txt` in knottyyoga and `server/communityfinder_server/CMakeLists.txt` in CommunityFinder.
 
 ### 4.9 A seat saved for the person you pick *(table helpers + business_logic/payment + endpoints; Mason 12/2 and OQ-56, added in v0.15)*
 Mason (12/2): "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now. The actual sharing won't take affect until the person receiving accepts it but the shared membership should take affect right when they accept the purchase sharing. In this flow, I would like the email to the person to say that they are having a membership shared with them but that they have to accept purchase sharing."
@@ -3045,7 +3051,7 @@ T30, T31, T41 and G18.
 - Do it then, sooner, or leave it?
 - Mason- email should not be case sensitive. Let's fix this to be lowercase normalized now.
 - → Correction: the question was wrong. honuware's `people.email` is `CITEXT`, a type that compares without regard to capitals. Sign-in and every lookup already ignored them, and `Kit@Example.com` was found from `kit@example.com`. I described the code without checking the column's type.
-- → Built in v0.15 (4.8) anyway, since you asked for lower-case storage. New and changed addresses are stored trimmed and lower-cased, and the migration `honuware/0004_lower_case_emails` lower-cases the ones already there. A booking's "for someone else" address is stored the same way. It's in `server_components`, so it reaches the app with the next pin bump: yours to push, then mine to bump.
+- → Built in v0.15 (4.8) anyway, since you asked for lower-case storage. New and changed addresses are stored trimmed and lower-cased, and the migration `honuware/0004_lower_case_emails` lower-cases the ones already there. A booking's "for someone else" address is stored the same way. It's in `server_components`. You pushed it as `0512548` on 12/2, and both apps are pinned to it now.
 
 ### Resolved 12/1/2026
 
