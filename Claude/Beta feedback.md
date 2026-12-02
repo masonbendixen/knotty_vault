@@ -322,7 +322,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **The server had it right.** It charged $300.00 for all of December, and the membership runs from 6:15 PM on December 1 to midnight Pacific on January 1, next charge January 1. That's the same check run directly on your database, read-only.
   - **The pages were in UTC.** They fetched the studio's zone once, when the tab loaded, and if that one fetch failed they stayed on UTC until the next reload. A fresh load against your server gets Pacific (checked headless, signed out), so your tab most likely loaded while the server was stopped or still starting. Signing in doesn't reload the tab.
   - **Fixed:** each page that shows membership dates now fetches the zone before it opens, unless the server has already given it. A failed fetch is tried again by the next such page, so a tab opened while the server was down puts itself right. The fetch at start-up is gone.
-  - Gates: in 3.6.
+  - Gates: Angular 4,353 on Windows and on Linux. C++ is unchanged.
 - **v0.13 (12/1/2026)**: Mason asked for the rest of Phase 3, with hand-testing steps for what the automated tests don't cover. That's **3.6**, months in the studio's time zone, which answers OQ-35. 3.4's release box is still yours. Built, not shipped. What changed:
   - **Months run midnight to midnight in the studio's zone**, `default_studio_timezone` (Pacific), instead of UTC. Bought at 6 PM on November 30, **Start today** now charges one day of November, and the next charge is December 1. Upgrades, **Start on the 1st**, later months, the billing run and the five membership emails all count the studio's days. Your 11/30 Part H run is the case it fixes.
   - **Migration `app/0015_membership_months_in_studio_time`** moves live memberships, their charges, entitlements and seats from UTC midnight to the studio's midnight on the same date. So Phase 4.1's migration is now `0016`, and 6.4's are `0017` and `0018`.
@@ -1815,6 +1815,7 @@ Lower layers first:
 
   - That's v0.12's 5,656 plus 30 new C++ tests, and 4,321 plus 25 new specs. `ng build` is clean, apart from the old size warnings on stylesheets 3.6 didn't touch. Lint is clean on the changed files.
   - On Windows all four programs are built from this code: the server, the database helper, the test helper and the tests. Neither the server nor the test helper was running.
+- [x] **v0.13.1 gates** (UI only, so C++ is unchanged at 5,686): Angular `ui/` **4,353 passed on Windows, 4,353 on Linux**, which is 4,346 plus 7 new specs. `ng build` and lint are clean. Your running `ng serve` picked it up: a signed-out page load no longer fetches the zone.
 
 #### Testing 3.6 locally
 Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Kit, and a private one for Mason (Part B).
