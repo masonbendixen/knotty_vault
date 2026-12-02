@@ -328,6 +328,10 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **No membership, no dead end** (5.5). The home page's **Upcoming classes** row is for members only. My Weekly Plan and its **Upcoming** tab tell someone without a membership "You need a membership to plan classes", with the same two buttons.
   - **Seed only:** the tier text, the About button, the steps and the members-only row reach a fresh database, and production gets them with the reinstall (D8). There's no new migration; 0017 and 0018 stay with 6.4.
   - **New walkthrough:** *Testing Phase 5 locally*, under 5.6. No new questions.
+  - **Gates:**
+    - C++ 5,869 on Windows and Linux, all four programs built on Linux.
+    - Angular 4,537 on Windows and Linux; `ng build` and lint clean.
+    - Playwright: the strict audit passed 202 of 202 on the changed pages, at seven sizes.
 - **v0.15 (12/2/2026)**: Mason answered OQ-55, OQ-56 and OQ-57, and asked for more: "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now." Built as 4.8–4.11, not shipped. **Later on 12/2:** Mason pushed `server_components` as `0512548`, and both apps are pinned to it. knottyyoga's pinned gates passed 5,858 on Windows and Linux, and CommunityFinder's 2,579 on both (4.8's last box). Then Mason released `@honuware/ui` 0.5.0 and installed it in both apps. The Angular tests pass on Windows and Linux: knottyyoga 4,441 and CommunityFinder 629 (4.5's last box). What changed:
   - **The name shows as you type** (4.10). On the seat card, an address that belongs to an account shows a button with the person's name once you stop typing. Clicking it is the same as **Invite**. Other addresses get a sentence, such as "No one has an account with that address yet. Invite emails them a link to join."
   - **Choosing someone saves them the seat** (4.9). A request or invitation that names a seat now holds it until they accept, decline, or you call it off, so no one else can be offered it. Accepting puts them on it straight away, as before. The card lists saved seats under the people on it, with **Waiting for them** or **Invited** and a **✕**, and counts them: "1/2 seats assigned · 1 saved". Staff can't give a saved seat away either.
@@ -2511,7 +2515,12 @@ T1–T4, T27, G1, G7 and G13–G16.
 - [x] Specs for each state.
 
 ### 5.6 Ship it *(added in v0.16)*
-- [ ] **Gates** (pinned honuware `0512548`, `@honuware/ui` 0.5.0): C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint.
+- [x] **Gates** (pinned honuware `0512548`, `@honuware/ui` 0.5.0): C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint.
+  - *As built:*
+    - **C++:** 5,869 passed on Windows and 5,869 on Linux, up from 5,858. All four programs built on Linux. On Windows, your running server held its program open, so it was linked to a scratch copy instead.
+    - **Angular `ui/`:** 4,537 passed on Windows and 4,537 on Linux, up from 4,441. `ng build` and lint are clean; the six stylesheet-size warnings were already there.
+    - **Playwright:** `layout/empty-states.spec.ts` passed at the phone sizes. The strict audit passed 202 of 202 at all seven sizes, on every public page and on the subscribe, My Account, Favorite Instructors and My Weekly Plan pages.
+    - **A fix to the audit itself:** its overlap check flagged the Upcoming tab's new sentence. When **My Weekly Plan** wraps, the link's outer box spans two lines and takes in **see all classes**, though nothing is drawn over it. The check now measures each line of a link. The self-test has the case, and it fails against the old check.
 - [x] The walkthrough, *Testing Phase 5 locally*, below.
   - No mutation check this time: none of Phase 5 guards money or access. The door rules 5.2 lists are read from the same rows the door checks, and `EachTierListsTheClassesItsMembersCanAttend` tries every listed class at the door.
 
