@@ -2236,6 +2236,41 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 5. Click **Details** again.
    - Expect: the sentence is gone. "1/2 seats assigned", a **Share Tester** button under **People you share with**, and the email field are back.
 
+### 4.8 Account addresses stored lower-cased *(server_components: platform; OQ-57, added in v0.15)*
+Mason (12/2): "email should not be case sensitive. Let's fix this to be lowercase normalized now."
+- [ ] `People::AddPerson` and `People::UpdatePerson` store the address trimmed and lower-cased. `LookupPersonByEmail` and `VerifyPersonEmail` trim what they're given.
+- [ ] Framework migration **`honuware/0004_lower_case_emails`**: lower-cases addresses already stored. It is idempotent.
+- [ ] Tests: register as `Kit@Example.COM` and read back `kit@example.com`; sign in with other capitals; a profile change of address; the migration, twice.
+- [ ] knottyyoga: a booking's "for someone else" address (`intended_for_email`) is stored lower-cased and matched ignoring capitals, so a booking made for `Kit@Example.com` moves to Kit when they accept.
+- [ ] The honuware pin bump in knottyyoga and CommunityFinder, after Mason pushes `server_components`. *(Mason, then Claude)*
+
+### 4.9 A seat saved for the person you pick *(table helpers + business_logic/payment + endpoints; Mason 12/2 and OQ-56, added in v0.15)*
+Mason (12/2): "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now. The actual sharing won't take affect until the person receiving accepts it but the shared membership should take affect right when they accept the purchase sharing. In this flow, I would like the email to the person to say that they are having a membership shared with them but that they have to accept purchase sharing."
+- [ ] **A request or invitation that names a seat saves it** for that person until they accept, decline, or the payer withdraws it. This replaces 4.3's "a request or invitation doesn't hold a seat": with one seat free, a second person can't be offered it.
+  - Inviting, **Assign to myself**, the people-you-share-with buttons and staff assigning all count saved seats as taken.
+  - Offering the same person the same seat again sends the email again. It doesn't take a second seat.
+  - Accepting takes the saved seat. It still follows the membership from month to month and through an upgrade (4.3).
+- [ ] **Look a person up by address:** `MembershipSharingHelper::FindPersonForSeat`. Only the person who pays, on a membership that hasn't ended, with a seat free. It answers with the person's name when the address is an account, and a sentence for every case: they'll be asked, they're seated at once, already on it, already waiting, your own address, no account yet.
+- [ ] **Cancel an invitation** (OQ-56): `GiftPermissionHelper::CancelInvitation`, the person who sent it only. A pending request is withdrawn with the existing **Remove**.
+- [ ] **Emails** (Mason's wording): a request or invitation naming a seat says "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you", then that to start using it they accept purchase sharing, and that their seat is saved until then. The link reads **Accept purchase sharing**.
+- [ ] **Endpoints:**
+  - `POST /api/entitlements/<id>/find_person` `{email}`: `result`, `message`, and the name when there is one.
+  - `GET /api/entitlements/<id>/assignments` gains `offers`, the saved seats, for the payer and staff only.
+  - `DELETE /api/gift_permission_invitations/<id>`.
+- [ ] Tests for each, in the helpers' and endpoints' own test files.
+
+### 4.10 The seat card names them as you type *(ui; OQ-55, OQ-56, added in v0.15)*
+- [ ] Typing a whole address in **Email address** looks it up. An account shows a button with the person's name, and clicking it saves them a seat. Other answers show their sentence, such as "No one has an account with that address yet."
+- [ ] Saved seats are rows on the card, with **Waiting for them** or **Invited** and a **✕** that withdraws the offer.
+- [ ] **Sharing:** an **Invited** row gets **Remove**, which cancels the invitation (OQ-56). **Remove**'s confirm says what happens to seats (OQ-55): "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later."
+- [ ] The banner and **Waiting for you** read "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you. Accept to start using it."
+- [ ] Specs for each, plus mock and network methods with `ServerAccess.mock.spec.ts` cases.
+
+### 4.11 Ship it *(added in v0.15)*
+- [ ] Mutation check: a saved seat not counted; the lookup answering for someone else's membership; addresses stored as typed again.
+- [ ] Gates: honuware on Windows and Linux; knottyyoga on Windows and Linux; CommunityFinder on Linux against the local honuware; Angular on Windows and Linux.
+- [ ] The walkthrough, *Testing Phase 4 locally*, updated for 4.8–4.10.
+
 ---
 
 # Phase 5 — The newcomer's path
