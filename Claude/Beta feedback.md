@@ -2090,7 +2090,7 @@ T9–T12, G17 and A6, plus F8–F11.
   - While a switch to fewer seats waits, the empty seat says why it can't be filled: "You're switching to Gold on Jan 1, 2027, which has 1 seat." It offers no invite field (OQ-48, 4.3).
   - *As built:* **the `[assignments]` bug** was the cart and the three booking pages passing an empty list, and Subscribe passing none. The card now reads its own seats when it opens, so every page shows who's on it.
   - *As built:* the search field shows only when you share with more people than the ten buttons show. Sharing with no one, the card says "Invite someone by email"; otherwise "Or invite someone new". A class pack's card asks "Who is this for?".
-  - *As built:* the sentence after **Invite** is the server's, green when an email went out and amber when it was refused ("Every seat on your … is taken."). The switch-waiting sentence reads "You're switching to Knotty Yoga Gold Membership on January 1, 2027, which has 1 seat, so no one new can join before then."
+  - *As built:* the sentence after **Invite** is the server's, green when an email went out and amber when it was refused ("Every seat on your … is taken."). It stays when the invite filled the last seat, and so does **See everyone you share with**. The switch-waiting sentence reads "You're switching to Knotty Yoga Gold Membership on January 1, 2027, which has 1 seat, so no one new can join before then."
   - *As built:* the staff membership page's card has no invite field. Only the person who pays can share by email.
 - [x] **Shared with you, everything** (OQ-52, added in v0.9). My Membership's **Shared with you** lists memberships only (3.3). **Sharing** also lists what else is shared with you, such as class packs, each with the payer's name, so they're findable in one place again.
   - *As built:* each reads "From Thomas Potthast" and the last day it's good for, "Through Dec 31, 2026", in the studio's time zone.
@@ -2166,13 +2166,13 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
    - Expect: under **People you share with**, a row with only `masonbendixen+share1@gmail.com`, "Offered a seat on your Knotty Yoga Gold Couple's Membership", a blue **Invited**, and no **Remove** (OQ-56). Kit Williams is still **Sharing**, with no "On your …" line now.
 4. Private window: open the menu under Kit's name, click **Sign Out**, and confirm with **Log Out**.
 5. In your Gmail: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you". It says "Create a free account with this email address (masonbendixen+share1@gmail.com), then accept.", with **Create your account**, then "Already have an account? **Sign in**".
-6. Right-click **Create your account**, copy the link, and paste it into the **private** window. (The ordinary window is signed in as you, and a signed-in browser is sent away from registration.)
+6. Right-click **Create your account**, copy the link, and paste it into the **private** window. Stay in the private window until step 10: it remembers where the new person was going, and the ordinary one stays signed in as you.
    - Expect: **Create Account**, with **Email** already filled in as `masonbendixen+share1@gmail.com`.
 7. Type `Share` in **First name**, `Tester` in **Last name**, and `share` in **Password** and **Reenter password**. Click **Register**.
-   - Expect: the page asking you to check your email.
+   - Expect: **Check your email**.
 8. In your Gmail, copy the activation email's link into the private window.
-   - Expect: "Verifying your email...", then **Sign In**.
-9. Sign in as `masonbendixen+share1@gmail.com` with password `share`.
+   - Expect: "Verifying your email...", then **Log In**.
+9. Log in as `masonbendixen+share1@gmail.com` with password `share`.
    - Expect: **Sharing**, not the home page. Under **Waiting for you**: "Mason Bendixen wants to share their Knotty Yoga Gold Couple's Membership with you.", with **Accept** and **Decline**.
    - Without 0.5.0 installed you land on the home page instead, with the same request in the banner.
 10. Click **Accept**.
@@ -2189,8 +2189,8 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
    - Expect: Kit Williams is gone. Share Tester is still **Sharing**, "On your Knotty Yoga Gold Couple's Membership".
 
 **Part F: a second membership asks who it's for (2.2, 4.6).** Mason.
-1. Click **Memberships**. On **Knotty Yoga Silver Membership**, click **Subscribe**.
-   - Expect the warning: "You're on **Knotty Yoga Gold Couple's Membership** membership.", with **I want an additional membership** and **Change my membership instead**.
+1. Click **Memberships**. On **Knotty Yoga Silver Membership**, click **Buy another membership**, the small link under **Switch to this**.
+   - Expect, above **Payment Method**: "You already have a **Gold Couple's** membership. Subscribing adds another membership, billed separately.", with **I want an additional membership** and **Change my membership instead**.
 2. Tick **I want an additional membership**. Leave **Start today**, choose **VISA ••••1111 (Good)** in **Card**, and click **Subscribe & pay**.
    - Expect: **Membership Created!** and "0/1 seats assigned". You aren't on it: you already have a seat on Gold Couple's.
    - "**Who is this membership for?**", then **Me**, then **Share Tester** under **People you share with**, then "Or invite someone new" with the email field.
@@ -2199,14 +2199,16 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
    - In your Gmail: "You're now on Mason's Knotty Yoga Silver Membership", with **See My Membership**.
 
 **Part G: no one new joins while a switch to fewer seats waits (OQ-48).** Mason.
-1. Menu ▸ **My Membership**. On **Knotty Yoga Gold Couple's Membership**, click **Change membership**, and on **Knotty Yoga Gold Membership** click **Choose**.
-   - Expect the box from Phase 3's Part F: Gold has 1 seat, so choose who comes off on the 1st.
+1. Menu ▸ **My Membership**. On **Knotty Yoga Gold Couple's Membership**, click **Change membership**, then **Choose** on **Knotty Yoga Gold Membership** ("**Switch** on Jan 1, 2027").
+   - Expect, as in Phase 3's Part F: "Knotty Yoga Gold Membership has 1 seat. Choose who comes off on Jan 1, 2027:", with a check box for **Mason Bendixen** and one for **Share Tester**.
 2. Tick **Share Tester** and click **Confirm**.
-3. Click **Details**. In **Seat Assignments**, click the **✕** beside Share Tester.
+   - Expect, in green: "You're switching to Knotty Yoga Gold Membership on Jan 1, 2027. Share Tester keeps a seat until then."
+3. On Gold Couple's, click **Details**. In **Seat Assignments** (2/2 seats assigned), click the **✕** beside Share Tester.
    - Expect: "1/2 seats assigned", and in place of the buttons and the email field: "You're switching to Knotty Yoga Gold Membership on January 1, 2027, which has 1 seat, so no one new can join before then." (Run in another month, the date is the 1st of the next one.)
-4. Back on **My Membership**, call the switch off with **Keep** (Phase 3's Part G).
-5. Open **Details** again.
-   - Expect: the sentence is gone, and **Share Tester** and the email field are back.
+4. Click **Back to My Membership**. On Gold Couple's, click **Change membership**, then **Choose** on Gold Couple's (**Keep**), then **Confirm**.
+   - Expect, in green: "You're staying on Knotty Yoga Gold Couple's Membership. The switch to Knotty Yoga Gold Membership is off."
+5. Click **Details** again.
+   - Expect: the sentence is gone. "1/2 seats assigned", a **Share Tester** button under **People you share with**, and the email field are back.
 
 ---
 
@@ -2883,6 +2885,24 @@ T30, T31, T41 and G18.
 - Paste them here when ready.
 - → Plan: still waiting. They're seed text (8.10), so they can arrive any time before Phase 13's reinstall.
 - → v0.3: still waiting, as you said. Nothing else depends on them.
+
+**OQ-55 — Remove on Sharing doesn't take them off a seat** *(4.6)*
+- **Remove** on **Sharing** stops the sharing: you can't put them on anything new. A seat they already hold stays until you take them off it with the **✕** in **Seat Assignments**. It's also how today's **Purchase Sharing** works.
+- So after Part E of *Testing Phase 4 locally*, someone you've "removed" can still book with your membership, until you clear their seat too.
+- **Default:** as built, with the confirm saying so: "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later." That's a one-line change.
+- Or should **Remove** also take them off every seat you pay for (a small server change, with tests)?
+
+**OQ-56 — An invitation can't be called off** *(4.6)*
+- An **Invited** row on **Sharing** has no **Remove**, because the server has no way to cancel an invitation yet. It waits until someone registers with that address, and then it becomes a request they can decline.
+- A mistyped address does no harm unless someone owns it. A right address you've changed your mind about still reaches them when they register.
+- **Default:** leave it until someone asks. A cancel is about half a day: an endpoint, the button, and tests.
+- Or add it before Phase 4 ships?
+
+**OQ-57 — An account registered with capitals** *(4.3; honuware)*
+- Sharing ignores capitals: it tries the address as typed, then lower-cased, and invitations are stored lower-cased. Accounts are different. Registration keeps the address as typed, and sign-in matches it exactly. That's honuware's code, not Phase 4's.
+- So someone who registered as `Kit@Example.com` is found only if you type exactly that. Invite `kit@example.com`, and you get an invitation that never turns into a request, since they've already registered. Each seeded account is lower-case, so the walkthrough doesn't hit it.
+- **Default:** fix it in honuware before Phase 13's reinstall: lower-case the address at registration and at sign-in, with tests. That's about half a day across the server and the library, and nothing needs migrating, since production is reinstalled (D8).
+- Do it then, sooner, or leave it?
 
 ### Resolved 12/1/2026
 
