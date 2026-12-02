@@ -1851,9 +1851,10 @@ Below, *D* is today's date and *X* is today's amount from the table.
 2. Go to **Admin ▸ Manage Products** and open the **Memberships** card.
    - Expect: **Year** reads 2026 and **Month** reads December, the studio's month.
    - Kit's row: **Current Period** "Dec *D*, 2026 - Dec 31, 2026", and **Next Billing** "Jan 1, 2027". Before 3.6, the period began a day later.
-   - Mason- I
+   - Mason- It shows December 2, 2026 – January 1, 2027
 1. Click Kit's row.
    - Expect: **Current Period** "Dec *D*, 2026 – Dec 31, 2026", **Next Billing Date** "Jan 1, 2027", and under **Billing History** one row for that period, *X*.
+   - Mason- It shows Dec 2, 2026 – Jan 1, 2027
 
 **Part C: the next month's charge names January (3.6's billing run).** The test helper, then Kit.
 1. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu and sends real email. Press **:** for **Command mode**.
