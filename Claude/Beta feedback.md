@@ -2316,9 +2316,15 @@ Mason (12/2): "If someone types an email address that exists in the system for w
   - *As built:* the mock saves seats, looks people up and cancels invitations as the server does, with the server's sentences, so `ng serve -c local` behaves the same. Accepting while a switch waits now answers as the server does, too.
 
 ### 4.11 Ship it *(added in v0.15)*
-- [ ] Mutation check: a saved seat not counted; the lookup answering for someone else's membership; addresses stored as typed again.
+- [x] Mutation check: a saved seat not counted; the lookup answering for someone else's membership; addresses stored as typed again.
+  - *As built:* each mutation was put in, built and run on Linux against the sharing suites (honuware's people and sign-in suites for the last), then taken out. Every one failed tests:
+    - **A saved seat not counted**, for inviting and for staff assigning: 4 tests, among them `ARequestSavesTheSeatForThem`, `ASavedSeatFollowsAnUpgrade` and `FindPersonForSeatSaysWhoseSeatIsSaved`. The staff-assigning half on its own: 2.
+    - **Someone other than the payer let through**, which is what lets the lookup answer for someone else's membership: 4 tests, among them the lookup's own `FindPersonForSeatRefusesLikeInviteToSeat` and the endpoint's `PostFindPersonNotThePayer`.
+    - **A booking's "for someone else" address stored as typed:** 2 tests, `IntendedForEmailIgnoresCapitals` and `AcceptRequestTransfersABookingTypedWithCapitals`.
+    - **Accounts stored as typed** (honuware's `AddPerson` and `UpdatePerson`): 4 tests, among them `AddPersonStoresTheAddressLowerCasedAndTrimmed` and `LoginIgnoresCapitalsAndSpacesInTheAddress`.
 - [ ] Gates: honuware on Windows and Linux; knottyyoga on Windows and Linux; CommunityFinder on Linux against the local honuware; Angular on Windows and Linux.
-- [ ] The walkthrough, *Testing Phase 4 locally*, updated for 4.8–4.10.
+- [x] The walkthrough, *Testing Phase 4 locally*, updated for 4.8–4.10.
+  - *As built:* Part A picks Kit by name as the address is typed and sees the saved seat. Part B signs Kit in with capitals and reads the new banner. Part D mistypes an address, cancels it from **Sharing**, then invites the right one. Part E's confirm says Kit keeps any seat.
 
 ---
 
