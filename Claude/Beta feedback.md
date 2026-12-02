@@ -318,10 +318,15 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.13.1 (12/1/2026)**: Mason ran *Testing 3.6 locally* at 6:15 PM. My Membership and **Membership Details** both showed December 2, 2026 – January 1, 2027. Answered under Part A's step 5. What changed:
+  - **The server had it right.** It charged $300.00 for all of December, and the membership runs from 6:15 PM on December 1 to midnight Pacific on January 1, next charge January 1. That's the same check run directly on your database, read-only.
+  - **The pages were in UTC.** They fetched the studio's zone once, when the tab loaded, and if that one fetch failed they stayed on UTC until the next reload. A fresh load against your server gets Pacific (checked headless, signed out), so your tab most likely loaded while the server was stopped or still starting. Signing in doesn't reload the tab.
+  - **Fixed:** each page that shows membership dates now fetches the zone before it opens, unless the server has already given it. A failed fetch is tried again by the next such page, so a tab opened while the server was down puts itself right. The fetch at start-up is gone.
+  - Gates: in 3.6.
 - **v0.13 (12/1/2026)**: Mason asked for the rest of Phase 3, with hand-testing steps for what the automated tests don't cover. That's **3.6**, months in the studio's time zone, which answers OQ-35. 3.4's release box is still yours. Built, not shipped. What changed:
   - **Months run midnight to midnight in the studio's zone**, `default_studio_timezone` (Pacific), instead of UTC. Bought at 6 PM on November 30, **Start today** now charges one day of November, and the next charge is December 1. Upgrades, **Start on the 1st**, later months, the billing run and the five membership emails all count the studio's days. Your 11/30 Part H run is the case it fixes.
   - **Migration `app/0015_membership_months_in_studio_time`** moves live memberships, their charges, entitlements and seats from UTC midnight to the studio's midnight on the same date. So Phase 4.1's migration is now `0016`, and 6.4's are `0017` and `0018`.
-  - **The pages read the zone once at start-up**, from a new public `GET /api/studio_timezone`, not from each membership response as planned. My Membership, the detail and subscribe pages, and the staff Memberships, Create Membership, Entitlements and product pages all show the studio's dates. The staff filters and later-month lists count from the studio's month.
+  - **The pages read the zone once at start-up** *(v0.13.1: now before each membership page opens, until the server has answered)*, from a new public `GET /api/studio_timezone`, not from each membership response as planned. My Membership, the detail and subscribe pages, and the staff Memberships, Create Membership, Entitlements and product pages all show the studio's dates. The staff filters and later-month lists count from the studio's month.
   - **The evening notes are gone** from Phase 2's and Phase 3's walkthroughs and from Part H: the same day gives the same amount, morning or evening.
   - **New walkthrough:** *Testing 3.6 locally*, under 3.6, to run between 4 PM and midnight Pacific.
   - Gates: in 3.6.
@@ -1775,9 +1780,9 @@ Lower layers first:
   - *As built:* all five, through `SubscriptionHelper`. The welcome on that evening reads "You've been charged $1.67 for November 30. Your next charge is $50.00 on December 1." (`StartTodayOnAPacificEveningIsThatDayNotTheNextMonth`). The welcome's wording has its own Pacific tests too: $5.33 for November 30 on a $160.00 membership, and the later starts naming the Pacific 1st (`DescribeStartTodayOnThePacificEveningOfTheThirtieth`, `DescribePacificLaterStartsNameThePacificFirst`).
   - The test helper's `start_membership`, `advance_subscription_billing` and `run_billing` name their dates in the zone too.
 - [x] **Endpoints**: subscription and change-preview responses carry the studio's zone, as events already carry their facility's.
-  - *As built, differently:* one public **`GET /api/studio_timezone`** instead, which the page loads once at start-up. Every membership page needs the zone, including the subscribe page before anyone signs in. One small call is simpler than adding the zone to six responses. Three tests: signed out, a changed setting, and an empty setting (UTC). The previews' and plans' numbers were already the server's.
+  - *As built, differently:* one public **`GET /api/studio_timezone`** instead, which the page loads once at start-up *(v0.13.1: before the first membership page opens instead)*. Every membership page needs the zone, including the subscribe page before anyone signs in. One small call is simpler than adding the zone to six responses. Three tests: signed out, a changed setting, and an empty setting (UTC). The previews' and plans' numbers were already the server's.
 - [x] **UI**: My Membership, the detail page, the subscribe page and the admin pages format membership dates in that zone. Today they use UTC on purpose (`subscription-signup.component.ts`). Specs at 6 PM Pacific on the 30th.
-  - *As built:* `StudioTimeService` loads the zone at start-up, as the branding does. If the call fails, or the browser doesn't know the zone, it uses UTC. The formatters are in `shared/utils/studio-dates.ts`.
+  - *As built:* `StudioTimeService` loads the zone at start-up, as the branding does. If the call fails, or the browser doesn't know the zone, it uses UTC. The formatters are in `shared/utils/studio-dates.ts`. *(v0.13.1: a failed call stuck until a reload, so the fetch moved to the pages. See the next item.)*
   - These pages changed: My Membership and its wording, the member's **Membership Details**, the subscribe page, and these staff pages:
     - **Memberships**: its **Year** and **Month** filters now start on the studio's month, not the browser's
     - **Create Membership**: its later months count from the studio's month, as the server does
@@ -1788,6 +1793,13 @@ Lower layers first:
   - The mock server's studio is UTC, matching its UTC start plans.
 - [x] Walkthrough: *Testing Phase 3 locally*'s note "after 4 PM Pacific the server's day is already the 21st" goes, and the amounts table loses its second row. Part H's rule for a month's last evening goes too (v0.12).
   - *As built:* done, and Phase 2's note on the 20th goes as well. Part H's last answer points here.
+- [x] **v0.13.1: the zone can't get stuck on UTC** *(ui)*. Mason's retest showed 6:15 PM on December 1 as "December 2, 2026 – January 1, 2027". The tab's one fetch at start-up had failed, and nothing asked again.
+  - Every route whose page shows membership dates resolves the zone first (`studioTimezoneResolver`): My Membership, **Membership Details**, the subscribe page, and the staff product, Memberships, Create Membership, membership and **Entitlements** pages. So a page's first render already has the studio's days.
+  - `StudioTimeService.ready()` asks the server until it has answered once, and then not again. A failed fetch gives UTC for that page, and the next membership page asks again. A zone the browser doesn't know, or none, is UTC for good, as before. The start-up fetch (`APP_INITIALIZER`) is gone, so pages without membership dates don't wait on it.
+  - Specs:
+    - the service asks once, and asks again after a failure
+    - a router test replays the retest: the first visit opens in UTC while the server is down, and the next opens in Pacific once it's back
+    - the account, shop and manage route tables put the resolver on exactly those eight pages
 
 - [x] **Migration checked live, 12/1**, on a scratch copy of your local database. Nothing was billed, the copy is dropped, and yours wasn't touched.
   - Its `schema_migrations` was empty, as after a `--recreate_database`, so `--migrate` replayed all 18 migrations.
@@ -1812,7 +1824,7 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
 **Setting up**
 1. **Server build.** Your **x64-Debug** build already has 3.6: all four programs relinked during the gates. If you rebuild, close any open test helper and stop the server first. 3.6 changes only knottyyoga, so the pinned honuware is fine. Part C uses **knottyyoga_test_helper.exe** from the same build.
 2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. A new database has the studio's zone, Pacific, and Kit has no card and no membership.
-3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. If `ng serve` is already running, reload the browser tab after the server is up: the page reads the studio's zone when it loads.
+3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`, or leave it running: it picks up the v0.13.1 change by itself. No reload is needed. Each membership page fetches the studio's zone as it opens.
 
 **The amounts are for December 2026.** On the evening of December *D*, **Start today** for Gold Couple's charges $300.00 × (32 − *D*) ÷ 31, rounded to the cent:
 
@@ -1842,9 +1854,11 @@ Below, *D* is today's date and *X* is today's amount from the table.
      - **This period**: Dec *D*, 2026 – Dec 31, 2026. Before 3.6, it began a day later.
      - **Next charge**: Jan 1, 2027 · $300.00
  - Mason- It shows Current Period December 2, 2026 – January 1, 2027
+   - → v0.13.1: those are the UTC dates of the right moments. The server charged $300.00 for all of December, and stored 6:15 PM on December 1 to midnight Pacific on January 1. The page had fallen back to UTC. It fetched the studio's zone once when the tab loaded, and that fetch failed, most likely while the server was stopped or starting. Now each membership page fetches the zone as it opens, and tries again if the last try failed. Your membership is still there: sign in as Kit and open **My Membership**. Expect **This period**: Dec 1, 2026 – Dec 31, 2026, and **Next charge**: Jan 1, 2027 · $300.00. No reload or new database is needed.
 1. Click **Details**.
    - Expect: under **Membership Details**, **Current Period** reads December *D*, 2026 – December 31, 2026, and **Next Billing Date** reads January 1, 2027.
    - Mason- Mason- It shows Current Period December 2, 2026 – January 1, 2027
+   - → v0.13.1: same cause and fix as above. Expect December 1, 2026 – December 31, 2026, and January 1, 2027.
 
 **Part B: the staff pages (3.6's admin pages).** Mason, in a private window.
 1. Sign in as `masonbendixen@gmail.com` with password `pass`.
