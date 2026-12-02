@@ -2917,12 +2917,14 @@ T30, T31, T41 and G18.
 - So after Part E of *Testing Phase 4 locally*, someone you've "removed" can still book with your membership, until you clear their seat too.
 - **Default:** as built, with the confirm saying so: "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later." That's a one-line change.
 - Or should **Remove** also take them off every seat you pay for (a small server change, with tests)?
+- Mason- Let's go with the default.
 
 **OQ-56 — An invitation can't be called off** *(4.6)*
 - An **Invited** row on **Sharing** has no **Remove**, because the server has no way to cancel an invitation yet. It waits until someone registers with that address, and then it becomes a request they can decline.
 - A mistyped address does no harm unless someone owns it. A right address you've changed your mind about still reaches them when they register.
 - **Default:** leave it until someone asks. A cancel is about half a day: an endpoint, the button, and tests.
 - Or add it before Phase 4 ships?
+- Mason- We should be able to cancel a request. If someone mistypes an email, that should be recoverable.
 
 **OQ-57 — An account registered with capitals** *(4.3; honuware)*
 - Sharing ignores capitals: it tries the address as typed, then lower-cased, and invitations are stored lower-cased. Accounts are different. Registration keeps the address as typed, and sign-in matches it exactly. That's honuware's code, not Phase 4's.
@@ -3387,7 +3389,7 @@ T30, T31, T41 and G18.
     - The staff page loses **Prorate for remaining days** unticked, which charged the full price for a part month.
 
     Say if either should stay.
-    - Mason- I don't want the staff page to lose any options. I want staff to be able to choose between subscribe next month and get this month free OR prorate.
+    - Mason- I don't want the staff page to lose any options. I want staff to be able to choose between subscribe next month and get this month free OR prorate. Regardless, I don't want users to just get December for free. In general, I like that users can choose between prorating the rest of this month or starting next month.
 
 **OQ-30 — Database connections per site** *(7.6)*
 - **Default:** 4, so four requests run at once. The t3.small and the RDS instance have room; to confirm against RDS's connection limit.
