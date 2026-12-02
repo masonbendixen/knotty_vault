@@ -2358,39 +2358,67 @@ Mason (12/2): "If someone types an email address that exists in the system for w
 T1–T4, T27, G1, G7 and G13–G16.
 
 ### 5.1 Intro workshops *(endpoints + ui)*
-- [ ] `visible_event_sessions` returns `product_code` (through its `KeyValueTable` conversion). Endpoint test.
-- [ ] **Events** filters to intro workshops with `?type=intro` (product code `intro-workshop`). The heading reads **Intro Workshops**, with **See all events**.
-- [ ] When none is scheduled: "No intro workshop is on the calendar right now. **Email us** and we'll set one up." **Email us** is a `mailto:` to the studio's contact address from `site_info`. Which slot holds that address is to verify.
-- [ ] Every intro-workshop link points at the filtered list:
+- [x] `visible_event_sessions` returns `product_code` (through its `KeyValueTable` conversion). Endpoint test.
+  - *As built:* it already did. The session reader joins the product and returns its code, and `visible_event_sessions_test` already checked it. Two tests were added: `EventSessionHelperTest.SessionsCarryTheProductCode` covers all three session queries, and `SchedulingKeyValueTableTest.EventSessionCarriesTheProductCode` covers the conversion.
+- [x] **Events** filters to intro workshops with `?type=intro` (product code `intro-workshop`). The heading reads **Intro Workshops**, with **See all events**.
+  - *As built:* the page filters the list it already loads, so there's no new endpoint. The "what's on" highlight above the list is hidden in the intro view, and paging starts over when the view changes.
+- [x] When none is scheduled: "No intro workshop is on the calendar right now. **Email us** and we'll set one up." **Email us** is a `mailto:` to the studio's contact address from `site_info`. Which slot holds that address is to verify.
+  - *As built:* the slot is `site_contact_email`, set in **Site Theme ▸ Contact email**. The ordinary Events empty state is unchanged. A blank database schedules no intro workshop, so this is what the intro view shows until one is added.
+- [x] Every intro-workshop link points at the filtered list:
   - Getting Started's first step
   - the About block that says "Please come to our next intro workshop"
   - the new home call to action for visitors who aren't members: "**New here? Start with an intro workshop**"
   - My Membership's "Not sure yet? **Try an intro workshop**" (3.3), which opens all of **Upcoming Events** until this lands
-- [ ] Specs: the filter, both empty states, and each link's target.
+  - *As built:*
+    - **Getting Started:** with 5.3's new order, the intro workshop is step 2, with **See intro workshops**.
+    - **About:** that block's button is now **Find an intro workshop**. Our Location stays in the About menu.
+    - **Home:** the call to action is a line inside the Get Started band, which only visitors and non-members see. It isn't a new row, because a new row would flip the photo sides of every feature row below it. The band's own sentence dropped its "New here?", so the words don't appear twice.
+    - **My Membership:** now opens the intro view.
+  - *As built, a fix this needed:* a link stored as text, such as `/events?type=intro` in a home row or a Getting Started step, lost its `?type=intro`: Angular escapes a `?` in a plain link. A new `routeLink` pipe reads the stored link as an address, query and all. Home features, banners and the Getting Started buttons use it.
+- [x] Specs: the filter, both empty states, and each link's target.
 
 ### 5.2 Memberships *(business_logic/payment + endpoints + ui)*
-- [ ] **What each tier includes, from the data:** `CatalogHelper` lists, for each membership product, the classes its granted permission opens. The data is the classes' requirement groups (the `ClassAccessHelper` rules), with "needs instructor approval" when a skill is also required. It goes on the catalog response.
+- [x] **What each tier includes, from the data:** `CatalogHelper` lists, for each membership product, the classes its granted permission opens. The data is the classes' requirement groups (the `ClassAccessHelper` rules), with "needs instructor approval" when a skill is also required. It goes on the catalog response.
   - Tests through `ClassAccessHelper::CheckAccess`, against the seeded rules: Silver lists only Beginner Knotty Yoga; Gold lists all six, three marked approval.
-- [ ] **One / Two / Family** (T2; OQ-15, option A): two cards, **Silver** and **Gold**, with the size choice as radio buttons inside each card (the sketch in OQ-15).
+  - *As built:* the list is `ClassAccessHelper::ClassesOpenedByPermission`, in scheduling, not `CatalogHelper`. Scheduling already depends on the payment code, so payment calling back into scheduling would be a cycle. The catalog endpoint attaches it instead: each membership carries `grants_permission_id` and `included_classes`, each with the class's id, name and whether it needs approval.
+    - A permission that implies another opens that one's classes too, as at the door. Retired classes and series are left out, since a series is bought on its own.
+    - Tests:
+      - `ClassAccessHelperTest.ClassesOpenedByPermissionFollowsTheRules` and `…FollowsImplications`.
+      - `SeedAppDataTest.EachTierListsTheClassesItsMembersCanAttend`. Silver lists Beginner Knotty Yoga. Gold lists six: Handstands, Aerial Rope and Intermediate Partner Acro marked approval. Every listed class is then checked through `CheckAccess`, for a member of each tier with and without the skills.
+      - `CatalogProductsTest.MembershipsListTheClassesTheirTierIncludes`, signed out.
+- [x] **One / Two / Family** (T2; OQ-15, option A): two cards, **Silver** and **Gold**, with the size choice as radio buttons inside each card (the sketch in OQ-15).
   - The sizes come from the products, grouped by the permission they grant and by `seats_default`, so a new size needs no code.
   - Each size shows its price and saving: "Couple — $300/month ($150 each, save $50 a person)".
   - Silver has no Family size, so its card shows two.
   - **Subscribe** opens the chosen product.
-- [ ] **Silver vs Gold:** under the cards, a comparison of the included classes from the line above (✓, ✓ with approval, —).
-- [ ] **The tier descriptions are Mason's** (OQ-9). In the seed they go on every product of the tier:
+  - *As built:*
+    - **Card names:** each card is named after its smallest size: **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**.
+    - **Sizes:** they read **Just me**, **Couple** and **Family (3)**, as in the sketch. Family's amounts are shown to the cent: "$133.33 each, save $66.67 a person".
+    - **Members:** as in 3.3, a member's own size reads **Manage** and any other reads **Switch to this**, with the radio choosing which.
+    - **The choice:** each card keeps its own choice.
+    - **Products without a permission:** a product that grants none stays a card of its own, as before.
+- [x] **Silver vs Gold:** under the cards, a comparison of the included classes from the line above (✓, ✓ with approval, —).
+  - *As built:* **What each membership includes**, on both Memberships pages. The key reads "With approval: an instructor approves you for the class first." Each mark also has words for screen readers.
+- [x] **The tier descriptions are Mason's** (OQ-9). In the seed they go on every product of the tier:
   - **Silver:** "Our introductory membership, with a selection of our most beginner-friendly and accessible classes. Start here until your instructors suggest moving on to Gold and you feel ready. Part of acrobatics is learning the terminology and body positions, and learning to move and organize yourself in a new way. These classes are the foundation for aerial, partner acro and handstand training."
   - **Gold:** "More advanced classes that also bring in elements of circus acrobatics, plus our specialty classes in handstands, aerial and partner acrobatics."
   - Seed test through the catalog reader.
   - Approved as written here (OQ-9).
-- [ ] **"Browse bookable services →"** comes off Memberships (G13).
-- [ ] **Look before you sign up** (G14; OQ-14, option A): the subscribe page opens signed out.
+  - *As built:* `SeedAppDataTest.EveryMembershipCarriesItsTiersDescription`, through the catalog. Like every seed change in this phase, it reaches only a database that's created fresh. There's no migration: 0017 and 0018 are kept for 6.4. On a database you keep, edit the text in **Manage Products**.
+- [x] **"Browse bookable services →"** comes off Memberships (G13).
+- [x] **Look before you sign up** (G14; OQ-14, option A): the subscribe page opens signed out.
   - The route's sign-in guard comes off (`shop.routes.ts:20`).
   - Signed out, the page shows the tier, the size and both start choices with their amounts, from 2.3's `start_options` (which answers signed out).
   - Where the card form would be, it says **Sign in or create an account to continue**. Either one returns to this page with the size and start choice kept (4.5).
-- [ ] Specs: the size choice with its prices and savings, Silver without Family, the comparison, the signed-out subscribe page with its amounts, and the return with the choices kept.
+  - *As built:*
+    - **Size:** the size has its own line under the price: **Size**, then **Just me**, **Couple** or **Family (3)**.
+    - **Sign in and Create an account:** both buttons carry a return address with the product and `?start=` the choice made. The page starts on that choice when you come back.
+    - **The membership summary:** signed out, the page doesn't ask for it, because a refusal would send the visitor to **Log In** before they'd seen anything.
+    - **Other pages:** checkout and the booking pages still need sign-in first.
+- [x] Specs: the size choice with its prices and savings, Silver without Family, the comparison, the signed-out subscribe page with its amounts, and the return with the choices kept.
 
 ### 5.3 Getting Started: look first, commit last *(seed + Page Content + ui)*
-- [ ] **New step order** (seed; OQ-8, decided):
+- [x] **New step order** (seed; OQ-8, decided):
   1. What to expect
   2. Try an intro workshop
   3. Find the classes for you
@@ -2399,10 +2427,21 @@ T1–T4, T27, G1, G7 and G13–G16.
   6. Create your account and plan your week
 
   Check-in, workshops and notifications move out of the steps, to the end of step 6 and to My Account.
-- [ ] **What to expect** is the new-student FAQ (G7), from Mason's text (OQ-9).
+  - *As built:* each step's button, in order:
+    1. **See All Classes**
+    2. **See intro workshops**
+    3. **See the class schedule**
+    4. **Meet the instructors**
+    5. **Compare memberships**, to Memberships
+    6. **Plan my week**, to My Weekly Plan
+
+    No step is hidden when signed in. Step 6's body ends on check-in at the door, workshops booked on their own pages, and **My Account ▸ Notifications**.
+  - *A note, not a question:* the bodies of steps 3, 4 and 6 are new wording, written to fit the new order. They're in the seed and editable in **Page Content**.
+- [x] **What to expect** is the new-student FAQ (G7), from Mason's text (OQ-9).
   - Each class's own requirements stay on its class page; this step links to **All Classes** for them.
   - It is a step body in Markdown; to verify that the steps render Markdown. **Contact us** is a `mailto:` link to the studio's address (5.1).
   - The page text, approved (OQ-9): your wording, split under three headings.
+  - *As built:* the steps didn't render Markdown; they do now, so any step can use it. The address isn't stored twice: the body says `{contact_email}`, and the page puts in the studio's contact address from **Site Theme**.
 
   > **Is Knotty Yoga right for me?**
   > Knotty Yoga is physically rigorous. You'll keep up best if you're reasonably fit and free of significant injuries; carrying a lot of extra weight makes classes hard to keep up with. If that describes you, **contact us** about one-on-one training to get started.
@@ -2412,14 +2451,22 @@ T1–T4, T27, G1, G7 and G13–G16.
   >
   > **What to bring**
   > A water bottle (strongly encouraged). You don't need a yoga mat: our floors are padded, with good traction.
-- [ ] Each step gets an `id` anchor. **Get started** links land at the top (8.1 fixes the cause).
-- [ ] Seed tests through the Getting Started reader: order, titles, links.
+- [x] Each step gets an `id` anchor. **Get started** links land at the top (8.1 fixes the cause).
+  - *As built:* the anchor is the title in lower case with hyphens, such as `what-to-expect` and `try-an-intro-workshop`. Editing a title in Page Content changes its anchor.
+- [x] Seed tests through the Getting Started reader: order, titles, links.
+  - *As built:* `CreateDatabaseTest.SeededGetStartedStepsLookFirstAndCommitLast`, through the reader `/api/getting_started_steps` serves. The Angular specs check the Markdown headings, the contact link, the anchors and each button's address.
 
 ### 5.4 My Account by what people come to do *(endpoints + ui)*
-- [ ] **The membership card comes first.**
+- [x] **The membership card comes first.**
   - A member sees the tier, a status badge, the dates (G15) and **Manage membership**.
   - Someone without a membership sees "You don't have a membership yet", with **Choose a membership** and **Try an intro workshop**.
-- [ ] **The tiles in four groups,** in this order (no longer alphabetical):
+  - *As built:*
+    - **What it lists:** every membership you pay for, with My Membership's own badge (**Active**, **Past due** or "Ends Dec 31, 2026") and dates. Then every one you're on, with "Shared by" and the payer's name, and no dates, since those are the payer's.
+    - **Where it goes:** **Manage membership** opens My Membership, and **Choose a membership** opens Memberships.
+    - **The old label:** the membership name under **Welcome** is gone, because the card says it.
+    - **No flash:** the card waits for the answer, so a member never sees "You don't have a membership yet" flash past. If the answer fails, there's no card.
+    - **Dates:** the page now opens once the studio's time zone is known, like My Membership.
+- [x] **The tiles in four groups,** in this order (no longer alphabetical):
 
   | Group | Tiles |
   |---|---|
@@ -2428,17 +2475,34 @@ T1–T4, T27, G1, G7 and G13–G16.
   | **People** | Sharing, Favorite Instructors |
   | **Profile & settings** | User Information, Change Password, Notifications, My Skills |
 
-- [ ] The **My Schedule** tile becomes **My Weekly Plan**, the name Thomas used and the page's own heading (to verify). It then no longer shares a name with the Our Classes toggle (6.3).
-- [ ] **Favorite Instructors** (T27, G16): each card links to the instructor's page and lists their next three classes.
+  - *As built:* each group has a heading, and the tiles keep their ids. Favorite Instructors' description now reads "Instructors you follow and their next classes".
+- [x] The **My Schedule** tile becomes **My Weekly Plan**, the name Thomas used and the page's own heading (to verify). It then no longer shares a name with the Our Classes toggle (6.3).
+  - *As built:* verified, and it wasn't: the page was headed **My Schedule**, and only its first tab said **My Weekly Plan**. The heading is renamed too. The Our Classes toggle still says **My Schedule** until 6.3.
+- [x] **Favorite Instructors** (T27, G16): each card links to the instructor's page and lists their next three classes.
   - The favorites endpoint returns them, from the same reader the instructor page uses, so it's one call, not one per instructor.
   - Endpoint test; spec.
-- [ ] Specs: both card states, the group order, and the display names.
+  - *As built:*
+    - **Server:** `FavoriteInstructorHelper::GetFavoriteInstructorProfiles` reads each favorite through `InstructorProfileHelper::GetInstructorProfile`, the instructor page's reader, and keeps three classes. `/api/me/favorite_instructors` returns them as `favorites`, next to the `instructor_ids` the heart buttons still use. Each upcoming class now names its class (`class_id`, `class_name`), since an instructor's classes span several.
+    - **Tests:** `FavoriteInstructorHelperTest.ProfilesCarryTheNextThreeClasses`, `MeFavoriteInstructorsTest.ListCarriesEachInstructorsNextThreeClasses`, and a class-name check in the instructor profile test.
+    - **The page:** it asks once (`getMyFavoriteInstructorCards`). The name and the photo lead to the instructor's page. **Next classes** lists the day and time, and each class name leads to its class page. With none, it says "Nothing on the schedule in the next few weeks."
+- [x] Specs: both card states, the group order, and the display names.
 
 ### 5.5 No membership, no dead end *(seed + ui)*
-- [ ] The home page's **Upcoming classes** row gets `hidden_when_not_member` (seed). Non-members see the Get Started band and the intro call to action instead (T3).
-- [ ] **My Weekly Plan** with no membership: "You need a membership to plan classes", with **Choose a membership** and **Try an intro workshop**. A member who simply has no eligible classes keeps today's message, plus a link to the class pages.
-- [ ] The upcoming-classes empty text says the same.
-- [ ] Specs for each state.
+- [x] The home page's **Upcoming classes** row gets `hidden_when_not_member` (seed). Non-members see the Get Started band and the intro call to action instead (T3).
+  - *As built:* `CreateDatabaseTest.SeededHomePageIsInTheOrderTheDesignAsksFor` checks that it's the only members-only row. The mock does the same. Its no-eligible-classes mode, which the Playwright layout checks use, now seats the person on a shared Gold, so those checks still measure a member with nothing to plan.
+- [x] **My Weekly Plan** with no membership: "You need a membership to plan classes", with **Choose a membership** and **Try an intro workshop**. A member who simply has no eligible classes keeps today's message, plus a link to the class pages.
+  - *As built:*
+    - **One block, two pages:** My Weekly Plan and its **Upcoming** tab show the same block (`app-membership-needed`).
+    - **Who counts as a member:** paying for a membership, or holding a seat on someone else's.
+    - **A member with nothing to plan:** today's message ends with **See all classes**, to All Classes.
+    - **If the membership check fails:** the page treats you as a member, so it never asks a member to buy one.
+- [x] The upcoming-classes empty text says the same.
+  - *As built:* for a member it now reads "No upcoming classes you're eligible for. Add some from **My Weekly Plan** first, or **see all classes**.", with both as links. It used to say "My Schedule".
+- [x] Specs for each state.
+
+### 5.6 Ship it *(added in v0.16)*
+- [ ] **Gates** (pinned honuware `0512548`, `@honuware/ui` 0.5.0): C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint.
+- [ ] The walkthrough, *Testing Phase 5 locally*, below.
 
 ---
 
