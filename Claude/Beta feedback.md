@@ -318,7 +318,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
-- **v0.15 (12/2/2026)**: Mason answered OQ-55, OQ-56 and OQ-57, and asked for more: "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now." Built as 4.8–4.11, not shipped. **Later on 12/2:** Mason pushed `server_components` as `0512548`, and both apps are pinned to it. knottyyoga's pinned gates passed 5,858 on Windows and Linux, and CommunityFinder's 2,579 on both (4.8's last box). What changed:
+- **v0.15 (12/2/2026)**: Mason answered OQ-55, OQ-56 and OQ-57, and asked for more: "If someone types an email address that exists in the system for who to share a purchase with, I would like the name of that person to show up immediately and allow the user sharing the membership to select them right now." Built as 4.8–4.11, not shipped. **Later on 12/2:** Mason pushed `server_components` as `0512548`, and both apps are pinned to it. knottyyoga's pinned gates passed 5,858 on Windows and Linux, and CommunityFinder's 2,579 on both (4.8's last box). Then Mason released `@honuware/ui` 0.5.0 and installed it in both apps. The Angular tests pass on Windows and Linux: knottyyoga 4,441 and CommunityFinder 629 (4.5's last box). What changed:
   - **The name shows as you type** (4.10). On the seat card, an address that belongs to an account shows a button with the person's name once you stop typing. Clicking it is the same as **Invite**. Other addresses get a sentence, such as "No one has an account with that address yet. Invite emails them a link to join."
   - **Choosing someone saves them the seat** (4.9). A request or invitation that names a seat now holds it until they accept, decline, or you call it off, so no one else can be offered it. Accepting puts them on it straight away, as before. The card lists saved seats under the people on it, with **Waiting for them** or **Invited** and a **✕**, and counts them: "1/2 seats assigned · 1 saved". Staff can't give a saved seat away either.
   - **The emails say it your way** (4.9): "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you", then "To start using it, accept purchase sharing from Mason. Your seat is saved until you do.", with **Accept purchase sharing**. The banner and **Waiting for you** say "… is sharing their … with you. Accept to start using it."
@@ -2100,9 +2100,14 @@ T9–T12, G17 and A6, plus F8–F11.
   - *As built:* in **`localStorage`**, not `sessionStorage`. The activation link opens a new tab, and a new tab starts with empty `sessionStorage`. It's checked by `sanitizeReturnUrl` when it's kept and again when it's used, never kept for the home page, and forgotten at the next sign-in.
 - [x] After activation, login uses the stored `returnUrl` when it has no query parameter, still through `sanitizeReturnUrl`.
 - [x] Library specs for each step, including a hostile `returnUrl`.
-- [ ] `@honuware/ui` minor release; install; Angular gates. *(Mason)*
-  - Version **0.5.0**, already bumped in `projects/honuware-ui/package.json`. The app is still on 0.3.1, so this also brings 0.4.0's configurable image upload limit.
-  - Then `npm install @honuware/ui@0.5.0 --save-exact` in `ui/`. Until then, Phase 4 works except one thing: someone who registers from an invitation lands on the home page, not Sharing. The banner shows them the request there.
+- [x] `@honuware/ui` minor release; install; Angular gates. *(Mason)*
+  - *As built (12/2):*
+    - Mason committed `6f8887d` ("Release 0.5.0: register remembers where you were going"), tagged `v0.5.0`, and CI published it to npm.
+    - He installed it with `--save-exact` in both apps: knottyyoga's `ui/` moves from 0.3.1, so it also gets 0.4.0's configurable image upload limit, and CommunityFinder's from 0.4.0. Only `ui/package.json` and `ui/package-lock.json` change in each.
+    - Angular gates against the published 0.5.0:
+      - knottyyoga: **4,441 passed on Windows and 4,441 on Linux**. `ng build` and lint are clean on Windows, and `ng build` on Linux.
+      - CommunityFinder: **629 passed on Windows and 629 on Linux**, and `ng build` is clean on both.
+    - Both apps' `AUTH_ROUTES.registerPath` is `/register`, so the login page's **Create an account** link, which now reads it, goes where it did before.
 
 ### 4.6 One Sharing page and a two-field seat card *(ui)*
 - [x] **Sharing** replaces **Purchase Sharing**. Its URL is `/my/sharing`, and the old one redirects to it.
@@ -2149,9 +2154,8 @@ T9–T12, G17 and A6, plus F8–F11.
 Every charge goes to Square's sandbox, so no real money moves. Use two windows: an ordinary one for Mason, and a private one for Kit and then for a brand-new person (Part D).
 
 **Setting up**
-1. **Server build.** A normal **x64-Debug** build. Stop the server first: a program that's running can't be rebuilt.
-   - 4.8 also changes honuware: new accounts are stored lower-cased. That reaches your build only after you push `server_components` and the pin is bumped. Every step below works on the old pin too: sign-in already ignored capitals, and nothing here registers an address with capitals.
-2. **The library, for Part D's last step.** Release `@honuware/ui` **0.5.0** and run `npm install @honuware/ui@0.5.0 --save-exact` in `ui\` (4.5's last box). Without it, everything works except where registering from an invitation lands you: the home page instead of **Sharing**.
+1. **Server build.** A normal **x64-Debug** build. Stop the server first: a program that's running can't be rebuilt. It's pinned to honuware `0512548`, which stores new addresses lower-cased (4.8).
+2. **The library.** `ui\` is on `@honuware/ui` **0.5.0**. If `ng serve` was already running when it was installed, stop it and start it again.
 3. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. That creates 4.1's two new columns, and starts everyone with no membership, no saved card and no sharing.
 4. **Mail.** Part D registers a brand-new address, so it needs the activation email. That's `masonbendixen+share1@gmail.com`, which lands in your own Gmail. Mail works locally once the database helper's launch settings have the Gmail app password (`server/SERVER.md`, *Gmail app password for outgoing mail*).
 5. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`.
@@ -2227,7 +2231,6 @@ Every charge goes to Square's sandbox, so no real money moves. Use two windows: 
     - Expect: "Verifying your email...", then **Log In**.
 14. Log in as `masonbendixen+share1@gmail.com` with password `share`.
     - Expect: **Sharing**, not the home page. Under **Waiting for you**: "Mason Bendixen is sharing their Knotty Yoga Gold Couple's Membership with you. Accept to start using it.", with **Accept** and **Decline**.
-    - Without 0.5.0 installed you land on the home page instead, with the same request in the banner.
 15. Click **Accept**.
     - Expect, in green at the top: "You're on Mason's Knotty Yoga Gold Couple's Membership now." The request moves to **Shared with you** and **People who share with you**.
 16. Mason: reload **Details**.
