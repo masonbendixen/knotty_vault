@@ -2649,6 +2649,61 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 - The **Past due** and "Ends …" badges on the My Account card, and a family with someone on a seat.
 - Each Get Started step's anchor, and the signed-out subscribe page not asking for the membership summary.
 
+### 5.7 Silver includes Beginner Partner Acro *(seed; Mason, 12/3/2026)*
+Mason: "I would like Knotty Yoga Silver to include the beginner partner acro class."
+- [ ] Seed: **Beginner Partner Acro**'s membership group admits Silver or Gold, described "Silver or Gold membership", like **Beginner Knotty Yoga**.
+- [ ] Tests through the readers production uses: `SeedAppDataTest.EachTierListsTheClassesItsMembersCanAttend` (Silver lists Beginner Knotty Yoga and Beginner Partner Acro, and a Silver member gets through the door for both), and the members-only rule test.
+- [ ] Mock catalog: Silver's included classes add Beginner Partner Acro.
+- On a database you keep, it's a data edit, not code: **Manage ▸ Class Schedules**, the class's **Requirements**, add Silver to its membership group. The table on **Memberships** follows straight away, since it reads the same rules.
+
+### 5.8 A membership card is its products *(db_schema + migration + payment + ui; Mason, 12/3/2026)*
+Mason asked whether the cards and table come from the database or are written for Knotty Yoga: "I really want this site to be generic and not hard coded to knotty yoga." And of the descriptions: "I would like this as part of the product and something that is edited in the product definition."
+
+How 5.2 built them:
+- **From the database:**
+  - **Grouping:** the cards group the membership products by the permission each grants (its **Entitlement Rule**'s **Granted Permission**), with the sizes ordered by **Default Seats**.
+  - **Text and pictures:** each product's name, description, price and image.
+  - **The table:** made per tier from the classes' own access rules (`ClassAccessHelper::ClassesOpenedByPermission`): a weekly class is listed when the tier's permission, or one it implies, meets the class's membership group. When the class also needs a skill, it's marked "with approval".
+- **Written in code:**
+  - **Size words:** "Just me", "Couple" and "Family (N)" were chosen from the seat count.
+  - **Description:** the card showed the smallest size's name and description, so editing **Gold Couple's** description changed nothing on the page.
+
+What changes:
+- [ ] **`products.size_label`** (text, default empty): what the Memberships page calls this size, such as "Couple". Migration **`app/0017_products_size_label`** (`ADD COLUMN IF NOT EXISTS`), so 6.4's are now `0018` and `0019`. Admin metadata: data info and friendly name **Size Label**.
+- [ ] The catalog carries it (`ProductInfo.sizeLabel`, `size_label` on the product), and **Duplicate** copies it. Tests: the conversion, the catalog reader, the catalog endpoint, the duplicate.
+- [ ] Seed: **Just me**, **Couple** and **Family (3)** on the five memberships, tested through the catalog reader.
+- [ ] **Manage Products ▸ (a membership) ▸ Size Label**, for memberships only, with the hint "What the Memberships page calls this size, such as Couple. Blank: the product's name."
+- [ ] The card is the chosen size's product: its name, description and image follow the radio button. Each size's label is its **Size Label**, or its name when that's blank. No size words in the code. The table's column headings stay the smallest size's name.
+- [ ] The subscribe page's **Size** line reads the same label.
+- [ ] Specs: labels from the data, the blank fallback, the card following the choice, the editor field.
+
+### 5.9 The newcomer link is the studio's *(page_content + seed + ui)*
+Phase 5.1 wrote Knotty Yoga's intro workshop into the code: the product code `intro-workshop`, the `?type=intro` view, and "Try an intro workshop" on four pages. Now:
+- [ ] **Events filters by any event product:** `?product=` its code. The heading is the product's name, with **See all events**. With nothing scheduled, it reads "No *name* is on the calendar right now. **Email us** and we'll set one up." The name comes from the catalog when no session lists it.
+- [ ] **The newcomer link** is the **Get Started banner** row's **Link label** and **Link route**, in **Manage ▸ Page Content ▸ Home**. The row shows those two fields, with the hint "Also shown on My Account, My Membership and My Weekly Plan to people without a membership. Leave either blank for no link."
+  - [ ] Server: `/api/site_info` gains an app block, `newcomer`, with that `label` and `route`, read from the first Get Started banner row whether or not it's shown. Tests: the reader, and the block through `/api/site_info`.
+  - [ ] Where it shows: the band's "New here? …", the My Account card for someone without a membership, My Membership's "Not sure yet? …", the membership-needed block on My Weekly Plan, and the Get Started page's closing note ("Still not sure where to start? …"). With no link, each leaves it out.
+  - [ ] Seed: the banner row's link is **Try an intro workshop** to `/events?product=intro-workshop`, and the Get Started step and About button go to the same address.
+- [ ] The UI loses `INTRO_WORKSHOP_PRODUCT_CODE`, `?type=intro` and every "intro workshop" sentence.
+- [ ] Specs: the filter by code, the name from the catalog, each link from the setting, and each hidden when blank.
+
+### 5.10 Times use the time picker, dates the date picker *(ui; Mason, 12/3/2026)*
+Mason: "Create Event Session under the Time & Scheduling pane does not use the hour editing control that has intelligent dropdowns for time selection. Please fix that and audit the system for other places that edit dates and times that don't use those controls."
+- [ ] **Create Event Session**: **Start Time** and **End Time** use the time picker, with **End Time**'s choices after **Start Time**. What's sent to the server is unchanged.
+- [ ] Every other place that edits a date or a time, found and converted.
+- [ ] Specs for each.
+
+### 5.11 Still written for Knotty Yoga *(found 12/3/2026; not built)*
+Lines that name the studio in code rather than reading it from the studio's settings. None came from Phase 5. The email bodies were done in the tenancy plan's Phase 4.5, which left the subject lines as a follow-on.
+- [ ] Email subject lines: `card_expiring_notification.cpp`, `entitlement_expiring_notification.cpp`, `voucher_expiry_notification.cpp`, `weekly_digest_helper.cpp` ("Your week at Knotty Yoga"), `shift_change_requests.cpp` ("Appointment Provider Change - Knotty Yoga"), `mail_check/test_email.cpp`.
+- [ ] Calendar entry text, "Your booking at Knotty Yoga" and similar: `payment_helper.cpp`, `book_service.cpp`, `cancel_booking.cpp`, `cart_checkout.cpp`, `staff_upgrade_session.cpp`, `attendance_template_helper.cpp`. Also the calendar's `PRODID` (`app_ical_config.h`).
+- [ ] UI: `DEFAULT_SITE_CONFIG` (what shows until the studio's settings load), the cart's storage key `knotty_yoga_cart`, and `app.component.ts`'s title.
+- The fix is the same each time: the studio name from `::Mail::LoadTenantBranding`, or a neutral word.
+
+### 5.12 Ship it again
+- [ ] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages.
+- [ ] *Testing Phase 5 locally* updated for 5.7–5.10.
+
 ---
 
 # Phase 6 — Planning the week
@@ -2709,11 +2764,11 @@ T14–T17, A1–A3 and A9.
   - the error
 
 ### 6.4 Which class is right for me *(db_schema + table helpers + seed + ui)*
-- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0017_classes_sort_order`** (renumbered in v0.8 and v0.13) and the admin metadata checklist.
+- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0018_classes_sort_order`** (renumbered in v0.8, v0.13 and v0.17) and the admin metadata checklist.
   - `TableHelpers::Classes` orders by `sort_order`, then name.
   - Seed order: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
   - A **Sort order** field in Class Schedules' class dialog.
-- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0018_class_prepares_for`** (renumbered in v0.8 and v0.13), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
+- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0019_class_prepares_for`** (renumbered in v0.8, v0.13 and v0.17), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
   - Beginner Knotty Yoga → Knotty Yoga, Beginner Partner Acro
   - Knotty Yoga → Handstands, Aerial Rope, Beginner Partner Acro
   - Beginner Partner Acro → Intermediate Partner Acro
