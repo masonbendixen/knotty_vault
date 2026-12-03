@@ -475,6 +475,7 @@ Three tables, all framework (D11 — CommunityFinder wants fonts too), all in th
 **Gate:** honuware **1601/1601** (+51), knottyyoga C++ **4867/4867** (+51) plus an explicit `knottyyoga_database_helper` build, Angular **3034/3034** (+8), both `tsc --noEmit` projects clean.
 
 **Still to do (small):** `index.html` keeps its hardcoded Google Fonts `<link>` tags. They are now redundant for a seeded tenant but harmless — and removing them trades a parse-time font fetch for one that waits on `/api/site_info`. Worth a deliberate decision rather than a silent change; the fallback stacks and `font-display: swap` make either choice safe.
+- **Decided and done 12/3/2026** (Beta feedback 5.13). Mason asked for every hard-coded font reference to be replaced with the Site Theme fonts, so the links are gone and the families load only from **Site Fonts**. The cost is the one named above: the font request now waits on `/api/site_info`, with the fallback stacks and `swap` covering the gap. A database with no Site Fonts rows (one made before 8/13/2026 and never reinstalled) now shows Arial until Roboto and Barlow are added on the **Fonts** card under **Admin ▸ Manage Products**.
 
 ## Phase 5 — Imagery v1 (URL-based)
 
