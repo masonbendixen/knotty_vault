@@ -318,6 +318,10 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.17.1 (12/3/2026)**: Mason ran Part E and chose a 6:00 PM start; **End Time** stayed at 11:00 AM. Built as 5.14, not shipped:
+  - **The end time follows the start.** Every form with a start and an end time now moves the end to an hour after a new start: Create Event Session, Room Schedules (four forms), the check-in walk-in window, and a provider's weekly hours and availability. A provider's End lists now start after Start, as the others do.
+  - **Walkthrough:** Part E's steps 3 and 4 now expect End Time to become 7:00 PM by itself.
+  - **Gates:** in 5.14.
 - **v0.17 (12/3/2026)**: Mason's follow-ups to Phase 5, built as 5.7–5.10 and 5.13. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. What changed:
   - **Silver includes Beginner Partner Acro** (5.7). Its class rule admits Silver or Gold, like Beginner Knotty Yoga, so the comparison table shows ✓ under both.
   - **The membership card is the chosen size's product** (5.8). Each size is named by its product's new **Size Label**, edited in **Manage Products**. The seed sets **Just me**, **Couple** and **Family (3)**. A size with no label is named by its product. Choosing a size changes the card's name, description and picture to that product's. The words "Just me", "Couple" and "Family" are no longer in the code. Migration **`app/0017_products_size_label`**, so 6.4's are now 0018 and 0019.
@@ -2618,8 +2622,9 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 2. For **Product**, choose **Intro Workshop**.
 3. Under **Time & Scheduling**, click the clock at the end of **Start Time** (5.10).
    - Expect: a list of times a quarter hour apart, not a box to type in. Choose **6:00 PM**.
+   - Expect: **End Time** changes from 11:00 AM to **7:00 PM** by itself, an hour after the start (5.14).
 4. Click the clock at the end of **End Time**.
-   - Expect: the list starts at **6:15 PM**. Choose **7:00 PM**.
+   - Expect: the list starts at **6:15 PM**, so you can still pick a shorter or longer session. Choose **7:00 PM**.
 5. Pick a **Date** in the next week. Leave the rest as it is and click **Create Session**.
    - Expect: back on **Event Sessions**, with the new session listed.
 6. Kit, in the private window: on the home page, click **Try an intro workshop**.
@@ -2684,6 +2689,7 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 - A membership check that fails: the plan pages treat you as a member, and My Account shows no card.
 - The **Past due** and "Ends …" badges on the My Account card, and a family with someone on a seat.
 - Each Get Started step's anchor, and the signed-out subscribe page not asking for the membership summary.
+- *(v0.17.1, 5.14)* The end time following a new start in the other four places (room schedules, the walk-in window, and a provider's weekly hours and availability), and the 11:59 PM stop for a late start.
 - *(v0.17)* The other time pickers (room schedules, the walk-in window, the digest's send time), a size with no **Size Label** (named by its product, and no **Size** line on the subscribe page), an Events address with an unknown product code, and the newcomer link following a reorder in Page Content.
 - *(v0.17, 5.13)* Fonts: the global stylesheet names no typeface; the four former DIN spots and the two monospace ones follow the theme. They're hard to reach by hand (two are load errors), so the specs swap a font role and check that each follows it.
 
@@ -2777,6 +2783,22 @@ The `.din` classes were already the theme's fonts. They are the type roles under
 - [x] Tests: `design-tokens.spec.ts` reads every rule in the global stylesheet and fails on any `font-family` that isn't a role token, or on any `@font-face`. A new helper, `followsFontRole` (`shared/testing/font-role.ts`, with its own spec), swaps a role for a probe font and checks that the element follows. Each of the six fixed components has a spec that uses it.
 - **Not done here, the emails:** the server's 34 email templates set `font-family: Arial, sans-serif` (and fixed colours) in their own styles. Most mail programs, Gmail among them, don't load web fonts. The fix is a shared mail layout that names the studio's body font first with Arial after, and takes the theme's colours. That belongs with the 5.11 inventory, not this pass.
 - A memory, `feedback_site_theme_fonts.md`, records the rule.
+
+### 5.14 The end time follows the start *(ui; Mason, 12/3/2026; v0.17.1)*
+Mason, running Part E: "In create event session, when I chose the start time of 6pm, the end time didn't advance to 6:15pm like the test said. It stayed at 11am. Honestly, I don't love 6:15pm either. I'd rather it by 7pm (one hour). Can you updat the document and this place but also check the other places in the system that have start / end time and make sure that the end time moves to an hour after the start time when the start time is adjusted?"
+
+Why it stayed at 11:00 AM: **Create Event Session** moved **End Time** only while **Lock to N min** was on, which happens only when you arrive from a product's page. Part E's step 4 meant that the End Time *list* starts at 6:15 PM, not that the value moves; it now says both.
+- [x] Every form with a start time and an end time now moves the end to **an hour after the new start** whenever the start changes, whether the start moved earlier or later. You can still pick another end afterwards. The end stops at 11:59 PM, so a late start never makes an end that wraps past midnight.
+  - **Create Event Session**: **Start Time** moves **End Time**. With **Lock to N min** on, it still uses the product's length instead.
+  - **Room schedules**: **Open** moves **Close** in all four forms: weekly hours, a date's hours, a product's window, and a product's date.
+  - **Check-in ▸ Walk-in**: **From** moves **To** to the next hour, stopping at 11:00 PM, the last hour **To** offers.
+  - **A provider's weekly hours** (Schedule Templates): a day's **Start** moves that day's **End**. Their **End** lists now also start half an hour after **Start**, like everywhere else; they used to start at midnight.
+  - **A provider's availability**: **Start Time** moves **End Time**, and the **End Time** list starts after **Start Time** too.
+  - Not affected: a class time slot takes a start and a length, so its end already follows. Every other range in the app is dates, not times.
+  - On a saved range, like a provider's weekly template being edited, changing **Start** resets **End** to an hour later as well, so pick **End** again after moving **Start**.
+- [x] Shared: `endFollowingStart` and `timeOfDayAfter` in `shared/utils/time-of-day.ts`, with the one-hour gap in `END_AFTER_START_MINUTES`. The `timeAfter` pipe now uses `timeOfDayAfter`.
+- [x] Specs: Mason's case (a 6:00 PM start shows a 7:00 PM end on screen), a start moved earlier and later, the 11:59 PM stop, the product-length lock, each of the four room-schedule forms, the walk-in's 11:00 PM stop, a provider's weekly hours (only the changed day moves, a saved day too) and availability (what's saved), and the helpers themselves.
+- [x] Gates *(12/3/2026)*: Angular 4,639 passed on Windows and 4,639 on Linux (4,617 before, plus 22 new), `ng build` and lint clean. No server change, so the C++ gates (5,884) still stand. I didn't rerun the Playwright audit: only the fields' behaviour changed, not the layout.
 
 ---
 
