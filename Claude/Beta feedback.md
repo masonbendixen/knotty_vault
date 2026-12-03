@@ -326,7 +326,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **Every time field uses the time picker** (5.10). Create Event Session, room schedules (four places), the check-in walk-in window and the digest's send time. Later fields' lists start after the earlier field's time.
   - **Every font is the studio's** (5.13). The `.din` classes were already the Site Theme roles under an old name. The audit removed four DIN families the site never loaded, the Google Fonts link in `index.html`, the bundled D-DIN files and Tailwind's own font stacks. A new spec fails on any typeface named in the global styles. Emails still set Arial; they're in 5.11's inventory.
   - **Walkthrough:** *Testing Phase 5 locally* updated, with a new Part F where the studio edits the size labels and the newcomer link. No new questions.
-  - **Gates:** see 5.12.
+  - **Gates:** C++ 5,884 on Windows and on pinned Linux; Angular 4,617 on Windows and Linux. `ng build` and lint are clean, and the strict Playwright audit of the changed pages had 370 passed and 1 expected skip. Details in 5.12, with a test leak the gates found and fixed.
 - **v0.16 (12/2/2026)**: Mason asked for Phase 5, *The newcomer's path*. Built, not shipped. No new library release: both stay on honuware `0512548` and `@honuware/ui` 0.5.0. What changed:
   - **Intro workshops have a page of their own** (5.1). **Upcoming Events** with `?type=intro` is headed **Intro Workshops**. When none is scheduled, it says so, with **Email us** to the studio's contact address. Every intro-workshop link goes there: the second Get Started step, the About block's new **Find an intro workshop**, a "New here? **Start with an intro workshop**" line in the home page's Get Started band, and My Membership's.
   - **Memberships compare two tiers** (5.2). Silver and Gold are a card each, with your descriptions and the sizes as radio buttons: **Just me**, **Couple** and **Family (3)**, each with its price and what a person saves. Under them, **What each membership includes** marks each class ✓, ✓ with approval, or —, read from the same rules the door checks. "Browse bookable services →" is gone.
@@ -2755,7 +2755,12 @@ Lines that name the studio in code rather than reading it from the studio's sett
 - The fix is the same each time: the studio name from `::Mail::LoadTenantBranding`, or a neutral word.
 
 ### 5.12 Ship it again
-- [ ] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.13 too.
+- [x] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.13 too.
+  - C++ 5,884 on Windows and on pinned Linux, with all programs built on Linux.
+  - Angular 4,617 on Windows and on Linux.
+  - `ng build` clean apart from the same six style-size budget warnings as before.
+  - Lint clean.
+  - Strict Playwright audit, 370 passed and 1 skipped (the open-menu check at desktop width, where there is no menu button). Pages audited: every public page, Subscribe, My Account, My Membership, My Schedule, My Events, Notifications, Check-in, Create Event Session, Manage Products, Page Content, Room Schedules, Coupons, Service Providers, Class Tags and Blog Admin.
 - [x] *Testing Phase 5 locally* updated for 5.7–5.10 and 5.13.
 - [x] A test leak the gates found, fixed. The first Linux Angular run failed two home-page hero specs: each timed out at 5 seconds, and both passed when run alone. The likely cause was the Site Fonts spec in `site-config.service.spec.ts`. It left one of its test stylesheets (`https://ok.test/css`) in the page. The viewport helper behind the hero specs (`acrossViewports`) copies every stylesheet into its frames and waits for each to load, and an address that never answers holds it up. The spec now removes every `link` and `style` it added, whatever the address. After the fix, the full Linux run passed.
 
