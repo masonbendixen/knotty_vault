@@ -2757,6 +2757,7 @@ Lines that name the studio in code rather than reading it from the studio's sett
 ### 5.12 Ship it again
 - [ ] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.13 too.
 - [x] *Testing Phase 5 locally* updated for 5.7–5.10 and 5.13.
+- [x] A test leak the gates found, fixed. The first Linux Angular run failed two home-page hero specs: each timed out at 5 seconds, and both passed when run alone. The likely cause was the Site Fonts spec in `site-config.service.spec.ts`. It left one of its test stylesheets (`https://ok.test/css`) in the page. The viewport helper behind the hero specs (`acrossViewports`) copies every stylesheet into its frames and waits for each to load, and an address that never answers holds it up. The spec now removes every `link` and `style` it added, whatever the address. After the fix, the full Linux run passed.
 
 ### 5.13 Every font is the studio's *(ui; Mason, 12/3/2026; added after 5.12)*
 Mason, on seeing `class="din-bold"`: "are you using the site theme fonts? Please check this, add a memory for this, and audit the code base for hard coded font references and replace them with the site font themes."
