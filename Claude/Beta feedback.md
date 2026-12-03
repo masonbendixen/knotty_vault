@@ -539,7 +539,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     5. Several smaller ones, listed under the phase that fixes each: the Pricing Overview shows staff permissions as price columns (9.6), Who's Teaching What misses every recurring class (9.8), and an invitation is lost if the email's capital letters differ (4.1).
   - Thomas's feedback is ordered first, as asked. His "most critical issue" (paying twice, three memberships) is Phase 2, sharing a couple's membership is Phase 4, and the conversion funnel is Phases 3, 5 and 6.
   - **Releases:** Phase 1 goes out alone, as soon as it is green. Phase 2 goes next. The rest ship together after verification (Phase 13).
-- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then. *(v0.13: Phase 3 took `0014` and 3.6 took `0015`, so Phase 4.1 is `0016` and 6.4's are `0017` and `0018`.)*
+- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then. *(v0.13: Phase 3 took `0014` and 3.6 took `0015`, so Phase 4.1 is `0016` and 6.4's are `0017` and `0018`. v0.17: 5.8 took `0017`, so 6.4's are `0018` and `0019`.)*
 - **Who builds (standing agreement, Finishing website OQ-18).** The Overview's line "I will build the C++ server and run tests myself" is superseded. **Claude builds and runs the tests on both Windows and Linux, fixes what fails, and reports the result for each platform** ("Windows: N passed. Linux: M passed."). Claude says so before long or destructive runs. Git stays Mason's: Claude only reads history. Mason commits, pushes and tags, unless he asks Claude to tag.
 - **Three repos.** Some items change the framework:
   - `server_components` (honuware C++), pinned by `GIT_TAG` in both knottyyoga and CommunityFinder
@@ -3244,7 +3244,7 @@ T30, T31, T41 and G18.
   - each start choice's charge and dates, with the billing run driven forward to the 1st (2.3)
   - one booking cancelled from a two-item cart refunds only its share, and matches the cancel preview (2.9, 8.13)
 - [ ] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 13 runs it.
-- [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0018 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
+- [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0019 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
 
 ### 12.3 Hand-testing walkthrough
 - [ ] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.
