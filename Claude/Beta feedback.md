@@ -318,6 +318,15 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.17 (12/3/2026)**: Mason's follow-ups to Phase 5, built as 5.7–5.10 and 5.13. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. What changed:
+  - **Silver includes Beginner Partner Acro** (5.7). Its class rule admits Silver or Gold, like Beginner Knotty Yoga, so the comparison table shows ✓ under both.
+  - **The membership card is the chosen size's product** (5.8). Each size is named by its product's new **Size Label**, edited in **Manage Products**. The seed sets **Just me**, **Couple** and **Family (3)**. A size with no label is named by its product. Choosing a size changes the card's name, description and picture to that product's. The words "Just me", "Couple" and "Family" are no longer in the code. Migration **`app/0017_products_size_label`**, so 6.4's are now 0018 and 0019.
+  - **Events filters by any product** (5.9). `?product=` takes a product code, and the page is headed with that product's name. The intro-workshop links use `?product=intro-workshop`.
+  - **The newcomer link is the studio's** (5.9). "New here? …" on the home page, the My Account card, My Membership and the membership-needed block all show the Get Started banner's **Link label** and **Link route**, edited in **Manage ▸ Page Content ▸ Home**. Leave either blank for no link. The seed sets **Try an intro workshop**. A database you keep has no link until you set one there (D8: no content migration). The Get Started page's closing note is now "Still not sure where to start? **Email us** and ask."
+  - **Every time field uses the time picker** (5.10). Create Event Session, room schedules (four places), the check-in walk-in window and the digest's send time. Later fields' lists start after the earlier field's time.
+  - **Every font is the studio's** (5.13). The `.din` classes were already the Site Theme roles under an old name. The audit removed four DIN families the site never loaded, the Google Fonts link in `index.html`, the bundled D-DIN files and Tailwind's own font stacks. A new spec fails on any typeface named in the global styles. Emails still set Arial; they're in 5.11's inventory.
+  - **Walkthrough:** *Testing Phase 5 locally* updated, with a new Part F where the studio edits the size labels and the newcomer link. No new questions.
+  - **Gates:** see 5.12.
 - **v0.16 (12/2/2026)**: Mason asked for Phase 5, *The newcomer's path*. Built, not shipped. No new library release: both stay on honuware `0512548` and `@honuware/ui` 0.5.0. What changed:
   - **Intro workshops have a page of their own** (5.1). **Upcoming Events** with `?type=intro` is headed **Intro Workshops**. When none is scheduled, it says so, with **Email us** to the studio's contact address. Every intro-workshop link goes there: the second Get Started step, the About block's new **Find an intro workshop**, a "New here? **Start with an intro workshop**" line in the home page's Get Started band, and My Membership's.
   - **Memberships compare two tiers** (5.2). Silver and Gold are a card each, with your descriptions and the sizes as radio buttons: **Just me**, **Couple** and **Family (3)**, each with its price and what a person saves. Under them, **What each membership includes** marks each class ✓, ✓ with approval, or —, read from the same rules the door checks. "Browse bookable services →" is gone.
@@ -2525,7 +2534,7 @@ T1–T4, T27, G1, G7 and G13–G16.
   - No mutation check this time: none of Phase 5 guards money or access. The door rules 5.2 lists are read from the same rows the door checks, and `EachTierListsTheClassesItsMembersCanAttend` tries every listed class at the door.
 
 #### Testing Phase 5 locally
-Use two windows: a private one for a visitor who becomes Kit, and an ordinary one for Mason (Parts E and H). The one charge goes to Square's sandbox, so no real money moves.
+Use two windows: a private one for a visitor who becomes Kit, and an ordinary one for Mason (Parts E, F and I). The one charge goes to Square's sandbox, so no real money moves. *(v0.17: updated for 5.7–5.10 and 5.13. Part F is new; the old F, G and H are now G, H and I.)*
 
 **Setting up**
 1. **Server build.** A normal **x64-Debug** build. Stop the server first: a program that's running can't be rebuilt. It's still pinned to honuware `0512548`, and `ui\` is still on `@honuware/ui` **0.5.0**.
@@ -2535,15 +2544,16 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 **Part A: a visitor finds the intro workshops (5.1, 5.5).** The private window, not signed in.
 1. Open the home page.
    - Expect: no **Upcoming classes** row; the page opens on the big photo.
-   - Further down, the **Get Started** band: "The Get Started guide walks through your first visit, memberships and how classes work.", **Show me how**, and under it "New here? **Start with an intro workshop**".
-2. Click **Start with an intro workshop**.
-   - Expect: the heading **Intro Workshops**, with **See all events** beside it, and no **Series & workshops coming up**.
-   - "No intro workshop is on the calendar right now. **Email us** and we'll set one up." A blank database schedules none.
+   - Further down, the **Get Started** band: "The Get Started guide walks through your first visit, memberships and how classes work.", **Show me how**, and under it "New here? **Try an intro workshop**".
+   - Nothing should look different from before in the type: the headings are still Barlow and the text Roboto, now loaded only from the studio's **Site Fonts** (5.13).
+2. Click **Try an intro workshop**.
+   - Expect: the heading **Intro Workshop** (the product's name), with **See all events** beside it, and no **Series & workshops coming up**.
+   - "No Intro Workshop is on the calendar right now. **Email us** and we'll set one up." A blank database schedules none.
    - Clicking **Email us** starts an email to the studio's contact address (Site Theme's **Contact email**). Close it without sending.
 3. Click **See all events**.
    - Expect: the heading **Upcoming Events**, and no **See all events**.
 4. **About ▸ About Knotty Yoga**. Find the block that ends "Please come to our next intro workshop."
-   - Expect: its button reads **Find an intro workshop**. Clicking it opens **Intro Workshops**.
+   - Expect: its button reads **Find an intro workshop**. Clicking it opens **Intro Workshop**.
 
 **Part B: Get Started (5.3).** Still not signed in.
 1. Click **Get Started** in the header.
@@ -2559,19 +2569,22 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 2. Click **contact us**.
    - Expect: an email to the same address as **Email us**. Close it.
 3. Click **See intro workshops**.
-   - Expect: **Intro Workshops**. Go back.
-4. Click **Compare memberships**.
+   - Expect: **Intro Workshop**. Go back.
+4. At the bottom of the page:
+   - Expect: "Still not sure where to start? **Email us** and ask." No mention of intro workshops. **Email us** starts an email to the same address. Close it.
+5. Click **Compare memberships**.
    - Expect: **Memberships**, where Part C starts.
 
 **Part C: Memberships before an account (5.2).** Still not signed in.
 1. On **Memberships**:
-   - Expect two cards, **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**. Silver's text begins "This is our introductory option", and Gold's "These are more advanced classes".
+   - Expect two cards, **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**. Silver's text begins "Our introductory membership", and Gold's "More advanced classes".
    - Silver: **Just me** at \$160/month, already chosen, and **Couple** at \$240/month, with "\$120 each, save \$40 a person". No Family.
    - Gold: **Just me** at \$200/month; **Couple** at \$300/month, with "\$150 each, save \$50 a person"; **Family (3)** at \$400/month, with "\$133.33 each, save \$66.67 a person".
    - No "Browse bookable services →".
+   - On the Gold card, choose **Couple**. Expect: the card's name changes to **Knotty Yoga Gold Couple's Membership** (5.8: the card is the chosen size's product). Choose **Family (3)**: **Knotty Yoga Gold Family Membership**. Choose **Just me** again: **Knotty Yoga Gold Membership**.
 2. Under the cards, **What each membership includes**, with a column for each card:
-   - **Beginner Knotty Yoga**: ✓ under both.
-   - **Knotty Yoga** and **Beginner Partner Acro**: — under Silver, ✓ under Gold.
+   - **Beginner Knotty Yoga** and **Beginner Partner Acro**: ✓ under both (5.7).
+   - **Knotty Yoga**: — under Silver, ✓ under Gold.
    - **Handstands**, **Aerial Rope** and **Intermediate Partner Acro**: — under Silver, and ✓ "with approval" under Gold.
    - Under the table: "With approval: an instructor approves you for the class first."
 3. On the Gold card, choose **Couple**, then click **Subscribe**.
@@ -2592,28 +2605,51 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
      - **Profile & settings**: User Information, Change Password, Notifications, My Skills
    - There's no **My Schedule** tile.
 2. Click **Try an intro workshop**, then go back. Click **Choose a membership**, then go back.
-   - Expect: **Intro Workshops**, then **Memberships**.
+   - Expect: **Intro Workshop**, then **Memberships**.
 3. Click **My Weekly Plan**.
    - Expect: the page heading **My Weekly Plan**. Under the **My Weekly Plan** tab, no classes; instead, "You need a membership to plan classes", with **Choose a membership** and **Try an intro workshop**.
 4. Click the **Upcoming** tab.
    - Expect: the same block.
 5. Go to the home page.
-   - Expect: still no **Upcoming classes** row. The **Get Started** band now reads "Not sure what to do next? The Get Started guide walks through booking, memberships and planning your week.", with **Show me how** and "New here? **Start with an intro workshop**".
+   - Expect: still no **Upcoming classes** row. The **Get Started** band now reads "Not sure what to do next? The Get Started guide walks through booking, memberships and planning your week.", with **Show me how** and "New here? **Try an intro workshop**".
 
 **Part E: an intro workshop on the calendar (5.1).** Mason, in the ordinary window, then Kit.
 1. Sign in as Mason, password `pass`. Go to **Admin ▸ Manage Products** and open the **Event Sessions** card. Click **Create Event Session**.
-2. For **Product**, choose **Intro Workshop**. Set **Start Time** to `6:00 PM` and **End Time** to `7:00 PM`. Pick a **Date** in the next week. Leave the rest as it is and click **Create Session**.
+2. For **Product**, choose **Intro Workshop**.
+3. Under **Time & Scheduling**, click the clock at the end of **Start Time** (5.10).
+   - Expect: a list of times a quarter hour apart, not a box to type in. Choose **6:00 PM**.
+4. Click the clock at the end of **End Time**.
+   - Expect: the list starts at **6:15 PM**. Choose **7:00 PM**.
+5. Pick a **Date** in the next week. Leave the rest as it is and click **Create Session**.
    - Expect: back on **Event Sessions**, with the new session listed.
-3. Kit, in the private window: on the home page, click **Start with an intro workshop**.
-   - Expect: under **Intro Workshops**, a card for **Intro Workshop** on the day you chose, at 6:00 PM. The "No intro workshop…" line is gone.
-4. Click **See all events**.
+6. Kit, in the private window: on the home page, click **Try an intro workshop**.
+   - Expect: under **Intro Workshop**, a card for **Intro Workshop** on the day you chose, at 6:00 PM. The "No Intro Workshop…" line is gone.
+7. Click **See all events**.
    - Expect: the same card under **Upcoming Events**.
 
-**Part F: Kit becomes a member (5.2, 5.4, 5.5).** Kit.
+**Part F: the studio's own words (5.8, 5.9).** Mason in the ordinary window, Kit (still without a membership) in the private one.
+1. Mason: go to **Admin ▸ Manage Products** and open the **Products** card. Click **Knotty Yoga Gold Couple's Membership**.
+   - Expect: **Size Label** reads "Couple", with the hint "What the Memberships page calls this size, such as Couple. Blank: the product's name."
+2. Change **Size Label** to `Two of us`. At the end of **Description**, add ` For two who train together.` Click **Save Changes**.
+3. Kit: click **Memberships**.
+   - Expect: Gold's sizes read **Just me**, **Two of us** and **Family (3)**.
+   - Choose **Two of us**. Expect: the card's name is **Knotty Yoga Gold Couple's Membership**, and its text ends "For two who train together." Choose **Just me**: the name and the text go back.
+4. Mason: back on **Knotty Yoga Gold Couple's Membership**, set **Size Label** back to `Couple`, take the added sentence out of **Description**, and click **Save Changes**.
+5. Mason: go to **Admin ▸ Manage Products** and open the **Page Content** card. Under **Home sections**, click the pencil beside **Get Started banner**.
+   - Expect: **Link route** `/events?product=intro-workshop`, with the hint "Also shown on My Account, My Membership and My Weekly Plan to people without a membership. Leave either blank for no link.", and **Link label** "Try an intro workshop". No **Body** field: the band writes its own words.
+6. Change **Link route** to `/shop` and **Link label** to `See our memberships`. Click **Save**.
+7. Kit: reload the page, then Menu ▸ **Profile**.
+   - Expect: **Choose a membership** and **See our memberships**. Clicking **See our memberships** opens **Memberships**.
+   - **My Weekly Plan** shows the same two buttons, and the home page's band ends "New here? **See our memberships**".
+8. Mason: open **Get Started banner** again, clear **Link label**, and click **Save**. Kit: reload **Profile**.
+   - Expect: only **Choose a membership**. The home page's band has no "New here?" line.
+9. Mason: put it back. **Link route** `/events?product=intro-workshop`, **Link label** `Try an intro workshop`, **Save**.
+
+**Part G: Kit becomes a member (5.2, 5.4, 5.5).** Kit.
 1. Click **Memberships**. On the Gold card, choose **Couple** and click **Subscribe**.
    - Expect: no sign-in card this time, since Kit is signed in. **Payment Method** shows straight away.
 2. Leave **Start today** chosen. Add the card as in Phase 4's Part A, step 3, then click **Subscribe & pay**.
-   - Expect: **Membership Created!** Leave the second seat for Part H.
+   - Expect: **Membership Created!** Leave the second seat for Part I.
 3. Menu ▸ **Profile**.
    - Expect, under **Welcome, Kit**: **Knotty Yoga Gold Couple's Membership**, a green **Active**, and its dates, from today to the month's last day (in December, ending "Dec 31, 2026"). Then **Manage membership**.
    - Click **Manage membership**. Expect: **My Membership**.
@@ -2622,7 +2658,7 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 5. Go to the home page.
    - Expect: the **Upcoming classes** row at the top, and no **Get Started** band.
 
-**Part G: Favorite Instructors (5.4).** Kit.
+**Part H: Favorite Instructors (5.4).** Kit.
 1. **About ▸ Instructors**. Click the heart (**Add to favorites**) on **Caleb Ault**'s card, then on **Beth Cooper**'s.
 2. Menu ▸ **Profile** ▸ **Favorite Instructors**.
    - Expect two cards, each with the photo, the name, the bio and **Next classes**, three lines each, like "Thu, Dec 3, 5:00 PM" then the class.
@@ -2635,7 +2671,7 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 5. Click **Remove** on Beth's card.
    - Expect: only Caleb's card is left.
 
-**Part H: a seat on someone else's membership (5.4).** Kit, then Mason.
+**Part I: a seat on someone else's membership (5.4).** Kit, then Mason.
 1. Kit: Menu ▸ **My Membership** ▸ **Details**. In **Seat Assignments**, type Mason's address in **Email address**, and click the **Mason Bendixen** button that appears.
    - Expect: "We've saved Mason Bendixen a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they accept."
 2. Mason, in the ordinary window: go to the home page.
@@ -2648,12 +2684,14 @@ Use two windows: a private one for a visitor who becomes Kit, and an ordinary on
 - A membership check that fails: the plan pages treat you as a member, and My Account shows no card.
 - The **Past due** and "Ends …" badges on the My Account card, and a family with someone on a seat.
 - Each Get Started step's anchor, and the signed-out subscribe page not asking for the membership summary.
+- *(v0.17)* The other time pickers (room schedules, the walk-in window, the digest's send time), a size with no **Size Label** (named by its product, and no **Size** line on the subscribe page), an Events address with an unknown product code, and the newcomer link following a reorder in Page Content.
+- *(v0.17, 5.13)* Fonts: the global stylesheet names no typeface; the four former DIN spots and the two monospace ones follow the theme. They're hard to reach by hand (two are load errors), so the specs swap a font role and check that each follows it.
 
 ### 5.7 Silver includes Beginner Partner Acro *(seed; Mason, 12/3/2026)*
 Mason: "I would like Knotty Yoga Silver to include the beginner partner acro class."
-- [ ] Seed: **Beginner Partner Acro**'s membership group admits Silver or Gold, described "Silver or Gold membership", like **Beginner Knotty Yoga**.
-- [ ] Tests through the readers production uses: `SeedAppDataTest.EachTierListsTheClassesItsMembersCanAttend` (Silver lists Beginner Knotty Yoga and Beginner Partner Acro, and a Silver member gets through the door for both), and the members-only rule test.
-- [ ] Mock catalog: Silver's included classes add Beginner Partner Acro.
+- [x] Seed: **Beginner Partner Acro**'s membership group admits Silver or Gold, described "Silver or Gold membership", like **Beginner Knotty Yoga**.
+- [x] Tests through the readers production uses: `SeedAppDataTest.EachTierListsTheClassesItsMembersCanAttend` (Silver lists Beginner Knotty Yoga and Beginner Partner Acro, and a Silver member gets through the door for both), and the members-only rule test.
+- [x] Mock catalog: Silver's included classes add Beginner Partner Acro.
 - On a database you keep, it's a data edit, not code: **Manage ▸ Class Schedules**, the class's **Requirements**, add Silver to its membership group. The table on **Memberships** follows straight away, since it reads the same rules.
 
 ### 5.8 A membership card is its products *(db_schema + migration + payment + ui; Mason, 12/3/2026)*
@@ -2669,40 +2707,69 @@ How 5.2 built them:
   - **Description:** the card showed the smallest size's name and description, so editing **Gold Couple's** description changed nothing on the page.
 
 What changes:
-- [ ] **`products.size_label`** (text, default empty): what the Memberships page calls this size, such as "Couple". Migration **`app/0017_products_size_label`** (`ADD COLUMN IF NOT EXISTS`), so 6.4's are now `0018` and `0019`. Admin metadata: data info and friendly name **Size Label**.
-- [ ] The catalog carries it (`ProductInfo.sizeLabel`, `size_label` on the product), and **Duplicate** copies it. Tests: the conversion, the catalog reader, the catalog endpoint, the duplicate.
-- [ ] Seed: **Just me**, **Couple** and **Family (3)** on the five memberships, tested through the catalog reader.
-- [ ] **Manage Products ▸ (a membership) ▸ Size Label**, for memberships only, with the hint "What the Memberships page calls this size, such as Couple. Blank: the product's name."
-- [ ] The card is the chosen size's product: its name, description and image follow the radio button. Each size's label is its **Size Label**, or its name when that's blank. No size words in the code. The table's column headings stay the smallest size's name.
-- [ ] The subscribe page's **Size** line reads the same label.
-- [ ] Specs: labels from the data, the blank fallback, the card following the choice, the editor field.
+- [x] **`products.size_label`** (text, default empty): what the Memberships page calls this size, such as "Couple". Migration **`app/0017_products_size_label`** (`ADD COLUMN IF NOT EXISTS`), so 6.4's are now `0018` and `0019`. Admin metadata: data info and friendly name **Size Label**.
+  - *As built:* `ProductsSizeLabelAddsTheColumnAndIsIdempotent` drops the column, applies the migration twice, and reads the label back through `CatalogHelper::GetProduct`. `ProductsSizeLabelHasAdminMetadata` checks both admin rows.
+- [x] The catalog carries it (`ProductInfo.sizeLabel`, `size_label` on the product), and **Duplicate** copies it. Tests: the conversion, the catalog reader, the catalog endpoint, the duplicate.
+- [x] Seed: **Just me**, **Couple** and **Family (3)** on the five memberships, tested through the catalog reader (`EveryMembershipSizeCarriesItsOwnLabel`).
+- [x] **Manage Products ▸ (a membership) ▸ Size Label**, for memberships only, with the hint "What the Memberships page calls this size, such as Couple. Blank: the product's name."
+- [x] The card is the chosen size's product: its name, description and image follow the radio button. Each size's label is its **Size Label**, or its name when that's blank. No size words in the code. The table's column headings stay the smallest size's name.
+- [x] The subscribe page's **Size** line reads the same label.
+  - *As built:* with no label, the line is left out rather than repeating the name the heading already shows.
+- [x] Specs: labels from the data, the blank fallback, a label made only of digits (the JSON layer turns those into numbers), the card following the choice, the editor field.
 
 ### 5.9 The newcomer link is the studio's *(page_content + seed + ui)*
 Phase 5.1 wrote Knotty Yoga's intro workshop into the code: the product code `intro-workshop`, the `?type=intro` view, and "Try an intro workshop" on four pages. Now:
-- [ ] **Events filters by any event product:** `?product=` its code. The heading is the product's name, with **See all events**. With nothing scheduled, it reads "No *name* is on the calendar right now. **Email us** and we'll set one up." The name comes from the catalog when no session lists it.
-- [ ] **The newcomer link** is the **Get Started banner** row's **Link label** and **Link route**, in **Manage ▸ Page Content ▸ Home**. The row shows those two fields, with the hint "Also shown on My Account, My Membership and My Weekly Plan to people without a membership. Leave either blank for no link."
-  - [ ] Server: `/api/site_info` gains an app block, `newcomer`, with that `label` and `route`, read from the first Get Started banner row whether or not it's shown. Tests: the reader, and the block through `/api/site_info`.
-  - [ ] Where it shows: the band's "New here? …", the My Account card for someone without a membership, My Membership's "Not sure yet? …", the membership-needed block on My Weekly Plan, and the Get Started page's closing note ("Still not sure where to start? …"). With no link, each leaves it out.
-  - [ ] Seed: the banner row's link is **Try an intro workshop** to `/events?product=intro-workshop`, and the Get Started step and About button go to the same address.
-- [ ] The UI loses `INTRO_WORKSHOP_PRODUCT_CODE`, `?type=intro` and every "intro workshop" sentence.
-- [ ] Specs: the filter by code, the name from the catalog, each link from the setting, and each hidden when blank.
+- [x] **Events filters by any event product:** `?product=` its code. The heading is the product's name, with **See all events**. With nothing scheduled, it reads "No *name* is on the calendar right now. **Email us** and we'll set one up." The name comes from the catalog when no session lists it.
+  - *As built:* an unknown code, or a catalog that fails, reads "Nothing like that is on the calendar right now." The catalog is asked once, and only on a filtered page.
+- [x] **The newcomer link** is the **Get Started banner** row's **Link label** and **Link route**, in **Manage ▸ Page Content ▸ Home**. The row shows those two fields, with the hint "Also shown on My Account, My Membership and My Weekly Plan to people without a membership. Leave either blank for no link."
+  - *As built:* saving, deleting or reordering rows updates the link on every page at once, with no reload. A home list that fails to load leaves the link alone.
+  - [x] Server: `/api/site_info` gains an app block, `newcomer`, with that `label` and `route`, read from the first Get Started banner row whether or not it's shown. Tests: the reader, and the block through `/api/site_info`.
+    - *As built:* `PageContent::LoadNewcomerLink` trims both halves and gives no link when either is blank. The block is registered in `RegisterAllEndpoints` (`web_app.cpp`) with the other app blocks.
+  - [x] Where it shows: the band's "New here? …", the My Account card for someone without a membership, My Membership's "Not sure yet? …", and the membership-needed block on My Weekly Plan and its Upcoming tab. With no link, each leaves it out.
+    - *As built:* the Get Started page's closing note doesn't use the link after all. Its own steps already carry the intro-workshop button, so the note now reads "Still not sure where to start? **Email us** and ask.", to the studio's contact address, for every studio.
+  - [x] Seed: the banner row's link is **Try an intro workshop** to `/events?product=intro-workshop`, and the Get Started step and About button go to the same address.
+  - **A database you keep:** migration 0002 made its Get Started banner row with no link, and D8 means no content migration, so it has no newcomer link until you set one: **Manage ▸ Page Content ▸ Home ▸ Get Started banner**, **Link route** `/events?product=intro-workshop`, **Link label** "Try an intro workshop". Production gets the seed's link with the reinstall.
+- [x] The UI loses `INTRO_WORKSHOP_PRODUCT_CODE`, `?type=intro` and every "intro workshop" sentence. (`shared/constants/intro-workshops.ts` is deleted.)
+- [x] Specs: the filter by code, the name from the catalog, each link from the setting, and each hidden when blank.
 
 ### 5.10 Times use the time picker, dates the date picker *(ui; Mason, 12/3/2026)*
 Mason: "Create Event Session under the Time & Scheduling pane does not use the hour editing control that has intelligent dropdowns for time selection. Please fix that and audit the system for other places that edit dates and times that don't use those controls."
-- [ ] **Create Event Session**: **Start Time** and **End Time** use the time picker, with **End Time**'s choices after **Start Time**. What's sent to the server is unchanged.
-- [ ] Every other place that edits a date or a time, found and converted.
-- [ ] Specs for each.
+- [x] **Create Event Session**: **Start Time** and **End Time** use the time picker, with **End Time**'s choices after **Start Time**. What's sent to the server is unchanged.
+  - *As built:* 15-minute steps. **End Time**'s list starts 15 minutes after **Start Time**, and an earlier end typed by hand shows "Pick an end time after the start time". The toggle that works out **End Time** from the product's length still does.
+- [x] Every other place that edits a date or a time, found and converted.
+  - *As built:* three more pages had their own hour or minute lists:
+    - **Room schedules**, Open and Close, in four places: weekly hours, a date's hours, a product's window, and a product's date. 15-minute steps. Close's list starts after Open. An empty or unreadable time says "Enter an open time and a close time." instead of saving.
+    - **Check-in ▸ Walk-in**, From and To. Whole hours. To's list starts at From, and To still keeps the whole hour it names.
+    - **My Account ▸ Notifications ▸ Send time**. Whole hours, since the server stores an hour.
+  - Already right: every other date field uses the date picker, and the class-schedule dialogs already used the time picker. The filters by year, month or day pick a period, not a date, so they stay lists.
+  - **Not changed:** booking a service shows a row of the week's days, shaded by availability. It chooses among open days rather than editing a date, so it stays.
+  - Shared: `shared/utils/time-of-day.ts` converts between the picker's value and minutes after midnight, and the `timeAfter` pipe sets where a later field's list starts.
+- [x] Specs for each: the picker is there, no time box or hour list is left, and what's sent is unchanged.
 
 ### 5.11 Still written for Knotty Yoga *(found 12/3/2026; not built)*
 Lines that name the studio in code rather than reading it from the studio's settings. None came from Phase 5. The email bodies were done in the tenancy plan's Phase 4.5, which left the subject lines as a follow-on.
 - [ ] Email subject lines: `card_expiring_notification.cpp`, `entitlement_expiring_notification.cpp`, `voucher_expiry_notification.cpp`, `weekly_digest_helper.cpp` ("Your week at Knotty Yoga"), `shift_change_requests.cpp` ("Appointment Provider Change - Knotty Yoga"), `mail_check/test_email.cpp`.
 - [ ] Calendar entry text, "Your booking at Knotty Yoga" and similar: `payment_helper.cpp`, `book_service.cpp`, `cancel_booking.cpp`, `cart_checkout.cpp`, `staff_upgrade_session.cpp`, `attendance_template_helper.cpp`. Also the calendar's `PRODID` (`app_ical_config.h`).
-- [ ] UI: `DEFAULT_SITE_CONFIG` (what shows until the studio's settings load), the cart's storage key `knotty_yoga_cart`, and `app.component.ts`'s title.
+- [ ] UI: `DEFAULT_SITE_CONFIG` (what shows until the studio's settings load), the cart's storage key `knotty_yoga_cart`, `app.component.ts`'s title, and `index.html`'s `<title>Knotty Yoga Fitness Studio</title>` (the tab's name until the app starts).
+- [ ] Emails' look *(found in 5.13)*: the 34 templates each set `font-family: Arial, sans-serif` and fixed greys in their own styles. One shared layout would name the studio's body font first, with Arial after, and take the theme's colours.
 - The fix is the same each time: the studio name from `::Mail::LoadTenantBranding`, or a neutral word.
 
 ### 5.12 Ship it again
-- [ ] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages.
-- [ ] *Testing Phase 5 locally* updated for 5.7–5.10.
+- [ ] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.13 too.
+- [x] *Testing Phase 5 locally* updated for 5.7–5.10 and 5.13.
+
+### 5.13 Every font is the studio's *(ui; Mason, 12/3/2026; added after 5.12)*
+Mason, on seeing `class="din-bold"`: "are you using the site theme fonts? Please check this, add a memory for this, and audit the code base for hard coded font references and replace them with the site font themes."
+
+The `.din` classes were already the theme's fonts. They are the type roles under the names of the first design's typeface: `.din` is the body font, `.din-bold` the heading font and `.din-condensed-bold` the display font, each the family chosen in **Manage ▸ Site Theme ▸ Which font does what**. They keep their names because about 1,600 template lines, and `@honuware/ui`'s own templates, use them. Renaming them needs a library release, not a find-and-replace here. The audit found typefaces written into the code all the same:
+- [x] Four stylesheets named a DIN family the site never loads, so the browser fell back to its own font: the bundle-cancel warning in **My Bookings**, the load-error banners in **Check-in** and **Coupons**, and the preference chips in **Service Providers**. All four now use the studio's body font.
+- [x] The Markdown editor and the class-tag colour value named monospace themselves. A new `--font-mono` token holds that stack in one place.
+- [x] `index.html` loaded Roboto and Barlow from Google for every studio. It's gone: the studio's fonts already load from **Site Fonts** before the first page draws.
+- [x] The bundled D-DIN files, their `@font-face` rules and the `"Din Bold"` entries in the default stacks are gone. A studio that wants D-DIN can upload it in **Site Fonts**.
+- [x] Tailwind's base layer set `html` and `code` from its own font stacks; they now read the tokens.
+- [x] Tests: `design-tokens.spec.ts` reads every rule in the global stylesheet and fails on any `font-family` that isn't a role token, or on any `@font-face`. A new helper, `followsFontRole` (`shared/testing/font-role.ts`, with its own spec), swaps a role for a probe font and checks that the element follows. Each of the six fixed components has a spec that uses it.
+- **Not done here, the emails:** the server's 34 email templates set `font-family: Arial, sans-serif` (and fixed colours) in their own styles. Most mail programs, Gmail among them, don't load web fonts. The fix is a shared mail layout that names the studio's body font first with Arial after, and takes the theme's colours. That belongs with the 5.11 inventory, not this pass.
+- A memory, `feedback_site_theme_fonts.md`, records the rule.
 
 ---
 
