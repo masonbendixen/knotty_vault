@@ -318,7 +318,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
-- **v0.17.6 (12/3/2026)**: 5.11 and 5.17 built, which closes Phase 5's boxes. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. No migration.
+- **v0.17.6 (12/3/2026)**: 5.11 and 5.17 built and gated, which closes Phase 5's boxes. C++ 5,910 and Angular 4,679, each on Windows and Linux. The gates also found an older phone-layout bug on the session card's staff table, written up under 5.11 and left for later. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. No migration.
   - **5.11, no more Knotty Yoga in code.**
     - Email subject lines and calendar text name the studio. The calendar's `PRODID` names the software.
     - All 31 of the app's emails share one layout, in the studio's body font and theme colours. With no theme, they look exactly as before.
@@ -2831,7 +2831,16 @@ Lines that name the studio in code rather than reading it from the studio's sett
   - **The bundled logo and favicon** are Knotty Yoga's. Knotty Yoga hasn't set a logo of its own, so its site relies on them. A box in 10.2 seeds them as Knotty Yoga's own images, after which the bundle's fallback can be neutral.
   - **`main.cpp` sends `Server: Knotty Yoga`** with every response. It's the security review's deliberate opt-in (Phase 3.2), and visitors never see it. When one server hosts several studios, it should be a neutral word. That's a one-line change.
   - **The one honuware email**, `quick_account_welcome_mail.cpp`, is the box in 9.2.
-- [ ] Gates: C++ on Windows and Linux with all four programs built; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.17 too.
+  - **Found by the gates, and older than this phase: on a phone, the staff table on a session card runs past the card.** This is on Staff ▸ My Sessions and Manage ▸ Event Sessions. At 390 px the table needs 358 px and the card has 324 inside its padding, so it sticks out about 34 px past the card and 1 px past the screen. It failed the same way on two more runs.
+    - Nothing in this batch touches the card, its styles, the mock's staff rows, the global styles or any dependency, so the bug is already in the committed code. The card was last changed 10/23 (Phase 17 of Finishing website), when this spec passed.
+    - It's left out of Phase 5 because the usual cure doesn't fit as it stands. Wrapping the table in `.data-table-scroll` pins the table's first column and gives it at least 10rem, and on this card the first column is the **Edit** and **Remove** buttons. The fix I'd make: move the buttons to the last column, as the admin staff page has them, then wrap the table so it scrolls. The attendee table on the same card gets the same treatment.
+- [x] Gates *(12/3/2026)*, covering 5.17 too:
+  - **C++:** 5,910 passed on Windows and 5,910 on Linux with honuware at its pinned commit (5,884 before). All four programs build on Linux.
+  - **Angular:** 4,679 passed on Windows and 4,679 on Linux (4,644 before). What the first run found is just below.
+  - **`ng build`** is OK. Its warnings are the old ones: six style-size budgets, and the initial bundle over its 1 MB budget (1.46 MB). None is on a file this touches.
+  - **Lint:** clean.
+  - **Strict Playwright audit, at seven sizes:** every public page, 167 passed and 1 expected skip (the open-menu check at desktop width). My Membership, both pages: 21 passed. The cart: 14 passed.
+  - **Every layout spec**, since the footer is on every page: 385 passed, 2 failed. Both failures are the staff table above.
 - [x] What the first Angular run found, fixed:
   - **14 specs counted on the old default name.** The membership line shortens "Knotty Yoga Gold Membership" to "Gold" by leaving off the studio's name. On a live site that name comes from the studio's settings, but these specs had been getting it from the bundle's default. Each now gives its studio's name itself. That's in the specs for the membership line, Memberships, the Shop page, Subscribe and Create Membership.
   - **Two Check-in specs from 5.14 depended on the time of day.** Walk-in **From** and **To** start an hour before now and two hours after. Typing the time a field already holds changes nothing, so one spec failed only in the 7 PM hour (it typed 6:00 PM, then 9:00 PM) and another would have failed in the 1 PM hour. Both now start from fixed times and let each typed time settle before the next. The page itself was right. Check-in is the only page whose times start from the clock.
