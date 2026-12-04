@@ -4446,24 +4446,41 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - Done: `SubscriptionHelperConcurrencyTest.TwoFirstSignupsAtOnceMakeOneMembership`, with a pool of 2. Both transactions are open before either signs up. One succeeds; the other gets "you already have a membership" with that membership attached, and there is one subscription row.
 
 ### 9.7 The page shell and the CDN *(ui/package)*
-- [ ] With 9.4, the page comes from the server with `s-maxage=60`, so CloudFront stops checking on every visit. S3's `index.html` is then only the template behind `shell/index.html`, which the server re-reads with `If-None-Match`. To confirm in `deploy_ui.sh` that the deploy still invalidates both.
-- [ ] Critical CSS stays inlined (D7). After 9.4, check the served page no longer carries the font CSS twice.
+- [x] With 9.4, the page comes from the server with `s-maxage=60`, so CloudFront stops checking on every visit. S3's `index.html` is then only the template behind `shell/index.html`, which the server re-reads with `If-None-Match`. To confirm in `deploy_ui.sh` that the deploy still invalidates both.
+  - Confirmed: `INVALIDATE_PATHS` has `/index.html` and `/shell/*`. The deploy never deletes the previous build's scripts (no `--delete`; pruning is opt-in), so a page that still names them works during the minute or two before the server and CloudFront pick up the new shell.
+- [x] Critical CSS stays inlined (D7). After 9.4, check the served page no longer carries the font CSS twice.
+  - Checked on a production build: one `site-head` block, one Google Fonts stylesheet link, no `@font-face` in the page, one inlined critical-CSS `<style>`, and no D-DIN in any built stylesheet. The served page's fonts are the server's links in the block, so they're never baked in twice.
 - [ ] After numbers for first paint, next to 9.1's.
 
 ### 9.8 Public photos from CloudFront's edge *(server_components: platform; @honuware/ui: access; ui/package; OQ-21)*
 - [ ] **Measure first** (9.1): how many photo requests the home page and Gallery make, and how long each takes.
-- [ ] **A public photo route:** `GET /api/public_photo/<table>/<id>/<width>/<height>?v=<stamp>`.
+- [x] **A public photo route:** `GET /api/public_photo/<table>/<id>/<width>/<height>?v=<stamp>`.
   - It serves only the tables `get_scaled_photo` already treats as public (the class, instructor, gallery and carousel photos; to list them from the code). Anything else gets 404. People's own photos stay on `get_scaled_photo`, `private, no-cache` (F20).
   - `v` is the photo's update stamp, so a replaced photo has a new address.
   - It sends `Cache-Control: public, max-age=31536000, immutable`. A stale `v` gets a redirect to the current one.
+  - Built in honuware (`endpoints/public_photo.cpp`). The public tables, from `app_public_photo_tables.cpp`: classes, instructors, products, product listings, locations (`facilities`), home-page sections, About sections and carousel photos. The app's per-row rule (H15) applies too: a row it keeps private is a 404 here.
+  - **A missing `v` is redirected as well as a stale one.** The 302 points at the same address with the current stamp, and is kept 60 s (`public, max-age=60`). So a page can name a picture without knowing its stamp; see the next item for why.
+  - It reads no session cookie and sets none, like the page route, so one cached copy suits everyone.
+  - The size limit is shared with `get_scaled_photo`: `ImageHelper::ClampToMaxScaledSize`, with its own test.
 - [ ] **CloudFront:** a `/api/public_photo/*` behaviour, placed ahead of `/api/*`. It caches on the full URL (query included) and forwards no cookies. Nothing ever needs invalidating, because a new photo has a new URL.
   - Done by Mason in the console, from steps written here when the item is built. Deploying to AWS records the behaviour.
-- [ ] `PhotoUrlBuilder` builds public photo URLs with the stamp. The pages that show public photos use it.
-- [ ] Tests:
+  - **Steps, for the next deploy, after 9.4's** (CloudFront → the distribution):
+    1. **Policies → Cache → Create cache policy**, named `knottyyoga-public-photos`: minimum TTL 0, default 60, maximum 31536000. Cache key: header `X-Honuware-Site`, query string **Include specified query strings** with just `v`, no cookies. Gzip and Brotli off (the pictures are already compressed).
+    2. **Behaviors → Create behavior:** path pattern `api/public_photo/*`, origin **the API origin**, **Redirect HTTP to HTTPS**, GET and HEAD, the cache policy from step 1, origin request policy `Managed-AllViewerExceptHostHeader`.
+    3. **Behaviors:** move it **above** `api/*` (**Move up**), so it's matched first.
+    4. Check: open a class page, then the class's picture in a new tab. Its address ends `?v=` and a long number, and a second load is `X-Cache: Hit from cloudfront`.
+- [x] `PhotoUrlBuilder` builds public photo URLs with the stamp. The pages that show public photos use it.
+  - **Changed: the app builds the addresses itself, without the stamp.** None of the endpoints that list classes, teachers, products or sections sends a photo's stamp. Sending one would mean changing each of them and `@honuware/ui`'s `PhotoUrlBuilder` (a library release), so the route redirects instead. The cost is one small redirect per picture per minute, which CloudFront answers itself once step 1 is in place. The bytes stay cached for a year.
+  - `ui/src/app/shared/utils/public-photo-url.ts` (`publicPhotoUrl`). Moved onto it: the class, teacher, product, listing, location, home section, About section and carousel builders, so every public page and the account pages that show the same pictures.
+  - The manage screens stay on `get_scaled_photo`, so a photo an admin has just replaced shows at once: Instructors and Class Schedules use a new `manageCoverPhotoUrl`, and Page Content, Locations and Image Carousels build their own.
+  - People's photos, skill badges and blog pictures aren't public tables, so they stay on `get_scaled_photo` too.
+- [x] Tests:
   - the header on each route
   - a private table refused on the public route
   - a stale stamp redirected
   - a replaced photo's URL changes (library spec)
+  - `public_photo_test.cpp` (honuware): the year-long header and no cookie on the current stamp; the minute-long redirect with no stamp; a stale stamp redirected, and a replaced photo's new stamp; an unlisted table, no public list, a row the rule refuses and a row without a photo each a 404. `get_scaled_photo`'s own tests still pass, so its headers are unchanged.
+  - The replaced photo's new address is checked in that server test, since the browser's address no longer carries the stamp. The UI specs check each builder names the public route, and `cover-photo-url.spec.ts` checks the manage screens still use `get_scaled_photo`.
 - [ ] **No in-memory cache in the server yet.** Once CloudFront answers repeat requests, the server only sees each photo's first request per edge location. If 9.1's numbers show those first views are slow, a small LRU cache of scaled bytes in the server is the next step (OQ-21).
 
 ---
