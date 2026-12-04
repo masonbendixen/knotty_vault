@@ -243,7 +243,8 @@ Custom pages compose these existing controls with layout and workflow logic, rat
 
 | Section | Data Source | Operations |
 |---------|-------------|------------|
-| Product info | `products`, and its `product_listings` row for the description (Beta feedback Phase 6) | Edit name, code, description, kind, is_active |
+| Product info | `products` | Edit name, code, kind, is_active, sort order |
+| Listing (Beta feedback 7.5) | the product's `product_listings` row; `products.option_label` | Edit the description, and on a shared listing the title, picture and this product's Option Label; share another product's listing, or take one of its own |
 | Pricing matrix | `product_prices` | Add/edit/delete prices per schedule × permission |
 | Entitlement rules | `product_entitlement_rules` | Edit seats_default, validity_kind, validity_days, grants_permission_id |
 | Variants | `product_variants` | CRUD variants |
@@ -422,6 +423,7 @@ Add missing tables to the existing metadata-driven admin system. This gives imme
 - [x] Product table: name, code, kind, is_active, price (current default schedule), action buttons
 - [x] "Create Product" button → inline form or modal
 - [x] Each row clickable → routes to `/admin/products/:id`
+- [x] **Listing** column (Beta feedback 7.5): a shared listing's title and how many products use it ("Gold Membership (3)"; untitled, "Shared (3)"), or a dash for a listing of the product's own. The count includes products the filters hide. Sorting on it brings each shared listing's products together, by title, with the rest after them. The page reads `product_listings` and every product (unfiltered) for this, beside the filtered list.
 
 **Backend** — May reuse existing `GET /api/catalog_products` or `GET /api/get_table_rows/products`. The catalog endpoint already resolves prices, but the admin view might need all products (including inactive). Options:
 - Add admin flag to catalog endpoint to include inactive products
@@ -436,9 +438,18 @@ Add missing tables to the existing metadata-driven admin system. This gives imme
 **Sections**:
 
 1. **Product Info** (top card):
-   - [x] Editable fields: name, code, description, kind, is_active, default_capacity, duration_minutes
-   - [x] Save button calls `updateItem`. Since Beta feedback Phase 6 it makes two calls: the product's row, and its listing's (`product_listings`) for the description, which is read from the listing too.
+   - [x] Editable fields: name, code, kind, is_active, sort order, default_capacity, duration_minutes
+   - [x] **Save Changes** calls `updateItem` on the product's row. (Phase 6 also sent the description to the listing from here; since 7.5 the Listing card saves it.)
    - Uses existing form controls (SimpleText, SimpleBool, SimpleEnum)
+
+1a. **Listing** (card, Beta feedback 7.5): what the product's card shows on the site. Products that share a listing share a card on Memberships, the home page, the comparison and Services (5.16).
+   - [x] **Description**, always.
+   - [x] When the listing is shared: "Shared with Gold, Gold Family. A change shows on all of them.", each name a link to that product's page; the **Title** (the card's heading; blank, the product's name); the listing's **Picture**; and this product's **Option Label** (what the shared card calls its choice; blank, its name). Option Label is only shown when shared: a card of one product has no choice.
+   - [x] A Title or Picture the listing already has stays in view on a listing of its own (after **Give this product its own listing** the copy has both), since it still heads the card.
+   - [x] **Save Listing** sends the Title and Description to the listing and, when shared, the Option Label to the product. Separate from **Save Changes**, because a listing change shows on every product that shares it.
+   - [x] **Use another product's listing…** opens a picker of every product on another listing, inactive ones too. **Use Its Listing** asks "Use Gold's listing? This product's own description will be replaced." and then calls `POST /api/admin/products/{id}/share_listing`. The old listing goes, picture and all, when nothing else uses it.
+   - [x] **Give this product its own listing** (shared only) calls `POST /api/admin/products/{id}/own_listing` without asking: nothing is lost, the product gets a copy of the shared listing, title, description and picture.
+   - [x] The **Image** card stays: the product's own picture. Its hint says where it shows: beside a membership's choice on a shared card, nowhere on a shared Services card, and not while its own listing has a picture.
 
 2. **Entitlement Configuration** (card):
    - [x] Shows `product_entitlement_rules` for this product (embedded TableViewControl)
@@ -502,7 +513,7 @@ Add missing tables to the existing metadata-driven admin system. This gives imme
 **Backend** — New endpoint `POST /api/admin/duplicate_product`:
 - [x] Input: source product_id
 - [x] Creates a new product row (clone of source with name suffixed " (Copy)")
-- [x] Gives the copy a listing of its own, copied from the source's (description and title), so editing one's description leaves the other's alone (Beta feedback Phase 6). The listing's picture is not copied; Phase 7.1 adds that.
+- [x] Gives the copy a listing of its own, copied from the source's (description and title), so editing one's description leaves the other's alone (Beta feedback Phase 6). Since 7.1 the listing's picture is copied too, as a picture of its own: removing one leaves the other.
 - [x] Copies all `product_prices` rows for the source to the new product
 - [x] Copies `product_entitlement_rules` row for the source to the new product
 - [x] Returns the new product ID
@@ -1120,6 +1131,7 @@ The stored procedure `GetBestProductPriceByProductSchedulePermissions` currently
 - [x] Checkout includes `variant_id` in `createPurchase` request
 - [x] Products without variants work exactly as today (no selector, no query param)
 - [x] Tests: catalog "from" prefix (2 tests), product detail variant selector + auto-select + navigate with variantId + no selector for non-variant (4 tests), checkout variant display name + variant_id in purchase call (3 tests)
+- [x] **Services, grouped by listing** (Beta feedback 7.4): services that share a listing share one card, headed by the listing's Title and Description, with the listing's picture (or, on a card of one service whose listing has none, the service's own). A shared card offers a choice per service, each with its **Option Label** (blank: its name) and lowest price ("from \$80.00" when it has lengths), and one **Book Now** for the chosen one; the length is then chosen on the booking page, as for a card of one service. A service alone on its listing keeps the card it had: its lengths and prices listed. The rules a grouped card follows (`groupByListing`, `cardPicture`, `cardTitle`, `optionLabelOf`) are in `shared/utils/listing-cards.ts`, which Memberships uses too.
 
 ### 8.11 Bookable Service Sessions (Future Consideration)
 

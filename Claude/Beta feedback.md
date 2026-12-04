@@ -2771,6 +2771,7 @@ What changes:
 - [x] Seed: **Just me**, **Couple** and **Family (3)** on the five memberships, tested through the catalog reader (`EveryMembershipSizeCarriesItsOwnLabel`).
 - [x] **Manage Products ▸ (a membership) ▸ Size Label**, for memberships only, with the hint "What the Memberships page calls this size, such as Couple. Blank: the product's name."
 - [x] The card is the chosen size's product: its name, description and image follow the radio button. Each size's label is its **Size Label**, or its name when that's blank. No size words in the code. The table's column headings stay the smallest size's name.
+  - **Superseded by Phase 7 (v0.19):** the card no longer follows the chosen size. It's the listing's: its **Title**, **Description** and picture stay put whichever choice is picked, and the comparison's headings are the titles. Each choice shows its own small picture beside its **Option Label** (Phase 6's rename of **Size Label**). See 5.16 and 7.3.
 - [x] The subscribe page's **Size** line reads the same label.
   - *As built:* with no label, the line is left out rather than repeating the name the heading already shows.
 - [x] Specs: labels from the data, the blank fallback, a label made only of digits (the JSON layer turns those into numbers), the card following the choice, the editor field.
