@@ -3550,38 +3550,48 @@ All of the structure goes in this phase's one migration, so Phase 7 has none.
   - *As built:* `AppMigrationsTest.ProductListingsGivesEachProductItsOwnListing`, `…IsANoOpOnAFreshDatabase` and `…UpdatesTheAdminLists`. `ProductsSizeLabelThenListingsOnAPre58Database` runs 0017 and 0018 in turn on a database older than 5.8, which is what Mason's databases and CommunityFinder are.
 
 ### 6.3 Table helpers *(sql_util/table_helpers)*
-- [ ] `TableHelpers::ProductListings`: create, read, update, delete, with tests.
-- [ ] `Products` reads and sets `listing_id` and `option_label`. Its reads include the listing's description, so `description` still arrives everywhere it did.
-- [ ] `Products::AddProduct` keeps its signature and creates a one-to-one listing behind the scenes, so its 416 callers (165 files, nearly all tests) don't change.
+- [x] `TableHelpers::ProductListings`: create, read, update, delete, with tests.
+  - *As built:* also `CountProductsUsingListing`, for Phase 7's "shared by N products" and for `DeleteProduct` below. `ProductListingsTest` has eight tests.
+- [x] `Products` reads and sets `listing_id` and `option_label`. Its reads include the listing's description, so `description` still arrives everywhere it did.
+  - *As built:* `SetDescription` writes the listing. `DeleteProduct` takes the product's listing with it unless another product uses it (`DeleteProductRemovesItsOwnListing`, `DeleteProductKeepsAListingAnotherProductUses`).
+- [x] `Products::AddProduct` keeps its signature and creates a one-to-one listing behind the scenes, so its 416 callers (165 files, nearly all tests) don't change.
 
 ### 6.4 Everything that writes a product *(business_logic/payment + endpoints)*
-- [ ] A **create-product endpoint** (admin only) creates the listing and the product in one transaction. Manage Products' **New product** uses the generic add-a-row call today, and that can't fill a required `listing_id`. Endpoint tests: 401, 403, 400, and a product with its listing.
-- [ ] **Duplicate** gives the copy its own listing, copied from the original's.
-- [ ] Every server reader and writer of a product's description goes through its listing: the catalog, Duplicate, the subscribe page's data and the rest. Each has tests.
-- [ ] `/api/catalog_products` also sends each product's `listing_id`, for Phase 7.
+- [x] A **create-product endpoint** (admin only) creates the listing and the product in one transaction. Manage Products' **New product** uses the generic add-a-row call today, and that can't fill a required `listing_id`. Endpoint tests: 401, 403, 400, and a product with its listing.
+  - *As built:* `/api/admin/create_product`, through `ProductHelper::CreateProduct`. It needs `manage_products`, as Duplicate does. A blank **Code** is made from the name (`Gift Card` → `gift-card`, then `gift-card-2`); before, a blank code was saved blank, so a second one hit the unique rule. A code in use, a blank name or an unknown kind is a 400 whose message the page now shows ("Another product already uses the code gift-card."), where it used to say only "Failed to create product". `AdminCreateProductTest` (5) and `ProductHelperTest.CreateProduct…` (6) plus `CodeFromName…`.
+- [x] **Duplicate** gives the copy its own listing, copied from the original's.
+  - *As built:* the description and the title. Not a picture on the listing: listings have none until Phase 7, and 7.1 adds the copy. `ProductHelperTest.DuplicateProductGivesTheCopyItsOwnListing`.
+- [x] Every server reader and writer of a product's description goes through its listing: the catalog, Duplicate, the subscribe page's data and the rest. Each has tests.
+  - *As built:* the catalog (`CatalogHelper`), a person's bookings (`BookingHelperTest.GetBookingsForPersonReadsTheListingsDescription`), event sessions (`EventSessionHelperTest.SessionsCarryTheListingsDescription`), a provider's bookings (`ProviderMyBookingsTest.ServiceDescriptionComesFromTheListing`) and `ProductInfoToKeyValueTable`. The subscribe page reads the catalog.
+- [x] `/api/catalog_products` also sends each product's `listing_id`, for Phase 7.
+  - `CatalogProductsTest.ProductsCarryTheirOptionLabelAndListing`.
 
 ### 6.5 The pages keep working *(ui)*
-- [ ] Types, network mapping, the stand-in server, `ServerAccess.mock.spec.ts`, and 5.15's network spec:
+- [x] Types, network mapping, the stand-in server, `ServerAccess.mock.spec.ts`, and 5.15's network spec:
   - `size_label` becomes `option_label`;
   - `listing_id` is carried.
-- [ ] Manage Products:
+  - *As built:* the stand-in server has a `product_listings` table, and its Duplicate and `createProduct` behave like the server's: a listing of its own, the code from the name, and the 400s for a blank name and a code in use. Its Kind list can't send an unknown kind, so the stand-in doesn't check for one.
+- [x] Manage Products:
   - **Description** saves to the product's listing;
   - **New product** calls the new endpoint;
   - both look the same as today.
-- [ ] Nothing groups or looks different. Memberships still groups by permission until 7.3.
+  - *As built:* the product page reads the product, then its listing, before it shows anything, so a page never appears with a blank Description. **Save Changes** writes both rows and reports a failure if either refuses. `product-detail.component.spec.ts` and `product-create.component.spec.ts` cover each, including a listing that won't load and one that won't save.
+- [x] Nothing groups or looks different. Memberships still groups by permission until 7.3.
 
 ### 6.6 Seed *(database_helper)*
-- [ ] Every product gets its own listing, carrying today's description.
-- [ ] Option Labels are today's Size Labels.
-- [ ] Tested through the catalog reader.
+- [x] Every product gets its own listing, carrying today's description.
+- [x] Option Labels are today's Size Labels.
+- [x] Tested through the catalog reader.
+  - `SeedAppDataTest.EverySeededProductHasAListingOfItsOwn` and `PhotoSupportCoversProductListings`. `EveryMembershipSizeCarriesItsOwnLabel` now reads `option_label` through the catalog.
 
 ### 6.7 Documents and walkthrough
-- [ ] `Payment Design Document.md`, since the data model changes here:
+- [x] `Payment Design Document.md`, since the data model changes here:
   - §5's relationship diagram;
   - §7's `products` (loses `description`, gains `listing_id`, `size_label` becomes `option_label`) and the new `product_listings`;
   - a picture can belong to a product or a listing.
-- [ ] The other design documents that list product columns, checked and corrected.
-- [ ] *Testing Phase 6 locally*:
+- [x] The other design documents that list product columns, checked and corrected.
+  - `Product, Event, and Subscription Admin Portal.md`: D5, the product page's save, 3.3's create endpoint and 3.4's Duplicate.
+- [x] *Testing Phase 6 locally*:
   - a blank database looks as it does today;
   - your own database, migrated: every description, picture and Size Label is where it was;
   - **New product** and **Duplicate** still work.
@@ -3597,7 +3607,7 @@ Nothing on the site should look different, except Manage Data, a debug page. The
 
 **Part A: your own database, migrated (6.2).**
 1. Open a command prompt in `server\knottyyoga_server\out\build\x64-Debug\src\database_helper` and run `knottyyoga_database_helper.exe --migrate`.
-   - Expect: the last line reads `[migrate] event=success applied=N skipped=M`, with N at least 1. If your database came from `--recreate_database`, its migration list starts empty, so N counts every migration (each changes nothing except `0018`).
+   - Expect: the last line reads `[migrate] event=success applied=N skipped=M`, with N at least 1. If your database came from `--recreate_database`, its migration list starts empty, so N counts every migration. The ones whose change your database already has change nothing.
 2. Run the same command again.
    - Expect: `applied=0`. A second run changes nothing.
 3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. Sign in as Mason, password `pass`.
