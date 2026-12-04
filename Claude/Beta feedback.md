@@ -4096,6 +4096,8 @@ The run found and fixed six things:
 
 **Corrected 12/4, after Mason's first try.** Part C step 1 left out a click the browser run made: signed out, **Our Classes** in the header opens **All Classes**, and the week is behind its **Weekly schedule** button (now step 2). I've also checked every other click in the run's script against the written steps. That was the only one missing.
 
+**Corrected again 12/4, after Mason's try of Part F.** Step 5 said "use **Next** if you need to"; on a Friday there's none, since the run never looked. The dialog Mason saw, with **Cancel**, came from an `ng serve` started on 12/2 that was still serving an old build. Restart it before going on (8.10). The dialog's title now names the class, "Can't make Knotty Yoga?", in steps 5 and G5.
+
 **Dates.** The Expects give the dates from the run, a Friday. The steps say "the next Monday", "the next Sunday" and so on. Early in the week, some of those fall in this week, not next, so look one week earlier.
 
 **Covered by the automated tests, not here:**
@@ -4116,7 +4118,7 @@ The run found and fixed six things:
    - N is 2 (`skipped=23`) if you've run `--migrate` since the database was last recreated. **A database recreated in Phase 7's Part B and not migrated since keeps no record of any migration.** Then N is 25 and `skipped=0`: every migration runs again, harmlessly. The browser run tried both.
 2. Run the same command again.
    - Expect: `applied=0 skipped=25`.
-3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. Sign in as Mason, password `pass`.
+3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. If one is already running, stop it with Ctrl+C and start it again, so it serves this build (8.10). Sign in as Mason, password `pass`.
 4. Click **My Classes**, then **Browse all classes**.
    - Expect: **All Classes** in A to Z order: Aerial Rope, Beginner Knotty Yoga, Beginner Partner Acro, Handstands, Intermediate Partner Acro, Knotty Yoga. A migrated database gives every class **Sort order** 0.
 5. Click **Knotty Yoga**.
@@ -4184,8 +4186,9 @@ The run found and fixed six things:
    - Expect: **Notification Preferences**, scrolled to **Subscribe to your calendar**, with **Generate link**. Go back.
 4. Click the **Upcoming** tab.
    - Expect: the coming classes by day. The next Monday's and Wednesday's **Knotty Yoga** and Thursday's **Beginner Knotty Yoga** read **Going**, "On your weekly plan", with a ticked box. The rest read **Not planned**, "Tap to plan".
-5. Click the site's logo for the home page, and find **Upcoming classes**. It shows five at a time; use **Next** under it if you need to. On the next Monday's **Knotty Yoga** (Going), click its box.
-   - Expect: **Can't make it?** "Let the instructor know you won't be at **Knotty Yoga** (Mon, Dec 7, 6:00 PM). They'll see your note before class." **Note for the instructor (optional)**, **Keep my spot**, and **I can't make it** in the studio's red.
+5. Click the site's logo for the home page, and find **Upcoming classes**. On the next Monday's **Knotty Yoga** (Going), click its box.
+   - **Upcoming classes** covers today and the next three days. On a Friday, as in the run, that's five classes: Saturday's Knotty Yoga, Sunday's two, and Monday's two. It shows five at a time, so there's no **Next**, and Monday's **Knotty Yoga** is last. From Tuesday to Thursday the next Monday isn't in it yet. Use **My Classes** then, as in step 8.
+   - Expect: **Can't make Knotty Yoga?** "Let the instructor know you won't be at **Knotty Yoga** (Mon, Dec 7, 6:00 PM). They'll see your note before class." **Note for the instructor (optional)**, **Keep my spot**, and **I can't make it** in the studio's red. *(8.10)*
 6. Type `Dentist` and click **I can't make it**.
    - Expect: **Knotty Yoga** struck through, the box crossed and orange, "Can't make it", and "Note: Dentist" under the class.
 7. On the next Sunday's **Beginner Partner Acro**, click "Not planned".
@@ -4207,7 +4210,7 @@ The run found and fixed six things:
 4. Click its box.
    - Expect, at once: **Going**, "On your weekly plan".
 5. Click it again.
-   - Expect: the same **Can't make it?** box as on the home page, "(Mon, Dec 7, 6:00 PM)". Type `Dentist` and click **I can't make it**.
+   - Expect: the same **Can't make Knotty Yoga?** box as on the home page, "(Mon, Dec 7, 6:00 PM)". Type `Dentist` and click **I can't make it**.
    - Expect: "Can't make it" and "Note: Dentist" again.
 
 **Part H: classes earlier today, and the late window (8.2).** Mason, then Kit. Do this part between 3:00 AM and 10:00 PM, so both classes fall on today.
@@ -4262,6 +4265,14 @@ Mason, on a class page: "for the pricing where it says Members only: Gold member
   - *As built:* a small component of its own, `skill-pills`, so the class page's stylesheet stays under its 8 kB limit. A finger's tap doesn't count as a hover, so a second tap closes the pill.
 - [x] Specs: the pills (open, close, hover, touch, keyboard, held marks, no description, tap area, words under the pill), the class page (links, pills built from the server's descriptions, signed in, skills lookup failed), the mock and the network mapping.
 - [ ] Gates, and Part C of the walkthrough updated and run in a browser.
+
+### 8.10 From Mason's try of Part F *(ui; 12/4/2026)*
+Mason, on Part F step 5: "There is no Next. When I click on the Going button, your instructions say it should say Can't make it? The window actually says Can't make Knotty Yoga? Which is better but your instructions are wrong. In the document, you say the options should be Keep my spot and I can't make it. The windows says Cancel and I can't make it. I'd rather it say Keep my spot".
+- [x] **Why the window differed: the running `ng serve` was serving an old build.** It was started on 12/2. Its home page still opened the note dialog that 8.6 deleted, which had the class in its title and **Cancel**. None of 8.6's or 8.9's changes were in what it served, though the source has them. **Restart `ng serve`** (Ctrl+C, then `ng serve` again) and reload. If its window shows a red error from earlier, that's what stopped it picking up changes.
+- [x] **The one dialog's title names the class:** "Can't make Knotty Yoga?", as the old home page dialog did. The buttons stay **Keep my spot** and **I can't make it**.
+  - Spec: the dialog's title reads "Can't make Knotty Yoga?" for Knotty Yoga.
+- [x] **Step 5 said "use Next if you need to"**, and on a Friday there's none. It now says what the list holds on a Friday, and what to do on a day when the next Monday isn't in it. Part G step 5 names the new title.
+- [ ] Gates, and Parts E to G run in a browser with the new title.
 
 ---
 
