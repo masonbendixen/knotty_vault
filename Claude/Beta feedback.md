@@ -318,6 +318,14 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.19 (12/4/2026)**: Phase 7, product listings on the pages, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migration **`app/0019_product_listing_column_names`**, so 8.4's are now `0020` and `0021`.
+  - **What you can see:** products that share a listing share a card on **Memberships**, the home page's membership band, the comparison table and **Services**. A product's page in Manage Products has a **Listing** card to share or unshare, with its own **Save Listing**. **Products** has a sortable **Listing** column. **Size Label** is now **Option Label**. A blank database seeds two membership listings, Silver and Gold, each with a plain laurel.
+  - **Your database, and production, after `--migrate`:** one card per product, as now, until listings are shared. Nothing is grouped by itself. Part A of the walkthrough shares them by hand; production needs the same steps after the deploy.
+  - **0019:** Manage Data's names for Created and Updated (Listings and Products), Option Label, and three more raw names the browser run found on Products: **Provider Type**, **Product Booking Windows** and **Service Sessions**. Eleven other tables still show raw names; they're listed in 12.3.
+  - **The browser run fixed:** the "Shared with" line drawn as columns, and "from \$180.00" on a service with one length. It also corrected four walkthrough steps (room, sort order, the variant form's labels, the payment box).
+  - **Found and left as they are,** both older than this phase and written up as 11.10: **Duplicate** doesn't copy a service's lengths, provider type or room type, and **deleting a product** leaves its listing's picture row behind.
+  - **Gates:** C++ 5,973 and Angular 4,768, each on Windows and Linux. All four programs built on Linux, against the pinned SHA. `ng build` and lint clean. Strict audit in 7.8: the two failures are 5.11's known staff-table bug.
+  - **Walkthrough:** *Testing Phase 7 locally*, under 7.7. Do Part A first: it migrates the database you have now.
 - **v0.18.1 (12/3/2026)**: Phase 6's walkthrough, run in a browser before you run it. Not shipped. No migration, no server change.
   - **Why:** you found that a saved duplicate "wasn't there" on **Products**. Copies start inactive, and **Products** hides inactive products until **Show Inactive** is on, but step 5 never said so. Running the steps once would have caught it.
   - **From now on:** before handing over a walkthrough, Claude runs every step with Playwright against a real server on a blank scratch database, screenshots each Expect, and looks at the screenshots. Steps and bugs get fixed before you see the walkthrough.
@@ -3729,7 +3737,7 @@ The second half of 5.16: products that share a listing share a card. Every decis
 - [x] A shared listing's card has:
   - a choice for each product, with its **Option Label** and starting price;
   - one **Book Now**, for the chosen product.
-  - *As built:* the price says "from" only when that service's lengths cost different amounts. 7.7's browser run found a service with one length reading "from \$180.00". Spec: "says "from" only when a choice's lengths cost different amounts".
+  - *As built:* the price says "from" only when that service's lengths cost different amounts. 7.7's browser run found a service with one length reading "from \$180.00". Spec: *says "from" only when a choice's lengths cost different amounts*.
 - [x] A listing with one product keeps today's card.
 - [x] Specs.
 
@@ -3959,11 +3967,11 @@ T14–T17, A1–A3 and A9.
   - the error
 
 ### 8.4 Which class is right for me *(db_schema + table helpers + seed + ui)*
-- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0019_classes_sort_order`** (renumbered in v0.8, v0.13, v0.17 and v0.18) and the admin metadata checklist.
+- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0020_classes_sort_order`** (renumbered in v0.8, v0.13, v0.17, v0.18 and v0.19) and the admin metadata checklist.
   - `TableHelpers::Classes` orders by `sort_order`, then name.
   - Seed order: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
   - A **Sort order** field in Class Schedules' class dialog.
-- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0020_class_prepares_for`** (renumbered in v0.8, v0.13, v0.17 and v0.18), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
+- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0021_class_prepares_for`** (renumbered in v0.8, v0.13, v0.17, v0.18 and v0.19), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
   - Beginner Knotty Yoga → Knotty Yoga, Beginner Partner Acro
   - Knotty Yoga → Handstands, Aerial Rope, Beginner Partner Acro
   - Beginner Partner Acro → Intermediate Partner Acro
