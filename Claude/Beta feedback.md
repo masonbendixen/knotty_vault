@@ -3110,13 +3110,17 @@ Five memberships point at two listings. Everything else is one to one.
 **More questions, for E:**
 
 7. **The table's name.** `product_listings` (how a product is listed in the shop), `product_details`, `product_content`, or your "product info" (`product_info`)? Whichever it is, the screens use the same words.
-8. **A title on the listing?** The Gold card needs a heading that isn't any one product's name. My suggestion: the listing has a **Title**, and each product keeps its own **Name** for receipts. A blank title shows the product's name, so one-to-one products need nothing new.
+- Mason- I like product_listings
+7. **A title on the listing?** The Gold card needs a heading that isn't any one product's name. My suggestion: the listing has a **Title**, and each product keeps its own **Name** for receipts. A blank title shows the product's name, so one-to-one products need nothing new.
    - Mason (chat): "In the proposed product_listings table, what is title? Shouldn't size label be there as well? What is the size label for? The product has seats and the name has plain, couples, family, etc."
    - → See *Title and Size Label*, below question 12.
-9. **Does a product's Description move entirely to the listing,** or stay on the product as well? I'd move it, so there's only one place to edit.
-10. **The picture:** only on the listing, or can a product have its own that wins (the one-, two- and three-person laurels)? If only the listing: picture 1 or 2 from question 6.
-11. **On Memberships, products that share a listing share a card.** Is that the rule? It's a choice you make in Manage Products, not something inferred from the permission. On Services and Events, sharing a listing wouldn't merge cards. Or should it?
-12. **What else belongs on the listing?** Some possibilities:
+   - Mason- I understand and like this idea.
+7. **Does a product's Description move entirely to the listing,** or stay on the product as well? I'd move it, so there's only one place to edit.
+	- Mason- Yes, move description to listing.
+8. **The picture:** only on the listing, or can a product have its own that wins (the one-, two- and three-person laurels)? If only the listing: picture 1 or 2 from question 6.
+	- Mason- I like the idea of the product and listing each 
+9. **On Memberships, products that share a listing share a card.** Is that the rule? It's a choice you make in Manage Products, not something inferred from the permission. On Services and Events, sharing a listing wouldn't merge cards. Or should it?
+10. **What else belongs on the listing?** Some possibilities:
     - a short summary for cards, beside the longer description for the product's own page;
     - a category for grouping the shop (OQ-19);
     - a few highlight lines.
