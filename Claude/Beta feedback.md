@@ -318,6 +318,19 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.20.1 (12/4/2026)**: Mason's first try of Phase 8's walkthrough. Not shipped. No migration. Still honuware `0512548` and `@honuware/ui` 0.5.0.
+  - **What you can see** (8.9, 8.10):
+    - A class page's "Members only: Gold membership" links to **Memberships**.
+    - Each **Required skills** pill shows its skill's description underneath, while the pointer is over it or after a click or tap.
+    - The "Can't make it?" dialog's title names the class: "Can't make Knotty Yoga?".
+  - **Server:** the class page now gets each required skill's description, with tests at every layer.
+  - **Walkthrough fixes:**
+    - Part C step 1 left out the **Weekly schedule** click.
+    - Part F step 5 promised a **Next** that a Friday doesn't have.
+    - Part H step 4 never set **Day**, and the slot form opens on Monday.
+    - All three came from the run's script doing more than the steps said. Parts C to H were run again as written, one script line per written click or field.
+  - **Your `ng serve` had been serving a build from 12/2.** That's why the dialog showed **Cancel**. Restart it.
+  - **Gates:** C++ 6,041 and Angular 4,991, each on Windows and on Linux. All four programs built on Linux, against the pinned SHA. `ng build` and lint clean.
 - **v0.20 (12/4/2026)**: Phase 8, planning the week, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migrations **`app/0020_classes_sort_order`** and **`app/0021_class_prepares_for`**.
   - **What you can see:**
     - One check box beside every class, on five pages: the home page, My Weekly Plan's **Upcoming** tab, **Today's Classes**, Our Classes and the calendar. It reads **Going**, **Can't make it** (name struck through, note under it) or **Not planned**.
@@ -4271,7 +4284,10 @@ Mason, on a class page: "for the pricing where it says Members only: Gold member
   - The pills are 32 px high with a 44 px tap area.
   - *As built:* a small component of its own, `skill-pills`, so the class page's stylesheet stays under its 8 kB limit. A finger's tap doesn't count as a hover, so a second tap closes the pill.
 - [x] Specs: the pills (open, close, hover, touch, keyboard, held marks, no description, tap area, words under the pill), the class page (links, pills built from the server's descriptions, signed in, skills lookup failed), the mock and the network mapping.
-- [ ] Gates, and Part C of the walkthrough updated and run in a browser.
+- [x] Gates, and Part C of the walkthrough updated and run in a browser.
+  - Windows: C++ 6,041 passed, Angular 4,991 passed. Linux, against honuware's pinned SHA: C++ 6,041 passed with all four programs built, Angular 4,991 passed. `ng build` and lint clean. `class-detail.component.scss` went down from 6.97 to 6.53 kB; the pills' own stylesheet is under its budget.
+  - Part C run as written on a blank database: the link opens **Memberships**; pointing, clicking and tapping the pill (desktop, 320 and 390 px) show and hide the words; the tap area is 44 px. Signed in without the skill, the pill keeps its red cross.
+  - No strict audit of the class page: the audit's test data has no class with a required skill or a members-only line, so it would never show the pills or the links.
 
 ### 8.10 From Mason's try of Part F *(ui; 12/4/2026)*
 Mason, on Part F step 5: "There is no Next. When I click on the Going button, your instructions say it should say Can't make it? The window actually says Can't make Knotty Yoga? Which is better but your instructions are wrong. In the document, you say the options should be Keep my spot and I can't make it. The windows says Cancel and I can't make it. I'd rather it say Keep my spot".
@@ -4281,7 +4297,7 @@ Mason, on Part F step 5: "There is no Next. When I click on the Going button, yo
 - [x] **Step 5 said "use Next if you need to"**, and on a Friday there's none. It now says what the list holds on a Friday, and what to do on a day when the next Monday isn't in it. Part G step 5 names the new title.
 - [x] **Part H step 4 left out the Day** (Mason, 11:45: "the 10am class isn't listed even though it is less than two hours ago"). The **Add class schedule slot** form starts on Monday each time it opens. Step 4 said only "Do it again" with a start time and duration, so Mason's 10:00 slot was saved for Monday and Today's Classes was right to leave it out. The run's script chose today in both forms; the step didn't say to. Step 4 now lists every field.
   - Checked every field the run's script filled against the written steps, not just its clicks. That was the only one left out, apart from an optional card nickname in Part E.
-- [ ] Gates, and Parts E to G run in a browser with the new title.
+- [x] Gates, and Parts D to H run in a browser as written: the same gates as 8.9. The first Windows Angular run failed one older dialog spec that still looked for "Can't make it"; it checks the new title now.
 
 ---
 
