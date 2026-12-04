@@ -3168,6 +3168,86 @@ Both exist only because of the shared card. **Title** is its heading; **Size Lab
     - make the words from the seat count;
     - show the full names;
     - or build the names from the listing?
+    - Mason (chat): "I like the idea of using title for the top level item and the size_label for each radio option. For things like product, we won't show products::name in the membership page but we will definitely show it in the purchase log and for their membership type. This seems like a pretty good plan."
+    - → Settled: keep Size Label for each choice. See *Decided* below.
+
+#### Decided *(12/3/2026)*
+- **E:** products stay distinct, and every product points at a listing. The listing holds what the shop shows: **Title**, **Description** and the picture. It's one listing per product, except that the sizes of a membership share one.
+- **Memberships page:**
+  - one card per listing;
+  - the heading is the listing's **Title**;
+  - each radio choice is a product's **Size Label** and its price;
+  - a product's **Name** doesn't appear on this page.
+- **A product's Name stays on the product.** It's what purchase history, receipts and emails show, and what names a membership everywhere: My Membership, the Profile card, **Shared with you**, Seat Assignments, and the staff lists.
+- **Nothing is grouped by permission** anywhere.
+- **Built before release, not after** (question 4). Your words, 12/3: "I'd definitely rather make it before deployment."
+
+**Still open, with the default I'll build to unless you say otherwise:**
+- **Q7, the name:** `product_listings`, with **Listing** on screens.
+- **Q9, Description:** moves to the listing entirely, and the products' **Description** column goes. One place to edit.
+- **Q10, the picture:** on the listing only. A shared card shows one picture that doesn't change with the choice. The seed has nothing to give Silver and Gold yet: the laurels show one, two or three people, which is a size, not a membership. So a seeded membership card has no picture until you upload one. Or should each choice keep its product's own small picture (the laurels beside Just me, Couple and Family)?
+- **Q11:** cards merge only on Memberships. On Services and Events, each product is still its own card.
+- **Q12:** only **Title**, **Description** and the picture for now. More can be added later.
+- **Duplicate** in Manage Products gives the copy a listing of its own, a copy of the original's. Sharing is something you choose.
+
+#### The plan *(E, with the defaults above)*
+**Server first:**
+- [ ] `db_schema/product_listings.h/.cpp`: id, title, description, created, updated. Plus `products.listing_id`, a required foreign key.
+  - Registered in:
+    - `make_database_info` and `CreateTables`;
+    - `photo_support_tables`, so a listing can hold a picture;
+    - the admin metadata: a top-level table, column edit types, friendly names, and the picker's display template (the title).
+- [ ] Migration **`app/0018_product_listings`**, safe to run twice. 6.4's become **`0019`** and **`0020`**. In order:
+  1. creates the table;
+  2. gives every product without a listing one of its own, copying its description, with the title left blank;
+  3. moves each product's picture onto its listing;
+  4. makes `listing_id` required;
+  5. drops `products.description`.
+
+  A migrated database starts one to one, so its memberships show as five cards until you share their listings in Manage Products. The seed shares them on new installs.
+- [ ] `TableHelpers::ProductListings` (create, read, update, delete). `Products` reads and sets `listing_id`.
+- [ ] `ProductListingHelper`:
+  - **Share with** points a product at another product's listing, and removes the old listing if nothing else uses it;
+  - **Give its own** copies the shared listing and points the product at the copy;
+  - endpoints for both, admin only.
+- [ ] The catalog reads each product's listing. `/api/catalog_products` sends `listing` (id, title, description, has_photo) on every product. The comparison table's classes come from each card's products: every class a size opens.
+- [ ] Every other server reader of a product's description reads its listing instead. **Duplicate** copies the listing.
+- [ ] Seed:
+  - **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, carrying today's text, with the five membership sizes pointing at them;
+  - every other product on a listing of its own;
+  - tested through the catalog reader.
+- [ ] Tests for each piece: the table helper, the migration (including the picture move), the helper, the endpoints, the catalog, the seed.
+
+**Then the UI:**
+- [ ] Types, network mapping, the stand-in server, `ServerAccess.mock.spec.ts`, and 5.15's network spec, all for the listing.
+- [ ] Memberships, the home page's membership band and the comparison table:
+  - one card per listing, headed by its **Title** (blank: the product's name), with its **Description** and picture;
+  - each choice is a product's **Size Label** (blank: its name) and price;
+  - comparison headings are the titles;
+  - `groupTiers` groups by listing; nothing reads the permission to group.
+- [ ] Everywhere else that shows a product's description or picture reads its listing. There are about 17 places that load a product's picture.
+- [ ] Manage Products, on a product's page:
+  - a **Listing** box with **Description** and the picture, plus **Title** when the listing is shared;
+  - "Shared with … A change shows on all of them." when it is;
+  - **Share with another product's listing** and **Give this product its own**;
+  - **Size Label** shown only on a shared listing.
+- [ ] Subscribe page:
+  - the heading stays the product's **Name**: you're buying that one;
+  - the text is the listing's **Description**;
+  - **Size** is the product's **Size Label**.
+- [ ] 5.17 with it: one shared cards-and-comparison block on Memberships and My Membership, and a grid that fills its row.
+
+**Documents:**
+- [ ] `Payment Design Document.md`: §5's relationship diagram, and §7's data model (`products` loses `description` and gains `listing_id`; `product_listings` is added).
+- [ ] `Product, Event, and Subscription Admin Portal.md`: the product editor's **Listing** box.
+- [ ] The other design documents that list product columns, checked and corrected.
+- [ ] This document:
+  - 5.8 marked superseded (the card no longer follows the chosen size's text);
+  - walkthrough Parts C and F rewritten for listings.
+
+**Gates:** C++ and Angular on Windows and Linux, `ng build`, lint, and a strict audit of Memberships, My Membership, the home page, Services, Events and Manage Products.
+
+**Size:** about three days, 5.17 included.
 
 ### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; planned, for your review)*
 Mason: "when I click on My Membership from the user profile menu, it is a very different page that doesn't have the comparison table and the panes for silver and gold are really narrow and ugly. Why is this two different pages?"
