@@ -4215,7 +4215,8 @@ The run found and fixed six things:
    - Expect: only the 4:30 AM class. The one that ended is past its 30 minutes and gone.
 8. Mason: set it back to `120` and **Save**.
 9. Mason: on **Class Schedules**, choose **Knotty Yoga** and click **Edit class**.
-   - Expect: **Sort order** 30, and under **Prepares you for**: Beginner Partner Acro, Handstands, Aerial Rope.
+   - Expect: **Sort order** 30, and under **Prepares you for** (scroll down in the box): Beginner Partner Acro, Handstands, Aerial Rope. Click **Cancel**.
+   - Click **My Classes**, then **Browse all classes**. Expect the seed's order, not A to Z: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
 
 ### 8.8 Gates
 - [ ] C++ on Windows and Linux, with all four programs built.
