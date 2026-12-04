@@ -2835,7 +2835,7 @@ Mason, running Part F: "I changed the description and the size but nothing chang
 
 - [x] The app now copies `size_label` from the server (`ServerAccessNetwork.getCatalogProducts`).
 - [x] New `server-access-network-catalog.spec.ts`: the real server's reply, run through the app's network code. This is the first spec of that call. It covers a label, a label made only of digits, no label, the description, the price, seats, tier, included classes, and the "true"/"false" flags.
-- [ ] Gates: Angular 4,644 passed on Windows. Linux, `ng build` and lint are paused while we talk through 5.16, and will run with whatever comes out of it.
+- [x] Gates: Angular 4,644 passed on Windows **and** Linux. `ng build` and lint are clean. The only build warnings are style-size budgets on files this checkpoint doesn't touch. Run 12/3, before Mason's checkpoint commit. 5.15 changes no C++.
 
 ### 5.16 What ties a membership's sizes together *(decided 12/3/2026: product listings, E; waiting for your go)*
 Mason: "Knotty Yoga Gold single, couples, and family are separate products with separate descriptions. Each one has it's own copy for the description so how is a change to one going to work? What is causing them to get aggregated into the same thing? … I'm wondering if we need to add a level of indirection here to have the gold memberships share some kind of root entity with the description and image. It feels like we are trying to link things that have no link in the system." And: "But I don't get how we can have each one of these have it's own description."
