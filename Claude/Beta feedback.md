@@ -4094,6 +4094,8 @@ The run found and fixed six things:
 - **I can't make it** was in the delete colour.
 - The check box sat at the far right edge of a calendar card, away from the name.
 
+**Corrected 12/4, after Mason's first try.** Part C step 1 left out a click the browser run made: signed out, **Our Classes** in the header opens **All Classes**, and the week is behind its **Weekly schedule** button (now step 2). I've also checked every other click in the run's script against the written steps. That was the only one missing.
+
 **Dates.** The Expects give the dates from the run, a Friday. The steps say "the next Monday", "the next Sunday" and so on. Early in the week, some of those fall in this week, not next, so look one week earlier.
 
 **Covered by the automated tests, not here:**
@@ -4134,17 +4136,19 @@ The run found and fixed six things:
 1. Stop the server. Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`. Start the server again and reload the site. Sign in as Mason again.
 
 **Part C: a visitor (8.3, 8.4, 8.5).** The private window, not signed in.
-1. Click **Our Classes**.
-   - Expect: the rest of this week, from today, with no view choice above it. Every class shows a lock and "Requires a membership".
-2. Click **Next week**, then **Beginner Knotty Yoga** on the next Sunday.
+1. Click **Our Classes** in the header.
+   - Expect: **All Classes**, a tile for each class. Signed out, the header's **Our Classes** opens this catalog (Polish 1.8), not the week.
+2. Click **Weekly schedule**, at the top of **All Classes**.
+   - Expect: **Our Classes**, the rest of this week from today, with no view choice above it. Every class shows a lock and "Requires a membership".
+3. Click **Next week**, then **Beginner Knotty Yoga** on the next Sunday.
    - Expect: **Start here** under the title, and "**Leads to:** Beginner Partner Acro, Knotty Yoga". **Pricing** reads "Members only: Silver or Gold membership".
    - **When it runs:** "Sundays, 10:00–11:00 AM", "Mondays, Wednesdays & Thursdays, 5:00–6:00 PM" and "Tuesdays, 6:00–7:00 PM".
-3. Click **Knotty Yoga** in the **Leads to** line.
+4. Click **Knotty Yoga** in the **Leads to** line.
    - Expect: no **Start here**, since Beginner Knotty Yoga builds up to it. **How to get here** reads "Build up to it in **Beginner Knotty Yoga**". "**Leads to:** Beginner Partner Acro, Handstands, Aerial Rope".
    - **When it runs:** "Mondays & Wednesdays, 6:00–7:00 PM" and "Saturdays, 10:00 AM–12:00 PM".
-4. Click **Handstands** in the **Leads to** line.
+5. Click **Handstands** in the **Leads to** line.
    - Expect, under **How to get here**: **Required skills** with Handstand, "Requires attending: Knotty Yoga" and "Build up to it in **Knotty Yoga**". No **Leads to**. **When it runs:** "Mondays, 7:00–8:00 PM".
-5. Click **See this class on the calendar**.
+6. Click **See this class on the calendar**.
    - Expect: the month, with "Showing only Handstands." and **Show everything** above it. Handstands on every Monday at 7:00 PM, each with a lock.
 
 **Part D: staff without a membership (8.3).** Mason, in the ordinary window.
