@@ -2824,6 +2824,7 @@ Lines that name the studio in code rather than reading it from the studio's sett
   - All 31 templates (35 with their variants) start their styles with the shared ones (page, header, content, footer, muted text) and use the look's colours.
   - Status colours stay as they were (green for confirmed, red for cancelled, amber for a warning), because the colour carries the meaning.
   - Tests: `mail_layout_test.cpp`, 14 tests. `every_mail_template_test.cpp` renders all 35 for a made-up studio. It fails on any font that isn't the studio's, on any colour that's neither the studio's nor a listed status colour, and on a hand-set white background, a named colour or an inline colour.
+  - Checked by breaking it: with the booking confirmation's details box put back to a fixed `#f7fafc`, the colour test failed, naming the colour and the template ("booking confirmation"). The other 18 tests still passed, since the neutral look uses that same grey. With the template restored, all pass.
   - Not changed: the favourite-instructor and sign-up reminder emails, which have no styles of their own.
 - The fix is the same each time: the studio name from `::Mail::LoadTenantBranding`, or a neutral word.
 - **Found, left for later:**
