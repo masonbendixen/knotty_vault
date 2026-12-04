@@ -3784,8 +3784,8 @@ It also corrected these steps:
 3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. Sign in as Mason, password `pass`.
 4. Go to **Admin ▸ Manage Data**. Open **Select Table** and choose **Listings**.
    - Expect: the last two columns are **Created** and **Updated**, not `created_us` and `updated_us`.
-   - Choose **Products** the same way. Expect: **Created** and **Updated** there too, **Option Label** just before them, and **Provider Type** after **Booking Permission** (it read `provider_type_id`).
-   - Under each product, the row of links to its tables includes **Product Booking Windows** (it read `product_booking_windows`). Scroll that row to the right: **Service Sessions** (it read `bookable_service_sessions`).
+   - Choose **Products** the same way. Expect: **Provider Type** after **Booking Permission** (it read `provider_type_id`). Under each product, a row of links to its tables, with **Product Booking Windows** (it read `product_booking_windows`).
+   - The table is wider than the page. Scroll it to the right. Expect: **Option Label**, **Created** and **Updated** as the last columns, and **Service Sessions** in each row of links (it read `bookable_service_sessions`).
 5. Click **Memberships**.
    - Expect: five cards, one for each size, each with its own laurel and its own price, and no choices to pick. Every product on a database from before Phase 7 has a listing of its own, so nothing is grouped until you share listings.
    - **The production site will look like this after the deploy**, until the same steps 6 to 10 are done there.
