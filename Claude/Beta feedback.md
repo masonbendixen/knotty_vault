@@ -318,6 +318,13 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.18 (12/3/2026)**: Phase 6, product listings underneath, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migration **`app/0018_product_listings`**, so 8.4's are `0019` and `0020`.
+  - **What changed underneath:** a `product_listings` table holds each product's description. Every product points at a listing of its own (`listing_id`, required). `products.description` is gone, and `size_label` is now `option_label`, still shown as **Size Label** until 7.5.
+  - **What you can see:** nothing on the site, by design. Manage Data has a new **Listings** table, and its products table shows **Listing** instead of **Description**.
+  - **Two small improvements came with the new create step.** On **Create Product**, an empty **Code** is now made from the name (`gift-card`, then `gift-card-2`) instead of being saved empty. A refusal now says why ("Another product already uses the code gift-card.") instead of "Failed to create product".
+  - **Left for Phase 7:** Duplicate copies the listing's description and title but not a listing picture, since listings have none until 7.1.
+  - **Gates:** C++ 5,949 and Angular 4,693, each on Windows and Linux. All four programs built on Linux. `ng build` and lint clean. Strict audit: shop pages 77 and Manage Products 21, and a pixel comparison shows nothing on those pages moved.
+  - **Walkthrough:** *Testing Phase 6 locally*, under 6.7. Do Part A first: it migrates the database you have now.
 - **v0.17.6 (12/3/2026)**: 5.11 and 5.17 built and gated, which closes Phase 5's boxes. C++ 5,910 and Angular 4,679, each on Windows and Linux. The gates also found an older phone-layout bug on the session card's staff table, written up under 5.11 and left for later. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. No migration.
   - **5.11, no more Knotty Yoga in code.**
     - Email subject lines and calendar text name the studio. The calendar's `PRODID` names the software.
@@ -3654,7 +3661,9 @@ Nothing on the site should look different, except Manage Data, a debug page. The
   - 4,693 on both (4,679 before, plus 14).
 - [x] `ng build` and lint.
   - Both clean. The build's size warnings are the ones it already had; Phase 6 changes no styles.
-- [ ] A strict audit of Memberships, Services and Manage Products, to show nothing on screen moved.
+- [x] A strict audit of Memberships, Services and Manage Products, to show nothing on screen moved.
+  - Strict, all seven sizes: every shop page (Memberships, Services, a product, the subscribe page, the cart and checkout pages) 77 passed, and Manage Products (the list, **Create Product** and a product's page) 21 passed.
+  - Nothing moved: each page's screenshot was compared pixel by pixel with the one taken on the committed Phase 5 code. Memberships, Services and the other public shop pages are identical at every size. The subscribe page and the three Manage Products pages differ in one strip only, the footer's "© Copyright Knotty Yoga 2020" now reading 2026. That's 5.11's current-year footer: those four "before" pictures were taken earlier on 12/3, before 5.11.
 
 **Size:** about a day and a half.
 
