@@ -4306,52 +4306,111 @@ Mason, on Part F step 5: "There is no Next. When I click on the Going button, yo
 T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
 
 ### 9.1 Measure first *(server_components: testing; knottyyoga)*
-- [ ] A **query-counting transaction provider** for tests: it wraps the test provider and counts statements. Its own test.
-- [ ] Baselines, recorded here before any change: queries and time for `/api/site_info`, `/api/calendar` (90 days), `/api/me/upcoming_classes` (90 days) and `/api/classes/<id>` on the seeded schedule; and the signed-out home page's time to first paint (Playwright, against `ng serve` and the local server).
+- [x] A **query-counting transaction provider** for tests: it wraps the test provider and counts statements. Its own test.
+  - honuware's `CountingTransaction` (`test/src/util/counting_transaction.h`). It wraps the test's own transaction, so the rows and answers are real, and keeps the statements to show where they go.
+- [x] Baselines, recorded here before any change: queries and time for `/api/site_info`, `/api/calendar` (90 days), `/api/me/upcoming_classes` (90 days) and `/api/classes/<id>` on the seeded schedule; and the signed-out home page's time to first paint (Playwright, against `ng serve` and the local server).
+  - The server's numbers come from `SeededStudioSpeedTest` (`database_helper/seeded_studio_speed_test.cpp`). It seeds the studio as `--recreate_database` does, pins the clock to Monday 7 December 2026, 9:00 AM, and counts every statement. Linux, before any Phase 9 change:
+
+    | Page | Queries | Time | Size |
+    |---|---|---|---|
+    | `/api/site_info` | 215 | 426 ms | 1,444 bytes |
+    | `/api/calendar`, 90 days, signed out | 2,775 | 1,363 ms | 125,806 bytes |
+    | `/api/classes/<id>` (Knotty Yoga) | 501 | 157 ms | 6,122 bytes |
+    | `/api/calendar`, 90 days, a Gold member | 2,814 | 1,345 ms | 123,147 bytes |
+    | `/api/me/upcoming_classes`, 90 days, a Gold member | 2,394 | 2,051 ms | 82,570 bytes |
+
+  - Where the queries went: a column-list lookup on every row read (276 on the calendar, 571 on upcoming classes), and four reads per class per day to work out the schedule (the run, its schedule, that day's slots, then each occurrence's saved row). Then, per occurrence: the teacher's name, the co-instructors, the booking window, the facility, the room and the prerequisite.
 
 ### 9.2 `site_info` from memory *(server_components: platform)*
-- [ ] `SecretsHelper::LookupMany(names)` reads every slot in **one** query.
-- [ ] A per-site cache of the finished answer. It is cleared by any `config_secrets`, site-font or provider write in this process, and kept at most 60 s so other replicas catch up.
-- [ ] `ETag` and `Cache-Control: public, max-age=60`; a matching `If-None-Match` gets 304.
-- [ ] The three content fields this app no longer reads (`site_hero_headline`, `site_hero_image_url`, `site_about_markdown`) stay. CommunityFinder may use them; to verify.
-- [ ] Tests:
+- [x] `SecretsHelper::LookupMany(names)` reads every slot in **one** query.
+- [x] A per-site cache of the finished answer. It is cleared by any `config_secrets`, site-font or provider write in this process, and kept at most 60 s so other replicas catch up.
+  - `Branding::SiteSettingsCache` on the `WebApp`, keyed by site and database. Each write bumps `Secrets::SiteSettingsGeneration()`, and an answer built under an older generation is never kept.
+- [x] `ETag` and `Cache-Control: public, max-age=60`; a matching `If-None-Match` gets 304.
+  - Manage ▸ Site Theme, Site Fonts and Page Content ask past the browser's copy (`?fresh=1`), so a save shows on the admin's own next load at once.
+- [x] The three content fields this app no longer reads (`site_hero_headline`, `site_hero_image_url`, `site_about_markdown`) stay. CommunityFinder may use them; to verify.
+  - Kept. Whether CommunityFinder reads them is still to check in that repo; nothing here depends on it.
+- [x] Tests:
   - ≤ 4 queries, through the counter
   - a `set_secret` shows on the next call
   - a 304 on a matching tag
   - two sites don't share a cache entry (the existing two-tenant harness)
-- [ ] *(Carried from 5.11.)* honuware's `quick_account_welcome_mail.cpp` sets `font-family: Arial` itself.
+- [x] *(Carried from 5.11.)* honuware's `quick_account_welcome_mail.cpp` sets `font-family: Arial` itself.
   - 5.11's mail layout moves from the app into honuware's mail code, so the app's emails and this one share it: the studio's body font first, then Arial, and the theme's colours.
   - Same test as 5.11's: no hard-coded `font-family` or grey.
+  - Done: the layout lives in honuware's mail code now, and the app's `mail_layout.cpp` is gone. The welcome mail's password line is the body font, spaced out, not a monospace face.
 
 ### 9.3 First paint doesn't wait *(ui)*
-- [ ] `SiteConfigService` applies the last site config from `localStorage` at once, then fetches in the background and re-applies if it changed. A first-ever visit applies the built-in defaults instead of waiting. Every read and write is wrapped, so private mode works.
-- [ ] Sign-in and site info start together at boot, not one after the other (needs 9.6).
-- [ ] `PreloadAllModules` gives way to preloading the routes linked from the current page, so the lazy chunks stop competing with the first page.
-- [ ] Specs: cached, uncached, and a changed config; and the boot order.
+- [x] `SiteConfigService` applies the last site config from `localStorage` at once, then fetches in the background and re-applies if it changed. A first-ever visit applies the built-in defaults instead of waiting. Every read and write is wrapped, so private mode works.
+- [x] Sign-in and site info start together at boot, not one after the other (needs 9.6).
+- [x] `PreloadAllModules` gives way to preloading the routes linked from the current page, so the lazy chunks stop competing with the first page.
+  - `LinkedRoutesPreloading` (`core/routing/linked-routes-preloading.ts`).
+- [x] Specs: cached, uncached, and a changed config; and the boot order.
 
 ### 9.4 Fonts at first paint: the server fills in the page head *(server_components: platform; knottyyoga; ui; ui/package; OQ-22, decided)*
 **Decided: OQ-22's option D.** The fonts stay a database setting, and the first byte of the page already names them. This is the biggest item in Phase 9: about twice the size of 9.8, plus a CloudFront change to how page addresses are served.
 
-- [ ] **The template** *(ui, ui/package)*:
+- [x] **The template** *(ui, ui/package)*:
   - The built `index.html` gets one marked block in its head, `<!-- site-head -->` … `<!-- /site-head -->`. The block holds the defaults (the seed's font address and the site's name), so `ng serve` and a direct S3 read still work.
   - The build stops inlining the Google Fonts CSS, since that would bake in the build's fonts (D7).
   - `deploy_ui.sh` also uploads the file as `shell/index.html`.
   - A spec checks the built file has exactly one block.
-- [ ] **The server keeps a copy of the template** *(server_components: platform)*:
+  - Built: the block holds an empty `<title>` (5.11: the tab is named once the studio's settings load) and the seed's Roboto and Barlow links. The site's name isn't in it, since the platform's build has no studio.
+  - Angular's production build has `optimization.fonts: false`. Critical CSS is still inlined.
+  - The "spec" is `ui/package/site_head_check.mjs`, since Karma can't read the built file. `build_ui_release.sh` runs it on the staged `index.html` and refuses to ship without exactly one block inside the head; `deploy_ui.sh` runs it again. Its tests: `node --test package/site_head_check.test.mjs`, which also checks the source `index.html`.
+  - `deploy_ui.sh` uploads `shell/index.html` straight after `index.html`, with the same always-revalidate header, and invalidates `/shell/*` too.
+- [x] **The server keeps a copy of the template** *(server_components: platform)*:
   - It fetches `/shell/index.html` through CloudFront at start-up, then at most once a minute with `If-None-Match`. A UI deploy reaches it within a minute, so the script names always match the live build.
   - To verify: the server can reach its own CloudFront address. It already reaches Square and SES.
   - Until the first fetch succeeds, it answers 503, and CloudFront serves its last good copy (below).
-- [ ] **A page route for every address outside `/api/`** *(server_components: platform)*, through Crow's catch-all. It returns the template with the block filled in, everything HTML-escaped:
+  - Built: `Branding::PageShellSource`, set from **`HONUWARE_SHELL_URL`** (in CLAUDE.md's table). Unset, as in local development, means no page route: `ng serve` serves the pages.
+  - Each fetch has a 10-second limit. The HTTP client had no time limit at all before; `HttpRequest::timeoutMilliseconds` is new, with its own test.
+  - A failed fetch, or a file without exactly one block, keeps the last good copy and logs a warning. The start-up line says whether the first fetch worked.
+  - The 503 says `Retry-After: 10` and `no-store`, so CloudFront doesn't keep it.
+  - Still to verify on the EC2: that it can reach its own CloudFront address (step 5 below).
+- [x] **A page route for every address outside `/api/`** *(server_components: platform)*, through Crow's catch-all. It returns the template with the block filled in, everything HTML-escaped:
   - **Fonts:** the `preconnect`s and stylesheet links from the site's font rows. They're the addresses `SiteConfigService` applies after start-up, so that link becomes a cache hit.
   - **The site's own tags:** title, description and theme colour, from `site_info` (9.2's cache).
   - **Per-page tags from an app hook** *(knottyyoga)*: one for the class, instructor and event pages that looks up the page's title, description and photo (13.1). Any other address gets the site's defaults. A request for `/` arrives as `/index.html` (the distribution's default root object) and gets the home page's tags.
   - **Caching:** kept per site and address for at most 60 s, and cleared by the writes that clear 9.2's cache. With CloudFront's 60 s on top, a Site Theme or font save shows within a minute. No timer is needed.
   - `Cache-Control: public, s-maxage=60, stale-if-error=86400`. CloudFront then answers most visits itself, and keeps serving the last good page if the server is down.
+  - Built: `endpoints/page_route.cpp` in honuware. What goes in the block:
+    - **Title:** the Site Theme browser title, or else the studio's name. A page of its own reads "Aerial Flow | Knotty Yoga".
+    - **Description:** the hero subline, or the page's own.
+    - **Picture:** the logo, or the page's own photo, as an absolute address.
+    - **The page's address:** the site's own address, taken from the sign-in address `site_info` already sends.
+    - **Theme colour:** the primary colour.
+    - **Fonts:** the font links.
+    - **Link previews:** `og:` and `twitter:` tags. A tag with nothing to say is left out.
+  - **The app's hook** (`PageContent::LookupAppPageTags`, knottyyoga):
+    - `/classes/<id>`: an active class's name, its description as plain text (Markdown stripped, about 200 characters) and its photo.
+    - `/instructors/<id>`: the teacher's name, bio and photo.
+    - `/shop/event/<id>`: the event's listing title (or product name), its listing description and its listing or product photo; a class-linked one falls back to the class.
+    - Photos use `get_scaled_photo` at 1200 × 630 until 9.8's public route exists.
+  - **Caching:** the cache key includes the template's ETag, so a UI deploy is served at once.
+  - **Cookies:** the route reads no session cookie, so a cached page can never set one (a new `EndpointAuthHelper::InitializeTenantOnly`).
+  - **Other addresses:**
+    - An unknown `/api/...` address keeps Crow's 404.
+    - A HEAD for a page address gets 404, since Crow answers HEAD itself before the catch-all.
+    - A POST to a page address gets 404.
 - [ ] **CloudFront** *(Mason, in the console, from steps written here when the item is built; Deploying to AWS records it)*:
   - The default behaviour (page addresses) goes to the server.
   - New behaviours keep the built files on S3: `*.js`, `*.css`, `/media/*`, `/assets/*`, `/shell/*` and the favicon files.
   - The SPA error-page fallback goes, since the server now answers every page address.
-- [ ] **Tests:**
+  - **Not yet; this goes with the next deploy, in this order.** Each step names the console screen.
+    1. **Deploy the server and the UI first** (the new `deploy_ui.sh` uploads `shell/index.html`). Check `https://dv1tgxa9ok30f.cloudfront.net/shell/index.html` shows the page source with one `site-head` block.
+    2. **EC2:** add `HONUWARE_SHELL_URL=https://dv1tgxa9ok30f.cloudfront.net/shell/index.html` to `/etc/knottyyoga/server.env`, then `sudo systemctl restart knottyyoga-server`. `journalctl -u knottyyoga-server -n 50` should show `Page shell: https://… (fetched)`. If it says `(not yet reachable)`, stop: the server can't reach CloudFront, and step 5 would take the site down.
+    3. **CloudFront → the distribution → Behaviors → Create behavior**, five times, each with origin **the S3 origin**, **Redirect HTTP to HTTPS**, GET and HEAD, cache policy `Managed-CachingOptimized`, response headers policy `Managed-SecurityHeadersPolicy`. Path patterns: `*.js`, `*.css`, `media/*`, `assets/*`, `shell/*`. Then one more for `favicon.ico`.
+    4. **Behaviors:** check the order is `api/*` first, then the six new ones, then Default. Move with **Move up / Move down** if not.
+    5. **Behaviors → Default (`*`) → Edit:**
+       - Origin: **the API origin** (the EC2).
+       - Allowed methods: GET, HEAD.
+       - Cache policy: **Create cache policy**, named `knottyyoga-pages`: minimum TTL 0, maximum 86400, default 60. Its cache key has the header `X-Honuware-Site`, no cookies, no query strings, with Gzip and Brotli on.
+       - Origin request policy: `Managed-AllViewerExceptHostHeader`.
+       - Save.
+    6. **Error pages:** delete both custom error responses (403 and 404 → `/index.html`).
+    7. **Invalidations → Create invalidation:** `/*`.
+    8. Check: open the site, view the page source, and the `site-head` block has the studio's title and fonts. Open a class page's source; its title is the class's. `Deploying to AWS.md` gets these steps as done.
+- [x] **Tests:**
   - the page carries the seeded font address; after a font change through Site Theme's endpoint, the next request carries the new one
   - a class page has that class's title, description and photo; an unknown address gets the site's defaults; `/index.html` gets the home page's
   - a class name containing `<`, `"` or `&` comes out escaped, as a stored-XSS guard
@@ -4359,7 +4418,9 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - two sites get their own heads (the two-tenant harness)
   - the template is fetched again when its ETag changes, and the old copy is kept when a fetch fails (test HTTP client)
   - the cache header
-- [ ] The leftover D-DIN `@font-face` rules go (`mixins/_fonts.scss`).
+  - In honuware's `page_route_test.cpp`, `page_head_test.cpp` and `page_shell_source_test.cpp`. The app's hook has its own tests in `app_page_tags_test.cpp`: the class, instructor and event tags, an inactive or missing class, and addresses that aren't the app's.
+- [x] The leftover D-DIN `@font-face` rules go (`mixins/_fonts.scss`).
+  - Already gone in 5.13: there's no `mixins/_fonts.scss` and no font files in `assets/`. Checked again in the built CSS (9.7).
 
 ### 9.5 The schedule pages *(business_logic/scheduling + catalog)*
 - [ ] **Calendar and upcoming classes:**
@@ -4372,12 +4433,17 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
 - [ ] Record the after numbers next to the baselines.
 
 ### 9.6 Requests in parallel *(server_components + knottyyoga + ui)*
-- [ ] Verify the comment in `ServerAccessProxy`: does the server still refuse two requests from one session at once? The pool now waits instead of failing (F13). Write a server test that makes two requests from one session at once, with a pool of 2.
-- [ ] Fix whatever that finds, including the `/api/remember` rotation race (11.3).
-- [ ] The fixed tenant's pool size comes from the app config, default 4 (OQ-30).
-- [ ] The browser allows 4 requests in flight instead of 1.
-- [ ] Tests: the concurrency test; the proxy spec (4 in flight, the 5th waits).
-- [ ] **Two first signups at once** (OQ-46, added in v0.9; 2.2's test). Two connections each start the same person's first membership at the same moment, on committed rows in a scratch database, since a test's rolled-back transaction can't be seen from a second connection. Exactly one succeeds. The other gets 2.2's "you already have a membership" question, not a second membership. 2.2's lock test (`FOR UPDATE` on the person's row) stays.
+- [x] Verify the comment in `ServerAccessProxy`: does the server still refuse two requests from one session at once? The pool now waits instead of failing (F13). Write a server test that makes two requests from one session at once, with a pool of 2.
+  - It doesn't. `ConcurrentSessionRequestsTest` (honuware) runs a live server on a real pool of 2 over a scratch database. One signed-in session sends ten `get_user_info` and ten `/api/me` requests from two threads at once. Every one answers 200 as that person, and the pool never grows past 2.
+  - The test hung the suite once while it was being written: a request thread threw, and that skipped stopping the server. It now records each request's error and always stops the server, so a failure fails instead of hanging.
+- [x] Fix whatever that finds, including the `/api/remember` rotation race (11.3).
+  - Nothing to fix from the test. The `/api/remember` race doesn't come from 9.6: the browser calls it once, at start-up, before any page's requests. It can still happen with two tabs opened at the same moment, as it could before. That stays 11.3's.
+- [x] The fixed tenant's pool size comes from the app config, default 4 (OQ-30).
+  - `kFixedTenantMaxConnections` in `app_database_config.h`, with `app_tenant_resources_test.cpp` checking the pool is four.
+- [x] The browser allows 4 requests in flight instead of 1.
+- [x] Tests: the concurrency test; the proxy spec (4 in flight, the 5th waits).
+- [x] **Two first signups at once** (OQ-46, added in v0.9; 2.2's test). Two connections each start the same person's first membership at the same moment, on committed rows in a scratch database, since a test's rolled-back transaction can't be seen from a second connection. Exactly one succeeds. The other gets 2.2's "you already have a membership" question, not a second membership. 2.2's lock test (`FOR UPDATE` on the person's row) stays.
+  - Done: `SubscriptionHelperConcurrencyTest.TwoFirstSignupsAtOnceMakeOneMembership`, with a pool of 2. Both transactions are open before either signs up. One succeeds; the other gets "you already have a membership" with that membership attached, and there is one subscription row.
 
 ### 9.7 The page shell and the CDN *(ui/package)*
 - [ ] With 9.4, the page comes from the server with `s-maxage=60`, so CloudFront stops checking on every visit. S3's `index.html` is then only the template behind `shell/index.html`, which the server re-reads with `If-None-Match`. To confirm in `deploy_ui.sh` that the deploy still invalidates both.
