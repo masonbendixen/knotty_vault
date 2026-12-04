@@ -318,7 +318,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
-- **v0.20 (12/4/2026)**: Phase 8, planning the week, built. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migrations **`app/0020_classes_sort_order`** and **`app/0021_class_prepares_for`**.
+- **v0.20 (12/4/2026)**: Phase 8, planning the week, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migrations **`app/0020_classes_sort_order`** and **`app/0021_class_prepares_for`**.
   - **What you can see:**
     - One check box beside every class, on five pages: the home page, My Weekly Plan's **Upcoming** tab, **Today's Classes**, Our Classes and the calendar. It reads **Going**, **Can't make it** (name struck through, note under it) or **Not planned**.
     - One **Can't make it?** dialog for all five pages.
@@ -335,6 +335,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     - **I can't make it** in the delete colour;
     - the calendar card's box at the far edge, away from the name.
   - **Walkthrough:** *Testing Phase 8 locally*, under 8.7. Do Part A first: it migrates the database you have now.
+  - **Gates** (8.8): C++ 6,038 on Windows and on Linux against the pinned SHA, all four programs built. Angular 4,969 on both. `ng build` and lint clean. The strict audit found only the two known staff-table failures.
 - **v0.19 (12/4/2026)**: Phase 7, product listings on the pages, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migration **`app/0019_product_listing_column_names`**, so 8.4's are now `0020` and `0021`.
   - **What you can see:** products that share a listing share a card on **Memberships**, the home page's membership band, the comparison table and **Services**. A product's page in Manage Products has a **Listing** card to share or unshare, with its own **Save Listing**. **Products** has a sortable **Listing** column. **Size Label** is now **Option Label**. A blank database seeds two membership listings, Silver and Gold, each with a plain laurel.
   - **Your database, and production, after `--migrate`:** one card per product, as now, until listings are shared. Nothing is grouped by itself. Part A of the walkthrough shares them by hand; production needs the same steps after the deploy.
@@ -3930,7 +3931,7 @@ It also corrected these steps:
 
 T14–T17, A1–A3 and A9.
 
-**Built in v0.20 (12/4/2026).** Not shipped. Migrations **`app/0020_classes_sort_order`** and **`app/0021_class_prepares_for`**.
+**Built and gated in v0.20 (12/4/2026).** Not shipped. Migrations **`app/0020_classes_sort_order`** and **`app/0021_class_prepares_for`**.
 
 ### 8.1 A tap changes one class *(business_logic/scheduling + ui)*
 - [x] `AddTemplateEntry` checks the one slot (`IsSlotEligible`) instead of rebuilding the whole eligible list.
@@ -4220,10 +4221,20 @@ The run found and fixed six things:
    - Click **My Classes**, then **Browse all classes**. Expect the seed's order, not A to Z: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
 
 ### 8.8 Gates
-- [ ] C++ on Windows and Linux, with all four programs built.
-- [ ] Angular on Windows and Linux.
-- [ ] `ng build` and lint.
-- [ ] A strict audit of Our Classes, the calendar, My Weekly Plan, Today's Classes, the home page and a class page.
+- [x] C++ on Windows and Linux, with all four programs built.
+  - Windows: 6,038 passed. Linux, against honuware's pinned SHA: 6,038 passed, and all four programs built.
+- [x] Angular on Windows and Linux.
+  - Windows: 4,969 passed. Linux: 4,969 passed.
+  - The first Linux run failed one spec that passed on Windows: a short class name and the widest check box sharing one line at 320 px. The layout was right; the spec assumed Windows' font widths (8.6's last *As built* note).
+- [x] `ng build` and lint.
+  - Both clean, after lint caught three `!(… | async)` checks in the calendar's template; they're written as `=== null` and `=== false` now.
+  - The build's size warnings are the same files as before. `class-detail.component.scss` grew from 6.15 to 6.97 kB with **How to get here** and the weekly times, against its 4 kB budget.
+- [x] A strict audit of Our Classes, the calendar, My Weekly Plan, Today's Classes, the home page and a class page.
+  - The public pages (home, Our Classes, All Classes, a class page, the calendar) and every layout spec: 548 passed, 6 failed.
+    - Two are 5.11's known staff-table bug on a phone, as in Phase 7.
+    - Four were Our Classes' row spec, at four sizes. It expected a state chip on every row, and since 8.6 a row only has one when it has something to say. The spec checks the chips that are there now, and that there's at least one: 7 passed.
+  - My Weekly Plan 14, Today's Classes 14, Class Schedules 14 and Studio Settings 7, all passed.
+  - Every page in the walkthrough was also checked by eye in a browser, and the view toggle at 320 px.
 
 ---
 
