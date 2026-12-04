@@ -2781,11 +2781,46 @@ Mason: "Create Event Session under the Time & Scheduling pane does not use the h
 Mason, 12/3: "Can we finish 5.11 and 5.17 before moving onto phase 6? I'm afraid they will never get done."
 
 Lines that name the studio in code rather than reading it from the studio's settings. None came from Phase 5. The email bodies were done in the tenancy plan's Phase 4.5, which left the subject lines as a follow-on.
-- [ ] Email subject lines: `card_expiring_notification.cpp`, `entitlement_expiring_notification.cpp`, `voucher_expiry_notification.cpp`, `weekly_digest_helper.cpp` ("Your week at Knotty Yoga"), `shift_change_requests.cpp` ("Appointment Provider Change - Knotty Yoga"), `mail_check/test_email.cpp`.
-- [ ] Calendar entry text, "Your booking at Knotty Yoga" and similar: `payment_helper.cpp`, `book_service.cpp`, `cancel_booking.cpp`, `cart_checkout.cpp`, `staff_upgrade_session.cpp`, `attendance_template_helper.cpp`. Also the calendar's `PRODID` (`app_ical_config.h`).
-- [ ] UI: `DEFAULT_SITE_CONFIG` (what shows until the studio's settings load), the cart's storage key `knotty_yoga_cart`, `app.component.ts`'s title, and `index.html`'s `<title>Knotty Yoga Fitness Studio</title>` (the tab's name until the app starts). Not the studio's name but also fixed in code: the footer's "© Copyright *studio* 2020 all rights reserved" year.
-- [ ] Emails' look *(found in 5.13)*: the 34 templates each set `font-family: Arial, sans-serif` and fixed greys in their own styles. One shared layout would name the studio's body font first, with Arial after, and take the theme's colours.
+- [x] Email subject lines: `card_expiring_notification.cpp`, `entitlement_expiring_notification.cpp`, `voucher_expiry_notification.cpp`, `weekly_digest_helper.cpp` ("Your week at Knotty Yoga"), `shift_change_requests.cpp` ("Appointment Provider Change - Knotty Yoga"), `mail_check/test_email.cpp`.
+  - *As built:* each takes the studio's name from its branding. The three expiry reminders begin with it ("*studio* — …"), and the digest is "Your week at *studio*".
+  - The provider-change subject is made by a new `GenerateProviderChangeClientSubject`, beside the email it heads. It has its own test, because the shift-change tests never reach that email.
+  - The test helper's test email names the studio in its subject and its heading.
+  - Tests: each file's test sets a studio that isn't Knotty Yoga and checks its name is in the subject. The three reminders also check the body is in the studio's font.
+- [x] Calendar entry text, "Your booking at Knotty Yoga" and similar: `payment_helper.cpp`, `book_service.cpp`, `cancel_booking.cpp`, `cart_checkout.cpp`, `staff_upgrade_session.cpp`, `attendance_template_helper.cpp`. Also the calendar's `PRODID` (`app_ical_config.h`).
+  - *As built:* "Your booking at *studio*", "Your cancelled booking at *studio*", "Updated booking at *studio*" and "Your weekly class at *studio*".
+  - `PRODID` is `-//Honuware//Studio Calendar//EN`.
+  - **Kept:** the entries' `UID`s still end `@knottyyoga.com`. A calendar app matches an update or a cancellation to the entry it already has by its `UID`, so changing the domain would leave a second copy of every booking already in someone's calendar. `app_ical_config.h` says so.
+  - Tests: each file's test uses the studio "Acme Movement Studio" with the body font Barlow. Each checks the calendar's description names Acme, the `PRODID`, that no "Knotty" is left in the entry, and that the email is in Barlow.
+- [x] UI: `DEFAULT_SITE_CONFIG` (what shows until the studio's settings load), the cart's storage key `knotty_yoga_cart`, `app.component.ts`'s title, and `index.html`'s `<title>Knotty Yoga Fitness Studio</title>` (the tab's name until the app starts). Not the studio's name but also fixed in code: the footer's "© Copyright *studio* 2020 all rights reserved" year.
+  - *As built:* `DEFAULT_SITE_CONFIG` has no name, browser title, logo description, address, email, tagline, social links or membership blurb. Its one sentence, the Get Started intro, now reads "New here? Here is the whole path…", which names nobody.
+  - **A blank shows as nothing, not a gap.** Each place that read one of those defaults now copes without it:
+    - the footer has no **Address:** or **Email:** row when there's none;
+    - About's heading reads "What Makes Us an Amazing Studio?" when there's no name;
+    - Upcoming Events leaves off "Email us and we'll set one up." when there's no address;
+    - the home page's membership band has no empty paragraph for a missing blurb;
+    - the header describes the logo by the studio's name when it wrote no description.
+  - The cart is kept under `cart`. The mobile audit reads the same constant, so the two can't drift apart.
+  - `app.component.ts`'s `title` is gone: nothing read it. `index.html`'s `<title>` is blank.
+  - The tab's name is the studio's browser title, or else its name. It's now written every time the settings change, so clearing **Browser title** no longer leaves the old one in the tab. With neither (the settings failed to load) the tab is blank, not another studio's name.
+  - The footer reads "© Copyright *studio* *this year* all rights reserved", as plain text. The name used to be a link to nowhere. With no name it's "© Copyright *this year* all rights reserved".
+  - **Kept:** the mock server's `knottyyoga.mock…` storage keys. They exist only in local mock mode, never on a studio's site.
+  - Specs: the defaults name no studio; the footer, header, About, Upcoming Events, the home membership band, the cart and the tab title each have a spec for the blank case and for a studio's own value.
+- [x] Emails' look *(found in 5.13)*: the 34 templates each set `font-family: Arial, sans-serif` and fixed greys in their own styles. One shared layout would name the studio's body font first, with Arial after, and take the theme's colours.
+  - *As built:* `business_logic/mail/mail_layout.h/.cpp`. The **mail look** is a font stack and nine colours, read from the studio's Site Theme: the body font, text, ink, muted text, background, surface, surface tint, border, and the inverse surface and its text for coloured headers.
+  - It reads only the ten theme settings it needs, not the 90 or so the site reads. A test proves it gets the same values the site would.
+  - The font stack is the studio's body font, then Arial, then the font's generic family, such as `Barlow, Arial, sans-serif`. A name with a space in it is quoted.
+  - **A studio with no theme gets exactly the old greys**, so Knotty Yoga's emails look as they did, and stay in Arial until a body font is chosen under **Site Theme ▸ Fonts**.
+  - All 31 templates (35 with their variants) start their styles with the shared ones (page, header, content, footer, muted text) and use the look's colours.
+  - Status colours stay as they were (green for confirmed, red for cancelled, amber for a warning), because the colour carries the meaning.
+  - Tests: `mail_layout_test.cpp`, 14 tests. `every_mail_template_test.cpp` renders all 35 for a made-up studio. It fails on any font that isn't the studio's, on any colour that's neither the studio's nor a listed status colour, and on a hand-set white background, a named colour or an inline colour.
+  - Not changed: the favourite-instructor and sign-up reminder emails, which have no styles of their own.
 - The fix is the same each time: the studio name from `::Mail::LoadTenantBranding`, or a neutral word.
+- **Found, left for later:**
+  - **The bundled logo and favicon** are Knotty Yoga's. Knotty Yoga hasn't set a logo of its own, so its site relies on them. A box in 10.2 seeds them as Knotty Yoga's own images, after which the bundle's fallback can be neutral.
+  - **`main.cpp` sends `Server: Knotty Yoga`** with every response. It's the security review's deliberate opt-in (Phase 3.2), and visitors never see it. When one server hosts several studios, it should be a neutral word. That's a one-line change.
+  - **The one honuware email**, `quick_account_welcome_mail.cpp`, is the box in 9.2.
+- [ ] Gates: C++ on Windows and Linux with all four programs built; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.17 too.
+- [x] *Testing 5.11 locally*, below.
 
 **How I'll build it** *(defaults; say if any is wrong)*:
 - **Subject lines and calendar text:** the studio's name from its branding. Each file's test uses a studio that isn't Knotty Yoga and checks that its name appears and "Knotty Yoga" doesn't.
@@ -2806,6 +2841,55 @@ Lines that name the studio in code rather than reading it from the studio's sett
   - Mail layout: a day.
   - Gates: the rest.
 - **Gates:** C++ and Angular on Windows and Linux, all four programs built, `ng build`, lint. Plus *Testing 5.11 locally*: a booking email and a calendar entry, checked for the studio's name and font.
+
+#### Testing 5.11 locally
+One booking, paid through Square's sandbox, so no real money moves. The booking email goes to your own Gmail. Mail works locally once the database helper's launch settings have the Gmail app password (`server/SERVER.md`, *Gmail app password for outgoing mail*).
+
+The booking is an intro workshop, not a massage: booking a massage also emails its provider, and in the seed that's Caleb's real address.
+
+**Setting up**
+1. **Server build.** A normal **x64-Debug** build. Stop the server and close the test helper first: a program that's running can't be rebuilt. It's still pinned to honuware `0512548`, and `ui\` is still on `@honuware/ui` **0.5.0**.
+2. **Blank database.** Run **knottyyoga_database_helper.exe**. Its launch settings pass `--recreate_database`. Part B changes the studio's name, and a fresh database is the easy way to put it back afterwards.
+3. **Start the site.** Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`.
+
+**Part A: the footer and the tab.**
+1. Open the home page and scroll to the bottom.
+   - Expect: "© Copyright Knotty Yoga 2026 all rights reserved". It said 2020 before. The name is plain text, no longer a link.
+   - **Address:** and **Email:** with the studio's address and email, as before.
+2. Look at the browser tab.
+   - Expect: **Knotty Yoga Fitness Studio**, the seeded **Browser title**.
+
+**Part B: the studio's name and font in a booking email.**
+1. Start **knottyyoga_test_helper.exe** and type `set_secret --key=mail_sender_name --value=Sunrise`.
+   - Expect: "Secret 'mail_sender_name' set to 'Sunrise'." That's the studio's name. No page edits it yet. It has to be one word, because the test helper splits on spaces.
+2. Reload the site.
+   - Expect, at the bottom: "© Copyright Sunrise 2026 all rights reserved". The tab still reads **Knotty Yoga Fitness Studio**, since a **Browser title** wins over the name.
+3. Sign in as Mason, password `pass`. Go to **Admin ▸ Manage Products** and open the **Site Theme** card. Click the **Fonts** tab.
+4. Under **Which font does what**, in **--font-body**, choose **Barlow**. Click **Save this section**.
+   - Expect: "Saved. Your site is using these changes now." The site's ordinary text is now Barlow, like its headings.
+5. Go to **Admin ▸ Manage Products** and open the **Event Sessions** card. Click **Create Event Session**. For **Product**, choose **Intro Workshop**. Pick a **Date** in the next week, leave the rest as it is, and click **Create Session**.
+6. Go to the home page. In the **Get Started** band, click **Try an intro workshop**. On the **Intro Workshop** card, click **Book Now**.
+   - Expect: **Book Event**. Under **Payment Details**, **Credit Card** is chosen.
+7. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Click **Book and Pay \$9.00**.
+   - Expect: **Booking Confirmed!**
+8. In your Gmail, open **Booking Confirmation - Intro Workshop**.
+   - Expect: it's from **Sunrise**.
+   - The text is in Barlow only if your computer has Barlow installed. Most email programs don't download a site's fonts, so it probably looks like Arial, as before. To see what the email asks for, open the **⋮** menu at the top right of the email and click **Show original**. Search the page (Ctrl+F) for `font-family`. Expect `font-family: Barlow, Arial, sans-serif`. Before 5.11 it was `Arial, sans-serif`.
+9. Back in the email, download the attachment **booking.ics** and open it in Notepad.
+   - Expect: `DESCRIPTION:Your booking at Sunrise`. Before 5.11 it said "Knotty Yoga".
+   - `PRODID:-//Honuware//Studio Calendar//EN`.
+   - Two lines still say Knotty Yoga, from data rather than code: `LOCATION`, the seeded facility's name, and the `UID`, which ends `@knottyyoga.com` on purpose so entries already in calendars keep matching.
+10. Put the name back: close the server and the test helper, and run **knottyyoga_database_helper.exe** again. The test helper can't type "Knotty Yoga", because of the space.
+
+**Part C: a site with no settings shows no one else's.** Without the server, the site has only what's built into it.
+1. Stop **knottyyoga_the_server.exe**, leave `ng serve` running, and reload the home page.
+   - Expect, at the bottom: "© Copyright 2026 all rights reserved", with no name. No **Address:** or **Email:** rows, no tagline and no social links. Before 5.11 this showed Knotty Yoga's address and email, which every studio would have seen.
+   - The tab has no name.
+   - The logo is still Knotty Yoga's. That's the one exception, until 10.2 seeds it as Knotty Yoga's own image.
+2. Start the server again and reload.
+   - Expect: the footer's address, email, tagline and social links are back.
+
+**Covered by the automated tests, not by hand:** the other emails' subjects and calendar text; every template using the studio's font and colours (`every_mail_template_test.cpp`); the cart's new storage key; About's "What Makes Us…" heading; Upcoming Events without "Email us"; the home membership band without a blurb; and the logo's description falling back to the studio's name.
 
 ### 5.12 Ship it again
 - [x] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.13 too.
