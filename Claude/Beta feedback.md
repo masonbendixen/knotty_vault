@@ -318,6 +318,17 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.17.6 (12/3/2026)**: 5.11 and 5.17 built, which closes Phase 5's boxes. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. No migration.
+  - **5.11, no more Knotty Yoga in code.**
+    - Email subject lines and calendar text name the studio. The calendar's `PRODID` names the software.
+    - All 31 of the app's emails share one layout, in the studio's body font and theme colours. With no theme, they look exactly as before.
+    - The site's built-in defaults name no studio. Blank values show as nothing, not as gaps.
+    - The tab's name and the footer's year come from the studio and today.
+  - **Kept on purpose:** calendar entries' `UID` domain, so entries already in calendars still match.
+  - **Left for later:** the bundled logo and favicon, now a box in 10.2. The `Server:` header is noted in 5.11.
+  - **5.17:** one cards-and-comparison block on Memberships, the Shop page and My Membership with no membership, with a card grid that fills its row.
+  - **Walkthrough:** *Testing 5.11 locally*. 5.17 was checked by its strict audit.
+  - **Gates:** in 5.11. They cover 5.17.
 - **v0.17.5 (12/3/2026)**: Mason: "Can we finish 5.11 and 5.17 before moving onto phase 6? I'm afraid they will never get done."
   - **Phase 5 finishes first.** 5.11 and 5.17 are next, before Phase 6. They're Phase 5's only open boxes.
   - **5.17 is back in Phase 5.** It's no longer 7.6, and Phase 7's items after it moved up one. It builds the frame: one cards-and-comparison block on both pages, a wide page, and a grid that fills its row. Phase 7 changes what's inside the cards. About half a day.
@@ -2884,7 +2895,7 @@ The booking is an intro workshop, not a massage: booking a massage also emails i
 **Part C: a site with no settings shows no one else's.** Without the server, the site has only what's built into it.
 1. Stop **knottyyoga_the_server.exe**, leave `ng serve` running, and reload the home page.
    - Expect, at the bottom: "© Copyright 2026 all rights reserved", with no name. No **Address:** or **Email:** rows, no tagline and no social links. Before 5.11 this showed Knotty Yoga's address and email, which every studio would have seen.
-   - The tab has no name.
+   - The tab has no name, so the browser shows the page's address there instead.
    - The logo is still Knotty Yoga's. That's the one exception, until 10.2 seeds it as Knotty Yoga's own image.
 2. Start the server again and reload.
    - Expect: the footer's address, email, tagline and social links are back.
@@ -3874,6 +3885,7 @@ T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A
   - It's made as `favicon.svg`, `favicon.ico` (16 and 32 px) and a 180 px `apple-touch-icon`.
   - Checked by eye at 16 px, where the fabric may need thickening.
 - [ ] `site_favicon_url` stays the studio override. A spec checks `index.html` names all three.
+- [ ] *(found in 5.11)* The logo and the icon are Knotty Yoga's, so the seed sets them as Knotty Yoga's own images (`site_logo_url`, `site_favicon_url`) rather than leaving them as the bundle's built-in files. The bundle's fallback then names no studio: the studio's name as text where the logo goes, and a plain icon. This is the last of the bundle's Knotty Yoga defaults. 5.11 removed the rest.
 
 ### 10.3 Change Password *(ui: update_user_password)*
 - [ ] Fields: **Current Password**, **New Password**, **Confirm New Password**. The validator compares the two new ones.
