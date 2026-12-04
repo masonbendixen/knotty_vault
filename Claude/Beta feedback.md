@@ -318,6 +318,14 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.17.5 (12/3/2026)**: Mason: "Can we finish 5.11 and 5.17 before moving onto phase 6? I'm afraid they will never get done."
+  - **Phase 5 finishes first.** 5.11 and 5.17 are next, before Phase 6. They're Phase 5's only open boxes.
+  - **5.17 is back in Phase 5.** It's no longer 7.6, and Phase 7's items after it moved up one. It builds the frame: one cards-and-comparison block on both pages, a wide page, and a grid that fills its row. Phase 7 changes what's inside the cards. About half a day.
+  - **5.11 has a plan**, with defaults, and is about two days:
+    - studio names in subject lines and calendar text;
+    - a neutral `PRODID`, default site config, cart key, tab title and footer year;
+    - one shared mail layout for the app's 31 emails.
+  - **The one honuware email** that sets Arial is a box in 9.2, the next item that changes honuware's platform code.
 - **v0.17.4 (12/3/2026)**: Mason split product listings into two phases of their own, after Phase 5, and moved the rest down.
   - **New Phase 6, product listings underneath.** The table, migration `0018` and the server. Every product gets a listing of its own, and nothing on screen changes. About a day and a half.
   - **New Phase 7, product listings on the pages.** Sharing, the cards grouped by listing, the Services card, Manage Products and 5.17 (now 7.6). Two to two and a half days.
@@ -2769,13 +2777,35 @@ Mason: "Create Event Session under the Time & Scheduling pane does not use the h
   - Shared: `shared/utils/time-of-day.ts` converts between the picker's value and minutes after midnight, and the `timeAfter` pipe sets where a later field's list starts.
 - [x] Specs for each: the picker is there, no time box or hour list is left, and what's sent is unchanged.
 
-### 5.11 Still written for Knotty Yoga *(found 12/3/2026; not built)*
+### 5.11 Still written for Knotty Yoga *(found 12/3/2026; next, before Phase 6)*
+Mason, 12/3: "Can we finish 5.11 and 5.17 before moving onto phase 6? I'm afraid they will never get done."
+
 Lines that name the studio in code rather than reading it from the studio's settings. None came from Phase 5. The email bodies were done in the tenancy plan's Phase 4.5, which left the subject lines as a follow-on.
 - [ ] Email subject lines: `card_expiring_notification.cpp`, `entitlement_expiring_notification.cpp`, `voucher_expiry_notification.cpp`, `weekly_digest_helper.cpp` ("Your week at Knotty Yoga"), `shift_change_requests.cpp` ("Appointment Provider Change - Knotty Yoga"), `mail_check/test_email.cpp`.
 - [ ] Calendar entry text, "Your booking at Knotty Yoga" and similar: `payment_helper.cpp`, `book_service.cpp`, `cancel_booking.cpp`, `cart_checkout.cpp`, `staff_upgrade_session.cpp`, `attendance_template_helper.cpp`. Also the calendar's `PRODID` (`app_ical_config.h`).
 - [ ] UI: `DEFAULT_SITE_CONFIG` (what shows until the studio's settings load), the cart's storage key `knotty_yoga_cart`, `app.component.ts`'s title, and `index.html`'s `<title>Knotty Yoga Fitness Studio</title>` (the tab's name until the app starts). Not the studio's name but also fixed in code: the footer's "© Copyright *studio* 2020 all rights reserved" year.
 - [ ] Emails' look *(found in 5.13)*: the 34 templates each set `font-family: Arial, sans-serif` and fixed greys in their own styles. One shared layout would name the studio's body font first, with Arial after, and take the theme's colours.
 - The fix is the same each time: the studio name from `::Mail::LoadTenantBranding`, or a neutral word.
+
+**How I'll build it** *(defaults; say if any is wrong)*:
+- **Subject lines and calendar text:** the studio's name from its branding. Each file's test uses a studio that isn't Knotty Yoga and checks that its name appears and "Knotty Yoga" doesn't.
+- **The calendar's `PRODID`** names the software, not the studio: `-//Honuware//Studio Calendar//EN`.
+- **The UI:**
+  - `DEFAULT_SITE_CONFIG` holds neutral values, with no studio name.
+  - The cart's storage key is `cart`. A cart already saved under the old key is dropped. That only matters before release, and nothing's been released yet.
+  - The tab's title comes from the studio's settings once they load. Until then, `index.html`'s `<title>` is blank. 9.4 puts the studio's real title in the served page for search engines.
+  - The footer shows the current year.
+- **Emails' look:**
+  - One shared mail layout. It names the studio's body font first, then Arial, and takes the theme's text and border colours.
+  - The app's 31 templates (35 font lines) use it.
+  - Tests: the layout's own; and one that renders every template and fails on a hard-coded `font-family` or grey.
+- **The one honuware email.** `quick_account_welcome_mail.cpp` also sets Arial. Fixing it needs a honuware commit, your push, and a pin bump in both apps, so it's a box in 9.2, the next item that changes honuware's platform code, rather than a loose end.
+- **Size:** about two days.
+  - Subject lines and calendar text: half a day.
+  - UI: a few hours.
+  - Mail layout: a day.
+  - Gates: the rest.
+- **Gates:** C++ and Angular on Windows and Linux, all four programs built, `ng build`, lint. Plus *Testing 5.11 locally*: a booking email and a calendar entry, checked for the studio's name and font.
 
 ### 5.12 Ship it again
 - [x] Gates: C++ on Windows and Linux; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.13 too.
@@ -3332,11 +3362,11 @@ Mason: "I'm thinking we could do one pass to just maintain things as they curren
 
 → Done. The build is now two phases of its own, right after this one, and the old Phases 6–13 moved down to 8–15:
 - **Phase 6, product listings underneath:** the table, the migration and the server, with every product on a listing of its own and nothing on screen changing.
-- **Phase 7, product listings on the pages:** sharing, the cards, Services, Manage Products and 5.17.
+- **Phase 7, product listings on the pages:** sharing, the cards, Services and Manage Products. 5.17 is built first, in Phase 5 (Mason, 12/3).
 
 The checklists are there. This section stays as the record of how we got there.
 
-### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; built in Phase 7, as 7.6)*
+### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; next, before Phase 6)*
 Mason: "when I click on My Membership from the user profile menu, it is a very different page that doesn't have the comparison table and the panes for silver and gold are really narrow and ugly. Why is this two different pages?"
 
 **Why there are two.** **Memberships** is the shop: what's on sale, for anyone, signed in or not. **My Membership** is your account: what you pay for, its seats, next charge and card, and **Change membership** and **Details**. They overlap in one state only: no membership yet.
@@ -3355,7 +3385,9 @@ The Memberships page has the same grid: on a wide screen its two cards also leav
   - two tiers fill the width at phone, 800-pixel and wide sizes, checked by measuring the cards.
 - [ ] A strict audit of the three pages.
 
-**Order:** 5.17 touches the same cards as 5.16, so it's built with them, as 7.6. The checklist above is 7.6's.
+**Order:** built now, before Phase 6 (Mason, 12/3). 5.17 is the frame: one block, a wide page, and a grid that fills its row. Phase 7 then changes what goes inside the cards (grouped by listing), not the frame. The only rework is the specs that count cards, which 7.3 updates anyway.
+
+**Size:** about half a day, gates included.
 
 ---
 
@@ -3487,29 +3519,26 @@ The second half of 5.16: products that share a listing share a card. Every decis
 - [ ] The **Products** list gets a **Listing** column: a shared listing's title and how many products use it, or a dash. Sortable.
 - [ ] Specs.
 
-### 7.6 One place to compare memberships *(ui; was 5.17)*
-- [ ] 5.17's checklist: one shared cards-and-comparison block on Memberships and My Membership, My Membership's no-membership state as a wide page, and a grid that fills its row.
-
-### 7.7 Seed *(database_helper)*
+### 7.6 Seed *(database_helper)*
 - [ ] **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, with titles and today's text. The five sizes point at them.
 - [ ] Each of the two has a plain laurel as its picture: a new `membership_laurel.svg`, the size laurels' wreath without the people.
 - [ ] The sizes keep their one-, two- and three-person laurels.
 - [ ] Tested through the catalog reader.
 
-### 7.8 Documents and walkthrough
+### 7.7 Documents and walkthrough
 - [ ] `Product, Event, and Subscription Admin Portal.md`: the **Listing** card, sharing, and the grouped Services card.
 - [ ] 5.8 marked superseded: the card no longer follows the chosen size's text.
 - [ ] *Testing Phase 7 locally*:
   - Parts C and F rewritten for listings;
   - a new part that shares two massage products' listing and books from the grouped card.
 
-### 7.9 Gates
+### 7.8 Gates
 - [ ] C++ on Windows and Linux, with all four programs built.
 - [ ] Angular on Windows and Linux.
 - [ ] `ng build` and lint.
 - [ ] A strict audit of Memberships, My Membership, the home page, Services, Events and Manage Products.
 
-**Size:** two to two and a half days, 5.17 and the Services card included.
+**Size:** about two days, the Services card included. 5.17's frame is already built by then.
 
 ---
 
@@ -3650,6 +3679,9 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - a `set_secret` shows on the next call
   - a 304 on a matching tag
   - two sites don't share a cache entry (the existing two-tenant harness)
+- [ ] *(Carried from 5.11.)* honuware's `quick_account_welcome_mail.cpp` sets `font-family: Arial` itself.
+  - 5.11's mail layout moves from the app into honuware's mail code, so the app's emails and this one share it: the studio's body font first, then Arial, and the theme's colours.
+  - Same test as 5.11's: no hard-coded `font-family` or grey.
 
 ### 9.3 First paint doesn't wait *(ui)*
 - [ ] `SiteConfigService` applies the last site config from `localStorage` at once, then fetches in the background and re-applies if it changed. A first-ever visit applies the built-in defaults instead of waiting. Every read and write is wrapped, so private mode works.
