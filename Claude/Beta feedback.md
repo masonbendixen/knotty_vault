@@ -4098,6 +4098,12 @@ The run found and fixed six things:
 
 **Corrected again 12/4, after Mason's try of Part F.** Step 5 said "use **Next** if you need to"; on a Friday there's none, since the run never looked. The dialog Mason saw, with **Cancel**, came from an `ng serve` started on 12/2 that was still serving an old build. Restart it before going on (8.10). The dialog's title now names the class, "Can't make Knotty Yoga?", in steps 5 and G5. Part H step 4 now sets **Day** again, since the form starts on Monday each time.
 
+**Run again 12/4 at noon, Parts C to H, on a new blank database.** This time each script line is one written click or one written field, and nothing else. Every Expect matched, including:
+- Part C's new steps 4, 7 and 8;
+- five classes on the home page with no **Next**;
+- "Can't make Knotty Yoga?" with **Keep my spot**;
+- Part H's 9:45 AM class, "Ended 10:45 AM · You can still mark attendance until 12:45 PM".
+
 **Dates.** The Expects give the dates from the run, a Friday. The steps say "the next Monday", "the next Sunday" and so on. Early in the week, some of those fall in this week, not next, so look one week earlier.
 
 **Covered by the automated tests, not here:**
@@ -4216,7 +4222,7 @@ The run found and fixed six things:
 **Part H: classes earlier today, and the late window (8.2).** Mason, then Kit. Do this part between 3:00 AM and 10:00 PM, so both classes fall on today.
 1. Mason: go to **Admin ▸ Manage Products** and open the **Studio Settings** card.
    - Expect: **Late sign-up**: "Keep a class open for sign-up and attendance until **120** minutes after it ends." and "Late arrivals and walk-ins can still be marked until then. 0 closes a class as it ends."
-2. Open the **Class Schedules** card. Under **Class**, choose **Knotty Yoga**. Under **Class Instances**, click **Perpetual** to open it, then click **Default schedule** under it.
+2. Go back to **Manage Products** and open the **Class Schedules** card. Under **Class**, choose **Knotty Yoga**. Under **Class Instances**, click **Perpetual** to open it, then click **Default schedule** under it.
 3. Click **Add class schedule slot**.
    - **Day**: today. **Start time**: the quarter hour 15 to 30 minutes ago (the run used `4:30 AM` at 4:55 AM). **Duration (min)** `60`. **Facility** **Knotty Yoga Studio**. **Room** **Main Gym**. Click **Save**.
 4. Click **Add class schedule slot** again, for a class that's already over. The form starts on Monday each time it opens, so set every field again (8.10):
@@ -4230,7 +4236,7 @@ The run found and fixed six things:
 7. Kit: reload **Today's Classes**.
    - Expect: only the 4:30 AM class. The one that ended is past its 30 minutes and gone.
 8. Mason: set it back to `120` and **Save**.
-9. Mason: on **Class Schedules**, choose **Knotty Yoga** and click **Edit class**.
+9. Mason: go to **Admin ▸ Manage Products** and open the **Class Schedules** card. Under **Class**, choose **Knotty Yoga** and click **Edit class**.
    - Expect: **Sort order** 30, and under **Prepares you for** (scroll down in the box): Beginner Partner Acro, Handstands, Aerial Rope. Click **Cancel**.
    - Click **My Classes**, then **Browse all classes**. Expect the seed's order, not A to Z: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
 
