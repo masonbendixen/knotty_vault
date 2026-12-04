@@ -318,6 +318,23 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.20 (12/4/2026)**: Phase 8, planning the week, built. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migrations **`app/0020_classes_sort_order`** and **`app/0021_class_prepares_for`**.
+  - **What you can see:**
+    - One check box beside every class, on five pages: the home page, My Weekly Plan's **Upcoming** tab, **Today's Classes**, Our Classes and the calendar. It reads **Going**, **Can't make it** (name struck through, note under it) or **Not planned**.
+    - One **Can't make it?** dialog for all five pages.
+    - Our Classes and the calendar have three views: **On my plan**, **Classes I can take** and **Full schedule**. Anyone without a membership starts on **Full schedule**.
+    - My Weekly Plan saves each tap in the background, and its link puts the plan on your calendar.
+    - Classes stay listed until two hours after they end, under **Earlier today**, and the window is a setting on **Studio Settings**.
+    - Class pages have **Start here**, **How to get here**, **Leads to**, the weekly times, and a calendar link filtered to the class.
+  - **Your database, and production, after `--migrate`:** every class has **Sort order** 0 and no **Prepares you for**, so lists run A to Z and no class page has a **Leads to** line until the studio sets them in the class dialog. Part A of the walkthrough sets one of each.
+  - **The browser run fixed:**
+    - Day View not redrawing after a tap;
+    - the calendar ticking **Full schedule** while it loaded;
+    - the toggle three lines tall on a 320 px phone;
+    - two different "Can't make it" dialogs;
+    - **I can't make it** in the delete colour;
+    - the calendar card's box at the far edge, away from the name.
+  - **Walkthrough:** *Testing Phase 8 locally*, under 8.7. Do Part A first: it migrates the database you have now.
 - **v0.19 (12/4/2026)**: Phase 7, product listings on the pages, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migration **`app/0019_product_listing_column_names`**, so 8.4's are now `0020` and `0021`.
   - **What you can see:** products that share a listing share a card on **Memberships**, the home page's membership band, the comparison table and **Services**. A product's page in Manage Products has a **Listing** card to share or unshare, with its own **Save Listing**. **Products** has a sortable **Listing** column. **Size Label** is now **Option Label**. A blank database seeds two membership listings, Silver and Gold, each with a plain laurel.
   - **Your database, and production, after `--migrate`:** one card per product, as now, until listings are shared. Nothing is grouped by itself. Part A of the walkthrough shares them by hand; production needs the same steps after the deploy.
@@ -3913,51 +3930,72 @@ It also corrected these steps:
 
 T14–T17, A1–A3 and A9.
 
+**Built in v0.20 (12/4/2026).** Not shipped. Migrations **`app/0020_classes_sort_order`** and **`app/0021_class_prepares_for`**.
+
 ### 8.1 A tap changes one class *(business_logic/scheduling + ui)*
-- [ ] `AddTemplateEntry` checks the one slot (`IsSlotEligible`) instead of rebuilding the whole eligible list.
+- [x] `AddTemplateEntry` checks the one slot (`IsSlotEligible`) instead of rebuilding the whole eligible list.
   - Test: for every seeded slot and a Silver, a Gold and an approved Gold member, it gives the same answer as the list reader.
-- [ ] The per-tap confirmation email stops (OQ-28, decided); the weekly digest says what's planned. Test against the mail double: five taps, no email.
-- [ ] **Calendar entries without the emails:** a planned class reaches someone's calendar through the personal calendar feed. That's the iCal work in the tree, and **Notifications** already offers the subscription.
+  - *As built:* `IsSlotEligible` checks that the class is active and recurring, that the slot is on the class's current schedule, and the access gate. Four helper tests, plus `SeedAppDataTest.IsSlotEligibleAgreesWithTheEligibleListOnEverySeededSlot` for the comparison.
+- [x] The per-tap confirmation email stops (OQ-28, decided); the weekly digest says what's planned. Test against the mail double: five taps, no email.
+  - *As built:* tested in the helper (`AddTemplateEntrySendsNoEmail`) and through the endpoint (`AddsEntryAndSendsNoEmail`).
+- [x] **Calendar entries without the emails:** a planned class reaches someone's calendar through the personal calendar feed. That's the iCal work in the tree, and **Notifications** already offers the subscription.
   - Verify the feed includes weekly-plan classes and their skips; add them if not, with tests through the feed reader.
   - **My Weekly Plan** gets an **Add your plan to your calendar** link to that subscription. Spec.
-- [ ] **My Weekly Plan:**
+  - *As built:* the feed already had weekly-plan classes and their skips, and their tests. A one-off plan was in it too but untested; `FeedIncludesAOneOffPlan` covers it now. The link ends My Weekly Plan's first sentence and opens **Notification Preferences** at its **Subscribe to your calendar** card.
+- [x] **My Weekly Plan:**
   - a tap flips that class at once and saves it in the background
   - each class has its own busy state, so several taps can be in flight
   - a failure flips it back with a message
   - no reload, no spinner over the grid
-- [ ] The **Upcoming** tab loads when it is opened, not with the page.
-- [ ] Specs: three quick taps make three calls and no reload; failure reverts.
+- [x] The **Upcoming** tab loads when it is opened, not with the page.
+  - *As built:* the tab is built each time it's opened, so it also shows taps made on the first tab.
+- [x] Specs: three quick taps make three calls and no reload; failure reverts.
+  - The browser run saw the same: three taps, three calls, no reload.
 
 ### 8.2 A class leaves the lists two hours after it ends *(services + business_logic/scheduling + endpoints + ui; OQ-26)*
-- [ ] **A setting:** `late_signup_window_minutes` in `config_secrets`, default **120**, on **Studio Settings** (2.8). Read through `StudioSettings` with its default. Tests.
-- [ ] **The cut-off:** a class stays on the sign-up lists until its **end + the window**. Until then it can still be signed up for or marked attended; after that it's gone.
+- [x] **A setting:** `late_signup_window_minutes` in `config_secrets`, default **120**, on **Studio Settings** (2.8). Read through `StudioSettings` with its default. Tests.
+  - *As built:* 0 to 1,440 minutes. A missing or hand-edited bad row reads as 120. On the page it's a sentence: "Keep a class open for sign-up and attendance until [120] minutes after it ends."
+- [x] **The cut-off:** a class stays on the sign-up lists until its **end + the window**. Until then it can still be signed up for or marked attended; after that it's gone.
   - Today the lists start at midnight and keep the whole day, while the sign-up check refuses a class once it has started. To verify which checks do that, and move each to this cut-off.
   - `GetUpcomingClassesForPerson`, `ResolveClassesInRange` and `GetTodayClassesForPerson` drop a class past the cut-off.
   - The same cut-off applies to a member's own sign-up, a weekly-plan "attending" mark, and staff check-in.
-- [ ] **Labels, so a past class isn't mistaken for an upcoming one** (T16):
+  - *As built:* one rule, `signup_cutoff.h`: closed from the class's end plus the window.
+    - The three readers drop a class past it.
+    - A member's mark (plan, skip, or a one-off "I'll be there") is refused past it. For a membership class, signing up *is* that mark.
+    - Staff check-in's "after" window is never shorter than the late window, and finishing attendance waits for it too, so the desk can always record someone the lists still show.
+    - **Paid bookings still close when they start** (workshops, series sessions, one-off events). The late window is for membership classes, which never book through `BookEvent`. An early draft moved `BookEvent` to the cut-off and was reverted.
+- [x] **Labels, so a past class isn't mistaken for an upcoming one** (T16):
   - classes that have started sit under **Earlier today**, after the upcoming ones
   - an ended class reads "**Ended 6:00 PM** · You can still mark attendance until 8:00 PM"
   - a class under way reads "**Started 10 minutes ago**"
-- [ ] The page asks from now minus the window, not from midnight.
-- [ ] Tests with a fixed clock, for a 5:00–6:00 class:
+  - *As built:* on the home page's class list, My Weekly Plan's **Upcoming** tab and **Today's Classes**. **Earlier today** comes after today's classes still to come, or first when none are left today. A class that passes its window while the page is open leaves the list.
+- [x] The page asks from now minus the window, not from midnight.
+  - *As built:* it asks from a day back (the longest window), and the server drops each class at its own cut-off. A class from late last night still shows within its window.
+- [x] Tests with a fixed clock, for a 5:00–6:00 class:
   - 5:30 → listed under **Earlier today** as started; sign-up allowed
   - 7:59 → still listed; sign-up and staff check-in allowed
   - 8:01 → gone, and sign-up refused
   - the window set to 0 → gone at 6:00
-- [ ] Specs for the grouping and both labels.
+- [x] Specs for the grouping and both labels.
 
 ### 8.3 Our Classes: the right view first, and what you've planned *(ui)*
-- [ ] **Without a membership, the page opens on Full Schedule** (OQ-13, decided; F19):
+- [x] **Without a membership, the page opens on Full Schedule** (OQ-13, decided; F19):
   - signed in **with** a current membership or seat → the eligible-only view, as today
   - signed in **without** one, or signed out → **Full Schedule**. Each members' class shows the existing lock and "**Requires a membership**", linking to **Memberships**.
   - the page knows which from the membership summary (2.2), loaded with the schedule
-- [ ] **The toggle, on Our Classes and on the calendar,** gets three choices: **On my plan**, **Classes I can take** and **Full schedule**.
+  - *As built:* signed out, there's no toggle at all, only the full schedule with its locks. The calendar opens the same way. If the summary fails to load, the page treats the viewer as a member, so a member never lands on the full schedule by mistake.
+- [x] **The toggle, on Our Classes and on the calendar,** gets three choices: **On my plan**, **Classes I can take** and **Full schedule**.
   - **Classes I can take** is today's **My Schedule**, renamed. It filters by access, and "My Schedule" was also the weekly-plan page's tile, which is likely what confused Thomas (OQ-29). Ashley read it on the calendar as "the classes I opted in to" (A3, F25).
   - **On my plan** is what Ashley asked for. It shows only the classes on your plan: your weekly plan, one-off plans and bookings. A class you can't make stays in the view, marked **Can't make it** (8.6), so your note is still there.
   - Members still start on **Classes I can take**. Each page remembers the last choice in the browser, and every read and write is wrapped so private mode works. Say if members with a plan should start on **On my plan** instead.
-- [ ] A class on your weekly plan shows **On your weekly plan** and no sign-up control. A one-off plan shows **Planned**.
-- [ ] A failed plan lookup shows "Couldn't load your plan", instead of silently treating nothing as planned (`our-classes.component.ts:219-222`).
-- [ ] Specs:
+  - *As built, from the browser run:*
+    - **Nothing is ticked until the starting view is settled.** The calendar used to tick **Full schedule** while it loaded, then jump to **Classes I can take**.
+    - **On a phone** (below 640 px) the chosen view shows by its shading, without the tick and the room Material keeps for it. Material's 48 px line height is overridden too. At 320 px "On my plan" stood three lines and 145 px tall; it's now at most two lines, and the toggle is 56 px tall.
+- [x] A class on your weekly plan shows **On your weekly plan** and no sign-up control. A one-off plan shows **Planned**.
+  - *As built:* both under **Going**, in 8.6's check box.
+- [x] A failed plan lookup shows "Couldn't load your plan", instead of silently treating nothing as planned (`our-classes.component.ts:219-222`).
+  - *As built:* on the calendar too.
+- [x] Specs:
   - the starting view for a member, a non-member and a visitor
   - the lock and its link
   - the rename, on both pages
@@ -3967,26 +4005,30 @@ T14–T17, A1–A3 and A9.
   - the error
 
 ### 8.4 Which class is right for me *(db_schema + table helpers + seed + ui)*
-- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0020_classes_sort_order`** (renumbered in v0.8, v0.13, v0.17, v0.18 and v0.19) and the admin metadata checklist.
+- [x] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0020_classes_sort_order`** (renumbered in v0.8, v0.13, v0.17, v0.18 and v0.19) and the admin metadata checklist.
   - `TableHelpers::Classes` orders by `sort_order`, then name.
   - Seed order: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
   - A **Sort order** field in Class Schedules' class dialog.
-- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0021_class_prepares_for`** (renumbered in v0.8, v0.13, v0.17, v0.18 and v0.19), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
+  - *As built:* `BIGINT`, like `products.sort_order`. **A migrated database gives every class 0**, so its lists stay A to Z until someone sets a **Sort order**. The seed's order is only for a new database. On the same start time, Our Classes and the calendar also go by this order.
+- [x] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0021_class_prepares_for`** (renumbered in v0.8, v0.13, v0.17, v0.18 and v0.19), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
   - Beginner Knotty Yoga → Knotty Yoga, Beginner Partner Acro
   - Knotty Yoga → Handstands, Aerial Rope, Beginner Partner Acro
   - Beginner Partner Acro → Intermediate Partner Acro
-- [ ] **The class page:**
+  - *As built:* **a migrated database gets the table with no pairs.** They're the studio's to add in the class dialog, which saves them through `GET`/`PUT /api/admin/class/<id>/prepares_for` (Manage Class Schedule permission). The dialog's **Prepares you for** is a multi-select of every other class, with the hint "Shown as "Leads to" on this class's page, and as "Build up to it in" on theirs."
+- [x] **The class page:**
   - **Start here** on classes that need only a membership
   - on a class that needs more, a **How to get here** section: the required skills (as today), "Requires attending: Knotty Yoga" from the predecessor slot, and "Build up to it in **Beginner Knotty Yoga**" from `class_prepares_for`
   - on a class that prepares for others, "**Leads to:** Knotty Yoga, Aerial Rope"
   - the class detail endpoint returns both lists; endpoint test
-- [ ] Our Classes and All Classes list by the new order.
-- [ ] No new description copy (OQ-9). The **Leads to** line says it on every class that prepares for another, and Beginner Partner Acro's description already says it leads to Intermediate.
-- [ ] Tests: the migration; the order through the catalog reader; specs for the badge and section.
+  - *As built:* **Start here** goes on a class with no required skills, no "Requires attending", and nothing that builds up to it. So on a blank database it's on Beginner Knotty Yoga but not Knotty Yoga, which Beginner Knotty Yoga leads to. A class that has only "Build up to it in" still gets **How to get here**.
+- [x] Our Classes and All Classes list by the new order.
+- [x] No new description copy (OQ-9). The **Leads to** line says it on every class that prepares for another, and Beginner Partner Acro's description already says it leads to Intermediate.
+- [x] Tests: the migration; the order through the catalog reader; specs for the badge and section.
+  - *As built:* the migration tests include a replay that leaves existing pairs alone. `CreateDatabaseTest` checks that a migrated database's admin rows match a fresh one's. The browser run also migrated a scratch database set up like one from before Phase 8: `applied=2`, then `applied=0` (walkthrough Part A).
 
 ### 8.5 From a class to when it runs *(business_logic/scheduling + endpoints + ui; A9)*
 F26: the class page doesn't say when a class runs, and its calendar link can land on a calendar without it.
-- [ ] **Weekly times on the class page.** The class detail response gains `weekly_times`, built in `ClassCatalogHelper` from the class's current schedule slots and grouped by time, for example:
+- [x] **Weekly times on the class page.** The class detail response gains `weekly_times`, built in `ClassCatalogHelper` from the class's current schedule slots and grouped by time, for example:
 
   > Mondays & Wednesdays, 6:00–7:00 PM · Saturdays, 10:00 AM–12:00 PM
 
@@ -3994,37 +4036,192 @@ F26: the class page doesn't say when a class runs, and its calendar link can lan
   - A slot whose date range has ended is left out.
   - `class_schedule_slots` counts days 0 = Sunday … 6 = Saturday, unlike the weekly templates' ISO days.
   - It reads the slots, not derived sessions, so it adds nothing to the class page's load (9.5).
-- [ ] The **When it runs** card shows the times above its calendar link.
-- [ ] **See this class on the calendar** opens the calendar filtered to that class (`?class=<id>`) in every view. A class you can't take shows with its lock instead of on an empty calendar.
-- [ ] Tests:
+  - *As built:* `weekly_times.h` words each line as days, times and, only when the class runs in more than one place, the location. Three days read "Mondays, Wednesdays & Thursdays". A workshop or series has no weekly lines; its page lists its own dates.
+- [x] The **When it runs** card shows the times above its calendar link.
+- [x] **See this class on the calendar** opens the calendar filtered to that class (`?class=<id>`) in every view. A class you can't take shows with its lock instead of on an empty calendar.
+  - *As built:* a notice above the calendar reads "Showing only Handstands." with **Show everything**. While filtered, the view toggle and the **Facility** choice step aside, so neither can hide the class. A class with no dates left says "No upcoming dates for …".
+- [x] Tests:
   - through the class detail endpoint, on the seeded schedule
   - a class with slots on two days at one time and on a third day at another, which groups as in the example
   - an ended slot left out
   - a Sunday slot comes out as Sunday
-- [ ] Specs: the card's times, the link's address, and the filtered calendar showing a locked class.
+- [x] Specs: the card's times, the link's address, and the filtered calendar showing a locked class.
 
 ### 8.6 Going, can't make it, or not planned *(ui: shared attendance control; A1, A2)*
 F25: the class list's big button reads as the status, and a skipped class looks unplanned on Our Classes and the calendar.
-- [ ] **A shared attendance control:** one check box with three states, from the attendance data every page already loads (`attendance-map.ts`):
+- [x] **A shared attendance control:** one check box with three states, from the attendance data every page already loads (`attendance-map.ts`):
   - ☑ **Going**
   - ☒ **Can't make it**, with the class name struck through and the note under it
   - ☐ **Not planned**, with "Tap to plan"
-- [ ] **Tapping it:**
+  - *As built:* `app-attendance-control`. Under **Going** it says **On your weekly plan** or **Planned** (8.3). On the calendar's month view, each class chip carries the same box as a small icon; the month view has no room for the words.
+- [x] **Tapping it:**
   - Not planned → Going.
   - Going → the existing **Can't make it?** dialog, for an optional note.
   - Can't make it → Going.
   - Each class keeps its own busy state, as in 6.1.
-- [ ] **Where it goes:**
+  - *As built:* **one dialog everywhere.** The home page and **Today's Classes** had their own "Can't make Knotty Yoga?" dialog with a **Reason** box. The browser run showed both on the same evening, so they're one now (the old one is deleted). It reads: "**Can't make it?** Let the instructor know you won't be at **Knotty Yoga** (Mon, Dec 7, 6:00 PM). They'll see your note before class." Then **Note for the instructor (optional)**, **Keep my spot** and **I can't make it**. The run also moved **I can't make it** from the delete colour to the studio's main colour, since skipping one class isn't a deletion. A failed save puts the box back and says so. Clicking the rest of a calendar card still opens the class, as before.
+- [x] **Where it goes:**
   - the home page's class list, My Weekly Plan's **Upcoming** tab and **Today's Classes**, in place of the **I can't make it** / **I'll be there** buttons (`upcoming-classes`, `today-classes`)
   - Our Classes and the calendar, in place of the two-state row (`calendar-event`)
 
   The status sits next to the class name, so it can't be taken for an answer about another row.
-- [ ] Specs:
+  - *As built:* the box sits right after the class name, centred on it, and goes under the name only when the two don't fit on one line. A card's status badge (Full, Waitlist, and so on) moved above the title to make room. Day View now redraws after a tap. It used to read the day once, so the server saved a tap the page never showed; the browser run found that.
+- [x] Specs:
   - each state on each page
   - **Ashley's Wednesday:** a class skipped with a note on the home page reads **Can't make it**, with the note, on Our Classes and on the calendar
   - unticking opens the dialog
   - a failed save puts the box back
   - a layout spec at 320 and 1280 px: the control and the class name share a line
+  - *As built:* the layout specs measure where the name's words end, not the name's box, which stretched across the row and passed a box pushed to the far edge.
+
+### 8.7 Documents and walkthrough
+- [x] *Testing Phase 8 locally*, below. Every step was run in a browser first.
+
+#### Testing Phase 8 locally
+Planning the week: the check box beside each class, the three views, the late window, and the class pages. Use two windows, as in Phase 7: an ordinary one for Mason, and a private one for a visitor who signs in as Kit. Kit buys Gold in Square's sandbox, so no real money moves.
+
+**Walked through in a browser first.** Every step below was run against a real server, with a screenshot of each Expect:
+- Part A on a scratch database set up like one from before Phase 8, then migrated;
+- Parts B to H on a blank scratch database, on Friday, December 4.
+
+The run found and fixed six things:
+- Day View didn't redraw after a tap. The tap was saved, but the page didn't show it.
+- The calendar ticked **Full schedule** while it loaded, then jumped to **Classes I can take**. Now nothing is ticked until it knows.
+- On a 320 px phone the view toggle stood three lines and 145 px tall. Now it's at most two lines and 56 px. A first fix made it vanish on both pages; a new spec in a real toolbar catches both.
+- The home page and **Today's Classes** opened a different "Can't make it" dialog from the calendar's. Now there's one.
+- **I can't make it** was in the delete colour.
+- The check box sat at the far right edge of a calendar card, away from the name.
+
+**Dates.** The Expects give the dates from the run, a Friday. The steps say "the next Monday", "the next Sunday" and so on. Early in the week, some of those fall in this week, not next, so look one week earlier.
+
+**Covered by the automated tests, not here:**
+- no email when you plan a class, and the calendar feed's contents;
+- a failed save putting the box back, and a failed plan lookup;
+- the layout at phone width: the box right after the name, the toggle on one row;
+- a member's mark, and staff check-in, refused after the late window.
+
+**Do Part A first.** It migrates the database you have now. Part B replaces that database with a blank one.
+
+**Setting up**
+1. **Server build.** A normal **x64-Debug** build. If you rebuild, stop the server and close the test helper first, since a program that's running can't be rebuilt. It's still pinned to honuware `0512548`, and `ui\` is still on `@honuware/ui` **0.5.0**.
+2. **Stop the server** if it's running.
+
+**Part A: your own database, migrated (8.4).** Mason.
+1. Open a command prompt in `server\knottyyoga_server\out\build\x64-Debug\src\database_helper` and run `knottyyoga_database_helper.exe --migrate`.
+   - Expect: `[migration] event=applied id=app/0020_classes_sort_order` and `[migration] event=applied id=app/0021_class_prepares_for` among the lines. The last reads `[migrate] event=success applied=N skipped=M`.
+   - N is 2 (`skipped=23`) if you've run `--migrate` since the database was last recreated. **A database recreated in Phase 7's Part B and not migrated since keeps no record of any migration.** Then N is 25 and `skipped=0`: every migration runs again, harmlessly. The browser run tried both.
+2. Run the same command again.
+   - Expect: `applied=0 skipped=25`.
+3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. Sign in as Mason, password `pass`.
+4. Click **My Classes**, then **Browse all classes**.
+   - Expect: **All Classes** in A to Z order: Aerial Rope, Beginner Knotty Yoga, Beginner Partner Acro, Handstands, Intermediate Partner Acro, Knotty Yoga. A migrated database gives every class **Sort order** 0.
+5. Click **Knotty Yoga**.
+   - Expect: a green **Start here** under the title, since nothing builds up to it yet, and no **Leads to** line.
+   - Expect, in **When it runs**: "Mondays & Wednesdays, 6:00–7:00 PM" and "Saturdays, 10:00 AM–12:00 PM", above **See this class on the calendar**.
+6. Go to **Admin ▸ Manage Products** and open the **Class Schedules** card. Under **Class**, choose **Knotty Yoga**, then click **Edit class**.
+   - Expect: **Sort order** 0. Scroll down in the box: **Prepares you for**, empty, with "Shown as "Leads to" on this class's page, and as "Build up to it in" on theirs."
+7. Click **Prepares you for**, tick **Handstands**, press Esc to close the list, and click **Save**.
+8. Under **Class**, choose **Aerial Rope**. Click **Edit class**, type `10` in **Sort order**, and click **Save**.
+9. Click **My Classes**, then **Browse all classes**.
+   - Expect: Aerial Rope is last now.
+   - Click **Knotty Yoga**. Expect: **Start here** still, and "**Leads to:** Handstands".
+   - Click **Handstands**. Expect: **How to get here** ends "Build up to it in **Knotty Yoga**".
+   - **The production site will look like step 4 after the deploy**, with no **Leads to** lines, until the studio sets each class's **Sort order** and **Prepares you for** the same way. A blank database has them (Part C).
+
+**Part B: a blank database.** Mason.
+1. Stop the server. Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`. Start the server again and reload the site. Sign in as Mason again.
+
+**Part C: a visitor (8.3, 8.4, 8.5).** The private window, not signed in.
+1. Click **Our Classes**.
+   - Expect: the rest of this week, from today, with no view choice above it. Every class shows a lock and "Requires a membership".
+2. Click **Next week**, then **Beginner Knotty Yoga** on the next Sunday.
+   - Expect: **Start here** under the title, and "**Leads to:** Beginner Partner Acro, Knotty Yoga". **Pricing** reads "Members only: Silver or Gold membership".
+   - **When it runs:** "Sundays, 10:00–11:00 AM", "Mondays, Wednesdays & Thursdays, 5:00–6:00 PM" and "Tuesdays, 6:00–7:00 PM".
+3. Click **Knotty Yoga** in the **Leads to** line.
+   - Expect: no **Start here**, since Beginner Knotty Yoga builds up to it. **How to get here** reads "Build up to it in **Beginner Knotty Yoga**". "**Leads to:** Beginner Partner Acro, Handstands, Aerial Rope".
+   - **When it runs:** "Mondays & Wednesdays, 6:00–7:00 PM" and "Saturdays, 10:00 AM–12:00 PM".
+4. Click **Handstands** in the **Leads to** line.
+   - Expect, under **How to get here**: **Required skills** with Handstand, "Requires attending: Knotty Yoga" and "Build up to it in **Knotty Yoga**". No **Leads to**. **When it runs:** "Mondays, 7:00–8:00 PM".
+5. Click **See this class on the calendar**.
+   - Expect: the month, with "Showing only Handstands." and **Show everything** above it. Handstands on every Monday at 7:00 PM, each with a lock.
+
+**Part D: staff without a membership (8.3).** Mason, in the ordinary window.
+1. Click **My Classes**.
+   - Expect: three choices above the week, **On my plan**, **Classes I can take** and **Full schedule**, with **Full schedule** chosen. "My Schedule" is gone.
+2. Click **Next week**. On the next Sunday's **Beginner Knotty Yoga**, click "Requires a membership".
+   - Expect: **Memberships**.
+
+**Part E: Kit becomes a member (8.3).** The private window.
+1. Click **Sign In** and sign in as Kit: the address from Phase 4's Part B, password `kit`. Click **My Classes**.
+   - Expect: **Full schedule** chosen, as for Mason. While the week loads, none of the three is chosen; that may be too quick to see.
+2. Click **Memberships**. On the Gold card, leave **Just me** chosen and click **Subscribe**.
+   - Expect: **Subscribe to Knotty Yoga Gold Membership**.
+3. In the card box, enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP, and click **Save Card**. Then click **Subscribe & pay**. The amount is for the rest of this month.
+   - Expect: **Membership Created!** "You are now subscribed to Knotty Yoga Gold Membership."
+4. Click **My Classes**.
+   - Expect: **Classes I can take** chosen now. Each class has a check box right after its name: an empty box, "Not planned", "Tap to plan".
+5. Click **On my plan**.
+   - Expect: "Nothing on your plan this week." with **Show full schedule**.
+
+**Part F: Kit plans the week (8.1, 8.3, 8.6).** The private window.
+1. Click **Plan your weekly schedule**.
+   - Expect: **My Weekly Plan**, its first sentence ending with the link **Add your plan to your calendar**. The grid has every class Kit can take, none ticked: Sunday's Beginner Knotty Yoga 10:00 AM and Beginner Partner Acro 11:00 AM; Monday's Beginner Knotty Yoga 5:00 PM and Knotty Yoga 6:00 PM; Tuesday's Beginner Knotty Yoga 6:00 PM; Wednesday's Beginner Knotty Yoga 5:00 PM and Knotty Yoga 6:00 PM; Thursday's Beginner Knotty Yoga 5:00 PM and Beginner Partner Acro 6:00 PM; Saturday's Knotty Yoga 10:00 AM.
+2. Quickly, one after another: tick Monday's **Knotty Yoga**, Wednesday's **Knotty Yoga** and Thursday's **Beginner Knotty Yoga**.
+   - Expect: each ticks the moment you tap it. No spinner, and the grid doesn't reload. Reload the page: all three are still ticked.
+3. Click **Add your plan to your calendar**.
+   - Expect: **Notification Preferences**, scrolled to **Subscribe to your calendar**, with **Generate link**. Go back.
+4. Click the **Upcoming** tab.
+   - Expect: the coming classes by day. The next Monday's and Wednesday's **Knotty Yoga** and Thursday's **Beginner Knotty Yoga** read **Going**, "On your weekly plan", with a ticked box. The rest read **Not planned**, "Tap to plan".
+5. Click the site's logo for the home page, and find **Upcoming classes**. It shows five at a time; use **Next** under it if you need to. On the next Monday's **Knotty Yoga** (Going), click its box.
+   - Expect: **Can't make it?** "Let the instructor know you won't be at **Knotty Yoga** (Mon, Dec 7, 6:00 PM). They'll see your note before class." **Note for the instructor (optional)**, **Keep my spot**, and **I can't make it** in the studio's red.
+6. Type `Dentist` and click **I can't make it**.
+   - Expect: **Knotty Yoga** struck through, the box crossed and orange, "Can't make it", and "Note: Dentist" under the class.
+7. On the next Sunday's **Beginner Partner Acro**, click "Not planned".
+   - Expect: **Going**, "Planned": a one-off, not on the weekly plan.
+8. Click **My Classes**.
+   - Expect: **On my plan** chosen, as you left it in Part E. The page remembers your last choice.
+   - Click **Next week**. Expect: Sunday's **Beginner Partner Acro**, "Going", "Planned"; Monday's **Knotty Yoga** struck through, "Can't make it", "Note: Dentist"; Wednesday's **Knotty Yoga** and Thursday's **Beginner Knotty Yoga**, "Going", "On your weekly plan". The other days read "No classes".
+   - The box sits right after each name, the name centred beside it.
+9. Click **Classes I can take**.
+   - Expect: every class Kit can take, with the same boxes on the planned ones and "Not planned" on the rest.
+
+**Part G: the calendar (8.3, 8.6).** The private window.
+1. Click **Your Calendar**.
+   - Expect: while "Loading the schedule…" shows, none of the three choices is ticked. Then **Classes I can take**, with **My weekly plan** and **Facility** beside it.
+2. Click **On my plan**.
+   - Expect: only the planned classes. Each chip has a small ticked box, except the next Monday's **Knotty Yoga**, whose box is crossed.
+3. Click that Monday's date number.
+   - Expect: **Day View** for that Monday, with **Knotty Yoga**: "Can't make it" and "Note: Dentist".
+4. Click its box.
+   - Expect, at once: **Going**, "On your weekly plan".
+5. Click it again.
+   - Expect: the same **Can't make it?** box as on the home page, "(Mon, Dec 7, 6:00 PM)". Type `Dentist` and click **I can't make it**.
+   - Expect: "Can't make it" and "Note: Dentist" again.
+
+**Part H: classes earlier today, and the late window (8.2).** Mason, then Kit. Do this part between 3:00 AM and 10:00 PM, so both classes fall on today.
+1. Mason: go to **Admin ▸ Manage Products** and open the **Studio Settings** card.
+   - Expect: **Late sign-up**: "Keep a class open for sign-up and attendance until **120** minutes after it ends." and "Late arrivals and walk-ins can still be marked until then. 0 closes a class as it ends."
+2. Open the **Class Schedules** card. Under **Class**, choose **Knotty Yoga**. Under **Class Instances**, click **Perpetual** to open it, then click **Default schedule** under it.
+3. Click **Add class schedule slot**.
+   - **Day**: today. **Start time**: the quarter hour 15 to 30 minutes ago (the run used `4:30 AM` at 4:55 AM). **Duration (min)** `60`. **Facility** **Knotty Yoga Studio**. **Room** **Main Gym**. Click **Save**.
+4. Do it again for a class that's already over: **Start time** an hour and three quarters before the first (the run used `2:45 AM`), **Duration (min)** `60`.
+   - Expect: both under **Class Schedule Slots**, for example "Fri · 2:45 AM" and "Fri · 4:30 AM".
+5. Kit: click **Kit** in the header, then **Profile**, then **Today's Classes**.
+   - Expect, under **Earlier today**: the 2:45 AM – 3:45 AM **Knotty Yoga**, "**Ended 3:45 AM** · You can still mark attendance until 5:45 AM"; the 4:30 AM – 5:30 AM one, "**Started 26 minutes ago**". Each has a "Not planned" box.
+   - The home page's **Upcoming classes** shows the same **Earlier today** group, first, since nothing else is left today.
+6. Mason: go to **Admin ▸ Manage Products**, open **Studio Settings**, change 120 to `30` and click **Save**.
+   - Expect: "Saved. The studio is using these now."
+7. Kit: reload **Today's Classes**.
+   - Expect: only the 4:30 AM class. The one that ended is past its 30 minutes and gone.
+8. Mason: set it back to `120` and **Save**.
+9. Mason: on **Class Schedules**, choose **Knotty Yoga** and click **Edit class**.
+   - Expect: **Sort order** 30, and under **Prepares you for**: Beginner Partner Acro, Handstands, Aerial Rope.
+
+### 8.8 Gates
+- [ ] C++ on Windows and Linux, with all four programs built.
+- [ ] Angular on Windows and Linux.
+- [ ] `ng build` and lint.
+- [ ] A strict audit of Our Classes, the calendar, My Weekly Plan, Today's Classes, the home page and a class page.
 
 ---
 
