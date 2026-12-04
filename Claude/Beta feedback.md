@@ -320,11 +320,8 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 - **v0.17.2 (12/3/2026)**: Mason ran Part F. His **Size Label** and **Description** edits saved but didn't show on Memberships, and he asked how three sizes can each have a description, where Size Label is used, and why My Membership is a different page.
   - **Built, 5.15:** a bug. The app's network code dropped Size Label on the way from the server, so on a real server every size was named by its product's name. Fixed, with the first spec of that call. Gates in 5.15.
-  - **Planned, for your review:**
-    - **5.16**, a **Membership Tier** record holding the card's name, words and picture. The three Gold sizes point at it, instead of being grouped by the permission they grant.
-    - **5.17**, one shared cards-and-comparison block, used by Memberships and by My Membership with no membership, with a card grid that fills its row.
-  - **New:** OQ-58 (what picture a card shows).
-  - Migration `0018` is planned for 5.16, so 6.4's would become `0019`/`0020`.
+  - **Under discussion, 5.16:** what ties a membership's sizes together. Grouping by the permission they grant goes either way. 5.16 sets out the options (a tier record, a tier that also decides the classes, one product with sizes as options, no grouping, a general product group), my lean, and six questions for you. If a new table comes out of it, it takes migration `0018`, and 6.4's become `0019`/`0020`.
+  - **Planned, 5.17:** one shared cards-and-comparison block, used by Memberships and by My Membership with no membership, with a card grid that fills its row.
 - **v0.17.1 (12/3/2026)**: Mason ran Part E and chose a 6:00 PM start; **End Time** stayed at 11:00 AM. Built as 5.14, not shipped:
   - **The end time follows the start.** Every form with a start and an end time now moves the end to an hour after a new start: Create Event Session, Room Schedules (four forms), the check-in walk-in window, and a provider's weekly hours and availability. A provider's End lists now start after Start, as the others do.
   - **Walkthrough:** Part E's steps 3 and 4 now expect End Time to become 7:00 PM by itself.
@@ -2831,89 +2828,96 @@ Mason, running Part F: "I changed the description and the size but nothing chang
 
 - [x] The app now copies `size_label` from the server (`ServerAccessNetwork.getCatalogProducts`).
 - [x] New `server-access-network-catalog.spec.ts`: the real server's reply, run through the app's network code. This is the first spec of that call. It covers a label, a label made only of digits, no label, the description, the price, seats, tier, included classes, and the "true"/"false" flags.
-- [ ] Gates: Angular on Windows and Linux, `ng build`, lint.
+- [ ] Gates: Angular 4,644 passed on Windows. Linux, `ng build` and lint are paused while we talk through 5.16, and will run with whatever comes out of it.
 
-### 5.16 A membership tier is its own record *(db_schema + migration + table helpers + payment + endpoints + ui; Mason, 12/3/2026; planned, for your review)*
+### 5.16 What ties a membership's sizes together *(under discussion; Mason, 12/3/2026)*
 Mason: "Knotty Yoga Gold single, couples, and family are separate products with separate descriptions. Each one has it's own copy for the description so how is a change to one going to work? What is causing them to get aggregated into the same thing? … I'm wondering if we need to add a level of indirection here to have the gold memberships share some kind of root entity with the description and image. It feels like we are trying to link things that have no link in the system." And: "But I don't get how we can have each one of these have it's own description."
 
-**What links the three Gold sizes today: one thing only.** Each size's **Entitlement Rule** grants the same permission, Gold. The Memberships page puts every product that grants the same permission on one card, smallest first (`groupTiers`). Nothing else in the database says the three are "Gold": not a name, not a description, not a picture. The consequences:
-- Gold's words are stored three times, once on each size, and the card shows the chosen size's copy (5.8). Edit one copy and the card's text depends on which size is chosen.
-- The card's title is a product's name, so it reads "Knotty Yoga Gold Couple's Membership" when Couple is chosen. But the card is about Gold.
-- The link is a permission, which exists to open classes, not to lay out a page. Two different memberships that grant the same permission would merge into one card. A membership that grants no permission gets a card of its own.
+*A working section: options and questions, nothing decided. Reply under any question with "Mason-", or argue with an option right where it is. I'll answer under yours with "→" and change the options as we go.*
 
-You're right that the page links things the system doesn't. Grouping by permission is the wrong design, not a detail to patch. A permission opens classes. It says nothing about which products share a card. Three products, each with its own name, description and picture, are treated as one thing because they happen to open the same classes, and then one of the three descriptions and pictures is picked by which size is chosen. 5.2 built the grouping and 5.8 made it worse by swapping the text with the size.
+**Where we are.**
+- The database has five separate membership products. Each has its own name, description, picture, price, seats and **Entitlement Rule**. Nothing in the database says that three of them are "Gold".
+- The Memberships page shows two cards, Silver and Gold, by putting together the products that grant the same permission (`groupTiers`). That's the only link, and it's the wrong one. A permission decides which classes you can book, not what belongs on a card.
+- With three descriptions and three pictures behind one card, the page has to choose one, and 5.8 made it choose the chosen size's. So an edit shows only while that size is picked, and the card's title changes with the radio button. 5.2 built the grouping; 5.8 made it worse.
+- Whichever option we pick, grouping by permission goes.
 
-Recommendation: **stop grouping by permission anywhere**, and add the record. Products share a card only when you put them in the same tier. Anything not in a tier is its own card, with its own name, description and picture. The permission stays where it belongs: on each size's **Entitlement Rule**, and in the comparison table's list of classes.
+**The question underneath: what is "Gold"?** There are two ways to read it.
+1. **One membership that comes in sizes.** What you sell is Gold. Couple and Family are how many people it covers. Gold has one name, one description, one picture and one set of classes. A size has a head count and a price.
+2. **Separate memberships shown side by side.** Gold, Gold Couple's and Gold Family are three things you sell that happen to be related, each fully described on its own.
 
-**Where each field shows, today and with a tier:**
+The page presents reading 1 on top of data built for reading 2. Each option below makes one of the two true.
 
-| On the page | Today | With a tier |
-| --- | --- | --- |
-| Card title | the chosen size's product name | the tier's **Name** |
-| Card text | the chosen size's **Description** | the tier's **Description** |
-| Card picture | the chosen size's picture | OQ-58 |
-| Each size's choice | its **Size Label** (or its name) and price | the same |
-| Comparison column heading | the smallest size's name | the tier's **Name** |
-| Subscribe page heading | the size's name | the same |
-| Subscribe page text | the size's **Description** | the tier's **Description** |
-| Receipts, emails, My Membership, Seat Assignments | the size's name | the same |
+**A. A tier record above the products.**
+- **What it is:** a new **Membership Tier** (name, description, picture, order), and a **Tier** choice on each membership. The card shows the tier. Each size stays a product, with its price, seats, **Size Label** and **Entitlement Rule**.
+- **Good:**
+  - The link is one you set, and you can see it in Manage Products.
+  - Buying, billing, seats, changing membership, sharing and receipts don't change, because they all work on the product, which stays.
+- **Weak:**
+  - Each size keeps a **Description** and picture of its own that the shop doesn't show. Unless they're hidden or labelled, the confusion you hit comes back.
+  - Each size still says which classes it opens, so two sizes of one tier could disagree.
+- **Size:** about a day and a half.
 
-**The model:**
-- New table **`membership_tiers`**:
-  - **Name**, e.g. "Knotty Yoga Gold Membership";
-  - **Description**;
-  - a picture, using the same picture upload products use;
-  - display order;
-  - active.
-- **`products.membership_tier_id`**: which tier a membership is a size of. Blank means the membership is a card of its own, as an ungrouped one is today.
-- **Stays on each size (the product):**
-  - its own name, which receipts and emails use;
-  - price and seats;
-  - **Size Label**;
-  - **Entitlement Rule**, and so the permission;
-  - its own picture.
-- **Moves to the tier:** the card's title, words and picture, and the comparison's column heading.
+**A2. A tier that also decides what you get.**
+- **What it is:** A, but the permission (which classes) moves from each size's **Entitlement Rule** to the tier. The tier is *what you get*: the classes, the words, the picture. A size is *how many people, and what it costs*.
+- **Good:**
+  - Reading 1 for everything a customer sees, without changing how memberships are bought and billed.
+  - The sizes can't disagree about classes.
+  - A size in a tier has no description or picture of its own, so nothing is hidden.
+  - The comparison table is per tier by construction.
+- **Weak:** the code that reads the permission off a size's **Entitlement Rule** reads it through the tier instead. That's the server's entitlement-rule queries (the class access check is one), the catalog, and memberships (granting and changing). More server work and tests than A.
+- **Size:** about two days.
 
-**Considered, not recommended:**
-- **Sizes as options of one product**, the way Massage has 60- and 90-minute options. This is the tidiest on paper. But memberships, seats, billing, upgrades and sharing all work on the product, so it would reopen Phases 2–4 right before release.
-- **The smallest size as the tier**, with the others pointing at it. This needs no new table, but editing Gold's "Just me" would then change the Couple and Family cards: the same hidden link, one level up.
-- **The permission as the tier**, with its description becoming the card's. Permissions open classes and are shared with seat holders. The words on a shop card don't belong there.
+**B. One product, with the sizes as its options.**
+- **What it is:** Gold becomes one product, with Just me, Couple and Family as its options, the way Massage has 60- and 90-minute options.
+- **Good:** reading 1 exactly. One name, one description, one picture and one set of classes, because there is only one product. Nothing to link.
+- **Weak:**
+  - Options were built for services (a length and a buffer). They have no seats and open no classes.
+  - A membership, its seats and its charges record only the product today, not an option. Every membership feature from Phases 2–4 would need to learn about the option: buying, billing, changing size (which becomes changing option within one product), seats, sharing and receipts.
+  - Existing memberships would need converting.
+- **Size:** several days, plus a retest of most of Phases 2–4.
 
-**What changes. Server first:**
-- [ ] `db_schema/membership_tiers.h/.cpp`, plus `products.membership_tier_id` (a foreign key, may be blank).
-  - Registered in `make_database_info` and `CreateTables`, with the admin metadata:
-    - top-level table;
-    - column edit types;
-    - friendly names **Membership Tiers** and **Tier**;
-    - the picker's display template (the name).
-  - Admins only.
-- [ ] Migration **`app/0018_membership_tiers`** (`CREATE TABLE IF NOT EXISTS` and `ADD COLUMN IF NOT EXISTS`, safe to run twice). 6.4's become **`0019`** and **`0020`**.
-  - No content (D8). A migrated database, like yours today, shows each membership as its own card until you make the two tiers in Manage Products. The final reinstall seeds them.
-- [ ] Reading and sending tiers:
-  - `TableHelpers::MembershipTiers` (create, read, update, delete);
-  - `CatalogHelper` reads each membership's tier;
-  - the catalog sends `membership_tier` (id, name, description, has_photo, order) on each membership, looked up once per tier, as included classes are;
-  - tests for the table helper, the reader, the conversion, the endpoint and the migration.
-- [ ] Seed:
-  - two tiers, **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**, with today's tier text;
-  - the five sizes point at them, and their own descriptions are left empty, so the tier's words are the only copy;
-  - tested through the catalog reader.
-- [ ] **Duplicate** keeps the tier.
+**C. No grouping: every membership is its own card.**
+- **What it is:** five cards, each with its own name, description and picture.
+- **Good:** completely honest to today's data. Nothing to build except removing the grouping, and every edit shows where you'd expect.
+- **Weak:**
+  - It undoes what Thomas asked for in OQ-15: fewer cards, and the saving said out loud.
+  - "Save \$50 a person" has to know what Couple is compared with, and that's a link again.
+- **Size:** half a day. It could be the stop-gap for release if A, A2 or B waits.
 
-**Then the UI:**
-- [ ] Memberships, the home page's membership band and the comparison group by tier, not by permission.
-  - The card's title, words and picture are the tier's. They don't change when you pick a size.
-  - Each size shows its **Size Label** and price, as now.
-  - The comparison's headings are the tier names.
-- [ ] Manage Products:
-  - a **Membership Tiers** card: the list, plus add and edit (name, description, picture, order, active);
-  - on a membership's page, a **Tier** choice above **Size Label**;
-  - for a membership in a tier, a note under **Description**: "The Memberships page shows Gold's description. Edit it under **Membership Tiers**." (with a link), so the next edit lands where it shows.
-- [ ] The subscribe page's heading stays the size's own name ("Subscribe to Knotty Yoga Gold Couple's Membership"). The text under **Membership Details** becomes the tier's.
-- [ ] The stand-in server, the network mapping, `ServerAccess.mock.spec.ts`, and 5.15's network spec extended to the tier.
-- [ ] Walkthrough: Part C, and Part F rewritten. Gold's words are edited once, in **Membership Tiers**, and all three sizes show them. Each size's **Size Label** is edited on its own product.
+**D. A general product group.**
+- **What it is:** A, but for any products, not just memberships: class packs of 5, 10 and 20, a workshop series, gift amounts. Memberships would be the first use.
+- **Good:** one way to say "the same thing in different sizes" across the whole shop, which suits a platform.
+- **Weak:**
+  - It's wider than today's need, and other shop pages would each need a design to use it.
+  - OQ-19 (product categories) found nothing to build yet.
+- **Size:** A's, under a general name, growing later.
 
-**Not changing:** My Membership's member view, receipts, emails, billing and sharing. They name the size, which is the product.
+**Ruled out:**
+- **The smallest size acting as the tier**, with the others pointing at it. Editing Gold's "Just me" would change the Couple and Family cards: the same hidden link, one level up.
+- **The permission carrying the card's words.** Permissions are about access, and they're shared with seat holders and classes.
+
+**Side by side:**
+
+| | A | A2 | B | C |
+| --- | --- | --- | --- | --- |
+| The card's title and words come from | the tier | the tier | the one product | each product |
+| You edit Gold's words | once, on the tier | once, on the tier | once, on the product | on each card |
+| Sizes can disagree about classes | yes | no | no | separate cards |
+| Billing, seats and sharing change | no | where they find the permission | throughout | no |
+| Rough size | 1.5 days | 2 days | several days | half a day |
+
+**My lean: A2.** It makes reading 1 true wherever the studio or a customer looks: Gold has one name, one description, one picture and one set of classes. And it leaves buying, billing and sharing alone, because each size stays a product. B is the purest model, but it rebuilds Phases 2–4 right before release. If time is the worry: C for the release, then A2.
+
+**Questions for you.**
+1. Is Gold one membership in sizes (reading 1), or separate memberships shown together (reading 2)?
+2. Should the tier decide which classes you get (A2), or should each size keep deciding (A)?
+3. Do you expect other "same thing, different sizes" products soon: class packs, gift amounts? If so, D's more general name is worth choosing now.
+4. For the release: build the chosen option first, or ship C and build it after?
+5. What should receipts, emails and My Membership call a size? Its own name ("Knotty Yoga Gold Couple's Membership", as now), or the tier plus the size ("Knotty Yoga Gold Membership, Couple")? A and A2 can do either. B would have to be the second.
+6. The card's picture. The seeded pictures are the sizes' laurels: one, two and three people, shared by Silver and Gold, so they show the size, not the tier.
+   - **Picture 1:** the tier's own picture at the top of the card, and each size's laurel small, beside its choice. The seed gives the tiers no picture, so a seeded card has just its title.
+   - **Picture 2:** only the tier's picture. The laurels go unused on the card.
+   - **Picture 3:** the chosen size's laurel at the top, as now. It's the one thing left that changes with the choice.
 
 ### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; planned, for your review)*
 Mason: "when I click on My Membership from the user profile menu, it is a very different page that doesn't have the comparison table and the panes for silver and gold are really narrow and ugly. Why is this two different pages?"
@@ -2934,7 +2938,7 @@ The Memberships page has the same grid: on a wide screen its two cards also leav
   - two tiers fill the width at phone, 800-pixel and wide sizes, checked by measuring the cards.
 - [ ] A strict audit of the three pages.
 
-**Order:** 5.15 is built. 5.16 and 5.17 touch the same cards, so I'd build them together, server first, before release. That's about a day and a half, including both platforms' gates and the walkthrough.
+**Order:** 5.17 touches the same cards as 5.16, so it waits for 5.16's answer and gets built with it.
 
 ---
 
@@ -3522,13 +3526,6 @@ T30, T31, T41 and G18.
 - Paste them here when ready.
 - → Plan: still waiting. They're seed text (8.10), so they can arrive any time before Phase 13's reinstall.
 - → v0.3: still waiting, as you said. Nothing else depends on them.
-
-**OQ-58 — What picture a membership card shows** *(5.16)*
-- The seeded pictures are the sizes' laurels, showing one, two or three people. Silver and Gold share them, so they show the size, not the tier. Today the card's picture swaps with the chosen size.
-- **Default (A):** the tier's own picture at the top of the card. Each size's laurel moves into the list, small, beside that size's choice, so a picture still says how many people. The seed gives the tiers no picture, so a seeded card has no top picture, just its title.
-- **B:** only the tier's picture. The laurels stay in the database but aren't shown on these cards.
-- **C:** keep the chosen size's picture at the top, as now. It's the one thing left on the card that changes with the choice.
-- Which one?
 
 ### Resolved 12/2/2026
 
