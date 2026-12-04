@@ -3338,6 +3338,8 @@ Intro Workshop                             Event              —
 
   No pictures move. A migrated database starts one to one, so its memberships show as five cards until you share their listings in Manage Products. The seed shares them on new installs.
 - [ ] `TableHelpers::ProductListings` (create, read, update, delete). `Products` reads and sets `listing_id` and `option_label`.
+  - `Products::AddProduct` keeps its signature and creates a one-to-one listing behind the scenes, so its 416 callers (165 files, nearly all tests) don't change.
+- [ ] A **create-product endpoint** (admin only) that creates the listing and the product in one transaction. Manage Products' **New product** uses the generic add-a-row call today, and that can't fill a required `listing_id`. *(Found 12/3, while sizing the plan.)*
 - [ ] `ProductListingHelper`:
   - **Share with** points a product at another product's listing, and removes the old listing if nothing else uses it;
   - **Give its own** copies the shared listing (title, description and picture) and points the product at the copy;
