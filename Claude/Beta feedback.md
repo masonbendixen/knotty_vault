@@ -318,6 +318,15 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.18.1 (12/3/2026)**: Phase 6's walkthrough, run in a browser before you run it. Not shipped. No migration, no server change.
+  - **Why:** you found that a saved duplicate "wasn't there" on **Products**. Copies start inactive, and **Products** hides inactive products until **Show Inactive** is on, but step 5 never said so. Running the steps once would have caught it.
+  - **From now on:** before handing over a walkthrough, Claude runs every step with Playwright against a real server on a blank scratch database, screenshots each Expect, and looks at the screenshots. Steps and bugs get fixed before you see the walkthrough.
+  - **What that run fixed in *Testing Phase 6 locally*:**
+    - Part A step 7: **Manage Data** opens on About Sections, so the step now says to pick **Listings**, then **Products**, from **Select Table**.
+    - Part C step 5: split into steps 5 to 8, with **Show Inactive**.
+    - "Click **Create Product** once more": that button isn't on a product's page, so the step now goes back to **Products** first.
+  - **What it fixed on screen:** the refusal on **Create Product** and the "Saved" beside **Save Changes** were in their tone's pale border shade (`--theme-danger-line`, `--theme-success-line`), too faint to read on white. Both now use the tone's text colour (`-strong`). The same mistake was on three other forms' error messages (Create Event, Event Payments, Create Schedule) and on Schedule detail's "Saved", so those changed too. Each has a test that compares the rendered colour with the token's; the tests use a new helper, `tokenColour()`, which has its own spec. The tick and cross icons that use `-line` were left as they are.
+  - **Gates:** Angular GATE_COUNTS_PENDING. C++ unchanged.
 - **v0.18 (12/3/2026)**: Phase 6, product listings underneath, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migration **`app/0018_product_listings`**, so 8.4's are `0019` and `0020`.
   - **What changed underneath:** a `product_listings` table holds each product's description. Every product points at a listing of its own (`listing_id`, required). `products.description` is gone, and `size_label` is now `option_label`, still shown as **Size Label** until 7.5.
   - **What you can see:** nothing on the site, by design. Manage Data has a new **Listings** table, and its products table shows **Listing** instead of **Description**.
@@ -3624,9 +3633,10 @@ Nothing on the site should look different, except Manage Data, a debug page. The
    - Expect: **Massage**, with "Relaxing therapeutic massage" (or your own text) and the same picture as before.
 6. Go to **Admin ▸ Manage Products** and open the **Products** card. Click **Knotty Yoga Gold Couple's Membership**.
    - Expect: **Description** is Gold's text, **Size Label** reads "Couple", and the **Image** card shows the two-person laurel.
-7. Go to **Admin ▸ Manage Data**.
-   - Expect: a new table, **Listings**, with one row per product. Each row's **Description** is its product's.
-   - Open **Products**. Expect: a **Listing** column and no **Description** column. **Size Label** is still there.
+7. Go to **Admin ▸ Manage Data**. It opens on **About Sections**. Open **Select Table** and choose **Listings**, a new table.
+   - Expect: one row per product. Each row's **Description** is its product's. **Title** is empty; Phase 7 fills it.
+8. Open **Select Table** again and choose **Products**.
+   - Expect: a **Listing** column and no **Description** column. **Size Label** is still there.
 
 **Part B: a blank database looks as it does today.**
 1. Stop the server. Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
@@ -3645,12 +3655,21 @@ Nothing on the site should look different, except Manage Data, a debug page. The
    - Expect: **Description** still reads "A gift for someone you love."
 4. Click **Duplicate**.
    - Expect: the copy's page. **Name** "Gift Card (Copy)", **Code** `gift-card_copy`, **Active** not ticked, and **Description** "A gift for someone you love."
-5. Change the copy's **Description** to `Only the copy says this.` and click **Save Changes**. Go back to **Products** and open **Gift Card**.
-   - Expect: **Gift Card**'s **Description** still reads "A gift for someone you love." The copy has a listing of its own.
-6. Back on **Products**, click **Create Product**. **Name** `Gift Card`, leave **Code** empty, **Kind** **One Time**. Click **Create Product**.
+5. Change the copy's **Description** to `Only the copy says this.` and click **Save Changes**.
+   - Expect: "Saved" beside the buttons, and at the bottom of the window, "Product saved as inactive. Toggle "Show Inactive" on the product list to see it." A copy starts inactive, so it stays off the shop until you tick **Active**.
+6. Go to **Admin ▸ Manage Products** and open the **Products** card.
+   - Expect: **Gift Card** is listed and **Gift Card (Copy)** isn't. The list hides inactive products until you ask for them.
+7. Turn on **Show Inactive**.
+   - Expect: **Gift Card (Copy)** appears, with a pink cross under **Active**.
+   - Click it. Expect: its **Description** reads "Only the copy says this."
+8. Go back to **Products** the same way and click **Gift Card**.
+   - Expect: its **Description** still reads "A gift for someone you love." Each product has a listing of its own.
+9. Go back to **Products** and click **Create Product**. **Name** `Gift Card`, leave **Code** empty, **Kind** **One Time**. Click **Create Product**.
    - Expect: **Code** `gift-card-2`.
-7. Click **Create Product** once more. **Name** `Another Gift`, **Code** `gift-card`. Click **Create Product**.
-   - Expect: you stay on the form, and above its buttons, "Another product already uses the code gift-card." Before Phase 6 it said only "Failed to create product".
+10. Go back to **Products** and click **Create Product** once more. **Name** `Another Gift`, **Code** `gift-card`. Click **Create Product**.
+    - Expect: you stay on the form, and above its buttons, "Another product already uses the code gift-card." Before Phase 6 it said only "Failed to create product".
+
+**Walked through in a browser first (12/3):** Claude ran Part B, Part C, and Part A's pages (steps 4 to 8) with Playwright against a real server on a blank scratch database. It took a screenshot at every Expect and looked at each one. That run found the three steps fixed here: Part A step 7 now says to pick the table from **Select Table**, Part C step 5 was missing **Show Inactive**, and "Create Product once more" was a button the product page doesn't have. It also found the refusal message and "Saved" in pale border shades too faint to read; both now use their tone's text colour. Part A's migration of your own, older database is the one thing a blank database can't show, so it's left to you and the migration tests.
 
 **Covered by the automated tests, not by hand:** the migration on a database built the old way (descriptions carried, the column gone, Size Labels renamed, the admin lists matching a fresh database); every page that reads a product's description reading it from the listing (bookings, event sessions, a provider's bookings, the catalog); the create-product endpoint's 401, 403 and refusals; and the network code carrying `listing_id` and the renamed `option_label`.
 
@@ -3663,7 +3682,10 @@ Nothing on the site should look different, except Manage Data, a debug page. The
   - Both clean. The build's size warnings are the ones it already had; Phase 6 changes no styles.
 - [x] A strict audit of Memberships, Services and Manage Products, to show nothing on screen moved.
   - Strict, all seven sizes: every shop page (Memberships, Services, a product, the subscribe page, the cart and checkout pages) 77 passed, and Manage Products (the list, **Create Product** and a product's page) 21 passed.
-  - Nothing moved: each page's screenshot was compared pixel by pixel with the one taken on the committed Phase 5 code. Memberships, Services and the other public shop pages are identical at every size. The subscribe page and the three Manage Products pages differ in one strip only, the footer's "© Copyright Knotty Yoga 2020" now reading 2026. That's 5.11's current-year footer: those four "before" pictures were taken earlier on 12/3, before 5.11.
+  - Nothing moved: each page's screenshot was compared pixel by pixel with the one taken on the committed Phase 5 code.
+- [x] *Testing Phase 6 locally* run in a browser before hand-off (v0.18.1). Playwright against a real server on a blank scratch database, a screenshot at every Expect, each one looked at.
+  - Fixed three steps (**Select Table** in Manage Data, **Show Inactive** after Duplicate, and going back to **Products** before **Create Product**) and two pale text colours ("Saved", and the refusal on Create Product, plus the same mistake on four other forms).
+  - Angular after the fix: GATE_COUNTS_PENDING. Memberships, Services and the other public shop pages are identical at every size. The subscribe page and the three Manage Products pages differ in one strip only, the footer's "© Copyright Knotty Yoga 2020" now reading 2026. That's 5.11's current-year footer: those four "before" pictures were taken earlier on 12/3, before 5.11.
 
 **Size:** about a day and a half.
 
