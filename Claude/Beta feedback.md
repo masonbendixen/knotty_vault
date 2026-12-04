@@ -4423,14 +4423,34 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - Already gone in 5.13: there's no `mixins/_fonts.scss` and no font files in `assets/`. Checked again in the built CSS (9.7).
 
 ### 9.5 The schedule pages *(business_logic/scheduling + catalog)*
-- [ ] **Calendar and upcoming classes:**
+- [x] **Calendar and upcoming classes:**
   - per-request lookups for facility names, instructors, a class's advance days and each slot's predecessor
   - slots read once per range, not once per day
-- [ ] **Class page:** no 120-day derivation for a recurring class; the session count is a `COUNT`.
-- [ ] Tests:
+  - Built:
+    - The schedule is worked out once per class per range. Its runs, their schedules and their slots are read once, then each day is matched against them in memory.
+    - Each slot's saved sessions over the range come in one query (`EventSessions::GetBySlotsAndDateRange`).
+    - Names, rooms, facilities, co-instructors (`EffectiveInstructorHelper::RememberSlotTeams`), prerequisites and each product's booking window are each read once per request.
+    - A member's own skips and one-off adds are one read for the range, not one per class.
+    - The data layer keeps each table's column list for the length of a transaction, which had been a quarter of all queries.
+- [x] **Class page:** no 120-day derivation for a recurring class; the session count is a `COUNT`.
+  - The count is `EventSessions::CountUncancelledByClass`.
+  - **The 120-day derivation stays.** With the changes above it costs a handful of queries, and the whole page is now 57 queries (from 501). Dropping it would change what the page lists.
+- [x] Tests:
   - the query count for each endpoint is below a ceiling set from 9.1's baseline (target ≥ 5× fewer)
   - the answers are identical to before on the seeded schedule (captured before the change and compared after)
-- [ ] Record the after numbers next to the baselines.
+  - `SeededStudioSpeedTest` fails if any page makes more than a fifth of its 9.1 count.
+  - **Identical, byte for byte:** the five answers were saved before any change and again after, from the same seeded studio with the clock pinned. All five match. New tests: `GetBySlotsAndDateRangeReadsTheRangesRowsInOrder` and `RememberedSlotTeamsAreReadOnceAndForgottenWhenAskedAgain`. The calendar, attendance-template and catalog helpers' existing tests pass unchanged.
+- [x] Record the after numbers next to the baselines.
+
+  | Page | Queries before → after | Time before → after (Linux) |
+  |---|---|---|
+  | `/api/site_info` | 215 → **4** | 426 → 10 ms |
+  | `/api/calendar`, 90 days, signed out | 2,775 → **146** | 1,363 → 39 ms |
+  | `/api/classes/<id>` | 501 → **57** | 157 → 9 ms |
+  | `/api/calendar`, 90 days, a Gold member | 2,814 → **177** | 1,345 → 46 ms |
+  | `/api/me/upcoming_classes`, 90 days, a Gold member | 2,394 → **119** | 2,051 → 24 ms |
+
+  The times are inside a test, against a database on the same machine. Production adds a network round trip per query, so the drop in queries matters more there than these times show.
 
 ### 9.6 Requests in parallel *(server_components + knottyyoga + ui)*
 - [x] Verify the comment in `ServerAccessProxy`: does the server still refuse two requests from one session at once? The pool now waits instead of failing (F13). Write a server test that makes two requests from one session at once, with a pool of 2.
