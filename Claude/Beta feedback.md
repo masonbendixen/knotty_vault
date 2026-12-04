@@ -3694,64 +3694,73 @@ Nothing on the site should look different, except Manage Data, a debug page. The
 
 # Phase 7 — Product listings on the pages
 
-The second half of 5.16: products that share a listing share a card. Every decision is in 5.16's *Decided*. It needs Phase 6. Its one migration, `app/0019`, only names two Manage Data columns (7.5).
+The second half of 5.16: products that share a listing share a card. Every decision is in 5.16's *Decided*. It needs Phase 6. Its one migration, `app/0019`, only names things in Manage Data: columns and two tables (7.5).
+
+**Built and gated in v0.19 (12/4/2026).** Not shipped.
 
 ### 7.1 Share and unshare *(business_logic/payment + endpoints)*
-- [ ] `ProductListingHelper`:
+- [x] `ProductListingHelper`:
   - **Share with** points a product at another product's listing, and removes the old listing if nothing else uses it;
   - **Give its own** copies the shared listing (title, description and picture) and points the product at the copy.
-- [ ] An endpoint for each, admin only. Helper and endpoint tests, including that a listing still in use is never removed.
+  - *As built:* `ShareListing` and `GiveOwnListing`. A listing removed by sharing takes its picture with it. `CopyListingPicture` copies the picture for **Give its own**, and for **Duplicate**, which until now left the picture behind (Phase 6's note).
+- [x] An endpoint for each, admin only. Helper and endpoint tests, including that a listing still in use is never removed.
+  - *As built:* `/api/admin/products/<id>/share_listing` and `/api/admin/products/<id>/own_listing`. Eight helper tests and four endpoint tests.
 
 ### 7.2 The catalog *(business_logic/payment + endpoints)*
-- [ ] `/api/catalog_products` sends `listing` (id, title, description, has_photo) on every product, beside the product's own `has_photo` and `option_label`.
-- [ ] A card's comparison column lists every class any of its products opens. Tests.
+- [x] `/api/catalog_products` sends `listing` (id, title, description, has_photo) on every product, beside the product's own `has_photo` and `option_label`.
+- [x] A card's comparison column lists every class any of its products opens. Tests.
 
 ### 7.3 Memberships *(ui)*
-- [ ] One rule for a card's picture, shared by every page that groups: the listing's picture, or, when the listing has none and one product uses it, that product's.
-- [ ] Memberships, the home page's membership band and the comparison table:
+- [x] One rule for a card's picture, shared by every page that groups: the listing's picture, or, when the listing has none and one product uses it, that product's.
+  - *As built:* `shared/utils/listing-cards.ts` (`groupByListing`, `cardPicture`, `cardTitle`, `optionLabelOf`), used by Memberships and Services.
+- [x] Memberships, the home page's membership band and the comparison table:
   - one card per listing, headed by its **Title** (blank: the product's name), with its **Description** and the card's picture;
   - each choice shows its product's small picture, **Option Label** (blank: its name) and price;
   - comparison headings are the titles;
   - `groupTiers` groups by listing; nothing reads the permission to group.
-- [ ] Subscribe page:
+- [x] Subscribe page:
   - the heading stays the product's **Name**;
   - the text is the listing's **Description**;
   - the **Size** line becomes the product's **Option Label**, shown when its listing is shared.
-- [ ] Specs for each.
+- [x] Specs for each.
 
 ### 7.4 Services *(ui)*
-- [ ] One card per listing.
-- [ ] A shared listing's card has:
+- [x] One card per listing.
+- [x] A shared listing's card has:
   - a choice for each product, with its **Option Label** and starting price;
   - one **Book Now**, for the chosen product.
-- [ ] A listing with one product keeps today's card.
-- [ ] Specs.
+  - *As built:* the price says "from" only when that service's lengths cost different amounts. 7.7's browser run found a service with one length reading "from \$180.00". Spec: "says "from" only when a choice's lengths cost different amounts".
+- [x] A listing with one product keeps today's card.
+- [x] Specs.
 
 ### 7.5 Manage Products *(ui)*
-- [ ] On a product's page:
+- [x] On a product's page:
   - a **Listing** card with **Description**;
   - when the listing is shared: **Title**, the listing's **Picture**, and "Shared with … A change shows on all of them.", with each name a link;
   - **Use another product's listing …**, with a confirm, and **Give this product its own listing**;
   - **Size Label** is renamed **Option Label**, shown only on a shared listing;
   - the **Image** card stays: the product's own picture.
-- [ ] The **Products** list gets a **Listing** column: a shared listing's title and how many products use it, or a dash. Sortable.
-- [ ] Specs.
-- [ ] Manage Data's **Listings** and **Products** tables name their timestamp columns **Created** and **Updated**, as About Sections does; today they show the raw `created_us` and `updated_us`. Found by v0.18.1's browser run.
+  - *As built:* the Listing card has its own **Save Listing**, separate from **Save Changes**, because a listing change shows on every product that shares it. The "Shared with" sentence sits in one span: `.notice` is a flex row, and 7.7's browser run showed each name and comma drawn as a column of its own. A spec checks the layout.
+- [x] The **Products** list gets a **Listing** column: a shared listing's title and how many products use it, or a dash. Sortable.
+  - *As built:* a shared listing with no Title reads "Shared (N)".
+- [x] Specs.
+- [x] Manage Data's **Listings** and **Products** tables name their timestamp columns **Created** and **Updated**, as About Sections does; today they show the raw `created_us` and `updated_us`. Found by v0.18.1's browser run.
   - Column friendly names in `create_database.cpp`, plus migration `app/0019` for databases that already ran 0018, yours included. When this is built, 8.4's migrations become `0020` and `0021`. `CreateDatabaseTest` checks that a migrated database matches a fresh one.
   - Found by 7.7's browser run and added to the same `0019`: the Products table's **Provider Type** column (it read `provider_type_id`), and two of a product's table links, **Product Booking Windows** and **Service Sessions** (they read `product_booking_windows` and `bookable_service_sessions`). Eleven other tables elsewhere in Manage Data still have no name of their own, among them `provider_availability`, `time_off_requests` and `admin_alerts`. They're left for Phase 12, Manage Data.
 
 ### 7.6 Seed *(database_helper)*
-- [ ] **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, with titles and today's text. The five sizes point at them.
-- [ ] Each of the two has a plain laurel as its picture: a new `membership_laurel.svg`, the size laurels' wreath without the people.
-- [ ] The sizes keep their one-, two- and three-person laurels.
-- [ ] Tested through the catalog reader.
+- [x] **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, with titles and today's text. The five sizes point at them.
+- [x] Each of the two has a plain laurel as its picture: a new `membership_laurel.svg`, the size laurels' wreath without the people.
+- [x] The sizes keep their one-, two- and three-person laurels.
+- [x] Tested through the catalog reader.
 
 ### 7.7 Documents and walkthrough
-- [ ] `Product, Event, and Subscription Admin Portal.md`: the **Listing** card, sharing, and the grouped Services card.
-- [ ] 5.8 marked superseded: the card no longer follows the chosen size's text.
-- [ ] *Testing Phase 7 locally*:
+- [x] `Product, Event, and Subscription Admin Portal.md`: the **Listing** card, sharing, and the grouped Services card.
+- [x] 5.8 marked superseded: the card no longer follows the chosen size's text.
+- [x] *Testing Phase 7 locally*:
   - Parts C and F rewritten for listings;
   - a new part that shares two massage products' listing and books from the grouped card.
+  - *As built:* Phase 5's Parts C and F are this walkthrough's Parts C and D. The massage part is Part E. Every step was run in a browser first (see the walkthrough's intro).
 
 #### Testing Phase 7 locally
 Products that share a listing now share a card. Use two windows: an ordinary one for Mason, and a private one for a visitor who signs in as Kit. One massage is charged to Square's sandbox, so no real money moves. Parts C and D are Phase 5's Parts C and F, rewritten for listings. Part E is new.
@@ -3877,10 +3886,16 @@ It also corrected these steps:
     - Expect: **Massage**'s booking page, headed **Massage**. The card starts on its first choice again.
 
 ### 7.8 Gates
-- [ ] C++ on Windows and Linux, with all four programs built.
-- [ ] Angular on Windows and Linux.
-- [ ] `ng build` and lint.
-- [ ] A strict audit of Memberships, My Membership, the home page, Services, Events and Manage Products.
+- [x] C++ on Windows and Linux, with all four programs built.
+  - Windows: 5,973 passed. Linux, against honuware's pinned SHA: 5,973 passed, and all four programs built.
+- [x] Angular on Windows and Linux.
+  - Windows: 4,768 passed. Linux: 4,768 passed.
+- [x] `ng build` and lint.
+  - Both clean. The build's size warnings are the same ones as before. `product-detail.component.scss` grew from 6.93 to 7.33 kB, against its 4 kB budget.
+- [x] A strict audit of Memberships, My Membership, the home page, Services, Events and Manage Products.
+  - The public pages (home, Events, Services, Memberships) and every layout spec: 552 passed, 2 failed. Both failures are 5.11's known staff-table bug on a phone, on Staff ▸ My Sessions and Manage ▸ Event Sessions, which Phase 7 doesn't touch.
+  - My Membership 21, Subscribe 7 and Manage Products 21, all passed.
+  - Memberships and Services were also checked by eye at 360 px.
 
 **Size:** about two days, the Services card included. 5.17's frame is already built by then.
 
@@ -4338,6 +4353,11 @@ T29, T32–T37, G19, and P6–P8.
 - [ ] The staff membership page's **Upgrade Membership** (**Upgrade Subscription** until 3.8) becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
   - The panel is shared, not copied, so the member's page and the staff page can't drift apart. The confirm names the member ("We'll charge $51.33 to Kit's VISA ••••1111…").
 - [ ] Specs: the panel on the admin page, an upgrade, a switch, and fewer seats choosing who comes off.
+
+### 11.10 Found while building Phase 7 *(business_logic/payment + table helpers; added in v0.19)*
+Both are older than Phase 7 and were left as they are.
+- [ ] **Duplicate leaves a bookable service half-copied.** The copy gets the listing (and since 7.1 its picture) and the prices. It gets no lengths (product variants), no **Provider Type** and no **Required Room Type**. Each copied price still points at the source's length, so the copy can't be booked until those are set again by hand. Fix: copy the variants, the two types, and point each copied price at the copied variant. Tests through `ProductHelper` and the booking reader.
+- [ ] **Deleting a product leaves its listing's picture behind.** `Products::DeleteProduct` removes an unshared listing, but not its picture's `table_item_photos` row. Sharing removes both (`ProductListingHelper`). It's harmless clutter, since listing ids aren't reused. The fix belongs in business logic, because table helpers can't call `ImageHelper`. A test should check that no picture row is left for a listing that's gone.
 
 ---
 
