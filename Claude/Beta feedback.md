@@ -3517,32 +3517,37 @@ That's the point of doing it alone. The data move is the risky part: a new requi
 All of the structure goes in this phase's one migration, so Phase 7 has none.
 
 ### 6.1 The table *(db_schema + database_helper)*
-- [ ] `db_schema/product_listings.h/.cpp`: id, title, description, created, updated.
-- [ ] `products`:
+- [x] `db_schema/product_listings.h/.cpp`: id, title, description, created, updated.
+- [x] `products`:
   - gains `listing_id`, a required foreign key;
   - loses `description`;
   - `size_label` is renamed `option_label`. On screen it's still **Size Label** until 7.5.
-- [ ] Registered in:
+  - *As built:* the key deletes its product with the listing (ON DELETE CASCADE, what every required key here does). Nothing deletes a listing in use: `Products::DeleteProduct` removes the product's own listing only when no other product points at it.
+- [x] Registered in:
   - `make_database_info` and `CreateTables`;
   - `photo_support_tables`, so a listing can hold a picture (products keep theirs);
   - the admin metadata: a top-level table, column edit types, friendly names, the table's name, and the picker's display template (the title). `create_database_test` checks the keys.
-- [ ] Manage Data shows the new table, and **Description** leaves the products table there. It's a debug page, so that's the one visible change.
+  - *As built:* the picker shows `#{id} {title}`. Until Phase 7 every title is blank, so it reads `#12`; a title alone would be an empty choice. The table is **Listings** on Manage Data, and `manage_products` reaches it, so the product page can save a description (`CreateDatabaseTest.ManageProductsCanSaveADescriptionToTheListing`: 403 without the permission, 200 with it).
+- [x] Manage Data shows the new table, and **Description** leaves the products table there. It's a debug page, so that's the one visible change.
+  - The products table also gains a **Listing** column.
 
 ### 6.2 Migration `app/0018_product_listings` *(business_logic/migration)*
-- [ ] In order, each step safe to run twice:
+- [x] In order, each step safe to run twice:
   1. creates the table, and lets a listing hold a picture;
   2. gives every product without a listing one of its own, copying its description, with the title left blank;
   3. makes `listing_id` required;
   4. drops `products.description`;
   5. renames `size_label` to `option_label`, keeping the values.
-- [ ] No pictures move.
-- [ ] 8.4's migrations become `0019` and `0020`.
-- [ ] Tests:
+  - *As built,* a sixth step: the admin lists a fresh database gets (the table on the allow list, `manage_products` on it, its column edit types and names; on products, the Size Label rows follow the rename and the Description rows go). Without it a migrated database would refuse the product page's save. `CreateDatabaseTest.ProductListingsMigrationMatchesAFreshDatabase` rolls a fresh database's lists back to the old shape, runs the migration, and compares every row.
+- [x] No pictures move.
+- [x] 8.4's migrations become `0019` and `0020`.
+- [x] Tests:
   - built on the old shape;
   - run twice;
   - every product ends up with a listing that carries its old description;
   - the column is gone;
   - the labels survive the rename.
+  - *As built:* `AppMigrationsTest.ProductListingsGivesEachProductItsOwnListing`, `…IsANoOpOnAFreshDatabase` and `…UpdatesTheAdminLists`. `ProductsSizeLabelThenListingsOnAPre58Database` runs 0017 and 0018 in turn on a database older than 5.8, which is what Mason's databases and CommunityFinder are.
 
 ### 6.3 Table helpers *(sql_util/table_helpers)*
 - [ ] `TableHelpers::ProductListings`: create, read, update, delete, with tests.
