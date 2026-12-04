@@ -3118,12 +3118,14 @@ Five memberships point at two listings. Everything else is one to one.
 7. **Does a product's Description move entirely to the listing,** or stay on the product as well? I'd move it, so there's only one place to edit.
 	- Mason- Yes, move description to listing.
 8. **The picture:** only on the listing, or can a product have its own that wins (the one-, two- and three-person laurels)? If only the listing: picture 1 or 2 from question 6.
-	- Mason- I like the idea of the product and listing each 
+	- Mason- I like the idea of the product and listing each having an image. For most things that have a one to one product : listing connection, they can just use the product image. But for this one, we could have one laurel for the column but then have each radio item have its's one, two, or three laurel thing next to it.
 9. **On Memberships, products that share a listing share a card.** Is that the rule? It's a choice you make in Manage Products, not something inferred from the permission. On Services and Events, sharing a listing wouldn't merge cards. Or should it?
+	- Mason- I did feel like the assorted massage options were starting to get a bit busy. It would be nice to have things like early bird, regular, and late night kind of grouped.
 10. **What else belongs on the listing?** Some possibilities:
     - a short summary for cards, beside the longer description for the product's own page;
     - a category for grouping the shop (OQ-19);
     - a few highlight lines.
+    - Mason- I'm not sure we need anything else at this point.
 
 **Title and Size Label** *(Mason's questions under 8)*
 
