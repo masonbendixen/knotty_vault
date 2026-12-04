@@ -3738,6 +3738,7 @@ The second half of 5.16: products that share a listing share a card. Every decis
 - [ ] Specs.
 - [ ] Manage Data's **Listings** and **Products** tables name their timestamp columns **Created** and **Updated**, as About Sections does; today they show the raw `created_us` and `updated_us`. Found by v0.18.1's browser run.
   - Column friendly names in `create_database.cpp`, plus migration `app/0019` for databases that already ran 0018, yours included. When this is built, 8.4's migrations become `0020` and `0021`. `CreateDatabaseTest` checks that a migrated database matches a fresh one.
+  - Found by 7.7's browser run and added to the same `0019`: the Products table's **Provider Type** column (it read `provider_type_id`), and two of a product's table links, **Product Booking Windows** and **Service Sessions** (they read `product_booking_windows` and `bookable_service_sessions`). Eleven other tables elsewhere in Manage Data still have no name of their own, among them `provider_availability`, `time_off_requests` and `admin_alerts`. They're left for Phase 12, Manage Data.
 
 ### 7.6 Seed *(database_helper)*
 - [ ] **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, with titles and today's text. The five sizes point at them.
@@ -3754,6 +3755,20 @@ The second half of 5.16: products that share a listing share a card. Every decis
 
 #### Testing Phase 7 locally
 Products that share a listing now share a card. Use two windows: an ordinary one for Mason, and a private one for a visitor who signs in as Kit. One massage is charged to Square's sandbox, so no real money moves. Parts C and D are Phase 5's Parts C and F, rewritten for listings. Part E is new.
+
+**Walked through in a browser first.** Every step below was run in a browser against a real server, with a screenshot of each Expect: Parts B to E on a blank scratch database, and Part A on one set up the way a database from before Phase 7 looks once migrated. The run found and fixed three things:
+- the "Shared with" line drew each name as a column of its own;
+- a service with one length read "from \$180.00" on the shared card;
+- Manage Data's Products page still had three raw names (see Part A, step 4).
+
+It also corrected these steps:
+- Hot Stone needs the **Massage Room**, because a blank database has no Treatment Room, and a **Sort Order** so it comes second;
+- the variant form's real labels;
+- the payment box.
+
+**Covered by the automated tests, not here.**
+- The home page's membership band uses the same cards as **Memberships**. A blank database has it switched off (Page Content's **Membership tiers** row isn't active), so no step visits it.
+- Server tests cover keeping a listing that's still in use, the catalog's listing fields, and app/0019 on a database that already has the names.
 
 **Do Part A first.** It migrates the database you have now. Part B replaces that database with a blank one.
 
@@ -3838,8 +3853,8 @@ Products that share a listing now share a card. Use two windows: an ordinary one
 **Part E: two massages, one card (7.4).** Mason, then Kit.
 1. Mason: go to **Admin ▸ Manage Products** and open the **Products** card. Click **Create Product**.
 2. **Name** `Hot Stone Massage`, leave **Code** empty, **Description** `Warm stones for deep tension.`, **Kind** **Bookable Service**. Click **Create Product**.
-3. On its page, under **Service Provider Settings**, choose **Provider Type** **Massage Therapist** and **Required Room Type** **Treatment Room**. Click **Save Changes**.
-4. In the **Product Variants** card, click **Add Variant**. Fill in **Name** `60-Minute Hot Stone`, **Code** `hot-stone-60` and **Duration Minutes** `60`, and save it.
+3. On its page, under **Service Provider Settings**, choose **Provider Type** **Massage Therapist** and **Required Room Type** **Massage Room**, the room Massage uses. In **Sort Order**, type `10`, so Massage (0) comes first and heads the card. Click **Save Changes**.
+4. In the **Product Variants** card, click **Add Variant**. It opens Manage Data's **New Product Variants** form. Fill in **Code** `hot-stone-60`, **Name** `60-Minute Hot Stone` and **Duration (minutes)** `60`. Leave the rest as it is; **Active** looks unticked, but the variant is saved active. Click **Create**.
    - Expect: back on the product's page, with **60-Minute Hot Stone** in **Product Variants**.
 5. In the **Pricing** card, under **60-Minute Hot Stone**, click the **--** in the **Standard** row. Type `180` and press Enter.
    - Expect: \$180.00 in that cell.
@@ -3848,17 +3863,18 @@ Products that share a listing now share a card. Use two windows: an ordinary one
 7. Type `Hot stone` in **Option Label** and click **Save Listing**. Then click **Massage** in the "Shared with" line, type `Classic` in its **Option Label**, and click **Save Listing**.
 8. Kit: click **Services**.
    - Expect: one card, **Massage**, with "Relaxing therapeutic massage", and two choices: **Classic** "from \$160.00", already chosen, and **Hot stone** "\$180.00". One **Book Now**.
+   - "from" is only on Classic: its three lengths cost different amounts, and Hot stone has one.
    - No picture at the top. The listing has none, and with two services on the card, neither one's own picture speaks for both.
-9. Mason: on **Massage**'s page, under the **Listing** card's **Picture**, upload `server\knottyyoga_server\src\database_helper\img\Massage.jpg`.
+9. Mason: on **Massage**'s page, under the **Listing** card's **Picture**, click **choose file** and pick `server\knottyyoga_server\src\database_helper\img\Massage.jpg`.
    - Kit: reload **Services**. Expect: the picture is back on the card.
 10. Kit: choose **Hot stone** and click **Book Now**.
     - Expect: **Hot Stone Massage**, with "Relaxing therapeutic massage" under it.
 11. Click a day that has times, click an hour to open it, and click **60-Minute Hot Stone \$180.00** beside one of its times.
     - Expect, under **Booking Summary**: "Hot Stone Massage — 60-Minute Hot Stone" and **Total** \$180.00.
-12. Under **Payment Details**, choose **Add new card...**, enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP, and click **Book and Pay \$180.00**.
+12. Under **Payment Details**, **Credit Card** is already chosen. In its card box, enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP, and click **Book and Pay \$180.00**.
     - Expect: **Booking Confirmed!** "Your appointment for Hot Stone Massage is confirmed."
 13. Click **Services** again and click **Book Now** without changing the choice.
-    - Expect: **Massage**, with its three lengths.
+    - Expect: **Massage**'s booking page, headed **Massage**. The card starts on its first choice again.
 
 ### 7.8 Gates
 - [ ] C++ on Windows and Linux, with all four programs built.
@@ -4361,6 +4377,7 @@ T30, T31, T41 and G18.
 
 ### 12.3 Deferred (OQ-20)
 - Help text: a description under each table and field, written for every table and column.
+- Found by Phase 7's browser run: eleven tables show their raw table name, because they have no `admin_table_friendly_names` row. They are `admin_alerts`, `favorite_instructor_notifications`, `provider_availability`, `provider_buffer_overrides`, `schedule_template_entries`, `schedule_templates`, `scheduling_exceptions`, `shift_change_requests`, `signup_open_reminders`, `time_off_requests` and `user_favorite_instructors`. Most of their columns have no name either. 7.5 named the two under a product.
 - Foreign keys show the record they point at, with **Open**.
 - A left-hand list of tables instead of the dropdown (G18).
 - History and restore, sized in OQ-20:
