@@ -3648,9 +3648,12 @@ Nothing on the site should look different, except Manage Data, a debug page. The
 **Covered by the automated tests, not by hand:** the migration on a database built the old way (descriptions carried, the column gone, Size Labels renamed, the admin lists matching a fresh database); every page that reads a product's description reading it from the listing (bookings, event sessions, a provider's bookings, the catalog); the create-product endpoint's 401, 403 and refusals; and the network code carrying `listing_id` and the renamed `option_label`.
 
 ### 6.8 Gates
-- [ ] C++ on Windows and Linux, with all four programs built.
-- [ ] Angular on Windows and Linux.
-- [ ] `ng build` and lint.
+- [x] C++ on Windows and Linux, with all four programs built.
+  - 5,949 on both (5,910 before, plus 39). Linux on the pinned honuware `0512548`, with all four programs built; Phase 6 changes nothing in honuware.
+- [x] Angular on Windows and Linux.
+  - 4,693 on both (4,679 before, plus 14).
+- [x] `ng build` and lint.
+  - Both clean. The build's size warnings are the ones it already had; Phase 6 changes no styles.
 - [ ] A strict audit of Memberships, Services and Manage Products, to show nothing on screen moved.
 
 **Size:** about a day and a half.
