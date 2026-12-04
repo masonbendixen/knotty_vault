@@ -3752,6 +3752,115 @@ The second half of 5.16: products that share a listing share a card. Every decis
   - Parts C and F rewritten for listings;
   - a new part that shares two massage products' listing and books from the grouped card.
 
+#### Testing Phase 7 locally
+Products that share a listing now share a card. Use two windows: an ordinary one for Mason, and a private one for a visitor who signs in as Kit. One massage is charged to Square's sandbox, so no real money moves. Parts C and D are Phase 5's Parts C and F, rewritten for listings. Part E is new.
+
+**Do Part A first.** It migrates the database you have now. Part B replaces that database with a blank one.
+
+**Setting up**
+1. **Server build.** A normal **x64-Debug** build. If you rebuild, stop the server and close the test helper first, since a program that's running can't be rebuilt. It's still pinned to honuware `0512548`, and `ui\` is still on `@honuware/ui` **0.5.0**.
+2. **Stop the server** if it's running.
+
+**Part A: your own database, migrated (7.5's column names; how a database from before Phase 7 looks).** Mason.
+1. Open a command prompt in `server\knottyyoga_server\out\build\x64-Debug\src\database_helper` and run `knottyyoga_database_helper.exe --migrate`.
+   - Expect: the last line reads `[migrate] event=success applied=N skipped=M`. N is 1 if your database already ran Phase 6's migration, more if not.
+2. Run the same command again.
+   - Expect: `applied=0`.
+3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. Sign in as Mason, password `pass`.
+4. Go to **Admin ▸ Manage Data**. Open **Select Table** and choose **Listings**.
+   - Expect: the last two columns are **Created** and **Updated**, not `created_us` and `updated_us`.
+   - Choose **Products** the same way. Expect: **Created** and **Updated** there too.
+5. Click **Memberships**.
+   - Expect: five cards, one for each size, each with its own laurel and its own price, and no choices to pick. Every product on a database from before Phase 7 has a listing of its own, so nothing is grouped until you share listings.
+   - **The production site will look like this after the deploy**, until the same steps 6 to 10 are done there.
+6. Go to **Admin ▸ Manage Products** and open the **Products** card.
+   - Expect: a **Listing** column, with a dash on every row.
+7. Click **Knotty Yoga Gold Couple's Membership**.
+   - Expect: **Product Information** has no **Description** now. Below it, a **Listing** card, "What this product's card shows on the site.", with **Description** (this product's text), **Use another product's listing…** and **Save Listing**. No **Title**, **Option Label** or **Picture**: those are for a shared listing.
+8. Click **Use another product's listing…**. Under **Product**, choose **Knotty Yoga Gold Membership**, then click **Use Its Listing**.
+   - Expect: a **Use Another Listing** box: "Use Knotty Yoga Gold Membership's listing? This product's own description will be replaced." Click **Use Listing**.
+   - Expect: at the bottom of the window, "This product now uses Knotty Yoga Gold Membership's listing." The **Listing** card now reads "Shared with Knotty Yoga Gold Membership. A change shows on all of them." and has **Title** (empty), Gold's **Description**, **Option Label** "Couple" and **Picture** (none yet).
+9. Go back to **Products** (the header's **Admin ▸ Manage Products**, then the **Products** card) and do the same on **Knotty Yoga Gold Family Membership**, choosing **Knotty Yoga Gold Membership**. Then on **Knotty Yoga Silver Couple's Membership**, choosing **Knotty Yoga Silver Membership**.
+   - Expect, back on **Products**: **Listing** reads "Shared (3)" on the three Gold rows and "Shared (2)" on the two Silver rows. "Shared" is what the column calls a listing with no **Title**.
+10. Click **Knotty Yoga Gold Membership**. In the **Listing** card, type `Knotty Yoga Gold Membership` in **Title**. Under **Picture**, upload `server\knottyyoga_server\src\database_helper\img\membership_laurel.svg`. Click **Save Listing**. Do the same on **Knotty Yoga Silver Membership** with its own name.
+    - Expect, on **Products**: "Knotty Yoga Gold Membership (3)" and "Knotty Yoga Silver Membership (2)".
+11. Click **Memberships**.
+    - Expect: two cards, as on a blank database (Part C): the plain laurel at the top of each, and each size with its own small laurel beside its label.
+
+**Part B: a blank database (7.5, 7.6).** Mason.
+1. Stop the server. Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`. Start the server again and reload the site. Sign in as Mason again.
+2. Go to **Admin ▸ Manage Products** and open the **Products** card.
+   - Expect: **Listing** reads "Knotty Yoga Gold Membership (3)" on the three Gold sizes, "Knotty Yoga Silver Membership (2)" on the two Silver ones, and a dash on the rest.
+3. Click the **Listing** heading.
+   - Expect: Gold's three rows first, then Silver's two, then the rest.
+   - Click it again. Expect: Silver's two, then Gold's three, then the rest.
+   - Click it a third time. Expect: the usual order back.
+4. Go to **Admin ▸ Manage Data** and choose **Listings**.
+   - Expect: **Created** and **Updated**, as in Part A.
+
+**Part C: Memberships before an account (Phase 5's Part C, for listings).** The private window, not signed in.
+1. Click **Memberships**.
+   - Expect: two cards, **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**. Each has a plain laurel at the top, with no people in it. Silver's text begins "Our introductory membership", and Gold's "More advanced classes".
+   - Silver: **Just me** at \$160/month, already chosen, and **Couple** at \$240/month, with "\$120 each, save \$40 a person". Beside each, a small laurel with one or two people.
+   - Gold: **Just me** at \$200/month; **Couple** at \$300/month, with "\$150 each, save \$50 a person"; **Family (3)** at \$400/month, with "\$133.33 each, save \$66.67 a person". One, two and three people in their laurels.
+   - On the Gold card, choose **Couple**, then **Family (3)**. Expect: the heading, the text and the picture stay as they are. Only the chosen size changes. (Phase 5 changed the heading with the size; the card is now the listing's.)
+2. Under the cards, **What each membership includes**.
+   - Expect: the columns headed **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**, with the same ticks as before.
+3. Click the studio's logo to go to the home page and scroll to the memberships.
+   - Expect: the same two cards.
+4. Click **Memberships**. On the Gold card, choose **Couple**, then click **Subscribe**.
+   - Expect: **Subscribe to Knotty Yoga Gold Couple's Membership**. Under **Membership Details**: \$300.00/mo, **Option** **Couple**, and Gold's text.
+   - Then "Sign in or create an account to continue", with **Sign in** and **Create an account**.
+5. Click **Sign in**. Sign in as Kit: the address from Phase 4's Part B, password `kit`.
+   - Expect: back on **Subscribe to Knotty Yoga Gold Couple's Membership**, with **Option** still **Couple**. Don't subscribe.
+
+**Part D: the studio's own words (Phase 5's Part F, for listings).** Mason in the ordinary window, Kit in the private one.
+1. Mason: go to **Admin ▸ Manage Products** and open the **Products** card. Click **Knotty Yoga Gold Couple's Membership**.
+   - Expect, in the **Listing** card: "Shared with Knotty Yoga Gold Family Membership, Knotty Yoga Gold Membership. A change shows on all of them." Each name is a link.
+   - **Title** "Knotty Yoga Gold Membership", Gold's **Description**, **Option Label** "Couple", and under **Picture** the plain laurel.
+   - The **Image** card below still shows this product's own two-person laurel, with "Beside this choice on the shared card. Square, with a transparent background."
+2. Click **Knotty Yoga Gold Family Membership** in the "Shared with" line.
+   - Expect: that product's page, with **Option Label** "Family (3)". Go back.
+3. Change **Title** to `Gold` and **Option Label** to `Two of us`. At the end of **Description**, add ` For two who train together.` Click **Save Listing**.
+   - Expect: "Saved" beside **Save Listing**.
+4. Kit: click **Memberships**.
+   - Expect: Gold's card is headed **Gold**, its text ends "For two who train together.", and its sizes read **Just me**, **Two of us** and **Family (3)**. Under the cards, the second column is headed **Gold**.
+5. Mason: click **Give this product its own listing**.
+   - Expect: no question first, since nothing is lost. At the bottom of the window, "This product has its own listing now, a copy of the shared one."
+   - The **Listing** card has no "Shared with" line and no **Option Label**. **Title** "Gold", the **Description** and the laurel **Picture** are the copy's.
+6. Kit: reload **Memberships**.
+   - Expect: three cards. Silver; **Gold** with **Just me** and **Family (3)**; and a second **Gold**, with the same text and picture and a single price, \$300.00/mo. That's the copy. Each card can now be changed alone.
+7. Mason: click **Use another product's listing…**, choose **Knotty Yoga Gold Membership**, click **Use Its Listing**, then **Use Listing**.
+   - Expect: "Shared with Knotty Yoga Gold Family Membership, Knotty Yoga Gold Membership." again, and **Option Label** still "Two of us". The copy is gone: nothing else used it.
+8. Mason: put it back. **Title** `Knotty Yoga Gold Membership`, **Option Label** `Couple`, take the added sentence out of **Description**, and click **Save Listing**.
+9. Kit: reload **Memberships**.
+   - Expect: the two cards from Part C.
+
+**Part E: two massages, one card (7.4).** Mason, then Kit.
+1. Mason: go to **Admin ▸ Manage Products** and open the **Products** card. Click **Create Product**.
+2. **Name** `Hot Stone Massage`, leave **Code** empty, **Description** `Warm stones for deep tension.`, **Kind** **Bookable Service**. Click **Create Product**.
+3. On its page, under **Service Provider Settings**, choose **Provider Type** **Massage Therapist** and **Required Room Type** **Treatment Room**. Click **Save Changes**.
+4. In the **Product Variants** card, click **Add Variant**. Fill in **Name** `60-Minute Hot Stone`, **Code** `hot-stone-60` and **Duration Minutes** `60`, and save it.
+   - Expect: back on the product's page, with **60-Minute Hot Stone** in **Product Variants**.
+5. In the **Pricing** card, under **60-Minute Hot Stone**, click the **--** in the **Standard** row. Type `180` and press Enter.
+   - Expect: \$180.00 in that cell.
+6. In the **Listing** card, click **Use another product's listing…**. Choose **Massage**, click **Use Its Listing**, then **Use Listing**.
+   - Expect: "Shared with Massage. A change shows on all of them." **Description** is now "Relaxing therapeutic massage".
+7. Type `Hot stone` in **Option Label** and click **Save Listing**. Then click **Massage** in the "Shared with" line, type `Classic` in its **Option Label**, and click **Save Listing**.
+8. Kit: click **Services**.
+   - Expect: one card, **Massage**, with "Relaxing therapeutic massage", and two choices: **Classic** "from \$160.00", already chosen, and **Hot stone** "\$180.00". One **Book Now**.
+   - No picture at the top. The listing has none, and with two services on the card, neither one's own picture speaks for both.
+9. Mason: on **Massage**'s page, under the **Listing** card's **Picture**, upload `server\knottyyoga_server\src\database_helper\img\Massage.jpg`.
+   - Kit: reload **Services**. Expect: the picture is back on the card.
+10. Kit: choose **Hot stone** and click **Book Now**.
+    - Expect: **Hot Stone Massage**, with "Relaxing therapeutic massage" under it.
+11. Click a day that has times, click an hour to open it, and click **60-Minute Hot Stone \$180.00** beside one of its times.
+    - Expect, under **Booking Summary**: "Hot Stone Massage — 60-Minute Hot Stone" and **Total** \$180.00.
+12. Under **Payment Details**, choose **Add new card...**, enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP, and click **Book and Pay \$180.00**.
+    - Expect: **Booking Confirmed!** "Your appointment for Hot Stone Massage is confirmed."
+13. Click **Services** again and click **Book Now** without changing the choice.
+    - Expect: **Massage**, with its three lengths.
+
 ### 7.8 Gates
 - [ ] C++ on Windows and Linux, with all four programs built.
 - [ ] Angular on Windows and Linux.
