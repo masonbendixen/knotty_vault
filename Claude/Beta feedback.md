@@ -3190,6 +3190,68 @@ Both exist only because of the shared card. **Title** is its heading; **Size Lab
 - **Q12:** only **Title**, **Description** and the picture for now. More can be added later.
 - **Duplicate** in Manage Products gives the copy a listing of its own, a copy of the original's. Sharing is something you choose.
 
+#### How you edit them *(Mason's questions, 12/3)*
+Mason (chat): "How will we edit these? How do we know which things have a shared product listing versus a one to one? If we create products with create database, I suppose that things like memberships will create a single product listing for gold, silver, and platinum and then have the single, couple, family all point to the shared listing. I guess the thing is that we will show image, title, and description for each product but editing it for any of them (like gold) will affect all the other related products. Is that what you are thinking?"
+
+→ Yes, exactly.
+- Every product shows its listing's title, description and picture.
+- Editing the listing from any Gold product (Just me, Couple or Family) changes all three, because there's only one Gold listing.
+- A product with a listing of its own edits only itself, as it does today.
+
+→ **The seed:** one **Silver** listing, shared by Just me and Couple, and one **Gold** listing, shared by Just me, Couple and Family. Every other product gets its own. There's no Platinum *product* in the seed: Platinum is only a permission today. A Platinum membership added later would get one listing, shared by its sizes.
+
+**The product's page in Manage Products.** Today's **Image** card becomes a **Listing** card, and **Description** moves into it from **Product Information**. A shared listing says so at the top of the card, and names every product that uses it:
+
+```
+┌ Listing ───────────────────────────────────────────────────────┐
+│ ⓘ Shared with Knotty Yoga Gold Membership and Knotty Yoga Gold │
+│   Family Membership. A change here shows on all three.         │
+│                                                                │
+│ Title        [ Knotty Yoga Gold Membership              ]      │
+│ Description  [ More advanced classes …                  ]      │
+│ Picture      [ upload ]                                        │
+│                                                                │
+│ [ Save listing ]          Give this product its own listing    │
+└────────────────────────────────────────────────────────────────┘
+┌ Product Information ───────────────────────────────────────────┐
+│ Name         [ Knotty Yoga Gold Couple's Membership     ]      │
+│ Size Label   [ Couple                                   ]      │
+│ Code, Kind, Sort Order … as today                              │
+└────────────────────────────────────────────────────────────────┘
+```
+
+The two product names in the notice are links to those products. A listing of its own looks like today's page: **Description** and the picture, with no **Title**, no notice, and no **Size Label** on the product:
+
+```
+┌ Listing ───────────────────────────────────────────────────────┐
+│ Description  [ Relaxing therapeutic massage             ]      │
+│ Picture      [ upload ]                                        │
+│                                                                │
+│ [ Save listing ]          Use another product's listing …      │
+└────────────────────────────────────────────────────────────────┘
+```
+
+**The Products list** gets a **Listing** column. A shared listing shows its title (shortened in the sketch below) and how many products use it. One of its own shows a dash. So you can see the groups at a glance, and sort on the column to keep them together:
+
+```
+Name                                       Kind               Listing
+Knotty Yoga Silver Membership              Membership         Silver (2)
+Knotty Yoga Silver Couple's Membership     Membership         Silver (2)
+Knotty Yoga Gold Membership                Membership         Gold (3)
+Knotty Yoga Gold Couple's Membership       Membership         Gold (3)
+Knotty Yoga Gold Family Membership         Membership         Gold (3)
+Massage                                    Bookable Service   —
+Intro Workshop                             Event              —
+```
+
+**Sharing and unsharing:**
+- **Share:** on the product's page, **Use another product's listing …** opens a picker of products. Choose **Knotty Yoga Gold Membership** and the page asks: "Use Gold's listing? This product's own description and picture will be replaced." When you confirm, its old listing is removed, since nothing else uses it.
+- **Unshare:** **Give this product its own listing** copies the shared one, so nothing changes on screen until you edit it. The other products keep the shared listing.
+- **A new product** starts with a listing of its own. To add a Platinum Couple's later, create it, then use Platinum's listing.
+- **Duplicate** gives the copy its own listing, copied from the original.
+
+14. **Is that enough to manage them,** or do you want a page that lists the listings themselves, with the products under each? My default is no separate page: you reach a listing through any of its products, and the **Listing** column shows the groups.
+
 #### The plan *(E, with the defaults above)*
 **Server first:**
 - [ ] `db_schema/product_listings.h/.cpp`: id, title, description, created, updated. Plus `products.listing_id`, a required foreign key.
@@ -3231,6 +3293,7 @@ Both exist only because of the shared card. **Title** is its heading; **Size Lab
   - "Shared with … A change shows on all of them." when it is;
   - **Share with another product's listing** and **Give this product its own**;
   - **Size Label** shown only on a shared listing.
+- [ ] Manage Products, the **Products** list: a **Listing** column showing a shared listing's title and how many products use it, and a dash for a listing of its own. Sortable.
 - [ ] Subscribe page:
   - the heading stays the product's **Name**: you're buying that one;
   - the text is the listing's **Description**;
