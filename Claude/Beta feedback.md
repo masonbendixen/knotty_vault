@@ -318,16 +318,22 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.17.4 (12/3/2026)**: Mason split product listings into two phases of their own, after Phase 5, and moved the rest down.
+  - **New Phase 6, product listings underneath.** The table, migration `0018` and the server. Every product gets a listing of its own, and nothing on screen changes. About a day and a half.
+  - **New Phase 7, product listings on the pages.** Sharing, the cards grouped by listing, the Services card, Manage Products and 5.17 (now 7.6). Two to two and a half days.
+  - **Old Phases 6–13 are now 8–15,** with every reference in this document renumbered: Planning the week is 8, Speed 9, Polish 10, Manage Products 11, Manage Data 12, Search engines 13, Verification 14, Release 15. Your two answers that name a number keep your words, with the new one beside it: "8.13 *(now 10.13)*" and "7.6 *(now 9.6)*".
+  - 5.16's plan section now points at Phases 6 and 7, which hold the checklists.
+  - Before Phase 6: the checkpoint commit of everything through 5.15. Its gates are ticked in 5.15.
 - **v0.17.3 (12/3/2026)**: 5.16 decided, not started. Waiting for Mason's go.
   - **Product listings:** products stay distinct. A new `product_listings` table holds the **Title**, **Description** and a picture, and every product points at one. It's one to one, except that the sizes of a membership share a listing.
   - **Pictures:** products keep their own pictures.
   - **Services** groups the same way as Memberships.
   - **Size Label** becomes **Option Label**.
-  - Migration `0018`; 6.4's become `0019`/`0020`.
+  - Migration `0018`; 8.4's become `0019`/`0020`.
   - The plan is at the end of 5.16. About three and a half days, 5.17 included.
 - **v0.17.2 (12/3/2026)**: Mason ran Part F. His **Size Label** and **Description** edits saved but didn't show on Memberships, and he asked how three sizes can each have a description, where Size Label is used, and why My Membership is a different page.
   - **Built, 5.15:** a bug. The app's network code dropped Size Label on the way from the server, so on a real server every size was named by its product's name. Fixed, with the first spec of that call. Gates in 5.15.
-  - **Under discussion, 5.16:** what ties a membership's sizes together. Grouping by the permission they grant goes either way. 5.16 sets out the options (a tier record, a tier that also decides the classes, one product with sizes as options, no grouping, a general product group), my lean, and six questions for you. If a new table comes out of it, it takes migration `0018`, and 6.4's become `0019`/`0020`.
+  - **Under discussion, 5.16:** what ties a membership's sizes together. Grouping by the permission they grant goes either way. 5.16 sets out the options (a tier record, a tier that also decides the classes, one product with sizes as options, no grouping, a general product group), my lean, and six questions for you. If a new table comes out of it, it takes migration `0018`, and 8.4's become `0019`/`0020`.
   - **Planned, 5.17:** one shared cards-and-comparison block, used by Memberships and by My Membership with no membership, with a card grid that fills its row.
 - **v0.17.1 (12/3/2026)**: Mason ran Part E and chose a 6:00 PM start; **End Time** stayed at 11:00 AM. Built as 5.14, not shipped:
   - **The end time follows the start.** Every form with a start and an end time now moves the end to an hour after a new start: Create Event Session, Room Schedules (four forms), the check-in walk-in window, and a provider's weekly hours and availability. A provider's End lists now start after Start, as the others do.
@@ -335,7 +341,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **Gates:** in 5.14.
 - **v0.17 (12/3/2026)**: Mason's follow-ups to Phase 5, built as 5.7–5.10 and 5.13. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. What changed:
   - **Silver includes Beginner Partner Acro** (5.7). Its class rule admits Silver or Gold, like Beginner Knotty Yoga, so the comparison table shows ✓ under both.
-  - **The membership card is the chosen size's product** (5.8). Each size is named by its product's new **Size Label**, edited in **Manage Products**. The seed sets **Just me**, **Couple** and **Family (3)**. A size with no label is named by its product. Choosing a size changes the card's name, description and picture to that product's. The words "Just me", "Couple" and "Family" are no longer in the code. Migration **`app/0017_products_size_label`**, so 6.4's are now 0018 and 0019.
+  - **The membership card is the chosen size's product** (5.8). Each size is named by its product's new **Size Label**, edited in **Manage Products**. The seed sets **Just me**, **Couple** and **Family (3)**. A size with no label is named by its product. Choosing a size changes the card's name, description and picture to that product's. The words "Just me", "Couple" and "Family" are no longer in the code. Migration **`app/0017_products_size_label`**, so 8.4's are now 0018 and 0019.
   - **Events filters by any product** (5.9). `?product=` takes a product code, and the page is headed with that product's name. The intro-workshop links use `?product=intro-workshop`.
   - **The newcomer link is the studio's** (5.9). "New here? …" on the home page, the My Account card, My Membership and the membership-needed block all show the Get Started banner's **Link label** and **Link route**, edited in **Manage ▸ Page Content ▸ Home**. Leave either blank for no link. The seed sets **Try an intro workshop**. A database you keep has no link until you set one there (D8: no content migration). The Get Started page's closing note no longer names intro workshops: "Still not sure where to start? Ask us. Our email address is at the bottom of every page."
   - **Every time field uses the time picker** (5.10). Create Event Session, room schedules (four places), the check-in walk-in window and the digest's send time. Later fields' lists start after the earlier field's time.
@@ -383,7 +389,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **No one new while a switch to fewer seats waits** (OQ-48). Inviting and assigning are refused with a sentence naming the switch, for staff too. The seat card says it before anyone tries. **Keep** lifts it.
   - **Emails with links:** the request (**Accept or decline**), the invitation (**Create your account**, **Sign in**), and two new ones: "You're now on Mason's …" to someone seated, and "… accepted, but isn't on your … yet" to the payer. They say "their", not "his".
   - **Addresses ignore capitals** for sharing: invitations are stored lower-cased, and the account lookup tries the address as typed, then lower-cased. Accounts themselves don't, which is OQ-57.
-  - **Migration `app/0016_sharing_invites_name_a_seat`** gives requests and invitations the seat they offer. 6.4's are still `0017` and `0018`.
+  - **Migration `app/0016_sharing_invites_name_a_seat`** gives requests and invitations the seat they offer. 8.4's are still `0017` and `0018`.
   - **`@honuware/ui` 0.5.0** (4.5): **Create Account** fills in the email from the link and keeps the way back to **Sharing** through activation, which opens a new tab. It's bumped, built and tested, not released. The app is still on 0.3.1, so the install also brings 0.4.0's image upload limit. Tested against a packed 0.5.0: the app builds, and its 4,414 specs passed.
   - **Mutation check:** four mutations, each caught (4.7).
   - **New walkthrough:** *Testing Phase 4 locally*, under 4.7. New questions: OQ-55 (Remove leaves the seat), OQ-56 (no way to call off an invitation) and OQ-57 (capitals in account emails).
@@ -395,7 +401,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - Gates: Angular 4,353 on Windows and on Linux. C++ is unchanged.
 - **v0.13 (12/1/2026)**: Mason asked for the rest of Phase 3, with hand-testing steps for what the automated tests don't cover. That's **3.6**, months in the studio's time zone, which answers OQ-35. 3.4's release box is still yours. Built, not shipped. What changed:
   - **Months run midnight to midnight in the studio's zone**, `default_studio_timezone` (Pacific), instead of UTC. Bought at 6 PM on November 30, **Start today** now charges one day of November, and the next charge is December 1. Upgrades, **Start on the 1st**, later months, the billing run and the five membership emails all count the studio's days. Your 11/30 Part H run is the case it fixes.
-  - **Migration `app/0015_membership_months_in_studio_time`** moves live memberships, their charges, entitlements and seats from UTC midnight to the studio's midnight on the same date. So Phase 4.1's migration is now `0016`, and 6.4's are `0017` and `0018`.
+  - **Migration `app/0015_membership_months_in_studio_time`** moves live memberships, their charges, entitlements and seats from UTC midnight to the studio's midnight on the same date. So Phase 4.1's migration is now `0016`, and 8.4's are `0017` and `0018`.
   - **The pages read the zone once at start-up** *(v0.13.1: now before each membership page opens, until the server has answered)*, from a new public `GET /api/studio_timezone`, not from each membership response as planned. My Membership, the detail and subscribe pages, and the staff Memberships, Create Membership, Entitlements and product pages all show the studio's dates. The staff filters and later-month lists count from the studio's month.
   - **The evening notes are gone** from Phase 2's and Phase 3's walkthroughs and from Part H: the same day gives the same amount, morning or evening.
   - **New walkthrough:** *Testing 3.6 locally*, under 3.6, to run between 4 PM and midnight Pacific.
@@ -411,7 +417,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     - Square's test card saves as VISA ending **5858**, not 1111. The walkthrough says so.
   - **"Membership" everywhere people read it**, about 45 places: **Cancel Membership** (Part I), **Keep Membership**, **Membership Details**, **Membership Created!**, the staff pages (**Memberships**, **Create Membership**, **Upgrade Membership**, **Membership Revenue Summary**), the product kind, six emails and the server's messages. The renewal email's subject is now "… Gold Couple's Membership Payment Confirmation".
     - Kept: the verb **Subscribe**, the calendar feed's "subscribe", and what only developers see. Part I's answer says why.
-  - Walkthroughs updated: Parts B, D, H and I, and Phase 9's page names.
+  - Walkthroughs updated: Parts B, D, H and I, and Phase 11's page names.
   - Gates: in 3.8.
   - **Before your next hand test:** close the test helper and stop the server, then rebuild both. Both were running, so neither has these changes, and the new commands are only in the new test helper.
 - **v0.10 (11/30/2026)**: Mason hand-tested Phase 3 and noted nine things in *Testing Phase 3 locally*, the last after trying the first fixes. Each now has an answer under it, marked "→", and the fixes are the new **3.7**. Built, not shipped. What changed:
@@ -435,12 +441,12 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **Planned, not built: months in the studio's time zone** (OQ-35, new **3.6**). The setting already exists: `default_studio_timezone`, seeded as Pacific, which the instructor digests already use. Only the membership code ignores it. OQ-35 stays open on when to build it. My recommendation is before Phases 2 and 3 ship.
   - **OQ-51 is resolved.** It never needed a decision. 5.1's list of intro-workshop links now names My Membership's.
   - **Your defaults are recorded where the work lands:**
-    - OQ-44 and OQ-47 → 8.13: a refund puts store credit back first, and a member can cancel their own unpaid order.
-    - OQ-46 → 7.6: the two-at-once signup test.
+    - OQ-44 and OQ-47 → 10.13: a refund puts store credit back first, and a member can cancel their own unpaid order.
+    - OQ-46 → 9.6: the two-at-once signup test.
     - OQ-48 → 4.3 and 4.6: no new seat while a switch to fewer seats waits.
     - OQ-52 → 4.6: other shared purchases are listed on **Sharing**.
-    - OQ-53 → 8.12: the seat email names the last day.
-    - OQ-54 → new **9.9**: staff get the member's **Change membership** panel.
+    - OQ-53 → 10.12: the seat email names the last day.
+    - OQ-54 → new **11.9**: staff get the member's **Change membership** panel.
     - OQ-32, 33, 34, 37, 38, 40, 42, 43, 45, 49 and 50 stay as built, with nothing to change.
   - **Open questions:** OQ-7 (the bios) and OQ-35 (when to build 3.6). Everything else is under *Resolved 11/20/2026*.
 - **v0.8 (11/20/2026)**: Phase 3 is built and tested, and not shipped. What changed:
@@ -451,7 +457,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **OQ-41 is settled.** All four bugs were real. Each is fixed, with a test.
   - **Where the build differs from the plan.** Each is noted in its item as *As built*:
     - Upgrades are priced by a new `PlanUpgradeCharge`, not `CalculateProratedCharge`. It counts days as **Start today** does (OQ-35).
-    - A change at period end is a waiting membership of its own (`replaces_subscription_id`). The people coming off are marked on their seat (`leaves_us`). Migration `app/0014_membership_changes` adds both, so Phase 4.1's migration is now `0015`, and 6.4's are `0016` and `0017`.
+    - A change at period end is a waiting membership of its own (`replaces_subscription_id`). The people coming off are marked on their seat (`leaves_us`). Migration `app/0014_membership_changes` adds both, so Phase 4.1's migration is now `0015`, and 8.4's are `0016` and `0017`.
     - Choosing the current tier while a switch waits calls the switch off, instead of being refused.
     - A membership that hasn't started changes tier in place, and one with no card can't change.
     - My Membership keeps a **Past memberships** list, so ended memberships and their billing history stay reachable.
@@ -477,8 +483,8 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **Where the build differs from the plan.** Each is noted in its item as *As built*:
     - The duplicate check is in `purchase_pay_card` only, which every card payment goes through (OQ-38). The check-in desk and the provider's upgrade charge skip it (OQ-40).
     - `RefundBookingShare` takes the booking's id and finds its line itself.
-    - The two-at-once signup test checks the row lock on one connection. The true race test waits for 7.6 (OQ-46).
-    - The Studio Settings tile sorts with the others, two after **Site Theme**, until 9.2's Website group.
+    - The two-at-once signup test checks the row lock on one connection. The true race test waits for 9.6 (OQ-46).
+    - The Studio Settings tile sorts with the others, two after **Site Theme**, until 11.2's Website group.
     - Idempotency keys: kept after a lost answer or a 5xx, renewed after a 4xx (Square refuses a reused key with another card).
     - A saved card must be the subscriber's own and active, for every start choice (`CARD_NOT_USABLE`).
     - The admin create checks `manage_subscriptions` before it reads the body.
@@ -492,7 +498,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     - The mutation check found that no `BookingHelper` test cancelled one booking out of a cart. A member's own cancel could have gone back to refunding the whole order and every test would still pass. There are now two such tests (service as credit, event to the card).
     - The new **Studio Settings** page was missing from the mobile audit's route list. It's added, and the audit passes.
   - **New open questions:** OQ-33 to OQ-47, each built to its default. OQ-47 grew: an unpaid cart keeps its booked times, and opening the cart again makes a second order.
-  - **10.2 gained *Carried from Phase 2*:** two server answers found while testing.
+  - **12.2 gained *Carried from Phase 2*:** two server answers found while testing.
 - **v0.6.1 (11/19/2026)**: found while hand-testing Phase 1. The Class Schedules details card now shows the class's name as its heading, laid out as Mason asked: photo left; name; facts on one line; description underneath (*Class Schedules: the class card*, under 1.6). Before, the name appeared only in the **Class** picker. *Testing Phase 1 locally* now expects it, and its build setup reflects the 11/18 pin bump. Part C now also expects **Failed to load requirements** for Kit. The Requirements card's read needs `manage_class_schedule`, which predates Phase 1; OQ-32 records it.
 - **v0.6 (11/18/2026)**: Phase 1 is built and tested but not shipped. Mason is holding it to ship with later phases. What changed:
   - **1.1–1.5 are done, with tests.** The 1.6 gates passed on both platforms, and the mutation check caught every mutation. The release steps (push, pin bump, `@honuware/ui` release, `sandbox.14`, the production probe) wait for ship time.
@@ -502,30 +508,30 @@ Please create a plan with phases of implementation. Within each phase, please re
     - The existing CRUD tests had to sign in: they all wrote signed out.
   - **New: *Testing Phase 1 locally*** under 1.6, a click-by-click walkthrough. It covers an admin's saves and deletes, Manage Data's delete, and a non-admin with `manage_products` on Class Schedules. It also lists what only the automated tests can check.
   - **OQ-32 grew a point:** on `manage_products` alone, Class Schedules saves the class but can't load its instances or set its tags, which need `manage_class_schedule`.
-  - **10.2 gained *Carried from Phase 1*:** three items found during the inventory and census.
+  - **12.2 gained *Carried from Phase 1*:** three items found during the inventory and census.
 - **v0.5 (11/17/2026)**: OQ-31 is answered and confirmed: no hardcoded policy, and the three seeded policies as proposed. Still planning only. What changed:
-  - **Policies are data, and the seed only writes the starting rows.** Which policy a product uses is already picked on its product page. 8.13's **Cancellation Policies** page edits the policies themselves.
-  - **The one hardcoded rule goes.** Class bookings' no-refund rule (P-6) was code (`booking_helper.cpp:900-911`). It becomes a seeded **Class bookings** policy on the class and series products. The fixed sentences about classes, series and services on the booking and My Bookings pages are built from the rows instead (8.13).
+  - **Policies are data, and the seed only writes the starting rows.** Which policy a product uses is already picked on its product page. 10.13's **Cancellation Policies** page edits the policies themselves.
+  - **The one hardcoded rule goes.** Class bookings' no-refund rule (P-6) was code (`booking_helper.cpp:900-911`). It becomes a seeded **Class bookings** policy on the class and series products. The fixed sentences about classes, series and services on the booking and My Bookings pages are built from the rows instead (10.13).
   - **Two rules stay in code:** a cancellation by the studio, and leaving a waitlist, both refund in full.
   - **Still open:** OQ-7, the bios.
 - **v0.4 (11/17/2026)**: OQ-22 is decided, and Ashley's feedback is folded in. This is still planning only. What changed:
-  - **Fonts: option D** (OQ-22). The server fills in the page head, as 7.4 describes. 7.4 is no longer marked as a default, and option A's fallback lines are gone from 7.4, 7.7 and 11.1.
+  - **Fonts: option D** (OQ-22). The server fills in the page head, as 9.4 describes. 9.4 is no longer marked as a default, and option A's fallback lines are gone from 9.4, 9.7 and 11.1.
   - **Ashley's eleven points are mapped** in *Where each piece of feedback goes* (A1–A11), and nothing is dropped. Five of them add work:
     - **Cancelling one item of a cart refunds the whole cart** (A8, F23). Her one-hour massage credited her for both massages. Checking it turned up the same fault when the studio cancels a session (P15). New **2.9** refunds only that booking's item. It ships with Phase 2, since it's money.
-    - **No cancellation policy exists, so every cancellation refunds in full, at any time** (P16, F24). New **8.13** seeds your policy, shows it on a page, and links it from the cancel warning together with the exact amount. It needs your policy (OQ-31).
-    - **One attendance control with three states** (A1, A2, F25; new **6.6**): *going*, *can't make it* (with the note) and *not planned*. It looks the same on the home page, My Weekly Plan, Our Classes and the calendar. Today a skipped class looks unplanned on Our Classes, and the big **I can't make it** button reads as a status.
-    - **An On my plan view** on Our Classes and the calendar (A3, 6.3).
-    - **The class page lists its weekly times,** and its calendar link shows that class (A9, F26, 6.5). **Book with Caleb** from the Providers page (A11, 8.6).
+    - **No cancellation policy exists, so every cancellation refunds in full, at any time** (P16, F24). New **10.13** seeds your policy, shows it on a page, and links it from the cancel warning together with the exact amount. It needs your policy (OQ-31).
+    - **One attendance control with three states** (A1, A2, F25; new **8.6**): *going*, *can't make it* (with the note) and *not planned*. It looks the same on the home page, My Weekly Plan, Our Classes and the calendar. Today a skipped class looks unplanned on Our Classes, and the big **I can't make it** button reads as a status.
+    - **An On my plan view** on Our Classes and the calendar (A3, 8.3).
+    - **The class page lists its weekly times,** and its calendar link shows that class (A9, F26, 8.5). **Book with Caleb** from the Providers page (A11, 10.6).
   - **Her other points were already in the plan:**
     - an upgrade mid-month (Phase 3, prorated by OQ-2)
-    - Browse Services going to Memberships (8.8, as Jennifer found)
+    - Browse Services going to Memberships (10.8, as Jennifer found)
     - picking a linked account instead of searching (4.6)
-    - the slow calendar (7.5)
-    - finding All Classes (8.4 adds a link and keeps your OQ-13 menu call)
+    - the slow calendar (9.5)
+    - finding All Classes (10.4 adds a link and keeps your OQ-13 menu call)
   - **New open question:** OQ-31, the cancellation policy itself.
 - **v0.3 (11/17/2026)** — Mason's second round of answers folded in. Still planning only. Eight questions are now resolved; two stay open (OQ-7 bios, OQ-22 fonts). What changed:
-  - **Approved as written:** the FAQ and the Silver and Gold text (OQ-9), the subscribe page before sign-in (OQ-14), sizes inside each card (OQ-15), no products regrouping (OQ-19), CloudFront for public photos (OQ-21, 7.8) and 4 database connections (OQ-30).
-  - **Manage Data: the Developer role, and no rollback** (OQ-20). You asked for my view: the role is the right call, and rollback isn't worth building now. RDS already keeps seven days of point-in-time backups, and you'll be the only person using the page. Phase 10 is no longer a default.
+  - **Approved as written:** the FAQ and the Silver and Gold text (OQ-9), the subscribe page before sign-in (OQ-14), sizes inside each card (OQ-15), no products regrouping (OQ-19), CloudFront for public photos (OQ-21, 9.8) and 4 database connections (OQ-30).
+  - **Manage Data: the Developer role, and no rollback** (OQ-20). You asked for my view: the role is the right call, and rollback isn't worth building now. RDS already keeps seven days of point-in-time backups, and you'll be the only person using the page. Phase 12 is no longer a default.
   - **Starting a membership is redesigned** (OQ-27, 2.3):
     - Members choose **Start today**, paying for the rest of this month by the day, or **Start on the 1st** of next month, with nothing charged until then.
     - Staff get a third choice: **rest of this month free**, with next month charged now.
@@ -533,24 +539,24 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **Found while checking OQ-27 (P13):** a member who subscribes "for this month" pays the **whole** month's price, even on the 28th. The page sends the full calendar month, so nothing is prorated (F4). 2.3 fixes it.
   - **Also found (P14): every monthly renewal drops the shared seats.** The billing run makes a new entitlement each month and seats only the payer, so whoever shares a couple's or family membership loses access on the 1st (F22). 2.2 now carries the seats over. That's urgent for Phase 4, since sharing is what it makes easy.
   - **OQ-22 has a new option, and it's now the default:** the server fills in the page's `<head>` from the database, so a font change in **Site Theme** reaches first paint without a deploy. That rewrites 7.4. No timer is needed: the server builds the head when asked and caches it, and a Site Theme save clears the cache.
-  - **A correction to v0.2.** I wrote that 11.1's per-page titles and preview tags would fix link previews. They wouldn't on their own. The page is a static file from S3, and Angular adds those tags only once JavaScript runs, which link previews never do. They work once the server fills them into the served page, the same mechanism as the new 7.4. 11.1 and 11.2 now say so.
+  - **A correction to v0.2.** I wrote that 13.1's per-page titles and preview tags would fix link previews. They wouldn't on their own. The page is a static file from S3, and Angular adds those tags only once JavaScript runs, which link previews never do. They work once the server fills them into the served page, the same mechanism as the new 7.4. 13.1 and 13.2 now say so.
 - **v0.2 (11/16/2026)** — Mason's answers folded in (see *Open questions*; his answers are kept as written). Still planning only. What changed:
   - **More than one membership is allowed,** behind a warning the buyer must tick that names what they already pay for (OQ-1, D2, 2.2). A second membership doesn't give the buyer its first seat, since it's usually for someone else.
-  - **Production is reinstalled from the seed** at the final release, not migrated (OQ-6, D8, Phase 13). The testers register again. Every "production edit" step is gone, along with the migrations that only fixed data or wording. 2.8's clean-up of the testers' extra memberships is gone too (OQ-5).
+  - **Production is reinstalled from the seed** at the final release, not migrated (OQ-6, D8, Phase 15). The testers register again. Every "production edit" step is gone, along with the migrations that only fixed data or wording. 2.8's clean-up of the testers' extra memberships is gone too (OQ-5).
   - **Upgrades are prorated** (OQ-2). **A downgrade to fewer seats asks who comes off** (OQ-3, 3.1, 3.3).
   - **New Studio Settings page** (2.8). It holds the "you just bought this" window (default 10 minutes, OQ-4) and the late sign-up window.
-  - **A class stays on the sign-up lists until two hours after it ends,** so walk-ins and late arrivals can still be marked (OQ-26, 6.2). It sits under **Earlier today** so it isn't mistaken for an upcoming class.
-  - **No Classes menu, and Gallery stays under About** (OQ-12, OQ-13). Instead, **Our Classes opens on Full Schedule for anyone without a membership,** with the existing lock and "Requires a membership" on members' classes (6.3).
-  - **No email per weekly-plan tap, and every notification email links to its settings** (OQ-28, 6.1, 8.12). Calendar entries come from the personal calendar feed instead of one email per class.
-  - **A visiting teacher needs an account;** the "Led by" column is dropped (OQ-18, 9.5).
+  - **A class stays on the sign-up lists until two hours after it ends,** so walk-ins and late arrivals can still be marked (OQ-26, 8.2). It sits under **Earlier today** so it isn't mistaken for an upcoming class.
+  - **No Classes menu, and Gallery stays under About** (OQ-12, OQ-13). Instead, **Our Classes opens on Full Schedule for anyone without a membership,** with the existing lock and "Requires a membership" on members' classes (8.3).
+  - **No email per weekly-plan tap, and every notification email links to its settings** (OQ-28, 8.1, 10.12). Calendar entries come from the personal calendar feed instead of one email per class.
+  - **A visiting teacher needs an account;** the "Led by" column is dropped (OQ-18, 11.5).
   - **Your copy is in:**
     - the new-student FAQ, as a draft for your approval (5.3)
     - the Silver and Gold descriptions (5.2)
-    - your "prepares you for" pairs (6.4)
+    - your "prepares you for" pairs (8.4)
 
-    The favicon is the logo's figure in the red fabric (OQ-25, 8.2).
-  - **Manage Data becomes a developer's tool** behind its own permission, by default. Its help text, foreign-key previews, table list and history are deferred (OQ-20, Phase 10).
-  - **Public photos are cached at CloudFront's edge,** in answer to your image-cache question (OQ-21, new 7.8).
+    The favicon is the logo's figure in the red fabric (OQ-25, 10.2).
+  - **Manage Data becomes a developer's tool** behind its own permission, by default. Its help text, foreign-key previews, table list and history are deferred (OQ-20, Phase 12).
+  - **Public photos are cached at CloudFront's edge,** in answer to your image-cache question (OQ-21, new 9.8).
   - **The questions you asked me to explain** each have a fuller write-up and a recommendation: OQ-14, 15, 19, 20, 21, 22, 27 and 30. OQ-29 needed no decision and is closed.
   - **Checked while revising:** no member page writes through the generic data API (the shop's `addItem` calls are the cart service's), so Phase 1.2 breaks no member page. The generic writes come from about twenty Manage Products pages (1.1).
 - **v0.1 (11/16/2026)** — First plan from the three testers' feedback. Planning only; no code changed.
@@ -560,10 +566,10 @@ Please create a plan with phases of implementation. Within each phase, please re
     2. **A declined card leaves an active, unpaid membership behind** (F3). The monthly billing job will charge it later, and every retry adds another one. Together with the double charge (F2), this is the likely source of Thomas's "three memberships". **Phase 2**.
     3. Choosing a future start month makes that month free (F4). Phase 2.
     4. Changing a membership cancels the old one *before* charging for the new one, so a declined upgrade leaves the member with neither (F6). Phase 3.
-    5. Several smaller ones, listed under the phase that fixes each: the Pricing Overview shows staff permissions as price columns (9.6), Who's Teaching What misses every recurring class (9.8), and an invitation is lost if the email's capital letters differ (4.1).
-  - Thomas's feedback is ordered first, as asked. His "most critical issue" (paying twice, three memberships) is Phase 2, sharing a couple's membership is Phase 4, and the conversion funnel is Phases 3, 5 and 6.
-  - **Releases:** Phase 1 goes out alone, as soon as it is green. Phase 2 goes next. The rest ship together after verification (Phase 13).
-- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then. *(v0.13: Phase 3 took `0014` and 3.6 took `0015`, so Phase 4.1 is `0016` and 6.4's are `0017` and `0018`. v0.17: 5.8 took `0017`, so 6.4's are `0018` and `0019`.)*
+    5. Several smaller ones, listed under the phase that fixes each: the Pricing Overview shows staff permissions as price columns (11.6), Who's Teaching What misses every recurring class (11.8), and an invitation is lost if the email's capital letters differ (4.1).
+  - Thomas's feedback is ordered first, as asked. His "most critical issue" (paying twice, three memberships) is Phase 2, sharing a couple's membership is Phase 4, and the conversion funnel is Phases 3, 5 and 8.
+  - **Releases:** Phase 1 goes out alone, as soon as it is green. Phase 2 goes next. The rest ship together after verification (Phase 15).
+- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then. *(v0.13: Phase 3 took `0014` and 3.6 took `0015`, so Phase 4.1 is `0016` and 8.4's are `0017` and `0018`. v0.17: 5.8 took `0017`, so 8.4's are `0018` and `0019`.)*
 - **Who builds (standing agreement, Finishing website OQ-18).** The Overview's line "I will build the C++ server and run tests myself" is superseded. **Claude builds and runs the tests on both Windows and Linux, fixes what fails, and reports the result for each platform** ("Windows: N passed. Linux: M passed."). Claude says so before long or destructive runs. Git stays Mason's: Claude only reads history. Mason commits, pushes and tags, unless he asks Claude to tag.
 - **Three repos.** Some items change the framework:
   - `server_components` (honuware C++), pinned by `GIT_TAG` in both knottyyoga and CommunityFinder
@@ -592,84 +598,84 @@ Please create a plan with phases of implementation. Within each phase, please re
 | T11 | Bri couldn't find the sharing request | 4.1, 4.3, 4.5, 4.6 |
 | T12 | "Sharing permissions" and "sharing membership" are separate | D4, 4.6 |
 | T13 | No way to go from Silver to Gold | Phase 3 |
-| T14 | Class page: beginner classes lead to the others; order by level | 6.4 |
-| T15 | Tapping one class in My Weekly Plan reloads everything | 6.1 |
-| T16 | Sign-up list shows classes that already happened today | 6.2 |
-| T17 | Our Classes offers sign-up for classes already on my plan | 6.3 |
-| T18 | Aerial Rope → schedule is slow | 7.5 |
-| T19 | Default Angular favicon | 8.2 |
-| T20 | Footer hidden behind Android's bottom bar | 8.1 |
-| T21 | Get Started button lands past step 7 | 8.1 |
+| T14 | Class page: beginner classes lead to the others; order by level | 8.4 |
+| T15 | Tapping one class in My Weekly Plan reloads everything | 8.1 |
+| T16 | Sign-up list shows classes that already happened today | 8.2 |
+| T17 | Our Classes offers sign-up for classes already on my plan | 8.3 |
+| T18 | Aerial Rope → schedule is slow | 9.5 |
+| T19 | Default Angular favicon | 10.2 |
+| T20 | Footer hidden behind Android's bottom bar | 10.1 |
+| T21 | Get Started button lands past step 7 | 10.1 |
 | T22 | Ended up with three memberships | 2.1, 2.2 |
 | T23 | Spinner pushes "Processing" to a new line | 2.6 |
 | T24 | `gold_member` / `silver_member` with underscores | 3.3, 5.4 |
-| T25, T26 | Mason's and Gifford's bios undersell them | 8.10 |
+| T25, T26 | Mason's and Gifford's bios undersell them | 10.10 |
 | T27 | Favorite Instructors does nothing | 5.4 |
-| T28 | Change Password asks for the old password twice | 8.3 |
-| T29 | A business overview for the owner | 9.1 |
-| T30 | Manage Data gives no context; schema help; foreign-key preview | 10.1: developer-only; help deferred (OQ-20) |
-| T31 | No versioning or rollback | 10.1, 10.3 (OQ-20) |
-| T32 | Login prompt on the first visit to Manage Products | 9.3 |
-| T33 | The grid of tiles; group it under ~5 headings | 9.2 |
-| T34 | Attendance plan search can't find people without a plan | 9.4 |
-| T35 | No way to create a one-off workshop | 9.5 |
-| T36 | Pricing Overview: say the table is by role, and Standard is the default | 9.6 |
-| T37 | Utilization reports should look forward as well as back | 9.8 |
-| T38 | Leftover "decision history" wording | 8.9 |
+| T28 | Change Password asks for the old password twice | 10.3 |
+| T29 | A business overview for the owner | 11.1 |
+| T30 | Manage Data gives no context; schema help; foreign-key preview | 12.1: developer-only; help deferred (OQ-20) |
+| T31 | No versioning or rollback | 12.1, 12.3 (OQ-20) |
+| T32 | Login prompt on the first visit to Manage Products | 11.3 |
+| T33 | The grid of tiles; group it under ~5 headings | 11.2 |
+| T34 | Attendance plan search can't find people without a plan | 11.4 |
+| T35 | No way to create a one-off workshop | 11.5 |
+| T36 | Pricing Overview: say the table is by role, and Standard is the default | 11.6 |
+| T37 | Utilization reports should look forward as well as back | 11.8 |
+| T38 | Leftover "decision history" wording | 10.9 |
 | T39 | Session tokens vs JWTs across replicas | F15, D6 (no change) |
-| T40 | Back and forward behave inconsistently | 2.6, 8.1, 8.11 |
-| T41 | A raw database API is a big attack surface; red-team it | Phase 1, 10.2 |
-| T42 | Inline style in the index document | D7, 7.7 |
-| T43 | Script references belong in the head | 7.3, 7.7 |
-| T44 | Server-rendered signed-out home page | Phase 11 |
-| T45 | `site_info` is late and slow | 7.2, 7.3 |
-| T46 | Fonts start late | 7.4 |
+| T40 | Back and forward behave inconsistently | 2.6, 10.1, 10.11 |
+| T41 | A raw database API is a big attack surface; red-team it | Phase 1, 12.2 |
+| T42 | Inline style in the index document | D7, 9.7 |
+| T43 | Script references belong in the head | 9.3, 9.7 |
+| T44 | Server-rendered signed-out home page | Phase 13 |
+| T45 | `site_info` is late and slow | 9.2, 9.3 |
+| T46 | Fonts start late | 9.4 |
 | G1 | Let newcomers explore before committing or making an account | 5.2, 5.3 |
-| G2, G8, G9 | Gallery to the top level; unbury Weekly Schedule and Calendar | No menu change (OQ-12, OQ-13); 6.3 |
+| G2, G8, G9 | Gallery to the top level; unbury Weekly Schedule and Calendar | No menu change (OQ-12, OQ-13); 8.3 |
 | G3 | A site search | Not now (OQ-24) |
-| G4 | "Our" used inconsistently | 8.4 |
-| G5 | Blue links | 8.7 |
-| G6 | "Show me how" under the headline | 8.5 |
+| G4 | "Our" used inconsistently | 10.4 |
+| G5 | Blue links | 10.7 |
+| G6 | "Show me how" under the headline | 10.5 |
 | G7 | Getting Started: lighter, with a prerequisites / new-student FAQ | 5.3 |
-| G10 | 3+ seconds to see the schedule | 7.5, 7.6 |
-| G11 | List providers with services; massage discoverability | 8.6 |
-| G12 | "Events", not "Upcoming Events" | 8.4 |
+| G10 | 3+ seconds to see the schedule | 9.5, 9.6 |
+| G11 | List providers with services; massage discoverability | 10.6 |
+| G12 | "Events", not "Upcoming Events" | 10.4 |
 | G13 | Why is "Browse bookable services →" on Memberships? | 5.2 |
 | G14 | Show the subscribe page before sign-in | 5.2 |
 | G15 | Account tag: add status and dates | 5.4 |
 | G16 | Favorite instructors' classes | 5.4 |
 | G17 | "Search people to assign" has no affordance | 4.6 |
-| G18 | Manage Data: left navigation instead of a dropdown | 10.3 |
-| G19 | Categorize products | 9.2 (OQ-19) |
-| J1 | My Bookings' "Browse services" goes to Memberships | 8.8 |
-| J2 | Back from a Get Started link doesn't return to the step | 8.1 |
-| A1 | Schedule list: the big **I can't make it** button reads as the class's status | 6.6 |
-| A2 | A class marked "can't make it" shows as unplanned on Our Classes | 6.6 |
-| A3 | The calendar's My Schedule should show only the classes I've planned | 6.3 |
+| G18 | Manage Data: left navigation instead of a dropdown | 12.3 |
+| G19 | Categorize products | 11.2 (OQ-19) |
+| J1 | My Bookings' "Browse services" goes to Memberships | 10.8 |
+| J2 | Back from a Get Started link doesn't return to the step | 10.1 |
+| A1 | Schedule list: the big **I can't make it** button reads as the class's status | 8.6 |
+| A2 | A class marked "can't make it" shows as unplanned on Our Classes | 8.6 |
+| A3 | The calendar's My Schedule should show only the classes I've planned | 8.3 |
 | A4 | Upgrade a membership mid-month | Phase 3 |
-| A5 | My Bookings' Browse Services goes to Memberships | 8.8 (as J1) |
+| A5 | My Bookings' Browse Services goes to Memberships | 10.8 (as J1) |
 | A6 | Pick from my linked accounts instead of searching | 4.6 (as G17) |
-| A7 | Link the cancellation policy from the cancel warning | 8.13 (OQ-31) |
+| A7 | Link the cancellation policy from the cancel warning | 10.13 (OQ-31) |
 | A8 | Cancelling one massage of a two-massage cart credited the whole cart | 2.9 |
-| A9 | The class page's schedule link hides a class I'm not in; put the weekly times on the page; the calendar is slow | 6.5, 7.5 |
-| A10 | Hard to find the list of all classes | 8.4 |
-| A11 | **Book with Caleb** from his card on Providers | 8.6 |
+| A9 | The class page's schedule link hides a class I'm not in; put the weekly times on the page; the calendar is slow | 8.5, 9.5 |
+| A10 | Hard to find the list of all classes | 10.4 |
+| A11 | **Book with Caleb** from his card on Providers | 10.6 |
 | P1 | Generic writes need no sign-in | Phase 1 |
 | P2 | Declined card leaves an active membership | 2.1 |
 | P3 | A future start month is free | 2.3 |
 | P4 | Two emails for one subscription | 2.4 |
 | P5 | Change of membership cancels before charging | 3.1 |
-| P6 | Pricing Overview shows every permission | 9.6 |
-| P7 | Attendance Templates tile shown to people who can't use it | 9.4 |
-| P8 | Who's Teaching What misses recurring classes; Subscription Revenue mislabels counts as money | 9.8 |
+| P6 | Pricing Overview shows every permission | 11.6 |
+| P7 | Attendance Templates tile shown to people who can't use it | 11.4 |
+| P8 | Who's Teaching What misses recurring classes; Subscription Revenue mislabels counts as money | 11.8 |
 | P9 | Invitations match email case-sensitively | 4.1 |
 | P10 | Registration drops `returnUrl` | 4.5 |
-| P11 | The browser sends one request at a time | 7.6 |
+| P11 | The browser sends one request at a time | 9.6 |
 | P12 | The seat card's sharing link goes nowhere (`/my/account#sharing`) | 4.6 |
 | P13 | Subscribing "for this month" charges the whole month, whatever the date | 2.3 |
 | P14 | A monthly renewal drops shared seats and seats the payer again | 2.2 |
 | P15 | The studio cancelling a session also refunds the booking's whole cart | 2.9 |
-| P16 | No cancellation policy is seeded, so every cancellation refunds in full | 8.13 (OQ-31) |
+| P16 | No cancellation policy is seeded, so every cancellation refunds in full | 10.13 (OQ-31) |
 
 ---
 
@@ -727,7 +733,7 @@ Production runs `v1.0.0-sandbox.13` (10/30) on the Square sandbox. Commit `777e5
 14. **The schedule pages do their N+1 on the server.**
     - `/api/calendar` (90 days) and `/api/me/upcoming_classes` (90 days) each derive every occurrence and, per occurrence, look up the instructors, facility, room, predecessor (about 6 queries) and advance-days again (`calendar_helper.cpp:329-346`, `attendance_template_helper.cpp:654-813`).
     - The class page derives 120 days of sessions for a recurring class whose list the page hides (`class_catalog_helper.cpp:25,180`).
-15. **Sessions live in Postgres** (`sessions`, `device_tokens`), looked up on every request. Nothing about a login is held in memory, so a replica failing over loses none (T39). Every `/api/remember` uses up the device token and issues a new one, so two tabs racing can sign one out (9.3).
+15. **Sessions live in Postgres** (`sessions`, `device_tokens`), looked up on every request. Nothing about a login is held in memory, so a replica failing over loses none (T39). Every `/api/remember` uses up the device token and issues a new one, so two tabs racing can sign one out (11.3).
 16. **No business overview exists.** The reports look back only (enrollment trend, open-seat heatmap: past 12 weeks of materialized sessions), or forward only over materialized rows (Who's Teaching What, which so misses recurring classes). Subscription Revenue sums all time and puts counts in money-named fields.
 17. **There's no change history** for anything edited through Manage Data. `admin_table_friendly_names.description` exists and reaches the browser, but nothing shows it.
 18. **Production deploys migrate; they don't reseed.** Seed changes reach only new installs, which is why the final release reinstalls (D8).
@@ -789,9 +795,9 @@ Production runs `v1.0.0-sandbox.13` (10/30) on the Square sandbox. Commit `777e5
 - **D6 — Sessions stay server-side tokens in Postgres; no JWTs** (T39). They are already replica-safe (F15). A JWT would add a revocation problem: a stolen token lives until it expires, and sign-out, password reset and "end every session" (D13 of Finishing website) depend on server-side revocation.
 - **D7 — Critical CSS stays inlined** (T42).
   - The inline `<style>` in the served page is Angular's *critical CSS*: the rules the first screen needs, put in the page so the first paint doesn't wait for a stylesheet. Moving it to a stylesheet would make first paint slower, not faster.
-  - What *does* go is the Google Fonts CSS that the build also inlines, which Phase 7.4 replaces (OQ-22).
+  - What *does* go is the Google Fonts CSS that the build also inlines, which Phase 9.4 replaces (OQ-22).
 - **D8 — Content goes into the seed; production is reinstalled from it** (OQ-6).
-  - The final release (Phase 13) reinstalls production from the seed, as Finishing website D11 did: `--install_schema --force`, then the `set_secret` block. The testers' accounts and history go with it, and they register again.
+  - The final release (Phase 15) reinstalls production from the seed, as Finishing website D11 did: `--install_schema --force`, then the `set_secret` block. The testers' accounts and history go with it, and they register again.
   - So content changes go **only** into the seed, each with a seed test through its reader: Getting Started, bios, descriptions, home rows, admin hints. No hand edits, and no migrations that only fix data or wording.
   - Schema changes still get an idempotent migration (the project's rule). Mason's local databases need them, and so do the two interim releases: sandbox.14 and .15 deploy with `--migrate`.
 - **D9 — Framework fixes go in honuware; studio-specific screens stay in this repo.** The generic API, auth, registration, the CRUD editor and `site_info` are honuware. Memberships, sharing, scheduling, reports and the workshop wizard are knottyyoga.
@@ -799,7 +805,7 @@ Production runs `v1.0.0-sandbox.13` (10/30) on the Square sandbox. Commit `777e5
   - "no unpaid membership" through the billing run's due-row reader and `GetCurrentMembership`
   - "seat taken on accept" through the entitlement's assignment reader
   - "writes refused" by reading the row back unchanged
-  - "fewer queries" through a query counter (7.1)
+  - "fewer queries" through a query counter (9.1)
 
 ---
 
@@ -832,7 +838,7 @@ F1: anyone can write to `products` and `classes` through the generic API, and a 
   - the Staff ▸ Sessions card (`event_session_staffing`, `bookings`, `event_session_price_overrides`), for someone who holds only Instructor
 - **Two side notes:**
   - The server doesn't expand `permission_implications` when checking a grant. Only the permission itself counts.
-  - The `manage_products` grant on `permissions` lets its holder edit any permission row, including `admin_portal`. Admin-only would be safer. Carried to the red-team pass (10.2).
+  - The `manage_products` grant on `permissions` lets its holder edit any permission row, including `admin_portal`. Admin-only would be safer. Carried to the red-team pass (12.2).
 - **knottyyoga's UI doesn't use the library's `deleteItem`.** `app.config.ts:73` points the library's CRUD access at the app's own `ServerAccessNetwork`, so the app-side change in 1.5 is what knottyyoga runs. The `@honuware/ui` release matters for CommunityFinder, whose admin pages use the library's `CrudHttpAccess`.
 
 ### 1.2 Writes need a grant *(server_components: platform/endpoints)*
@@ -870,7 +876,7 @@ F1: anyone can write to `products` and `classes` through the generic API, and a 
   - `GET /api/me/notification_preferences` creates the default row on first read.
   - `/api/me/ical_feed.ics` updates the feed token's last-used time. It authenticates by the token in the URL, not the cookie.
 - **Found on the way:**
-  - When an activation token is wrong, the attempt counter and the admin alert are both written and then rolled back: the endpoint throws, and the transaction commits only on a normal return. So the attempt limit probably never builds up through this route. Carried to 10.2, with a test first.
+  - When an activation token is wrong, the attempt counter and the admin alert are both written and then rolled back: the endpoint throws, and the transaction commits only on a normal return. So the attempt limit probably never builds up through this route. Carried to 12.2, with a test first.
   - `src/main.cpp.bak` carries ten old method-less routes (`/addclass`, `/removeclassbyid`, …). It's in no CMakeLists and isn't built. Deleting it is safe.
 
 ### 1.4 Private tables off the public list *(knottyyoga: database_helper + migration)*
@@ -1094,8 +1100,8 @@ T7, T8, T22, T23 and A8, plus F3, F4, F7, F22 and F23.
   - the same for each "current" case (cancelled-but-running, past due, a pending downgrade) and for a seat holder
   - with the flag → two subscriptions, the second with nobody seated
   - expired → allowed without the flag, and the buyer seated
-- [x] Today a site has one database connection, so one person's two requests can't overlap (F13). 7.6 raises that, so this item adds a row lock on the person (`SELECT … FOR UPDATE`) inside `CreateSubscription`. Concurrency test: two simultaneous first subscribes make one subscription and one 409.
-  - *As built:* the lock is in. Its test checks that the person's row is held `FOR UPDATE` during a signup. The true two-connection test waits for 7.6 (OQ-46).
+- [x] Today a site has one database connection, so one person's two requests can't overlap (F13). 9.6 raises that, so this item adds a row lock on the person (`SELECT … FOR UPDATE`) inside `CreateSubscription`. Concurrency test: two simultaneous first subscribes make one subscription and one 409.
+  - *As built:* the lock is in. Its test checks that the person's row is held `FOR UPDATE` during a signup. The true two-connection test waits for 9.6 (OQ-46).
 
 ### 2.3 Start today or on the 1st *(business_logic/payment + endpoints + ui; OQ-27)*
 Fixes F4 and P13. The server works out the dates and the amount from a named **start choice**, so the page no longer sends dates. Examples are for a $160 membership bought on November 17.
@@ -1211,10 +1217,10 @@ Fixes F4 and P13. The server works out the dates and the amount from a named **s
 - [x] *Also found:* the subscribe page's warning printed the whole product name: "You already have a **Knotty Yoga Gold Membership** membership." It now says "a **Gold** membership", as the line does, and so does the staff page's warning. The specs had used short names in their data, which hid it; they now use the seed's names.
 
 ### 2.8 Studio Settings *(endpoint + ui)*
-- [x] `GET` and `PUT /api/manage/studio_settings` (`manage_products`). The settings are the duplicate-purchase window (2.5) and, from Phase 6, the late sign-up window (6.2). Endpoint tests: 401, 403, a read, a write, and a bad value → 400.
-- [x] **Studio Settings** under **Manage Products** (a tile in the **Website** group, 9.2; until 9.2 the tile sits beside **Site Theme**). Each setting is one field with a sentence saying what it does, for example: "**Ask before charging for the same order again within** [10] minutes. 0 turns this off." Specs.
-- [x] The testers' duplicate memberships on the live site are left alone. They're Square sandbox charges, and the Phase 13 reinstall removes them (OQ-5). Nothing to build.
-  - *As built:* the tile sorts alphabetically with the others, two tiles after **Site Theme** (Skills sits between them), until 9.2's Website group. The setting is stored in `config_secrets`; a missing row reads as 10, so no migration is needed.
+- [x] `GET` and `PUT /api/manage/studio_settings` (`manage_products`). The settings are the duplicate-purchase window (2.5) and, from Phase 8, the late sign-up window (8.2). Endpoint tests: 401, 403, a read, a write, and a bad value → 400.
+- [x] **Studio Settings** under **Manage Products** (a tile in the **Website** group, 11.2; until 11.2 the tile sits beside **Site Theme**). Each setting is one field with a sentence saying what it does, for example: "**Ask before charging for the same order again within** [10] minutes. 0 turns this off." Specs.
+- [x] The testers' duplicate memberships on the live site are left alone. They're Square sandbox charges, and the Phase 15 reinstall removes them (OQ-5). Nothing to build.
+  - *As built:* the tile sorts alphabetically with the others, two tiles after **Site Theme** (Skills sits between them), until 11.2's Website group. The setting is stored in `config_secrets`; a missing row reads as 10, so no migration is needed.
 
 ### 2.9 Cancelling one item refunds only that item *(business_logic/payment + business_logic/scheduling; A8, P15)*
 F23: one booking cancelled from a cart refunds the whole cart.
@@ -1244,7 +1250,7 @@ F23: one booking cancelled from a cart refunds the whole cart.
   - a guest pair: both seats cancelled, the line refunded once
   - a single-booking purchase refunds exactly as before
   - a 50% policy window on one line refunds half of that line only
-- [x] The testers' existing over-credits are sandbox money. The Phase 13 reinstall removes them (D8). Nothing to build.
+- [x] The testers' existing over-credits are sandbox money. The Phase 15 reinstall removes them (D8). Nothing to build.
 
 ### 2.10 Ship it
 - [x] Mutation check:
@@ -1845,7 +1851,7 @@ Lower layers first:
   - The period start moves too, which the plan didn't say. Left at UTC midnight, a renewed membership's period would show as starting November 30 on the pages.
   - It reads the zone straight from the settings table, decrypting it as the server does (`HONUWARE_SECRET_KEY`). A studio with no zone changes nothing, and a second run changes nothing.
   - Three tests: an encrypted Pacific setting, a plain New York one, and a studio with none. Each reads back through `GetSubscription`, `DescribeBillingPeriod`, and the entitlement and seat helpers, then runs again.
-  - It took `0015`, so 4.1's is now `0016`, and 6.4's are `0017` and `0018`.
+  - It took `0015`, so 4.1's is now `0016`, and 8.4's are `0017` and `0018`.
 - [x] **Emails** format their dates in the studio's zone (`FormatDateFromMicroseconds(us, zone)`): the welcome, renewal, change, seat and failed-payment emails.
   - *As built:* all five, through `SubscriptionHelper`. The welcome on that evening reads "You've been charged $1.67 for November 30. Your next charge is $50.00 on December 1." (`StartTodayOnAPacificEveningIsThatDayNotTheNextMonth`). The welcome's wording has its own Pacific tests too: $5.33 for November 30 on a $160.00 membership, and the later starts naming the Pacific 1st (`DescribeStartTodayOnThePacificEveningOfTheThirtieth`, `DescribePacificLaterStartsNameThePacificFirst`).
   - The test helper's `start_membership`, `advance_subscription_billing` and `run_billing` name their dates in the zone too.
@@ -2041,7 +2047,7 @@ Lower layers first:
   - The product kind reads **Membership** on Products, New Product, the product's page (**Active Memberships**) and Pricing Overview
   - The mock server's messages match the real server's.
   - Specs: each page's spec checks the new labels and that the old ones are gone. The cancel buttons gain `data-test` names (`cancel-membership`, `keep-membership`).
-- [x] **Walkthroughs**: Part B (**Membership Created!**), Part D (the change email), Part H (the renewal email), Part I (**Cancel Membership**). Phase 9's items now name **Memberships**, **Membership Revenue** and **Upgrade Membership**. Older sections, release notes and answered questions keep the words of their time.
+- [x] **Walkthroughs**: Part B (**Membership Created!**), Part D (the change email), Part H (the renewal email), Part I (**Cancel Membership**). Phase 11's items now name **Memberships**, **Membership Revenue** and **Upgrade Membership**. Older sections, release notes and answered questions keep the words of their time.
 - [x] Gates on both platforms, on the same pin `838045f`:
 
   | Gate | Windows | Linux |
@@ -2489,7 +2495,7 @@ T1–T4, T27, G1, G7 and G13–G16.
   >
   > **What to bring**
   > A water bottle (strongly encouraged). You don't need a yoga mat: our floors are padded, with good traction.
-- [x] Each step gets an `id` anchor. **Get started** links land at the top (8.1 fixes the cause).
+- [x] Each step gets an `id` anchor. **Get started** links land at the top (10.1 fixes the cause).
   - *As built:* the anchor is the title in lower case with hyphens, such as `what-to-expect` and `try-an-intro-workshop`. Editing a title in Page Content changes its anchor.
 - [x] Seed tests through the Getting Started reader: order, titles, links.
   - *As built:* `CreateDatabaseTest.SeededGetStartedStepsLookFirstAndCommitLast`, through the reader `/api/getting_started_steps` serves. The Angular specs check the Markdown headings, the contact link, the anchors and each button's address.
@@ -2514,7 +2520,7 @@ T1–T4, T27, G1, G7 and G13–G16.
   | **Profile & settings** | User Information, Change Password, Notifications, My Skills |
 
   - *As built:* each group has a heading, and the tiles keep their ids. Favorite Instructors' description now reads "Instructors you follow and their next classes".
-- [x] The **My Schedule** tile becomes **My Weekly Plan**, the name Thomas used and the page's own heading (to verify). It then no longer shares a name with the Our Classes toggle (6.3).
+- [x] The **My Schedule** tile becomes **My Weekly Plan**, the name Thomas used and the page's own heading (to verify). It then no longer shares a name with the Our Classes toggle (8.3).
   - *As built:* verified, and it wasn't: the page was headed **My Schedule**, and only its first tab said **My Weekly Plan**. The heading is renamed too. The Our Classes toggle still says **My Schedule** until 6.3.
 - [x] **Favorite Instructors** (T27, G16): each card links to the instructor's page and lists their next three classes.
   - The favorites endpoint returns them, from the same reader the instructor page uses, so it's one call, not one per instructor.
@@ -2724,7 +2730,7 @@ How 5.2 built them:
   - **Description:** the card showed the smallest size's name and description, so editing **Gold Couple's** description changed nothing on the page.
 
 What changes:
-- [x] **`products.size_label`** (text, default empty): what the Memberships page calls this size, such as "Couple". Migration **`app/0017_products_size_label`** (`ADD COLUMN IF NOT EXISTS`), so 6.4's are now `0018` and `0019`. Admin metadata: data info and friendly name **Size Label**.
+- [x] **`products.size_label`** (text, default empty): what the Memberships page calls this size, such as "Couple". Migration **`app/0017_products_size_label`** (`ADD COLUMN IF NOT EXISTS`), so 8.4's are now `0018` and `0019`. Admin metadata: data info and friendly name **Size Label**.
   - *As built:* `ProductsSizeLabelAddsTheColumnAndIsIdempotent` drops the column, applies the migration twice, and reads the label back through `CatalogHelper::GetProduct`. `ProductsSizeLabelHasAdminMetadata` checks both admin rows.
 - [x] The catalog carries it (`ProductInfo.sizeLabel`, `size_label` on the product), and **Duplicate** copies it. Tests: the conversion, the catalog reader, the catalog endpoint, the duplicate.
 - [x] Seed: **Just me**, **Couple** and **Family (3)** on the five memberships, tested through the catalog reader (`EveryMembershipSizeCarriesItsOwnLabel`).
@@ -3321,81 +3327,16 @@ Intro Workshop                             Event              —
 
 14. **Is that enough to manage them,** or do you want a page that lists the listings themselves, with the products under each? My default is no separate page: you reach a listing through any of its products, and the **Listing** column shows the groups.
 
-#### The plan *(E, as decided; updated for your answers to 7–12)*
-**Server first:**
-- [ ] `db_schema/product_listings.h/.cpp`: id, title, description, created, updated.
-  - `products` gains `listing_id`, a required foreign key, and loses `description`. Its `size_label` is renamed `option_label`.
-  - Registered in:
-    - `make_database_info` and `CreateTables`;
-    - `photo_support_tables`, so a listing can hold a picture (products keep theirs);
-    - the admin metadata: a top-level table, column edit types, friendly names, and the picker's display template (the title).
-- [ ] Migration **`app/0018_product_listings`**, safe to run twice. 6.4's become **`0019`** and **`0020`**. In order:
-  1. creates the table, and lets a listing hold a picture;
-  2. gives every product without a listing one of its own, copying its description, with the title left blank;
-  3. makes `listing_id` required;
-  4. drops `products.description`;
-  5. renames `size_label` to `option_label`.
+#### The plan → Phases 6 and 7 *(Mason, 12/3)*
+Mason: "I'm thinking we could do one pass to just maintain things as they currently stand while adding the new product listings table and migrating all the things over and getting tests passing. Then another phase to actually make the changes to use this stuff."
 
-  No pictures move. A migrated database starts one to one, so its memberships show as five cards until you share their listings in Manage Products. The seed shares them on new installs.
-- [ ] `TableHelpers::ProductListings` (create, read, update, delete). `Products` reads and sets `listing_id` and `option_label`.
-  - `Products::AddProduct` keeps its signature and creates a one-to-one listing behind the scenes, so its 416 callers (165 files, nearly all tests) don't change.
-- [ ] A **create-product endpoint** (admin only) that creates the listing and the product in one transaction. Manage Products' **New product** uses the generic add-a-row call today, and that can't fill a required `listing_id`. *(Found 12/3, while sizing the plan.)*
-- [ ] `ProductListingHelper`:
-  - **Share with** points a product at another product's listing, and removes the old listing if nothing else uses it;
-  - **Give its own** copies the shared listing (title, description and picture) and points the product at the copy;
-  - endpoints for both, admin only.
-- [ ] The catalog reads each product's listing. `/api/catalog_products` sends `listing` (id, title, description, has_photo) on every product, beside the product's own `has_photo` and `option_label`. The comparison table's classes come from each card's products: every class a size opens.
-- [ ] Every other server reader of a product's description reads its listing instead. **Duplicate** copies the listing.
-- [ ] Seed:
-  - **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, carrying today's text, with the five membership sizes pointing at them;
-  - each of the two has a plain laurel as its picture: a new `membership_laurel.svg`, the size laurels' wreath without the people;
-  - the five sizes keep their one-, two- and three-person laurels, and their Option Labels are today's Size Labels;
-  - every other product on a listing of its own;
-  - tested through the catalog reader.
-- [ ] Tests for each piece: the table helper, the migration, the helper, the endpoints, the catalog, the seed.
+→ Done. The build is now two phases of its own, right after this one, and the old Phases 6–13 moved down to 8–15:
+- **Phase 6, product listings underneath:** the table, the migration and the server, with every product on a listing of its own and nothing on screen changing.
+- **Phase 7, product listings on the pages:** sharing, the cards, Services, Manage Products and 5.17.
 
-**Then the UI:**
-- [ ] Types, network mapping, the stand-in server, `ServerAccess.mock.spec.ts`, and 5.15's network spec: the listing, plus `size_label` renamed to `option_label` everywhere.
-- [ ] One rule for a card's picture, shared by every page that groups: the listing's picture, or, when it has none and one product uses it, that product's.
-- [ ] Memberships, the home page's membership band and the comparison table:
-  - one card per listing, headed by its **Title** (blank: the product's name), with its **Description** and the card's picture;
-  - each choice is a product's small picture, its **Option Label** (blank: its name) and its price;
-  - comparison headings are the titles;
-  - `groupTiers` groups by listing; nothing reads the permission to group.
-- [ ] Services:
-  - one card per listing;
-  - a shared listing's card has a choice for each product, showing its **Option Label** and starting price, and one **Book Now** that books the chosen product;
-  - a listing with one product keeps today's card.
-- [ ] Everywhere else that shows a product's description reads its listing: the subscribe page, the service booking page, Events and the shop. Product pictures stay as they are.
-- [ ] Manage Products, on a product's page:
-  - a **Listing** card with **Description**;
-  - when the listing is shared: **Title**, the listing's **Picture**, and "Shared with … A change shows on all of them.";
-  - **Use another product's listing …** and **Give this product its own listing**;
-  - **Option Label** shown only on a shared listing;
-  - the **Image** card stays: the product's own picture.
-- [ ] Manage Products, the **Products** list: a **Listing** column showing a shared listing's title and how many products use it, and a dash for a listing of its own. Sortable.
-- [ ] Subscribe page:
-  - the heading stays the product's **Name**: you're buying that one;
-  - the text is the listing's **Description**;
-  - the **Size** line becomes the product's **Option Label**, shown when its listing is shared.
-- [ ] 5.17 with it: one shared cards-and-comparison block on Memberships and My Membership, and a grid that fills its row.
+The checklists are there. This section stays as the record of how we got there.
 
-**Documents:**
-- [ ] `Payment Design Document.md`: §5's relationship diagram, and §7's data model.
-  - `products` loses `description` and gains `listing_id`, and `size_label` becomes `option_label`.
-  - `product_listings` is added.
-  - Both a product and a listing can hold a picture.
-- [ ] `Product, Event, and Subscription Admin Portal.md`: the product editor's **Listing** card, and the grouped Services card.
-- [ ] The other design documents that list product columns, checked and corrected.
-- [ ] This document:
-  - 5.8 marked superseded (the card no longer follows the chosen size's text);
-  - walkthrough Parts C and F rewritten for listings, with a part for a grouped Services card.
-
-**Gates:** C++ and Angular on Windows and Linux, `ng build`, lint, and a strict audit of Memberships, My Membership, the home page, Services, Events and Manage Products.
-
-**Size:** about three and a half days. That includes 5.17 and the Services card. Moving no pictures saves some of what the Services card adds.
-
-### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; planned, for your review)*
+### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; built in Phase 7, as 7.6)*
 Mason: "when I click on My Membership from the user profile menu, it is a very different page that doesn't have the comparison table and the panes for silver and gold are really narrow and ugly. Why is this two different pages?"
 
 **Why there are two.** **Memberships** is the shop: what's on sale, for anyone, signed in or not. **My Membership** is your account: what you pay for, its seats, next charge and card, and **Change membership** and **Details**. They overlap in one state only: no membership yet.
@@ -3414,15 +3355,169 @@ The Memberships page has the same grid: on a wide screen its two cards also leav
   - two tiers fill the width at phone, 800-pixel and wide sizes, checked by measuring the cards.
 - [ ] A strict audit of the three pages.
 
-**Order:** 5.17 touches the same cards as 5.16, so it waits for 5.16's answer and gets built with it.
+**Order:** 5.17 touches the same cards as 5.16, so it's built with them, as 7.6. The checklist above is 7.6's.
 
 ---
 
-# Phase 6 — Planning the week
+# Phase 6 — Product listings underneath *(nothing on screen changes)*
+
+The first half of 5.16's decision, and its own commit. A new `product_listings` table holds each product's description, and from Phase 7 its title and a picture. Every product gets a listing of its own. Nothing is shared yet, and the site looks and behaves exactly as it does now.
+
+That's the point of doing it alone. The data move is the risky part: a new required column on every product, descriptions copied, a column dropped, a column renamed. The existing suites (5,884 C++ and 4,644 Angular) prove it broke nothing before anything on screen changes.
+
+All of the structure goes in this phase's one migration, so Phase 7 has none.
+
+### 6.1 The table *(db_schema + database_helper)*
+- [ ] `db_schema/product_listings.h/.cpp`: id, title, description, created, updated.
+- [ ] `products`:
+  - gains `listing_id`, a required foreign key;
+  - loses `description`;
+  - `size_label` is renamed `option_label`. On screen it's still **Size Label** until 7.5.
+- [ ] Registered in:
+  - `make_database_info` and `CreateTables`;
+  - `photo_support_tables`, so a listing can hold a picture (products keep theirs);
+  - the admin metadata: a top-level table, column edit types, friendly names, the table's name, and the picker's display template (the title). `create_database_test` checks the keys.
+- [ ] Manage Data shows the new table, and **Description** leaves the products table there. It's a debug page, so that's the one visible change.
+
+### 6.2 Migration `app/0018_product_listings` *(business_logic/migration)*
+- [ ] In order, each step safe to run twice:
+  1. creates the table, and lets a listing hold a picture;
+  2. gives every product without a listing one of its own, copying its description, with the title left blank;
+  3. makes `listing_id` required;
+  4. drops `products.description`;
+  5. renames `size_label` to `option_label`, keeping the values.
+- [ ] No pictures move.
+- [ ] 8.4's migrations become `0019` and `0020`.
+- [ ] Tests:
+  - built on the old shape;
+  - run twice;
+  - every product ends up with a listing that carries its old description;
+  - the column is gone;
+  - the labels survive the rename.
+
+### 6.3 Table helpers *(sql_util/table_helpers)*
+- [ ] `TableHelpers::ProductListings`: create, read, update, delete, with tests.
+- [ ] `Products` reads and sets `listing_id` and `option_label`. Its reads include the listing's description, so `description` still arrives everywhere it did.
+- [ ] `Products::AddProduct` keeps its signature and creates a one-to-one listing behind the scenes, so its 416 callers (165 files, nearly all tests) don't change.
+
+### 6.4 Everything that writes a product *(business_logic/payment + endpoints)*
+- [ ] A **create-product endpoint** (admin only) creates the listing and the product in one transaction. Manage Products' **New product** uses the generic add-a-row call today, and that can't fill a required `listing_id`. Endpoint tests: 401, 403, 400, and a product with its listing.
+- [ ] **Duplicate** gives the copy its own listing, copied from the original's.
+- [ ] Every server reader and writer of a product's description goes through its listing: the catalog, Duplicate, the subscribe page's data and the rest. Each has tests.
+- [ ] `/api/catalog_products` also sends each product's `listing_id`, for Phase 7.
+
+### 6.5 The pages keep working *(ui)*
+- [ ] Types, network mapping, the stand-in server, `ServerAccess.mock.spec.ts`, and 5.15's network spec:
+  - `size_label` becomes `option_label`;
+  - `listing_id` is carried.
+- [ ] Manage Products:
+  - **Description** saves to the product's listing;
+  - **New product** calls the new endpoint;
+  - both look the same as today.
+- [ ] Nothing groups or looks different. Memberships still groups by permission until 7.3.
+
+### 6.6 Seed *(database_helper)*
+- [ ] Every product gets its own listing, carrying today's description.
+- [ ] Option Labels are today's Size Labels.
+- [ ] Tested through the catalog reader.
+
+### 6.7 Documents and walkthrough
+- [ ] `Payment Design Document.md`, since the data model changes here:
+  - §5's relationship diagram;
+  - §7's `products` (loses `description`, gains `listing_id`, `size_label` becomes `option_label`) and the new `product_listings`;
+  - a picture can belong to a product or a listing.
+- [ ] The other design documents that list product columns, checked and corrected.
+- [ ] *Testing Phase 6 locally*:
+  - a blank database looks as it does today;
+  - your own database, migrated: every description, picture and Size Label is where it was;
+  - **New product** and **Duplicate** still work.
+
+### 6.8 Gates
+- [ ] C++ on Windows and Linux, with all four programs built.
+- [ ] Angular on Windows and Linux.
+- [ ] `ng build` and lint.
+- [ ] A strict audit of Memberships, Services and Manage Products, to show nothing on screen moved.
+
+**Size:** about a day and a half.
+
+---
+
+# Phase 7 — Product listings on the pages
+
+The second half of 5.16: products that share a listing share a card. Every decision is in 5.16's *Decided*. It needs Phase 6, and it has no migration.
+
+### 7.1 Share and unshare *(business_logic/payment + endpoints)*
+- [ ] `ProductListingHelper`:
+  - **Share with** points a product at another product's listing, and removes the old listing if nothing else uses it;
+  - **Give its own** copies the shared listing (title, description and picture) and points the product at the copy.
+- [ ] An endpoint for each, admin only. Helper and endpoint tests, including that a listing still in use is never removed.
+
+### 7.2 The catalog *(business_logic/payment + endpoints)*
+- [ ] `/api/catalog_products` sends `listing` (id, title, description, has_photo) on every product, beside the product's own `has_photo` and `option_label`.
+- [ ] A card's comparison column lists every class any of its products opens. Tests.
+
+### 7.3 Memberships *(ui)*
+- [ ] One rule for a card's picture, shared by every page that groups: the listing's picture, or, when the listing has none and one product uses it, that product's.
+- [ ] Memberships, the home page's membership band and the comparison table:
+  - one card per listing, headed by its **Title** (blank: the product's name), with its **Description** and the card's picture;
+  - each choice shows its product's small picture, **Option Label** (blank: its name) and price;
+  - comparison headings are the titles;
+  - `groupTiers` groups by listing; nothing reads the permission to group.
+- [ ] Subscribe page:
+  - the heading stays the product's **Name**;
+  - the text is the listing's **Description**;
+  - the **Size** line becomes the product's **Option Label**, shown when its listing is shared.
+- [ ] Specs for each.
+
+### 7.4 Services *(ui)*
+- [ ] One card per listing.
+- [ ] A shared listing's card has:
+  - a choice for each product, with its **Option Label** and starting price;
+  - one **Book Now**, for the chosen product.
+- [ ] A listing with one product keeps today's card.
+- [ ] Specs.
+
+### 7.5 Manage Products *(ui)*
+- [ ] On a product's page:
+  - a **Listing** card with **Description**;
+  - when the listing is shared: **Title**, the listing's **Picture**, and "Shared with … A change shows on all of them.", with each name a link;
+  - **Use another product's listing …**, with a confirm, and **Give this product its own listing**;
+  - **Size Label** is renamed **Option Label**, shown only on a shared listing;
+  - the **Image** card stays: the product's own picture.
+- [ ] The **Products** list gets a **Listing** column: a shared listing's title and how many products use it, or a dash. Sortable.
+- [ ] Specs.
+
+### 7.6 One place to compare memberships *(ui; was 5.17)*
+- [ ] 5.17's checklist: one shared cards-and-comparison block on Memberships and My Membership, My Membership's no-membership state as a wide page, and a grid that fills its row.
+
+### 7.7 Seed *(database_helper)*
+- [ ] **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, with titles and today's text. The five sizes point at them.
+- [ ] Each of the two has a plain laurel as its picture: a new `membership_laurel.svg`, the size laurels' wreath without the people.
+- [ ] The sizes keep their one-, two- and three-person laurels.
+- [ ] Tested through the catalog reader.
+
+### 7.8 Documents and walkthrough
+- [ ] `Product, Event, and Subscription Admin Portal.md`: the **Listing** card, sharing, and the grouped Services card.
+- [ ] 5.8 marked superseded: the card no longer follows the chosen size's text.
+- [ ] *Testing Phase 7 locally*:
+  - Parts C and F rewritten for listings;
+  - a new part that shares two massage products' listing and books from the grouped card.
+
+### 7.9 Gates
+- [ ] C++ on Windows and Linux, with all four programs built.
+- [ ] Angular on Windows and Linux.
+- [ ] `ng build` and lint.
+- [ ] A strict audit of Memberships, My Membership, the home page, Services, Events and Manage Products.
+
+**Size:** two to two and a half days, 5.17 and the Services card included.
+
+---
+
+# Phase 8 — Planning the week
 
 T14–T17, A1–A3 and A9.
 
-### 6.1 A tap changes one class *(business_logic/scheduling + ui)*
+### 8.1 A tap changes one class *(business_logic/scheduling + ui)*
 - [ ] `AddTemplateEntry` checks the one slot (`IsSlotEligible`) instead of rebuilding the whole eligible list.
   - Test: for every seeded slot and a Silver, a Gold and an approved Gold member, it gives the same answer as the list reader.
 - [ ] The per-tap confirmation email stops (OQ-28, decided); the weekly digest says what's planned. Test against the mail double: five taps, no email.
@@ -3437,7 +3532,7 @@ T14–T17, A1–A3 and A9.
 - [ ] The **Upcoming** tab loads when it is opened, not with the page.
 - [ ] Specs: three quick taps make three calls and no reload; failure reverts.
 
-### 6.2 A class leaves the lists two hours after it ends *(services + business_logic/scheduling + endpoints + ui; OQ-26)*
+### 8.2 A class leaves the lists two hours after it ends *(services + business_logic/scheduling + endpoints + ui; OQ-26)*
 - [ ] **A setting:** `late_signup_window_minutes` in `config_secrets`, default **120**, on **Studio Settings** (2.8). Read through `StudioSettings` with its default. Tests.
 - [ ] **The cut-off:** a class stays on the sign-up lists until its **end + the window**. Until then it can still be signed up for or marked attended; after that it's gone.
   - Today the lists start at midnight and keep the whole day, while the sign-up check refuses a class once it has started. To verify which checks do that, and move each to this cut-off.
@@ -3455,14 +3550,14 @@ T14–T17, A1–A3 and A9.
   - the window set to 0 → gone at 6:00
 - [ ] Specs for the grouping and both labels.
 
-### 6.3 Our Classes: the right view first, and what you've planned *(ui)*
+### 8.3 Our Classes: the right view first, and what you've planned *(ui)*
 - [ ] **Without a membership, the page opens on Full Schedule** (OQ-13, decided; F19):
   - signed in **with** a current membership or seat → the eligible-only view, as today
   - signed in **without** one, or signed out → **Full Schedule**. Each members' class shows the existing lock and "**Requires a membership**", linking to **Memberships**.
   - the page knows which from the membership summary (2.2), loaded with the schedule
 - [ ] **The toggle, on Our Classes and on the calendar,** gets three choices: **On my plan**, **Classes I can take** and **Full schedule**.
   - **Classes I can take** is today's **My Schedule**, renamed. It filters by access, and "My Schedule" was also the weekly-plan page's tile, which is likely what confused Thomas (OQ-29). Ashley read it on the calendar as "the classes I opted in to" (A3, F25).
-  - **On my plan** is what Ashley asked for. It shows only the classes on your plan: your weekly plan, one-off plans and bookings. A class you can't make stays in the view, marked **Can't make it** (6.6), so your note is still there.
+  - **On my plan** is what Ashley asked for. It shows only the classes on your plan: your weekly plan, one-off plans and bookings. A class you can't make stays in the view, marked **Can't make it** (8.6), so your note is still there.
   - Members still start on **Classes I can take**. Each page remembers the last choice in the browser, and every read and write is wrapped so private mode works. Say if members with a plan should start on **On my plan** instead.
 - [ ] A class on your weekly plan shows **On your weekly plan** and no sign-up control. A one-off plan shows **Planned**.
 - [ ] A failed plan lookup shows "Couldn't load your plan", instead of silently treating nothing as planned (`our-classes.component.ts:219-222`).
@@ -3475,7 +3570,7 @@ T14–T17, A1–A3 and A9.
   - both planned states
   - the error
 
-### 6.4 Which class is right for me *(db_schema + table helpers + seed + ui)*
+### 8.4 Which class is right for me *(db_schema + table helpers + seed + ui)*
 - [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0018_classes_sort_order`** (renumbered in v0.8, v0.13 and v0.17) and the admin metadata checklist.
   - `TableHelpers::Classes` orders by `sort_order`, then name.
   - Seed order: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
@@ -3493,7 +3588,7 @@ T14–T17, A1–A3 and A9.
 - [ ] No new description copy (OQ-9). The **Leads to** line says it on every class that prepares for another, and Beginner Partner Acro's description already says it leads to Intermediate.
 - [ ] Tests: the migration; the order through the catalog reader; specs for the badge and section.
 
-### 6.5 From a class to when it runs *(business_logic/scheduling + endpoints + ui; A9)*
+### 8.5 From a class to when it runs *(business_logic/scheduling + endpoints + ui; A9)*
 F26: the class page doesn't say when a class runs, and its calendar link can land on a calendar without it.
 - [ ] **Weekly times on the class page.** The class detail response gains `weekly_times`, built in `ClassCatalogHelper` from the class's current schedule slots and grouped by time, for example:
 
@@ -3502,7 +3597,7 @@ F26: the class page doesn't say when a class runs, and its calendar link can lan
   - The times are in the studio's time zone. The location is added when a class runs in more than one.
   - A slot whose date range has ended is left out.
   - `class_schedule_slots` counts days 0 = Sunday … 6 = Saturday, unlike the weekly templates' ISO days.
-  - It reads the slots, not derived sessions, so it adds nothing to the class page's load (7.5).
+  - It reads the slots, not derived sessions, so it adds nothing to the class page's load (9.5).
 - [ ] The **When it runs** card shows the times above its calendar link.
 - [ ] **See this class on the calendar** opens the calendar filtered to that class (`?class=<id>`) in every view. A class you can't take shows with its lock instead of on an empty calendar.
 - [ ] Tests:
@@ -3512,7 +3607,7 @@ F26: the class page doesn't say when a class runs, and its calendar link can lan
   - a Sunday slot comes out as Sunday
 - [ ] Specs: the card's times, the link's address, and the filtered calendar showing a locked class.
 
-### 6.6 Going, can't make it, or not planned *(ui: shared attendance control; A1, A2)*
+### 8.6 Going, can't make it, or not planned *(ui: shared attendance control; A1, A2)*
 F25: the class list's big button reads as the status, and a skipped class looks unplanned on Our Classes and the calendar.
 - [ ] **A shared attendance control:** one check box with three states, from the attendance data every page already loads (`attendance-map.ts`):
   - ☑ **Going**
@@ -3537,15 +3632,15 @@ F25: the class list's big button reads as the status, and a skipped class looks 
 
 ---
 
-# Phase 7 — Speed
+# Phase 9 — Speed
 
 T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
 
-### 7.1 Measure first *(server_components: testing; knottyyoga)*
+### 9.1 Measure first *(server_components: testing; knottyyoga)*
 - [ ] A **query-counting transaction provider** for tests: it wraps the test provider and counts statements. Its own test.
 - [ ] Baselines, recorded here before any change: queries and time for `/api/site_info`, `/api/calendar` (90 days), `/api/me/upcoming_classes` (90 days) and `/api/classes/<id>` on the seeded schedule; and the signed-out home page's time to first paint (Playwright, against `ng serve` and the local server).
 
-### 7.2 `site_info` from memory *(server_components: platform)*
+### 9.2 `site_info` from memory *(server_components: platform)*
 - [ ] `SecretsHelper::LookupMany(names)` reads every slot in **one** query.
 - [ ] A per-site cache of the finished answer. It is cleared by any `config_secrets`, site-font or provider write in this process, and kept at most 60 s so other replicas catch up.
 - [ ] `ETag` and `Cache-Control: public, max-age=60`; a matching `If-None-Match` gets 304.
@@ -3556,14 +3651,14 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - a 304 on a matching tag
   - two sites don't share a cache entry (the existing two-tenant harness)
 
-### 7.3 First paint doesn't wait *(ui)*
+### 9.3 First paint doesn't wait *(ui)*
 - [ ] `SiteConfigService` applies the last site config from `localStorage` at once, then fetches in the background and re-applies if it changed. A first-ever visit applies the built-in defaults instead of waiting. Every read and write is wrapped, so private mode works.
-- [ ] Sign-in and site info start together at boot, not one after the other (needs 7.6).
+- [ ] Sign-in and site info start together at boot, not one after the other (needs 9.6).
 - [ ] `PreloadAllModules` gives way to preloading the routes linked from the current page, so the lazy chunks stop competing with the first page.
 - [ ] Specs: cached, uncached, and a changed config; and the boot order.
 
-### 7.4 Fonts at first paint: the server fills in the page head *(server_components: platform; knottyyoga; ui; ui/package; OQ-22, decided)*
-**Decided: OQ-22's option D.** The fonts stay a database setting, and the first byte of the page already names them. This is the biggest item in Phase 7: about twice the size of 7.8, plus a CloudFront change to how page addresses are served.
+### 9.4 Fonts at first paint: the server fills in the page head *(server_components: platform; knottyyoga; ui; ui/package; OQ-22, decided)*
+**Decided: OQ-22's option D.** The fonts stay a database setting, and the first byte of the page already names them. This is the biggest item in Phase 9: about twice the size of 9.8, plus a CloudFront change to how page addresses are served.
 
 - [ ] **The template** *(ui, ui/package)*:
   - The built `index.html` gets one marked block in its head, `<!-- site-head -->` … `<!-- /site-head -->`. The block holds the defaults (the seed's font address and the site's name), so `ng serve` and a direct S3 read still work.
@@ -3576,9 +3671,9 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - Until the first fetch succeeds, it answers 503, and CloudFront serves its last good copy (below).
 - [ ] **A page route for every address outside `/api/`** *(server_components: platform)*, through Crow's catch-all. It returns the template with the block filled in, everything HTML-escaped:
   - **Fonts:** the `preconnect`s and stylesheet links from the site's font rows. They're the addresses `SiteConfigService` applies after start-up, so that link becomes a cache hit.
-  - **The site's own tags:** title, description and theme colour, from `site_info` (7.2's cache).
-  - **Per-page tags from an app hook** *(knottyyoga)*: one for the class, instructor and event pages that looks up the page's title, description and photo (11.1). Any other address gets the site's defaults. A request for `/` arrives as `/index.html` (the distribution's default root object) and gets the home page's tags.
-  - **Caching:** kept per site and address for at most 60 s, and cleared by the writes that clear 7.2's cache. With CloudFront's 60 s on top, a Site Theme or font save shows within a minute. No timer is needed.
+  - **The site's own tags:** title, description and theme colour, from `site_info` (9.2's cache).
+  - **Per-page tags from an app hook** *(knottyyoga)*: one for the class, instructor and event pages that looks up the page's title, description and photo (13.1). Any other address gets the site's defaults. A request for `/` arrives as `/index.html` (the distribution's default root object) and gets the home page's tags.
+  - **Caching:** kept per site and address for at most 60 s, and cleared by the writes that clear 9.2's cache. With CloudFront's 60 s on top, a Site Theme or font save shows within a minute. No timer is needed.
   - `Cache-Control: public, s-maxage=60, stale-if-error=86400`. CloudFront then answers most visits itself, and keeps serving the last good page if the server is down.
 - [ ] **CloudFront** *(Mason, in the console, from steps written here when the item is built; Deploying to AWS records it)*:
   - The default behaviour (page addresses) goes to the server.
@@ -3594,31 +3689,31 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - the cache header
 - [ ] The leftover D-DIN `@font-face` rules go (`mixins/_fonts.scss`).
 
-### 7.5 The schedule pages *(business_logic/scheduling + catalog)*
+### 9.5 The schedule pages *(business_logic/scheduling + catalog)*
 - [ ] **Calendar and upcoming classes:**
   - per-request lookups for facility names, instructors, a class's advance days and each slot's predecessor
   - slots read once per range, not once per day
 - [ ] **Class page:** no 120-day derivation for a recurring class; the session count is a `COUNT`.
 - [ ] Tests:
-  - the query count for each endpoint is below a ceiling set from 7.1's baseline (target ≥ 5× fewer)
+  - the query count for each endpoint is below a ceiling set from 9.1's baseline (target ≥ 5× fewer)
   - the answers are identical to before on the seeded schedule (captured before the change and compared after)
 - [ ] Record the after numbers next to the baselines.
 
-### 7.6 Requests in parallel *(server_components + knottyyoga + ui)*
+### 9.6 Requests in parallel *(server_components + knottyyoga + ui)*
 - [ ] Verify the comment in `ServerAccessProxy`: does the server still refuse two requests from one session at once? The pool now waits instead of failing (F13). Write a server test that makes two requests from one session at once, with a pool of 2.
-- [ ] Fix whatever that finds, including the `/api/remember` rotation race (9.3).
+- [ ] Fix whatever that finds, including the `/api/remember` rotation race (11.3).
 - [ ] The fixed tenant's pool size comes from the app config, default 4 (OQ-30).
 - [ ] The browser allows 4 requests in flight instead of 1.
 - [ ] Tests: the concurrency test; the proxy spec (4 in flight, the 5th waits).
 - [ ] **Two first signups at once** (OQ-46, added in v0.9; 2.2's test). Two connections each start the same person's first membership at the same moment, on committed rows in a scratch database, since a test's rolled-back transaction can't be seen from a second connection. Exactly one succeeds. The other gets 2.2's "you already have a membership" question, not a second membership. 2.2's lock test (`FOR UPDATE` on the person's row) stays.
 
-### 7.7 The page shell and the CDN *(ui/package)*
-- [ ] With 7.4, the page comes from the server with `s-maxage=60`, so CloudFront stops checking on every visit. S3's `index.html` is then only the template behind `shell/index.html`, which the server re-reads with `If-None-Match`. To confirm in `deploy_ui.sh` that the deploy still invalidates both.
-- [ ] Critical CSS stays inlined (D7). After 7.4, check the served page no longer carries the font CSS twice.
-- [ ] After numbers for first paint, next to 7.1's.
+### 9.7 The page shell and the CDN *(ui/package)*
+- [ ] With 9.4, the page comes from the server with `s-maxage=60`, so CloudFront stops checking on every visit. S3's `index.html` is then only the template behind `shell/index.html`, which the server re-reads with `If-None-Match`. To confirm in `deploy_ui.sh` that the deploy still invalidates both.
+- [ ] Critical CSS stays inlined (D7). After 9.4, check the served page no longer carries the font CSS twice.
+- [ ] After numbers for first paint, next to 9.1's.
 
-### 7.8 Public photos from CloudFront's edge *(server_components: platform; @honuware/ui: access; ui/package; OQ-21)*
-- [ ] **Measure first** (7.1): how many photo requests the home page and Gallery make, and how long each takes.
+### 9.8 Public photos from CloudFront's edge *(server_components: platform; @honuware/ui: access; ui/package; OQ-21)*
+- [ ] **Measure first** (9.1): how many photo requests the home page and Gallery make, and how long each takes.
 - [ ] **A public photo route:** `GET /api/public_photo/<table>/<id>/<width>/<height>?v=<stamp>`.
   - It serves only the tables `get_scaled_photo` already treats as public (the class, instructor, gallery and carousel photos; to list them from the code). Anything else gets 404. People's own photos stay on `get_scaled_photo`, `private, no-cache` (F20).
   - `v` is the photo's update stamp, so a replaced photo has a new address.
@@ -3631,15 +3726,15 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - a private table refused on the public route
   - a stale stamp redirected
   - a replaced photo's URL changes (library spec)
-- [ ] **No in-memory cache in the server yet.** Once CloudFront answers repeat requests, the server only sees each photo's first request per edge location. If 7.1's numbers show those first views are slow, a small LRU cache of scaled bytes in the server is the next step (OQ-21).
+- [ ] **No in-memory cache in the server yet.** Once CloudFront answers repeat requests, the server only sees each photo's first request per edge location. If 9.1's numbers show those first views are slow, a small LRU cache of scaled bytes in the server is the next step (OQ-21).
 
 ---
 
-# Phase 8 — Polish and the site's navigation
+# Phase 10 — Polish and the site's navigation
 
 T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A7, A10, A11 and P16.
 
-### 8.1 Scrolling, Back, and the Android footer *(ui: app shell)*
+### 10.1 Scrolling, Back, and the Android footer *(ui: app shell)*
 - [ ] `h-screen` → `h-dvh` on the shell, so its bottom is the visible bottom on Android. The footer and the checkout bar show without scrolling (T20).
 - [ ] The inner scroller gets real scroll restoration. `AppComponent` listens for the router's `Scroll` event:
   - a new page goes to the top, or to its `#fragment` once the content has loaded
@@ -3649,20 +3744,20 @@ T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A
 - [ ] Specs: top on a new page; restored on Back; fragment after a delayed load.
 - [ ] A Playwright check at 390 px Android: the footer is fully visible at the end of the home page.
 
-### 8.2 Favicon *(ui + seed)*
+### 10.2 Favicon *(ui + seed)*
 - [ ] The icon is **the figure hanging in the red fabric** from the logo (OQ-25, decided). That's the emblem at the left of `assets/svg/KnottyYoga_logo_white.svg`, cropped away from the wordmark.
   - Its figure is white, which disappears on a light browser tab, so the icon puts the emblem on a rounded square in the brand ink.
   - It's made as `favicon.svg`, `favicon.ico` (16 and 32 px) and a 180 px `apple-touch-icon`.
   - Checked by eye at 16 px, where the fabric may need thickening.
 - [ ] `site_favicon_url` stays the studio override. A spec checks `index.html` names all three.
 
-### 8.3 Change Password *(ui: update_user_password)*
+### 10.3 Change Password *(ui: update_user_password)*
 - [ ] Fields: **Current Password**, **New Password**, **Confirm New Password**. The validator compares the two new ones.
 - [ ] A wrong current password stays on the page: "That current password isn't right." This closes Finishing website OQ-43.
 - [ ] Specs: the labels, mismatch, the wrong current password, and success.
 
-### 8.4 Navigation and names *(ui: header menu + page titles)*
-- [ ] There's no new **Classes** menu, and **Gallery** stays under **About** (OQ-12, OQ-13: there are already enough top-level items). 6.3 fixes the empty My Schedule view behind G9.
+### 10.4 Navigation and names *(ui: header menu + page titles)*
+- [ ] There's no new **Classes** menu, and **Gallery** stays under **About** (OQ-12, OQ-13: there are already enough top-level items). 8.3 fixes the empty My Schedule view behind G9.
 - [ ] **Upcoming Events** becomes **Events**, menu and page (G12).
 - [ ] **"Our":** menu labels drop it, and each page's title matches the label that opened it (OQ-10, decided):
   - Classes / All Classes, Services, Instructors, Location, Providers
@@ -3673,10 +3768,10 @@ T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A
 - [ ] Specs: the back link on a class page, and the home row's link.
 - [ ] Specs: the menu for signed out, member, staff and admin, desktop and mobile. The mobile-audit route list gains any new route.
 
-### 8.5 "Show me how" under the headline *(seed + ui: home hero)*
+### 10.5 "Show me how" under the headline *(seed + ui: home hero)*
 - [ ] The hero section shows its link as a button when it has one. The seed gives it **Show me how** → Getting Started. Spec.
 
-### 8.6 Services name their providers *(endpoints + ui)*
+### 10.6 Services name their providers *(endpoints + ui)*
 - [ ] Each service card lists who provides it ("Massage with **Caleb Ault**"), linking to the provider's bio. The data is from the providers directory reader, on the service catalog response. Endpoint test; spec.
 - [ ] **Book with a provider** (A11). Each card on **Providers**, and each provider's own page, gets **Book with Caleb**.
   - It opens the service booking page showing only that provider's times (`/shop/service/<id>?provider=<personId>`), with **Show every provider** to widen it.
@@ -3686,13 +3781,13 @@ T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A
   - Endpoint test. Specs for the button, the one-service and several-service cases, and the filtered booking page.
 - [ ] The name **Services** stays, since more services than massage are coming (OQ-11, decided).
 
-### 8.7 Link colour *(ui: tokens)*
+### 10.7 Link colour *(ui: tokens)*
 - [ ] A `--theme-link` token (default: the brand's primary). `.back-link`, prose links and the 15 `text-blue-600` templates use it. `design-tokens.spec.ts` covers it.
 
-### 8.8 "Browse services" goes to Services *(ui)*
+### 10.8 "Browse services" goes to Services *(ui)*
 - [ ] My Bookings (both links), the cart and the service booking page go to **Services**, not Memberships. Jennifer and Ashley both hit it (J1, A5). Specs pin each target.
 
-### 8.9 Leftover "decision history" wording *(ui + seed + migration)*
+### 10.9 Leftover "decision history" wording *(ui + seed + migration)*
 - [ ] **Site Theme:**
   - "…Type it exactly as you want it to read — it is no longer forced to capitals." becomes "Type it exactly as you want it to read." (and its spec)
   - "Stored for future use — no page renders this today." becomes "Not shown on the site yet."
@@ -3706,13 +3801,13 @@ T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A
   - an Angular spec that no template under `src/app` has visible text matching `no longer|used to|Phase \d|OQ-\d`, outside comments
   - the developer-only style guide is exempt
 
-### 8.10 Bios *(seed)*
+### 10.10 Bios *(seed)*
 - [ ] Mason's and Gifford's bios, rewritten by Mason (OQ-7). They go into the seed (D8), and the seed test reads them back through the instructor reader.
 
-### 8.11 Back and Forward, checked *(e2e)*
+### 10.11 Back and Forward, checked *(e2e)*
 - [ ] A Playwright journey spec at 390 and 1280 px. It goes Home → Classes → a class → Calendar → Back ×3, Forward ×3, then the purchase, sharing and Get Started paths. Each Back returns to the previous page, at its scroll position.
 
-### 8.12 Every email links to its settings *(business_logic: mail templates; OQ-28)*
+### 10.12 Every email links to its settings *(business_logic: mail templates; OQ-28)*
 - [ ] Each notification email (the weekly digest, reminders, sharing, class changes) ends with "**Change which emails you get**", linking to **Notifications**. The link is built from the site address.
 - [ ] Emails that must always go (verify, password reset, receipts) explain instead: "You're getting this because…".
 - [ ] The notification emails share one footer template, so a new email can't leave it out.
@@ -3722,7 +3817,7 @@ T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A
   - the test lists the templates, so a new one has to be added to it
   - the seat email's subject and body give the last day (`SubscriptionChangeMailTest`)
 
-### 8.13 The cancellation policy, written down and linked *(seed + business_logic/scheduling + business_logic/payment + endpoints + ui; A7, P16; OQ-31)*
+### 10.13 The cancellation policy, written down and linked *(seed + business_logic/scheduling + business_logic/payment + endpoints + ui; A7, P16; OQ-31)*
 F24: no policy exists, so every cancellation refunds in full. The cancel warning names a policy that isn't there. **Decided: OQ-31.** Every policy is data: rows that staff edit, never rules in code.
 - [ ] **The policies in the seed** (D8), OQ-31's three, as starting rows only. The seed writes them once at install; `--migrate` never rewrites them, so staff edits stay.
   - **Massage and other services**, attached to the service products.
@@ -3744,7 +3839,7 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
   - `POST /api/purchase_cancel/<id>`: the payer may cancel their own order while nothing is paid. It also releases the order's bookings and service sessions, which `cart_checkout` writes as confirmed before payment. 404 for anyone else's order, and a refusal once anything is paid.
   - **Shopping Cart** finds your unpaid order and pays that one, instead of making a second unpaid order with its own bookings.
   - Tests: the cancel releases each booking and its time slot, read through the booking and session readers; 401, 404, and the paid refusal; a cart opened twice makes one order. Specs: **Cancel** on checkout and the cart.
-- [ ] **Cancellation Policies** under **Manage Products** (the **Memberships & sales** group, 9.2): add, rename and edit each policy's description and refund windows. Today only Manage Data can, and that becomes developer-only (10.1).
+- [ ] **Cancellation Policies** under **Manage Products** (the **Memberships & sales** group, 11.2): add, rename and edit each policy's description and refund windows. Today only Manage Data can, and that becomes developer-only (12.1).
   - Each policy lists the products that use it.
   - Which policy a product uses is already chosen on the product's page (**Cancellation Policy**, `product-detail.component.html:105`). A new product starts on **No policy (full refund always)**, as today.
   - Specs.
@@ -3770,11 +3865,11 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
 
 ---
 
-# Phase 9 — Manage Products for running the business
+# Phase 11 — Manage Products for running the business
 
 T29, T32–T37, G19, and P6–P8.
 
-### 9.1 Business overview *(table helpers + business_logic/reporting + endpoint + ui)*
+### 11.1 Business overview *(table helpers + business_logic/reporting + endpoint + ui)*
 - [ ] **`TableHelpers::BusinessMetrics`**, aggregate SQL only:
   - active memberships by product
   - monthly recurring revenue (the sum of current memberships' prices)
@@ -3790,14 +3885,14 @@ T29, T32–T37, G19, and P6–P8.
 - [ ] Tests through the helper, on a seeded set of subscriptions, payments, refunds and check-ins with a fixed clock: each number, each cut-off and each edge (a refund in the next month, a cancellation effective mid-month).
 - [ ] **Business Overview** at the top of Manage Products: a stat row, revenue by month (12 months), and two class lists. Specs.
 
-### 9.2 Grouped tiles *(ui: manage dashboard)*
+### 11.2 Grouped tiles *(ui: manage dashboard)*
 - [ ] The tiles in headed groups (OQ-16, decided):
 
   | Group | Tiles |
   |---|---|
   | **Classes & scheduling** | Class Schedules, Schedule Grid, Close Classes, Scheduling Exceptions, Attendance Templates, Skills, Class Tags, Locations, Room Schedules |
   | **Staff** | Instructors, Who's Teaching What, Shift Requests, Time Off Requests, Service Providers, Roles |
-  | **Memberships & sales** | Products, Pricing Overview, Price Schedules, Membership Tiers, Memberships, Entitlements, Event Sessions, Bundles, New Workshop, Cancellation Policies (8.13) |
+  | **Memberships & sales** | Products, Pricing Overview, Price Schedules, Membership Tiers, Memberships, Entitlements, Event Sessions, Bundles, New Workshop, Cancellation Policies (10.13) |
   | **Discounts & credits** | Vouchers, Coupons, Comps, Refund Effectiveness |
   | **Reports** | Enrollment Trends, Open-Seat Heatmap, Room Occupancy, Membership Revenue |
 
@@ -3807,7 +3902,7 @@ T29, T32–T37, G19, and P6–P8.
 - [ ] Each tile is shown only to people who can use it. Today only **Roles** is filtered (P7).
 - [ ] Specs: the groups and their order, and the per-permission tile sets. `manage-dashboard.component.spec.ts`'s flat-list tests are rewritten.
 
-### 9.3 The login prompt *(@honuware/ui: auth; server_components: platform/auth)*
+### 11.3 The login prompt *(@honuware/ui: auth; server_components: platform/auth)*
 - [ ] **At start-up:** an error that isn't a 401 from `/api/me` or `/api/remember` (5xx, network, 429) is retried once. The person isn't treated as signed out on its account.
 - [ ] **Mid-visit:** a 401 tries `/api/remember` once and repeats the request. Only if that fails does it clear the sign-in and go to Log In **with `returnUrl`**.
 - [ ] **Two tabs:** a device token stays valid for 30 seconds after it is rotated, so the slower tab isn't signed out. The server records the previous token's hash and its expiry: two columns on `device_tokens`, framework migration **`honuware/0004_device_token_grace`**.
@@ -3816,13 +3911,13 @@ T29, T32–T37, G19, and P6–P8.
   - server tests: the old token works for 30 s and is refused after; a reused token outside the window still ends every session, as today
 - [ ] Ship as one server_components change and one `@honuware/ui` release.
 
-### 9.4 Attendance plans: search people, not plans *(table helpers + endpoint + ui)*
+### 11.4 Attendance plans: search people, not plans *(table helpers + endpoint + ui)*
 - [ ] The search starts from `people`, left-joined to plans. It matches a full name ("Bri Smith") as well as each field, and pages with the shared pager instead of stopping at 25.
 - [ ] A person without a plan shows **No plan yet**. Opening them shows an empty plan the admin can fill.
 - [ ] The tile follows its endpoint's permission, `manage_class_schedule` (P7).
 - [ ] Tests: someone with no plan is found; full-name search; paging; the permission.
 
-### 9.5 New Workshop *(business_logic/scheduling + endpoint + ui)*
+### 11.5 New Workshop *(business_logic/scheduling + endpoint + ui)*
 - [ ] `WorkshopHelper::CreateOneOffWorkshop`, in one transaction, makes:
   - an event product (name, description, capacity)
   - its price on the default schedule
@@ -3842,17 +3937,17 @@ T29, T32–T37, G19, and P6–P8.
 
   Saving opens the workshop's public page. Specs.
 
-### 9.6 Pricing Overview says what it is *(ui)*
+### 11.6 Pricing Overview says what it is *(ui)*
 - [ ] An intro line: "Each column is a price for people holding that membership or role. **Standard** is what everyone else pays, and what a member pays when their column is blank."
 - [ ] **Standard** becomes **Standard (everyone)**. Permission columns use display names.
 - [ ] **Bug (P6):** only pricing-eligible permissions become columns, as Membership Tiers promises.
 - [ ] Specs: the text, the names, and an ineligible permission's absence.
 
-### 9.7 Products grouped *(OQ-19: nothing to build)*
-- Gifford's "categorize the products" most likely meant Manage Products' grid of tiles, the same point as Thomas's, and 9.2 groups those.
+### 11.7 Products grouped *(OQ-19: nothing to build)*
+- Gifford's "categorize the products" most likely meant Manage Products' grid of tiles, the same point as Thomas's, and 11.2 groups those.
 - The **Products** list itself has eight seeded products, so it stays as it is. If it grows, sectioning it by each product's existing kind, plus a search box, is a small change.
 
-### 9.8 Reports that look forward *(business_logic/reporting + ui)*
+### 11.8 Reports that look forward *(business_logic/reporting + ui)*
 - [ ] **Enrollment Trends** and **Open-Seat Heatmap** get **Last 12 weeks** / **Next 4 weeks**:
   - back: check-ins
   - forward: plans and bookings over the derived schedule
@@ -3862,20 +3957,20 @@ T29, T32–T37, G19, and P6–P8.
 - [ ] Each report links to the others in a **Reports** row, so they're found together (T37).
 - [ ] Tests through each helper on a fixed clock; specs.
 
-### 9.9 Staff change a member's membership as the member does *(ui: manage subscriptions; OQ-54, added in v0.9)*
+### 11.9 Staff change a member's membership as the member does *(ui: manage subscriptions; OQ-54, added in v0.9)*
 - [ ] The staff membership page's **Upgrade Membership** (**Upgrade Subscription** until 3.8) becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
   - The panel is shared, not copied, so the member's page and the staff page can't drift apart. The confirm names the member ("We'll charge $51.33 to Kit's VISA ••••1111…").
 - [ ] Specs: the panel on the admin page, an upgrade, a switch, and fewer seats choosing who comes off.
 
 ---
 
-# Phase 10 — Manage Data becomes a developer's tool, and a red-team pass *(mostly server_components)*
+# Phase 12 — Manage Data becomes a developer's tool, and a red-team pass *(mostly server_components)*
 
 T30, T31, T41 and G18.
 
-**Decided (OQ-20):** Manage Data is a developer's tool, so it gets its own permission and a warning rather than a friendlier editor. v0.1's help text, foreign-key previews, table list and history (its 10.1–10.4) are deferred to 10.3. A bad edit can still be undone, coarsely, from RDS's seven days of point-in-time backups (Deploying to AWS).
+**Decided (OQ-20):** Manage Data is a developer's tool, so it gets its own permission and a warning rather than a friendlier editor. v0.1's help text, foreign-key previews, table list and history (its 12.1–12.4) are deferred to 10.3. A bad edit can still be undone, coarsely, from RDS's seven days of point-in-time backups (Deploying to AWS).
 
-### 10.1 Its own permission *(server_components: platform; @honuware/ui: crud, auth; knottyyoga seed)*
+### 12.1 Its own permission *(server_components: platform; @honuware/ui: crud, auth; knottyyoga seed)*
 - [ ] A framework permission **`manage_data`**, given through a framework **Developer** role. Framework migration **`honuware/0005_manage_data_permission`** adds both, and gives the role to every current admin so CommunityFinder's admins keep access. It is idempotent.
 - [ ] The Manage Data page (`/admin`), its menu item and `get_db_schema` require `manage_data`, not just admin.
   - The generic endpoints keep Phase 1's rule (a table grant), because about twenty Manage Products pages use them (1.1).
@@ -3886,7 +3981,7 @@ T30, T31, T41 and G18.
   - the migration grants the role to existing admins, and running it twice changes nothing
   - library specs for the guard and the banner
 
-### 10.2 Red-team pass *(server_components + knottyyoga)*
+### 12.2 Red-team pass *(server_components + knottyyoga)*
 - [ ] **Route census test:** walk every registered route. Signed out, each one must answer 401 unless it is on a reviewed public list. The list lives in the test with a reason per entry, so a new endpoint is private until someone says otherwise.
   - Crow's router exposes its rules; to verify. If it doesn't, a test-time list is checked against the anchors in `web_app.cpp`.
 - [ ] **Ownership tests** for every route that takes another person's id or a row id (subscriptions, purchases, bookings, gift permissions, entitlements, templates): a second member gets 404.
@@ -3903,7 +3998,7 @@ T30, T31, T41 and G18.
   - a body field of the wrong JSON type (`"product_id": "abc"`) answers 500, not 400. Every endpoint that reads `Json::Value::Get<T>()` straight off the body does this, the two subscribe endpoints among them.
   - a refused signup (declined card, unknown product) answers a bare 400 with the message and no `code`, so a page can only show the text
 
-### 10.3 Deferred (OQ-20)
+### 12.3 Deferred (OQ-20)
 - Help text: a description under each table and field, written for every table and column.
 - Foreign keys show the record they point at, with **Open**.
 - A left-hand list of tables instead of the dropdown (G18).
@@ -3914,36 +4009,36 @@ T30, T31, T41 and G18.
 
 ---
 
-# Phase 11 — Search engines and the first page *(T44)*
+# Phase 13 — Search engines and the first page *(T44)*
 
-### 11.1 The basics *(ui + server)*
+### 13.1 The basics *(ui + server)*
 - [ ] Each public page has its own `<title>` and `<meta name="description">`, plus Open Graph tags for links shared in messages.
-  - **They must be in the served HTML** for link previews and most crawlers, which don't run JavaScript. 7.4's page route puts them there, through the app hook for the class, instructor and event pages and the site's defaults elsewhere.
+  - **They must be in the served HTML** for link previews and most crawlers, which don't run JavaScript. 9.4's page route puts them there, through the app hook for the class, instructor and event pages and the site's defaults elsewhere.
   - Angular sets the same tags as the visitor moves between pages, for Google and for the browser tab.
 - [ ] `robots.txt` and a `sitemap.xml`:
   - the public pages, every class and every instructor
   - generated by a server endpoint that CloudFront serves at `/sitemap.xml`
-- [ ] Tests: each route's title in the browser; each page's tags in the served HTML (with 7.4's tests); the sitemap lists the seeded classes and instructors.
+- [ ] Tests: each route's title in the browser; each page's tags in the served HTML (with 9.4's tests); the sitemap lists the seeded classes and instructors.
 
-### 11.2 Server rendering: later, in its own plan *(OQ-21, decided)*
+### 13.2 Server rendering: later, in its own plan *(OQ-21, decided)*
 - A server-rendered signed-out home page means a Node runtime next to the C++ server, or a pre-render step. The page's content comes from the database at run time, so a build-time pre-render goes stale.
-- **Decided:** 11.1 now. A separate plan, **Server-rendered public pages.md**, gets written if Mason wants more after Phase 7's speed work and 11.1.
-- Google and Bing run JavaScript. Most other crawlers, and link previews, read only the HTML. 11.1's tags reach them because 7.4 puts the tags in the HTML; the page's body text still doesn't.
-- Public photos are cached at CloudFront's edge in 7.8, which answers the image-cache half of OQ-21.
+- **Decided:** 13.1 now. A separate plan, **Server-rendered public pages.md**, gets written if Mason wants more after Phase 9's speed work and 11.1.
+- Google and Bing run JavaScript. Most other crawlers, and link previews, read only the HTML. 13.1's tags reach them because 9.4 puts the tags in the HTML; the page's body text still doesn't.
+- Public photos are cached at CloudFront's edge in 9.8, which answers the image-cache half of OQ-21.
 
 ---
 
-# Phase 12 — Verification
+# Phase 14 — Verification
 
-### 12.1 Build and test (Claude, both platforms, reported per platform)
+### 14.1 Build and test (Claude, both platforms, reported per platform)
 - [ ] server_components: Windows, Linux.
 - [ ] knottyyoga: Windows, Linux, pinned; same test names on both.
 - [ ] CommunityFinder at the new pin: Windows, Linux.
 - [ ] Angular: Windows, Linux (`ng test` as CI runs it); `ng build`; lint.
-- [ ] Playwright: layout specs at all sizes (including 6.6's attendance control), the mobile audit with the hand-started :4300 server, 2.6's double-pay spec, 8.11's Back/Forward spec.
+- [ ] Playwright: layout specs at all sizes (including 8.6's attendance control), the mobile audit with the hand-started :4300 server, 2.6's double-pay spec, 10.11's Back/Forward spec.
 - [ ] `@honuware/ui`: specs, lint, build.
 
-### 12.2 End to end
+### 14.2 End to end
 - [ ] A throwaway database with `--install_schema`, then the scripted checks:
   - signed-out writes refused
   - a second membership refused without the tick, allowed with it
@@ -3952,26 +4047,26 @@ T30, T31, T41 and G18.
   - that seat is still there after the billing run renews the membership (P14)
   - `site_info` with a cache hit and a 304
   - a public photo with its long-lived cache header
-  - a page address served with the site's font links and a class page's own tags (7.4)
+  - a page address served with the site's font links and a class page's own tags (9.4)
   - each start choice's charge and dates, with the billing run driven forward to the 1st (2.3)
-  - one booking cancelled from a two-item cart refunds only its share, and matches the cancel preview (2.9, 8.13)
-- [ ] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 13 runs it.
+  - one booking cancelled from a two-item cart refunds only its share, and matches the cancel preview (2.9, 10.13)
+- [ ] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 15 runs it.
 - [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0019 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
 
-### 12.3 Hand-testing walkthrough
+### 14.3 Hand-testing walkthrough
 - [ ] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.
 
 ---
 
-# Phase 13 — Release to production
+# Phase 15 — Release to production
 
 - [ ] Phase 1 and Phase 2 are already out (sandbox.14 and .15, both by `--migrate`).
 - [ ] Before: Mason tells the testers that their accounts will be removed and they'll need to register again.
 - [ ] The rest goes out as **`v1.0.0-sandbox.16`**, and production is **reinstalled from the seed** (OQ-6, D8). That means `--install_schema --force` followed by the `set_secret` block, as Finishing website did (Deploying to AWS 5.1 step 4). All content comes from the seed, with no hand edits.
 - [ ] **CloudFront, in this order:**
-  1. 7.8's photo behaviour, any time before the UI goes out (nothing asks for those addresses until then)
+  1. 9.8's photo behaviour, any time before the UI goes out (nothing asks for those addresses until then)
   2. the server, then the UI (which uploads `shell/index.html`)
-  3. 7.4's change, sending page addresses to the server, only once the server answers them
+  3. 9.4's change, sending page addresses to the server, only once the server answers them
 
   To undo step 3, point the default behaviour back at S3 and restore the error-page fallback.
 - [ ] Afterwards: Claude probes production signed out, and the testers are asked to retry their journeys. A short list for Thomas, Gifford, Jennifer and Ashley of what changed against each of their points.
@@ -3983,10 +4078,10 @@ T30, T31, T41 and G18.
 - [[Finishing website]]: the plan this follows; its OQ-43 (a failed password change) is closed by 8.3. D13 there (what a password reset ends) is why D6 keeps server sessions.
 - [[Subscriptions- Recurring billing and card management]] §6.4 "Subscription Upgrades": the server half of Phase 3, built without a member-facing page. Proration was dropped there; OQ-2 asks again.
 - [[Customer user scenarios]]: scenarios 12 (multi-seat subscription), 31–33 (upgrade, downgrade, reactivate) are what Phases 3–4 make reachable.
-- [[Security Review]]: Phase 1 and 10.2 extend it; the CSRF design (8.x there) is kept, with `delete_item` moved off GET.
-- [[Deploying to AWS]]: the reinstall Phase 13 uses (5.1 step 4), the CloudFront behaviours that 7.4, 7.7 and 7.8 change, and the RDS point-in-time backups that stand in for Manage Data's rollback (OQ-20).
-- [[Tenant Theming and Branding]]: `site_info` and the runtime fonts that 7.2–7.4 change.
-- [[Componentizing the frontend]] and [[Splitting the server up into components]]: where the honuware halves of 1.2, 4.5, 7.2, 9.3 and Phase 10 live.
+- [[Security Review]]: Phase 1 and 12.2 extend it; the CSRF design (8.x there) is kept, with `delete_item` moved off GET.
+- [[Deploying to AWS]]: the reinstall Phase 15 uses (5.1 step 4), the CloudFront behaviours that 9.4, 9.7 and 9.8 change, and the RDS point-in-time backups that stand in for Manage Data's rollback (OQ-20).
+- [[Tenant Theming and Branding]]: `site_info` and the runtime fonts that 9.2–9.4 change.
+- [[Componentizing the frontend]] and [[Splitting the server up into components]]: where the honuware halves of 1.2, 4.5, 9.2, 11.3 and Phase 12 live.
 
 ---
 
@@ -3996,11 +4091,11 @@ T30, T31, T41 and G18.
 
 ### Still open
 
-**OQ-7 — Mason's and Gifford's bios** *(8.10)*
+**OQ-7 — Mason's and Gifford's bios** *(10.10)*
 - Thomas: lead with your own teaching and training, not Ana Forrest's name; Beth's is the model. He says Gifford's undersells him too.
 - **Default:** wait for your text, and Gifford's. Claude doesn't invent experience.
 - Paste them here when ready.
-- → Plan: still waiting. They're seed text (8.10), so they can arrive any time before Phase 13's reinstall.
+- → Plan: still waiting. They're seed text (10.10), so they can arrive any time before Phase 15's reinstall.
 - → v0.3: still waiting, as you said. Nothing else depends on them.
 
 ### Resolved 12/2/2026
@@ -4026,7 +4121,7 @@ T30, T31, T41 and G18.
 **OQ-57 — An account registered with capitals** *(4.3; honuware)*
 - Sharing ignores capitals: it tries the address as typed, then lower-cased, and invitations are stored lower-cased. Accounts are different. Registration keeps the address as typed, and sign-in matches it exactly. That's honuware's code, not Phase 4's.
 - So someone who registered as `Kit@Example.com` is found only if you type exactly that. Invite `kit@example.com`, and you get an invitation that never turns into a request, since they've already registered. Each seeded account is lower-case, so the walkthrough doesn't hit it.
-- **Default:** fix it in honuware before Phase 13's reinstall: lower-case the address at registration and at sign-in, with tests. That's about half a day across the server and the library, and nothing needs migrating, since production is reinstalled (D8).
+- **Default:** fix it in honuware before Phase 15's reinstall: lower-case the address at registration and at sign-in, with tests. That's about half a day across the server and the library, and nothing needs migrating, since production is reinstalled (D8).
 - Do it then, sooner, or leave it?
 - Mason- email should not be case sensitive. Let's fix this to be lowercase normalized now.
 - → Correction: the question was wrong. honuware's `people.email` is `CITEXT`, a type that compares without regard to capitals. Sign-in and every lookup already ignored them, and `Kit@Example.com` was found from `kit@example.com`. I described the code without checking the column's type.
@@ -4059,7 +4154,7 @@ T30, T31, T41 and G18.
 - They work for admins, and today only admins use Manage Products. A non-admin given `manage_products`, such as a future Studio Manager, would see those pages refuse to save. Phase 1 didn't cause this, and it fixed the one page it would have broken (Class Schedules).
 - Class Schedules is itself only half usable on `manage_products` alone. It lists a class's instances, schedules and slots through endpoints that require `manage_class_schedule` (`admin_class_instances_list.cpp:69`), so it shows "Failed to load class instances". The class and its requirements do save. But the Requirements card reads them through `GET /api/admin/class/<id>/requirements`, which also requires `manage_class_schedule` (`admin_class_requirements_list.cpp:64`). So the card shows "Failed to load requirements", and a group added there saves without ever appearing. Mason saw both banners on 11/19 while hand-testing Part C. The seeded Studio Manager role holds `manage_class_schedule` and not `manage_products`, so it never reaches the page through the Admin menu.
 - **Default:** leave it until someone who isn't an admin needs Manage Products. Then grant every page's tables in one pass, with a test per page that signs in with only that permission and saves.
-- The other way is to do that pass now, as part of Phase 9, which reworks Manage Products anyway (about half a day).
+- The other way is to do that pass now, as part of Phase 11, which reworks Manage Products anyway (about half a day).
 - Do you expect to give anyone `manage_products` without making them an admin before the final release?
 - Mason- I'm not sure. Admin seems like a pretty big hammer though so we might need more granularity at some point but I think this is something we might want to tackle as needed and have a reason versus opening security holes theoretically.
 - → Plan: as you say, grants when there's a reason. No pass now. When someone who isn't an admin needs Manage Products, each page's tables get their grants then, with a test per page that signs in with only that permission and saves.
@@ -4145,13 +4240,13 @@ T30, T31, T41 and G18.
 
 **OQ-44 — A cart paid partly by store credit, partly by card** *(2.9)*
 - The plan wanted a cancel to refund the store credit first, as credit, and then the card. `RefundBookingShare` refunds the booking's share against the purchase's first payment only. The total is still capped at what was paid, so it can never refund too much.
-- **Default:** leave it. The testers' carts were all paid by card. 8.13 reworks refunds next.
-- Fix it now, or with 8.13?
-- Mason- We can wait until 8.13
-- → Plan: 8.13 gains the item: a cancel refunds a cart's store-credit part first, as credit, then the card.
+- **Default:** leave it. The testers' carts were all paid by card. 10.13 reworks refunds next.
+- Fix it now, or with 10.13?
+- Mason- We can wait until 8.13 *(now 10.13)*
+- → Plan: 10.13 gains the item: a cancel refunds a cart's store-credit part first, as credit, then the card.
 
 **OQ-45 — Bookings from before carts named their line** *(2.9)*
-- A booking made before bookings recorded their cart line shares the whole purchase with the other bookings on it, evenly. The Phase 13 reinstall removes every such booking.
+- A booking made before bookings recorded their cart line shares the whole purchase with the other bookings on it, evenly. The Phase 15 reinstall removes every such booking.
 - **Default:** as built.
 - Nothing to decide unless you want those old bookings fixed by hand.
 - Mason- Default is fine.
@@ -4160,19 +4255,19 @@ T30, T31, T41 and G18.
 **OQ-46 — The two-at-once signup test** *(2.2)*
 - The plan asked for a test with two simultaneous first signups. Each test runs inside one transaction that's rolled back at the end, on one connection, so a second connection can't see its rows.
 - The test checks the lock instead: during a signup, the person's row is held `FOR UPDATE`. A true two-connection test needs committed rows in a scratch database (about half a day).
-- **Default:** write it with 7.6, which raises the connection count and makes the race possible.
-- OK to wait for 7.6?
-- Mason- Let's wait until 7.6
-- → Plan: 7.6 gains the item: the two-connection signup test, on committed rows in a scratch database.
+- **Default:** write it with 9.6, which raises the connection count and makes the race possible.
+- OK to wait for 9.6?
+- Mason- Let's wait until 7.6 *(now 9.6)*
+- → Plan: 9.6 gains the item: the two-connection signup test, on committed rows in a scratch database.
 
 **OQ-47 — Cancel in "Buy it again?" leaves the new order pending** *(2.6)*
 - On checkout and the cart, **Cancel** asks the server to cancel the new, unpaid order. There's no such endpoint: `cancelPurchase` in the UI calls `/api/purchase_cancel`, which the server has never had. The order stays **Pending** in **My Purchases**, with nothing charged.
 - On the booking pages, **Cancel** leaves the booking unpaid, as a declined card does, and says "Nothing was charged".
 - A cart that holds a booking is worse off. `cart_checkout` writes its bookings as confirmed, and its service sessions as scheduled, before anything is paid. `PurchaseHelper::CancelPurchase` only changes the order's status. So even with a cancel route, a cancelled cart would keep its time slots, and an unpaid one keeps them today. Opening **Shopping Cart** again without the order in the URL (after a decline, say) makes a second unpaid order with its own bookings.
-- **Default:** leave it until 8.13, which reworks cancels and refunds. A pending order charges nothing, and the Phase 13 reinstall clears the testers'.
-- The other way is now: a member-side cancel for your own unpaid order that also releases its bookings and sessions, and a cart that finds your unpaid order before making another (about a day, with tests). Now, or with 8.13?
+- **Default:** leave it until 10.13, which reworks cancels and refunds. A pending order charges nothing, and the Phase 15 reinstall clears the testers'.
+- The other way is now: a member-side cancel for your own unpaid order that also releases its bookings and sessions, and a cart that finds your unpaid order before making another (about a day, with tests). Now, or with 10.13?
 - Mason- Let's go with the default.
-- → Plan: 8.13 gains the item: cancelling your own unpaid order, which releases its bookings and time slots, and a cart that pays your unpaid order instead of making another.
+- → Plan: 10.13 gains the item: cancelling your own unpaid order, which releases its bookings and time slots, and a cart that pays your unpaid order instead of making another.
 
 **OQ-48 — Someone seated after a switch to fewer seats is booked** *(3.1)*
 - Kit switches Gold Couple's to Gold on the 1st and names Ann to come off. Before the 1st, Kit takes Ann's seat away on **Seat Assignments** and gives it to Bri. Bri wasn't named, so on the 1st the carry-over seats Kit first, then fills what's left in order. Gold has one seat, so Bri is dropped, with no email.
@@ -4212,23 +4307,23 @@ T30, T31, T41 and G18.
 **OQ-53 — The seat email and the page date the same end differently** *(3.1, 3.3)*
 - The page marks a seat coming off with its **last day**: "until Nov 30, 2026". The email to that person gives the **first day without it**: "Your seat on … ends December 1, 2026". The payer's email says "Coming off on December 1, 2026", matching the confirm's "Choose who comes off on Dec 1, 2026".
 - Both are true, but "ends on December 1" can read as "through December 1".
-- **Default:** leave it until 8.12 reworks the emails. Then the seat email says "Your seat ends after November 30".
+- **Default:** leave it until 10.12 reworks the emails. Then the seat email says "Your seat ends after November 30".
 - Or fix the wording now (a small server change)?
 - Mason- Default
-- → Plan: 8.12 gains the item: the seat email says "ends after November 30, 2026".
+- → Plan: 10.12 gains the item: the seat email says "ends after November 30, 2026".
 
 **OQ-54 — Staff can only upgrade from the admin page** *(3.2)*
 - The admin subscription page's **Upgrade Subscription** still lists only the dearer tiers. The server takes any tier now, and a cheaper one waits for the period end, as for members. A change to fewer seats from there gets the server's "choose who comes off" message, since the page can't ask.
-- **Default:** leave it for Phase 9, which reworks Manage Products. Staff can change a member's tier by signing in as them, or the member can.
+- **Default:** leave it for Phase 11, which reworks Manage Products. Staff can change a member's tier by signing in as them, or the member can.
 - Should staff get the member's full **Change membership** panel now?
 - Mason- Default
-- → Plan: new **9.9**: the admin page gets the member's **Change membership** panel, shared rather than copied.
+- → Plan: new **11.9**: the admin page gets the member's **Change membership** panel, shared rather than copied.
 
 ### Resolved 11/17/2026, fourth round
 
 *Your answer to v0.4.*
 
-**OQ-31 — The cancellation policy** *(8.13, Ashley)*
+**OQ-31 — The cancellation policy** *(10.13, Ashley)*
 - Ashley asked for a link to the cancellation policy from the cancel warning. There's nothing to link to yet:
   - No policy exists, so every cancellation refunds in full, even an hour before a massage (F24).
   - The warning says "Cancellation policy applies" anyway.
@@ -4244,29 +4339,29 @@ T30, T31, T41 and G18.
 - → Explained: yes, with one exception in today's code, which the plan now removes.
   - **The policies are database rows.** A policy is a `cancellation_policies` row (name, description) with `cancellation_policy_windows` rows (hours before, refund percent). The cancel reads them when it happens (`refund_helper.cpp:51-85`). The seed writes the starting rows once at install (D8), and `--migrate` never rewrites them, so your edits stay.
   - **Which policy a product uses:** you can change it today, on the product's page in **Manage Products**, in the **Cancellation Policy** dropdown (`product-detail.component.html:105`). Its first choice is "No policy (full refund always)".
-  - **A policy's own windows and wording:** today only Manage Data can edit them. 8.13 adds a **Cancellation Policies** page under Manage Products.
+  - **A policy's own windows and wording:** today only Manage Data can edit them. 10.13 adds a **Cancellation Policies** page under Manage Products.
   - **A change applies to the next cancellation,** including bookings made before you changed it, because the cancel reads the windows at that moment.
   - **The exception: class bookings.** Their no-refund rule (P-6) is code, not data: `booking_helper.cpp:900-911` skips the refund for any session that belongs to a class, whatever its product's policy says. The pages also carry fixed sentences about it:
     - "Class bookings are non-refundable…" (`my-events.component.ts:248-253`, `:358-361`)
     - "Series purchases are non-refundable…" (`series-booking.component.html:76`, `class-detail.component.html:151`)
     - "Cancellation policy applies…" on the service booking page (`service-booking.component.ts:422-426`)
   - **Two rules stay in code, because they aren't policy:** a cancellation by the studio refunds in full, and so does leaving a waitlist, since there was never a seat.
-- → Plan: 8.13 now makes every policy data.
+- → Plan: 10.13 now makes every policy data.
   - The seed writes the two defaults above, plus a third, **Class bookings**: no refund at any time, with a description that points to the studio and its vouchers.
   - The P-6 branch is deleted. Classes refund nothing because their products use that row. Switch a class product to another policy and it refunds by that one; a test proves it.
   - Every page that describes a policy builds its text from the rows.
-  - To start with different numbers, write them here before Phase 13's reinstall. After that, change them on the **Cancellation Policies** page.
+  - To start with different numbers, write them here before Phase 15's reinstall. After that, change them on the **Cancellation Policies** page.
   - Mason- Okay, this plan sounds good to me then.
-- → Plan: confirmed. 8.13 is marked decided, and the seed writes the three policies above.
+- → Plan: confirmed. 10.13 is marked decided, and the seed writes the three policies above.
 
 ### Resolved 11/17/2026, third round
 
 *Your answer to v0.3.*
 
-**OQ-22 — One font address** *(7.4, D7)*
+**OQ-22 — One font address** *(9.4, D7)*
 - The fonts are fetched twice: the fixed weights in `index.html`, then the seeded variable weights (`wght@100..900`) after start-up.
 - **Default (v0.3):** option D below: the server fills in the page head from the database. v0.2's default was A.
-- **Alternative:** drop the `index.html` fonts and rely on the runtime ones from the cached site config (7.3).
+- **Alternative:** drop the `index.html` fonts and rely on the runtime ones from the cached site config (9.3).
 - Mason- What are the pros and cons of the two options?
 - → Explained: the site's fonts (Roboto and Barlow) come from Google Fonts.
   - `index.html` links one Google address in its head.
@@ -4277,7 +4372,7 @@ T30, T31, T41 and G18.
     - Con: the address is written into `index.html` when the site is built. If you change fonts in **Site Theme**, visitors download the old fonts first (wasted, not broken) until the next deploy updates `index.html`. A test catches the seed and `index.html` drifting apart.
   - **Option B: drop the fonts from `index.html` and load only the database's.**
     - Pro: one source of truth, and a font change in **Site Theme** is the only download.
-    - Con: on a first visit the fonts start only after the app has booted and fetched the site config. 7.3 caches the config, so repeat visits are quicker, but they still wait for the JavaScript. Text appears in a fallback font and then swaps: the flash Thomas noticed.
+    - Con: on a first visit the fonts start only after the app has booted and fetched the site config. 9.3 caches the config, so repeat visits are quicker, but they still wait for the JavaScript. Text appears in a fallback font and then swaps: the flash Thomas noticed.
   - **Recommendation: A.** Fonts change rarely, and first paint happens on every visit.
   - Mason- I'm on the fence about this. I want this to be a generic server and want this to be configurable. Is there a way to let users change these fonts in the database but have something get updated so that first paint is fast? Maybe index.html could be generated based on something that gets updated by the timer process?
 - → Explained (v0.3): yes. The timer can do it, but there's a better way that needs no timer.
@@ -4287,7 +4382,7 @@ T30, T31, T41 and G18.
     - Con: the server box would need permission to write the UI bucket and invalidate CloudFront, as CI's deploy key does today.
     - Con: every UI deploy overwrites the file with the build's version, so the timer has to notice and redo it. Until it does, visitors get the build's fonts.
     - Con: there's one `index.html` for the whole distribution, so two studios on one deployment can't each have their own.
-  - **Option D (new default): the C++ server fills in the page head when a page is requested,** and caches it (7.4).
+  - **Option D (new default): the C++ server fills in the page head when a page is requested,** and caches it (9.4).
     - The UI build's `index.html` becomes a template with one marked block in its head. The server keeps a copy, refreshed within a minute of a UI deploy.
     - For each page address, it fills in the site's font links, title, description and theme colour from the database. Its cache lasts 60 seconds and is cleared when Site Theme saves. With CloudFront's own minute (next point), a font change shows within a minute, with no deploy and no timer.
     - CloudFront keeps each filled-in page for 60 seconds too, so most visits never reach the server. If the server is down, CloudFront keeps serving the last good copy for a day.
@@ -4295,22 +4390,22 @@ T30, T31, T41 and G18.
       - fully configurable from the database
       - per site, which fits honuware's many-studios model
       - first paint about as fast as A, since CloudFront caches the page
-      - **it also fixes link previews.** The same block carries each page's own title, description and preview image, which Slack, Messages and Facebook read from the HTML. That's the correction to 11.1 (see the v0.3 revision notes).
+      - **it also fixes link previews.** The same block carries each page's own title, description and preview image, which Slack, Messages and Facebook read from the HTML. That's the correction to 13.1 (see the v0.3 revision notes).
     - Cons:
-      - it's the largest item in Phase 7, about twice the size of 7.8
+      - it's the largest item in Phase 9, about twice the size of 9.8
       - every page address now goes through the server, though cached, instead of straight from S3
-      - a CloudFront change, made in a set order at release (Phase 13)
+      - a CloudFront change, made in a set order at release (Phase 15)
   - **A middle way, if D is more than you want now:** A, plus a few lines of script in `index.html` that remember the last font address in the browser and apply it before anything else loads. Repeat visitors then get a changed font at first paint. Only a first visit after a change sees the swap. Link previews stay generic.
-  - **Recommendation: D.** It's the only option that is generic, per site and fast all at once, and it does 11.1's job too. The plan is written against it (7.4, 7.7, 11.1, Phase 13), and option A stays in 7.4 as a one-item fallback.
+  - **Recommendation: D.** It's the only option that is generic, per site and fast all at once, and it does 13.1's job too. The plan is written against it (9.4, 9.7, 13.1, Phase 15), and option A stays in 9.4 as a one-item fallback.
   - **Say D, A, or the middle way.**
   - Mason- Let's go with D.
-- → Plan: 7.4 as written, now marked decided. Option A's fallback lines are gone from 7.4, 7.7 and 11.1. 7.4 keeps its order of release with the CloudFront change (Phase 13), and its own undo: point the default behaviour back at S3.
+- → Plan: 9.4 as written, now marked decided. Option A's fallback lines are gone from 9.4, 9.7 and 11.1. 9.4 keeps its order of release with the CloudFront change (Phase 15), and its own undo: point the default behaviour back at S3.
 
 ### Resolved 11/17/2026, second round
 
 *Your second round, in number order.*
 
-**OQ-9 — New copy you need to write or approve** *(5.2, 5.3, 6.4)*
+**OQ-9 — New copy you need to write or approve** *(5.2, 5.3, 8.4)*
 - The new-student FAQ: physical requirements, what to wear and not wear, what to bring.
 - Mason- Knotty Yoga is physically rigorous and students should be passably fit, free of substantial injury, and excessive extra weight will make classes challenging and hard to keep up with the group. Contact us for suggestions of one on one training if you do not meet this criteria. You do not need a yoga mat as we have padded, nice traction floors. Please wear fitted gym clothes that are not baggy to avoid getting caught in equipment. Generally tights, leggings, or sweat pants are good (preferably grippy cotton) and a fitted tshirt or tank top. Guys wear tight underwear that keeps things snug. No watches, metal, zippers, or jewelry. Water bottles strongly encouraged.
 - Longer Silver and Gold descriptions.
@@ -4326,7 +4421,7 @@ T30, T31, T41 and G18.
   - **Silver and Gold** are in 5.2, with light punctuation edits.
   - **"Prepares you for" in the descriptions:** no new copy is needed. The class page's **Leads to** line, built from your OQ-23 pairs, says it on every class that prepares for another. Beginner Partner Acro's description already says it leads to Intermediate. Say if you still want a sentence in the descriptions.
   - Mason- Approved
-- → Plan: 5.2 and 5.3 use the text as written here, without the DRAFT mark. No sentence is added to the class descriptions; the **Leads to** line does that job (6.4).
+- → Plan: 5.2 and 5.3 use the text as written here, without the DRAFT mark. No sentence is added to the class descriptions; the **Leads to** line does that job (8.4).
 
 **OQ-14 — See the subscribe page before signing in** *(5.2, Gifford)*
 - **Default:** yes. A visitor sees the tier, price, start month and first charge, and signs in or registers at **Subscribe**, coming back to the same page.
@@ -4391,25 +4486,25 @@ T30, T31, T41 and G18.
   - Mason- Let's go with A
 - → Plan: 5.2, as the sketch shows.
 
-**OQ-19 — Product categories** *(9.7)*
+**OQ-19 — Product categories** *(11.7)*
 - **Default:** group by the existing **kind** (Memberships, Classes & drop-ins, Events & workshops, Services), plus a search box. No new column.
 - **Alternative:** a free category field you fill in for each product.
 - Mason- I really don't understand the issue being addressed here. Can you let me know what your asking and why?
 - → Explained: Gifford wrote, under *Admin > Manage Products*: "Categorize the products so that it's easier to manage the big collection of products." That can mean two different things:
-  1. **The grid of tiles on Manage Products** (32 of them). That's the same point as Thomas's "gigantic grid", and 9.2's groups, which you approved, answer it.
+  1. **The grid of tiles on Manage Products** (32 of them). That's the same point as Thomas's "gigantic grid", and 11.2's groups, which you approved, answer it.
   2. **The Products list** (**Manage Products** ▸ **Products**), every item you sell in one list. It holds eight seeded products today, and each new workshop or event adds one.
   - v0.1 read it as 2. It proposed sectioning that list by the kind each product already has (Memberships, Classes & drop-ins, Events & workshops, Services) plus a search box; the alternative was a category field you'd fill in yourself.
-  - **Default now: reading 1.** 9.2 covers it, so 9.7 builds nothing. With eight products, the list isn't big yet.
+  - **Default now: reading 1.** 11.2 covers it, so 11.7 builds nothing. With eight products, the list isn't big yet.
   - Say if you'd still like the Products list sectioned (a small change), or ask Gifford which he meant.
   - Mason- Let's go with the default.
-- → Plan: 9.7 builds nothing.
+- → Plan: 11.7 builds nothing.
 
-**OQ-20 — How far "restore" goes** *(Phase 10)*
+**OQ-20 — How far "restore" goes** *(Phase 12)*
 - **Default:** every change made through Manage Data (and the pages that use the same generic endpoints) is recorded and can be restored one row at a time. Changes made by dedicated pages (subscriptions, bookings, payments) aren't, since they have their own records.
 - **Alternative:** record those too: larger, and touches every helper.
 - Mason- Can you explain what the issue we are trying to resolve here is? I'm on the fence about Manage Data. I feel like it started out as a way to manually create items in the database before we added bespoke UI to things. Now it is more of diagnostic / developer access tool. It's kind of beyond admin. Would it maybe make more sense to add a special permission for it? I think those same endpoints that they UI hits might be used for other features in the UI? How expensive is doing this rollback feature?
 - → Explained:
-  - **The issue.** Thomas, as an admin, could open Manage Data and edit any row of any table, with no explanation of the columns and no undo. A wrong edit (a price, a class's required permission, a foreign key) breaks the site and leaves no record of what the value was. He suggested help text, foreign-key previews, and history with rollback. v0.1 planned all three (its 10.1–10.4).
+  - **The issue.** Thomas, as an admin, could open Manage Data and edit any row of any table, with no explanation of the columns and no undo. A wrong edit (a price, a class's required permission, a foreign key) breaks the site and leaves no record of what the value was. He suggested help text, foreign-key previews, and history with rollback. v0.1 planned all three (its 12.1–12.4).
   - **Your instinct matches the code.** Manage Data began as the way to create rows before the dedicated pages existed. Today every workflow has its own page, so Manage Data is a developer's tool. The cheapest fix for "risky" is to let fewer people reach it.
   - **Do other pages use the same endpoints? Yes.** About twenty Manage Products pages call the generic add/update/delete endpoints. Among them: Products, Pricing Overview, Membership Tiers, Class Schedules, Instructors, Locations, Page Content and the event editors. No member page does.
     - So the endpoints stay. What changes is who can open the Manage Data *page*, and the schema behind it.
@@ -4420,42 +4515,42 @@ T30, T31, T41 and G18.
     - a restore that writes the old row back
 
     The log on its own is modest. Restore is where the work is: putting back a deleted row with its old id, refusing when a foreign key no longer matches, and being able to undo a restore. With tests, the whole thing is roughly the size of the sharing rework (4.1–4.4). It would also record the twenty pages' edits, which is a plus, but it's a lot of work for a tool only you use.
-  - **Default now:** a **Developer** role with its own `manage_data` permission, given only to you, plus a warning banner (10.1). The help text, previews, table list and history move to 10.3, deferred.
-  - **Say if you'd rather build the history anyway.** It goes back in as 10.3's last item, at the size above.
+  - **Default now:** a **Developer** role with its own `manage_data` permission, given only to you, plus a warning banner (12.1). The help text, previews, table list and history move to 12.3, deferred.
+  - **Say if you'd rather build the history anyway.** It goes back in as 12.3's last item, at the size above.
   - Mason- I think we should do the developer role. Do you think this is a good idea or that we should do the rollback functionality? It seems like a lot of work for something kind of obscure.
 - → Plan, and my view: **the Developer role, and no rollback.**
-  - **The role is the right fix.** The problem Thomas hit is that any admin can reach a raw editor with no undo. 10.1 takes that editor away from everyone but you.
+  - **The role is the right fix.** The problem Thomas hit is that any admin can reach a raw editor with no undo. 12.1 takes that editor away from everyone but you.
   - **Rollback isn't worth building now:**
-    - After 10.1 you're the only person who can make the edits it would undo.
+    - After 12.1 you're the only person who can make the edits it would undo.
     - **The disaster case is already covered.** RDS keeps seven days of point-in-time backups, and the restore drill passed on 9/25 and 10/3 (Deploying to AWS, runbook §6a).
       - It's clumsy: you restore a copy of the database to just before the mistake, then copy the old rows back.
       - It's there, though, and it covers every table, not just the ones Manage Data writes.
-    - **"Who changed this price, and when?"** If you ever want that, it belongs on the twenty Manage Products pages staff actually use. 10.3's change log would cover those too, and nothing in 10.1 needs redoing to add it later.
-  - Phase 10 is no longer marked as a default. 10.3 stays deferred.
+    - **"Who changed this price, and when?"** If you ever want that, it belongs on the twenty Manage Products pages staff actually use. 12.3's change log would cover those too, and nothing in 12.1 needs redoing to add it later.
+  - Phase 12 is no longer marked as a default. 12.3 stays deferred.
 
-**OQ-21 — Server-rendered pages** *(Phase 11)*
-- **Default:** titles, descriptions, link-preview tags and a sitemap now (11.1). Full server rendering becomes its own plan, if you want it after seeing 7's speed work.
+**OQ-21 — Server-rendered pages** *(Phase 13)*
+- **Default:** titles, descriptions, link-preview tags and a sitemap now (13.1). Full server rendering becomes its own plan, if you want it after seeing 7's speed work.
 - **Alternative:** plan server rendering now.
 - Wasn't the server side rendering also for SEO? Would it make sense to possibly have an image cache in memory for the home page photos, gallery, and generally images that are there for every user versus the dynamically generated ones per user? I imagine there are C++ libraries for caches that do some kind of LRU removal.
 - → Explained:
   - **Yes, server rendering is mostly for search engines and link previews,** plus a faster first paint. Today the server sends an empty page and the browser builds it with JavaScript.
     - Google and Bing run the JavaScript, though Google can take days to come back and render it.
     - Most other crawlers read only the HTML. So do the previews that Messages, Slack and Facebook draw for a shared link. They see a blank page titled "Knotty Yoga".
-  - **11.1 (the default, small).** Each public page gets its own title, description and preview image in the page head, and the site gets a sitemap. That fixes link previews and gives every crawler something to read. It doesn't put the page's body text into the HTML.
+  - **13.1 (the default, small).** Each public page gets its own title, description and preview image in the page head, and the site gets a sitemap. That fixes link previews and gives every crawler something to read. It doesn't put the page's body text into the HTML.
   - **Full server rendering (large).** Angular runs on a Node server next to the C++ one. CloudFront sends page requests to Node, which calls the C++ API and returns finished HTML.
     - That's a second server to deploy, watch and keep in step, and every page has to be checked for browser-only code.
-    - It's worth a plan of its own once 11.1 and Phase 7's speed work are in and you can see what's still missing. Google Search Console shows what Google actually indexed.
+    - It's worth a plan of its own once 13.1 and Phase 9's speed work are in and you can see what's still missing. Google Search Console shows what Google actually indexed.
   - **The image cache: yes, but the best place for it is CloudFront, not the C++ server.**
     - Today every photo request goes through CloudFront to the server, because the `/api/*` behaviour caches nothing (F20). The server answers `no-cache` with an ETag, so a repeat view is still a round trip, and a first view is a database read.
-    - If the public photos (home page, gallery, classes, instructors) get an address that changes whenever the photo changes, CloudFront can keep them at its edge for a year. The server never sees a repeat request, and a replaced photo shows at once because its address is new. People's own photos stay uncached. That's new item **7.8**.
-    - An in-memory LRU cache in the server would save only the database read, and each server would have its own copy. It's the fallback if 7.1 shows that first views are slow.
-  - **Default:** 11.1 and 7.8 now, with server rendering as its own plan later. Say if you want that plan written now instead.
+    - If the public photos (home page, gallery, classes, instructors) get an address that changes whenever the photo changes, CloudFront can keep them at its edge for a year. The server never sees a repeat request, and a replaced photo shows at once because its address is new. People's own photos stay uncached. That's new item **9.8**.
+    - An in-memory LRU cache in the server would save only the database read, and each server would have its own copy. It's the fallback if 9.1 shows that first views are slow.
+  - **Default:** 13.1 and 9.8 now, with server rendering as its own plan later. Say if you want that plan written now instead.
   - Mason- Let's go with the default. Is the cloudfront image cache thing going to get a work item?
-- → Plan: **yes, 7.8 is that work item.**
+- → Plan: **yes, 9.8 is that work item.**
   - Public photos get an address that changes whenever the photo does, and CloudFront keeps them at its edge for a year.
-  - The CloudFront behaviour for it is yours to add in the console, from steps written when 7.8 is built, before the UI goes out (Phase 13).
-  - 11.2 records server rendering as a later, separate plan.
-  - **One correction:** I wrote that 11.1's tags fix link previews. They do only once they're in the HTML the server sends, which OQ-22's new option D does.
+  - The CloudFront behaviour for it is yours to add in the console, from steps written when 9.8 is built, before the UI goes out (Phase 15).
+  - 13.2 records server rendering as a later, separate plan.
+  - **One correction:** I wrote that 13.1's tags fix link previews. They do only once they're in the HTML the server sends, which OQ-22's new option D does.
 
 **OQ-27 — Subscribing for a later month** *(2.3)*
 - Today it's free that month (F4).
@@ -4491,7 +4586,7 @@ T30, T31, T41 and G18.
     Say if either should stay.
     - Mason- I don't want the staff page to lose any options. I want staff to be able to choose between subscribe next month and get this month free OR prorate. Regardless, I don't want users to just get December for free. In general, I like that users can choose between prorating the rest of this month or starting next month.
 
-**OQ-30 — Database connections per site** *(7.6)*
+**OQ-30 — Database connections per site** *(9.6)*
 - **Default:** 4, so four requests run at once. The t3.small and the RDS instance have room; to confirm against RDS's connection limit.
 - **Alternative:** 2.
 - Mason- Can you explain the pros and cons of each choice. You haven't given me a lot to make a decision here :)
@@ -4500,12 +4595,12 @@ T30, T31, T41 and G18.
   - **What a bigger pool buys.** Requests run side by side. The calendar's three calls overlap, and so do the start-up calls, so a page waits for its slowest call instead of the sum of all of them. Two visitors stop waiting on each other, too.
   - **What it costs.**
     - *Database memory.* Each connection is a Postgres process using a few MB. The RDS `db.t3.micro` (1 GB) allows on the order of 80 connections, so one site at 4 is a small share.
-    - *Correctness.* With one connection, two requests from the same person can never overlap, and that hides races such as a double-tapped **Subscribe**. With more, they can. So 2.2's row lock and 7.6's concurrency test go in first, and that work is the same for 2 or 4.
+    - *Correctness.* With one connection, two requests from the same person can never overlap, and that hides races such as a double-tapped **Subscribe**. With more, they can. So 2.2's row lock and 9.6's concurrency test go in first, and that work is the same for 2 or 4.
     - *Later, with many studios on one database,* the count is per site. That's why it's set in the app config, where it can come down.
   - **2 vs 4.** With 2, a page's main call and one background call overlap, but the calendar's three calls still queue. With 4, the busiest page's three calls all run at once, with one to spare. The memory difference is a few MB per extra connection.
   - **Recommendation: 4,** read from the app config so changing it is one line.
   - Mason- I'll go with your recommendation.
-- → Plan: 7.6, as written: 4 connections, read from the app config.
+- → Plan: 9.6, as written: 4 connections, read from the app config.
 
 ### Resolved 11/16/2026
 
@@ -4549,12 +4644,12 @@ T30, T31, T41 and G18.
 - Mason- This is the Square sandbox and basically monopoly money that is all going to get thrown away so I don't care as long as we make it hard for them to get in this situation after we do these updates.
 - → Plan: the clean-up item is gone. The reinstall (OQ-6) removes them, and Phase 2 is what stops it happening again.
 
-**OQ-6 — Migrate or reinstall production?** *(D8, Phase 13)*
+**OQ-6 — Migrate or reinstall production?** *(D8, Phase 15)*
 - Finishing website reinstalled production to get its content in. The testers now have accounts and history there.
 - **Default:** migrate, and make the content changes by hand from a numbered list.
 - **Alternative:** reinstall from the seed, and ask the testers to register again.
 - We are going to fully reinstall from seed. This is extremely test data that needs to be thrown away.
-- → Plan: D8 and Phase 13 are rewritten.
+- → Plan: D8 and Phase 15 are rewritten.
   - sandbox.16 reinstalls production from the seed (`--install_schema --force` plus the `set_secret` block), and the testers register again.
   - Every "production edit" step is gone. So are the migrations that only fixed data or wording: v0.1's admin hints, admin descriptions and invitation lower-casing.
   - Schema migrations stay, for local databases and for sandbox.14 and .15, which still migrate.
@@ -4571,40 +4666,40 @@ T30, T31, T41 and G18.
 - Mason- This sounds fine.
 - → Plan: 5.3 as written.
 
-**OQ-10 — The "Our" rule** *(8.4)*
+**OQ-10 — The "Our" rule** *(10.4)*
 - **Default:** no "Our" in the menu, and each page's title matches its menu label (**Classes**, **Services**, **Instructors**, **Location**, **Providers**, **Events**).
 - **Alternative:** "Our" on every page title and none in the menu; or "Our" everywhere.
 - Mason- I like the dropping our idea.
-- → Plan: 8.4 as written.
+- → Plan: 10.4 as written.
 
-**OQ-11 — "Services" for massage** *(8.6)*
+**OQ-11 — "Services" for massage** *(10.6)*
 - Gifford wondered if people would look for massage under "Services".
 - **Default:** keep **Services**, and list the providers on it. The home page already advertises massage.
 - **Alternative:** rename it **Massage**, or **Massage & Bodywork**, while massage is the only service.
 - Mason- We will soon offer more than massage so lets keep it as services.
-- → Plan: 8.6 keeps **Services** and lists the providers on it.
+- → Plan: 10.6 keeps **Services** and lists the providers on it.
 
-**OQ-12 — Gallery in the top menu** *(8.4, Gifford)*
+**OQ-12 — Gallery in the top menu** *(10.4, Gifford)*
 - **Default:** yes, next to **Blog**, and out of **About**. Gifford expects it to carry event photos over time, as the blog does.
 - **Alternative:** keep it under **About**.
 - Mason- There are already enough top level menu items. Let's keep it under about.
-- → Plan: 8.4 no longer moves Gallery.
+- → Plan: 10.4 no longer moves Gallery.
 
-**OQ-13 — A Classes menu** *(8.4, Gifford)*
+**OQ-13 — A Classes menu** *(10.4, Gifford)*
 - **Default:** **Classes** opens **All Classes**, **Weekly Schedule** and **Calendar**. The buttons on All Classes stay as shortcuts.
 - **Alternative:** keep a single **Classes** item and make the two buttons more prominent.
 - Mason- I don't like making this a menu item. I think the issue is that if you have created an account but not bought a membership, the My Schedule view shows nothing, which is confusing. I think we should default to Full Schedule view if they don't have a membership and then they see the LOCK icon with Requires a membership for the upsell.
-- → Plan: 8.4 drops the Classes menu.
+- → Plan: 10.4 drops the Classes menu.
   - You're right about the cause (F19). Our Classes starts every signed-in person on the eligible-only view, so an account with no membership sees "Your current filters hide everything."
-  - New in 6.3: anyone without a membership starts on **Full Schedule**. Members' classes there already show the lock and "Requires a membership", which 6.3 links to **Memberships**. Members still start on the eligible view.
+  - New in 8.3: anyone without a membership starts on **Full Schedule**. Members' classes there already show the lock and "Requires a membership", which 8.3 links to **Memberships**. Members still start on the eligible view.
 
-**OQ-16 — The Manage Products groups** *(9.2)*
-- **Default:** the six groups in 9.2's table.
+**OQ-16 — The Manage Products groups** *(11.2)*
+- **Default:** the six groups in 11.2's table.
 - Say if a tile belongs elsewhere, or you'd like fewer groups (Thomas suggested about five).
 - Mason- I like this grouping.
-- → Plan: 9.2 as written, plus the **Studio Settings** tile in **Website** (2.8).
+- → Plan: 11.2 as written, plus the **Studio Settings** tile in **Website** (2.8).
 
-**OQ-17 — What the business overview counts** *(9.1)*
+**OQ-17 — What the business overview counts** *(11.1)*
 - **Default:**
   - **Monthly recurring revenue:** the sum of current memberships' monthly prices.
   - **Next month's forecast:** that, less memberships cancelled before the 1st and plus scheduled changes.
@@ -4613,64 +4708,64 @@ T30, T31, T41 and G18.
   - **Underused / full:** a slot under 40% / at 100% in most of its weeks.
 - Say if you track any of these differently.
 - Mason- This all sounds great.
-- → Plan: 9.1 as written.
+- → Plan: 11.1 as written.
 
-**OQ-18 — A visiting teacher without an account** *(9.5)*
+**OQ-18 — A visiting teacher without an account** *(11.5)*
 - **Default:** a **Led by** field: a name shown on the workshop, stored on the session (one new column). An instructor with an account is picked as today.
 - **Alternative:** require an account (a quick account by staff), or put the name in the title.
 - Mason- I want to require an account. It's not that hard to make.
-- → Plan: 9.5's **Led by** column and its migration are gone.
+- → Plan: 11.5's **Led by** column and its migration are gone.
   - The form picks an instructor, and a visiting teacher is added under **Instructors** first.
-  - 9.5 checks that **Instructors** can add someone with no account, and adds that if it can't.
+  - 11.5 checks that **Instructors** can add someone with no account, and adds that if it can't.
 
-**OQ-23 — "Build up to it in…"** *(6.4)*
+**OQ-23 — "Build up to it in…"** *(8.4)*
 - Nothing in the data says which class prepares you for which. The default shows the **predecessor** class and the **required skills**, and names Beginner Knotty Yoga as the way to build up.
-- **Default:** the "build up" class is a per-class setting (**Prepares you for**, a list of classes, one new table), so it isn't hard-coded. The seed's pairs are in 6.4; correct them if they're wrong.
+- **Default:** the "build up" class is a per-class setting (**Prepares you for**, a list of classes, one new table), so it isn't hard-coded. The seed's pairs are in 8.4; correct them if they're wrong.
 - **Alternative:** leave it to each class's description (no schema change).
 - Mason- 
 	- Beginner Knotty Yoga prepares for: Knotty Yoga and Beginner Partner Acro
 	- Knotty Yoga prepares for: Handstands, Aerial Rope, Beginner Partner Acro
 	- Beginner Partner Acro prepares for: Intermediate Partner Acro
-- → Plan: 6.4's seed uses your pairs. They also make the class pages say it, so the descriptions need no new sentence (OQ-9).
+- → Plan: 8.4's seed uses your pairs. They also make the class pages say it, so the descriptions need no new sentence (OQ-9).
 
 **OQ-24 — A site search** *(Gifford, "not a strong recommendation")*
-- **Default:** not now. The site has about twenty public pages, and Phase 8's menus make them easier to find.
+- **Default:** not now. The site has about twenty public pages, and Phase 10's menus make them easier to find.
 - **Alternative:** a search over classes, instructors, events and blog posts.
 - Mason- Let's skip search for now.
 - → Plan: no search.
 
-**OQ-25 — The favicon** *(8.2)*
+**OQ-25 — The favicon** *(10.2)*
 - **Default:** made from the logo in the brand red.
 - **Alternative:** Ryan designs one; drop it in the Photos folder.
 - Mason- Let's go with the SVG of the human hanging in the red fabric.
-- → Plan: 8.2 crops the figure-in-fabric emblem out of the logo file (`KnottyYoga_logo_white.svg`). Its figure is white, so it sits on a dark rounded square to show up on light browser tabs. If you meant a different SVG, drop it in the Photos folder.
+- → Plan: 10.2 crops the figure-in-fabric emblem out of the logo file (`KnottyYoga_logo_white.svg`). Its figure is white, so it sits on a dark rounded square to show up on light browser tabs. If you meant a different SVG, drop it in the Photos folder.
 
-**OQ-26 — When does a class leave the sign-up lists?** *(6.2)*
+**OQ-26 — When does a class leave the sign-up lists?** *(8.2)*
 - **Default:** when it starts. **Today's Classes** keeps it until it ends.
 - **Alternative:** when it ends, everywhere.
 - Mason- I'd like to leave or for two hours after the class ends. It's pretty common for people to show up for a class and not sign up and then show up a few minutes late. It's nice for staff to be able to note this after the class ends (or for the person to)
-- → Plan: 6.2 is rewritten.
+- → Plan: 8.2 is rewritten.
   - A class stays on the lists until two hours after it ends, and until then it can be signed up for and checked in, by staff or the member. The two hours is a setting on Studio Settings.
   - A class that has started sits under **Earlier today** with its end time, so it doesn't read as upcoming. That keeps Thomas's point about past classes in the list.
 
-**OQ-28 — An email on every weekly-plan tap** *(6.1)*
+**OQ-28 — An email on every weekly-plan tap** *(8.1)*
 - Adding a class to the weekly plan sends a confirmation email each time, so five taps make five emails.
 - **Default:** stop it; the weekly digest lists the plan.
 - **Alternative:** keep it.
 - Let's just do the weekly digest. I don't want to spam emails. The only reason to generate an email per click is if it is sending an ICS entry to add to their calendar for each class (which is useful). If we do the alternative one email per click, it would be nice to be able to adjust this in their notification settings so they have control. It would be nice to have each email have a link to adjust these settings that takes them to their notification settings page on the site.
 - → Plan:
-  - **6.1 stops the per-tap email.**
-  - **For calendar entries,** 6.1 makes sure the personal calendar feed includes weekly-plan classes, and links to it from My Weekly Plan. The feed is already offered on **Notifications**. One subscription keeps someone's calendar current as their plan changes, with no email per class.
-  - **New 8.12:** every notification email ends with a link to **Notifications**.
+  - **8.1 stops the per-tap email.**
+  - **For calendar entries,** 8.1 makes sure the personal calendar feed includes weekly-plan classes, and links to it from My Weekly Plan. The feed is already offered on **Notifications**. One subscription keeps someone's calendar current as their plan changes, with no email per class.
+  - **New 10.12:** every notification email ends with a link to **Notifications**.
 
-**OQ-29 — Which control did Thomas tap on Our Classes?** *(6.3)*
+**OQ-29 — Which control did Thomas tap on Our Classes?** *(8.3)*
 - The **My Schedule** toggle there means "classes I can attend", not "my weekly plan". A planned class shows a small checkbox. It's unclear which one let him sign up again.
-- **Default:** 6.3 fixes both readings. If you can ask him, his answer goes here.
+- **Default:** 8.3 fixes both readings. If you can ask him, his answer goes here.
 - Mason- Can you explain the issue here and what the choices are.
 - → Explained, and no decision is needed. Thomas wrote that Our Classes "lets me sign up for classes that are already in my weekly schedule — despite it showing under 'My Schedule'." Two things on that page could cause it:
   1. **The toggle's name.** On Our Classes, **My Schedule** means "classes I'm allowed to take". But **My Schedule** is also the My Account tile for the weekly-plan page. So the list read as "this is my plan", while every class on it still offered sign-up.
   2. **The class chips.** A class shows its plan state only if the page managed to load your plan. When that lookup fails, the page quietly treats nothing as planned and offers sign-up everywhere (`our-classes.component.ts:219-222`).
-  - 6.3 fixes both:
+  - 8.3 fixes both:
     - the toggle becomes **Classes I can take**, and the tile becomes **My Weekly Plan** (5.4)
     - a planned class reads **On your weekly plan**, with no sign-up control
     - a failed lookup says so
