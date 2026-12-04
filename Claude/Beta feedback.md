@@ -2832,6 +2832,10 @@ Lines that name the studio in code rather than reading it from the studio's sett
   - **`main.cpp` sends `Server: Knotty Yoga`** with every response. It's the security review's deliberate opt-in (Phase 3.2), and visitors never see it. When one server hosts several studios, it should be a neutral word. That's a one-line change.
   - **The one honuware email**, `quick_account_welcome_mail.cpp`, is the box in 9.2.
 - [ ] Gates: C++ on Windows and Linux with all four programs built; Angular on Windows and Linux; `ng build`; lint; the strict Playwright audit on the changed pages. They cover 5.17 too.
+- [x] What the first Angular run found, fixed:
+  - **14 specs counted on the old default name.** The membership line shortens "Knotty Yoga Gold Membership" to "Gold" by leaving off the studio's name. On a live site that name comes from the studio's settings, but these specs had been getting it from the bundle's default. Each now gives its studio's name itself. That's in the specs for the membership line, Memberships, the Shop page, Subscribe and Create Membership.
+  - **Two Check-in specs from 5.14 depended on the time of day.** Walk-in **From** and **To** start an hour before now and two hours after. Typing the time a field already holds changes nothing, so one spec failed only in the 7 PM hour (it typed 6:00 PM, then 9:00 PM) and another would have failed in the 1 PM hour. Both now start from fixed times and let each typed time settle before the next. The page itself was right. Check-in is the only page whose times start from the clock.
+  - Not changed, and older than 5.11: `page-not-found.component.spec.ts` checks a plain function as if it were a spy, after its test has finished. It logs an error and passes with "no expectations".
 - [x] *Testing 5.11 locally*, below.
 
 **How I'll build it** *(defaults; say if any is wrong)*:
