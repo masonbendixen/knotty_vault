@@ -326,7 +326,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     - Part C step 5: split into steps 5 to 8, with **Show Inactive**.
     - "Click **Create Product** once more": that button isn't on a product's page, so the step now goes back to **Products** first.
   - **What it fixed on screen:** the refusal on **Create Product** and the "Saved" beside **Save Changes** were in their tone's pale border shade (`--theme-danger-line`, `--theme-success-line`), too faint to read on white. Both now use the tone's text colour (`-strong`). The same mistake was on three other forms' error messages (Create Event, Event Payments, Create Schedule) and on Schedule detail's "Saved", so those changed too. Each has a test that compares the rendered colour with the token's; the tests use a new helper, `tokenColour()`, which has its own spec. The tick and cross icons that use `-line` were left as they are.
-  - **Gates:** Angular GATE_COUNTS_PENDING. C++ unchanged.
+  - **Gates:** Angular 4,703 on Windows and Linux (4,693 plus 10). `ng build` and lint clean. C++ unchanged, so still 5,949.
 - **v0.18 (12/3/2026)**: Phase 6, product listings underneath, built and gated. Not shipped. Still honuware `0512548` and `@honuware/ui` 0.5.0. Migration **`app/0018_product_listings`**, so 8.4's are `0019` and `0020`.
   - **What changed underneath:** a `product_listings` table holds each product's description. Every product points at a listing of its own (`listing_id`, required). `products.description` is gone, and `size_label` is now `option_label`, still shown as **Size Label** until 7.5.
   - **What you can see:** nothing on the site, by design. Manage Data has a new **Listings** table, and its products table shows **Listing** instead of **Description**.
@@ -3684,8 +3684,8 @@ Nothing on the site should look different, except Manage Data, a debug page. The
   - Strict, all seven sizes: every shop page (Memberships, Services, a product, the subscribe page, the cart and checkout pages) 77 passed, and Manage Products (the list, **Create Product** and a product's page) 21 passed.
   - Nothing moved: each page's screenshot was compared pixel by pixel with the one taken on the committed Phase 5 code.
 - [x] *Testing Phase 6 locally* run in a browser before hand-off (v0.18.1). Playwright against a real server on a blank scratch database, a screenshot at every Expect, each one looked at.
-  - Fixed three steps (**Select Table** in Manage Data, **Show Inactive** after Duplicate, and going back to **Products** before **Create Product**) and two pale text colours ("Saved", and the refusal on Create Product, plus the same mistake on four other forms).
-  - Angular after the fix: GATE_COUNTS_PENDING. Memberships, Services and the other public shop pages are identical at every size. The subscribe page and the three Manage Products pages differ in one strip only, the footer's "© Copyright Knotty Yoga 2020" now reading 2026. That's 5.11's current-year footer: those four "before" pictures were taken earlier on 12/3, before 5.11.
+  - Fixed three steps (**Select Table** in Manage Data, **Show Inactive** after Duplicate, and going back to **Products** before **Create Product**) and two pale text colours: "Saved" and the refusal on Create Product. The same mistake was in four other places, fixed too.
+  - Angular after the fix: 4,703 on Windows and Linux. Build and lint clean. Memberships, Services and the other public shop pages are identical at every size. The subscribe page and the three Manage Products pages differ in one strip only, the footer's "© Copyright Knotty Yoga 2020" now reading 2026. That's 5.11's current-year footer: those four "before" pictures were taken earlier on 12/3, before 5.11.
 
 **Size:** about a day and a half.
 
