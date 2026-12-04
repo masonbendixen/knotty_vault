@@ -3769,7 +3769,8 @@ Products that share a listing now share a card. Use two windows: an ordinary one
 3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. Sign in as Mason, password `pass`.
 4. Go to **Admin ▸ Manage Data**. Open **Select Table** and choose **Listings**.
    - Expect: the last two columns are **Created** and **Updated**, not `created_us` and `updated_us`.
-   - Choose **Products** the same way. Expect: **Created** and **Updated** there too.
+   - Choose **Products** the same way. Expect: **Created** and **Updated** there too, **Option Label** just before them, and **Provider Type** after **Booking Permission** (it read `provider_type_id`).
+   - Under each product, the row of links to its tables includes **Product Booking Windows** (it read `product_booking_windows`). Scroll that row to the right: **Service Sessions** (it read `bookable_service_sessions`).
 5. Click **Memberships**.
    - Expect: five cards, one for each size, each with its own laurel and its own price, and no choices to pick. Every product on a database from before Phase 7 has a listing of its own, so nothing is grouped until you share listings.
    - **The production site will look like this after the deploy**, until the same steps 6 to 10 are done there.
@@ -3782,7 +3783,7 @@ Products that share a listing now share a card. Use two windows: an ordinary one
    - Expect: at the bottom of the window, "This product now uses Knotty Yoga Gold Membership's listing." The **Listing** card now reads "Shared with Knotty Yoga Gold Membership. A change shows on all of them." and has **Title** (empty), Gold's **Description**, **Option Label** "Couple" and **Picture** (none yet).
 9. Go back to **Products** (the header's **Admin ▸ Manage Products**, then the **Products** card) and do the same on **Knotty Yoga Gold Family Membership**, choosing **Knotty Yoga Gold Membership**. Then on **Knotty Yoga Silver Couple's Membership**, choosing **Knotty Yoga Silver Membership**.
    - Expect, back on **Products**: **Listing** reads "Shared (3)" on the three Gold rows and "Shared (2)" on the two Silver rows. "Shared" is what the column calls a listing with no **Title**.
-10. Click **Knotty Yoga Gold Membership**. In the **Listing** card, type `Knotty Yoga Gold Membership` in **Title**. Under **Picture**, upload `server\knottyyoga_server\src\database_helper\img\membership_laurel.svg`. Click **Save Listing**. Do the same on **Knotty Yoga Silver Membership** with its own name.
+10. Click **Knotty Yoga Gold Membership**. In the **Listing** card, type `Knotty Yoga Gold Membership` in **Title**. Under **Picture**, click **choose file** and pick `server\knottyyoga_server\src\database_helper\img\membership_laurel.svg`. Click **Save Listing**. Do the same on **Knotty Yoga Silver Membership** with its own name.
     - Expect, on **Products**: "Knotty Yoga Gold Membership (3)" and "Knotty Yoga Silver Membership (2)".
 11. Click **Memberships**.
     - Expect: two cards, as on a blank database (Part C): the plain laurel at the top of each, and each size with its own small laurel beside its label.
@@ -3795,8 +3796,8 @@ Products that share a listing now share a card. Use two windows: an ordinary one
    - Expect: Gold's three rows first, then Silver's two, then the rest.
    - Click it again. Expect: Silver's two, then Gold's three, then the rest.
    - Click it a third time. Expect: the usual order back.
-4. Go to **Admin ▸ Manage Data** and choose **Listings**.
-   - Expect: **Created** and **Updated**, as in Part A.
+4. Go to **Admin ▸ Manage Data** and choose **Listings**, then **Products**.
+   - Expect: the same names as in Part A's step 4.
 
 **Part C: Memberships before an account (Phase 5's Part C, for listings).** The private window, not signed in.
 1. Click **Memberships**.
@@ -3806,12 +3807,10 @@ Products that share a listing now share a card. Use two windows: an ordinary one
    - On the Gold card, choose **Couple**, then **Family (3)**. Expect: the heading, the text and the picture stay as they are. Only the chosen size changes. (Phase 5 changed the heading with the size; the card is now the listing's.)
 2. Under the cards, **What each membership includes**.
    - Expect: the columns headed **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**, with the same ticks as before.
-3. Click the studio's logo to go to the home page and scroll to the memberships.
-   - Expect: the same two cards.
-4. Click **Memberships**. On the Gold card, choose **Couple**, then click **Subscribe**.
+3. On the Gold card, choose **Couple**, then click **Subscribe**.
    - Expect: **Subscribe to Knotty Yoga Gold Couple's Membership**. Under **Membership Details**: \$300.00/mo, **Option** **Couple**, and Gold's text.
    - Then "Sign in or create an account to continue", with **Sign in** and **Create an account**.
-5. Click **Sign in**. Sign in as Kit: the address from Phase 4's Part B, password `kit`.
+4. Click **Sign in**. Sign in as Kit: the address from Phase 4's Part B, password `kit`.
    - Expect: back on **Subscribe to Knotty Yoga Gold Couple's Membership**, with **Option** still **Couple**. Don't subscribe.
 
 **Part D: the studio's own words (Phase 5's Part F, for listings).** Mason in the ordinary window, Kit in the private one.
