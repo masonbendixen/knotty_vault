@@ -588,7 +588,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     5. Several smaller ones, listed under the phase that fixes each: the Pricing Overview shows staff permissions as price columns (11.6), Who's Teaching What misses every recurring class (11.8), and an invitation is lost if the email's capital letters differ (4.1).
   - Thomas's feedback is ordered first, as asked. His "most critical issue" (paying twice, three memberships) is Phase 2, sharing a couple's membership is Phase 4, and the conversion funnel is Phases 3, 5 and 8.
   - **Releases:** Phase 1 goes out alone, as soon as it is green. Phase 2 goes next. The rest ship together after verification (Phase 15).
-- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then. *(v0.13: Phase 3 took `0014` and 3.6 took `0015`, so Phase 4.1 is `0016` and 8.4's are `0017` and `0018`. v0.17: 5.8 took `0017`, so 8.4's are `0018` and `0019`.)*
+- **Migration numbers** follow build order: app `0013`–`0016`, honuware `0004`–`0005` (v0.2: content and data-fix migrations dropped, D8). If phases are built in a different order, they are renumbered then. *(v0.13: Phase 3 took `0014` and 3.6 took `0015`, so Phase 4.1 is `0016` and 8.4's are `0017` and `0018`. v0.17: 5.8 took `0017`, so 8.4's are `0018` and `0019`. v0.18: Phase 6 took `0018`, so 8.4's are `0019` and `0020`.)*
 - **Who builds (standing agreement, Finishing website OQ-18).** The Overview's line "I will build the C++ server and run tests myself" is superseded. **Claude builds and runs the tests on both Windows and Linux, fixes what fails, and reports the result for each platform** ("Windows: N passed. Linux: M passed."). Claude says so before long or destructive runs. Git stays Mason's: Claude only reads history. Mason commits, pushes and tags, unless he asks Claude to tag.
 - **Three repos.** Some items change the framework:
   - `server_components` (honuware C++), pinned by `GIT_TAG` in both knottyyoga and CommunityFinder
@@ -3581,6 +3581,57 @@ All of the structure goes in this phase's one migration, so Phase 7 has none.
   - your own database, migrated: every description, picture and Size Label is where it was;
   - **New product** and **Duplicate** still work.
 
+#### Testing Phase 6 locally
+Nothing on the site should look different, except Manage Data, a debug page. These steps check that the move kept everything where it was. No purchase, so Square isn't involved.
+
+**Do Part A first.** It migrates the database you have now. Part B replaces that database with a blank one, so there'd be nothing left to migrate.
+
+**Setting up**
+1. **Server build.** Your **x64-Debug** build already has Phase 6: the gates rebuilt it. If you rebuild, stop the server and close the test helper first, since a program that's running can't be rebuilt. It's still pinned to honuware `0512548`, and `ui\` is still on `@honuware/ui` **0.5.0**.
+2. **Stop the server** if it's running. The new server reads each product's description from its listing, so it needs the migration before it starts.
+
+**Part A: your own database, migrated (6.2).**
+1. Open a command prompt in `server\knottyyoga_server\out\build\x64-Debug\src\database_helper` and run `knottyyoga_database_helper.exe --migrate`.
+   - Expect: the last line reads `[migrate] event=success applied=N skipped=M`, with N at least 1. If your database came from `--recreate_database`, its migration list starts empty, so N counts every migration (each changes nothing except `0018`).
+2. Run the same command again.
+   - Expect: `applied=0`. A second run changes nothing.
+3. Start **knottyyoga_the_server.exe**, then run `ng serve` in `ui\`. Sign in as Mason, password `pass`.
+4. Click **Memberships**.
+   - Expect: the same cards as before: each tier's text, its sizes (**Just me**, **Couple**, **Family (3)**, or what you set in Phase 5's Part F), its prices and its laurel pictures.
+5. Click **Services**.
+   - Expect: **Massage**, with "Relaxing therapeutic massage" (or your own text) and the same picture as before.
+6. Go to **Admin ▸ Manage Products** and open the **Products** card. Click **Knotty Yoga Gold Couple's Membership**.
+   - Expect: **Description** is Gold's text, **Size Label** reads "Couple", and the **Image** card shows the two-person laurel.
+7. Go to **Admin ▸ Manage Data**.
+   - Expect: a new table, **Listings**, with one row per product. Each row's **Description** is its product's.
+   - Open **Products**. Expect: a **Listing** column and no **Description** column. **Size Label** is still there.
+
+**Part B: a blank database looks as it does today.**
+1. Stop the server. Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+2. Start the server again and reload the site.
+3. Click **Memberships**.
+   - Expect: Silver's card, "Our introductory membership, with a selection of our most beginner-friendly and accessible classes. …", with **Just me** and **Couple**. Gold's card, "More advanced classes that also bring in elements of circus acrobatics, …", with **Just me**, **Couple** and **Family (3)**.
+4. Click **Services**.
+   - Expect: **Massage**, "Relaxing therapeutic massage".
+
+**Part C: New product and Duplicate (6.4, 6.5).** Mason, still signed in.
+1. Go to **Admin ▸ Manage Products** and open the **Products** card. Click **Create Product**.
+2. Fill in **Name** `Gift Card`, leave **Code** empty, **Description** `A gift for a friend.`, **Kind** **One Time**. Click **Create Product**.
+   - Expect: the new product's page. **Name** "Gift Card", **Code** `gift-card` and **Description** "A gift for a friend."
+   - Before Phase 6, an empty **Code** was saved empty, so a second product with no code was refused. Now the code is made from the name.
+3. Change **Description** to `A gift for someone you love.` and click **Save Changes**. Reload the page.
+   - Expect: **Description** still reads "A gift for someone you love."
+4. Click **Duplicate**.
+   - Expect: the copy's page. **Name** "Gift Card (Copy)", **Code** `gift-card_copy`, **Active** not ticked, and **Description** "A gift for someone you love."
+5. Change the copy's **Description** to `Only the copy says this.` and click **Save Changes**. Go back to **Products** and open **Gift Card**.
+   - Expect: **Gift Card**'s **Description** still reads "A gift for someone you love." The copy has a listing of its own.
+6. Back on **Products**, click **Create Product**. **Name** `Gift Card`, leave **Code** empty, **Kind** **One Time**. Click **Create Product**.
+   - Expect: **Code** `gift-card-2`.
+7. Click **Create Product** once more. **Name** `Another Gift`, **Code** `gift-card`. Click **Create Product**.
+   - Expect: you stay on the form, and above its buttons, "Another product already uses the code gift-card." Before Phase 6 it said only "Failed to create product".
+
+**Covered by the automated tests, not by hand:** the migration on a database built the old way (descriptions carried, the column gone, Size Labels renamed, the admin lists matching a fresh database); every page that reads a product's description reading it from the listing (bookings, event sessions, a provider's bookings, the catalog); the create-product endpoint's 401, 403 and refusals; and the network code carrying `listing_id` and the renamed `option_label`.
+
 ### 6.8 Gates
 - [ ] C++ on Windows and Linux, with all four programs built.
 - [ ] Angular on Windows and Linux.
@@ -3717,11 +3768,11 @@ T14–T17, A1–A3 and A9.
   - the error
 
 ### 8.4 Which class is right for me *(db_schema + table helpers + seed + ui)*
-- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0018_classes_sort_order`** (renumbered in v0.8, v0.13 and v0.17) and the admin metadata checklist.
+- [ ] `classes.sort_order` (`INT NOT NULL DEFAULT 0`), with migration **`app/0019_classes_sort_order`** (renumbered in v0.8, v0.13, v0.17 and v0.18) and the admin metadata checklist.
   - `TableHelpers::Classes` orders by `sort_order`, then name.
   - Seed order: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
   - A **Sort order** field in Class Schedules' class dialog.
-- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0019_class_prepares_for`** (renumbered in v0.8, v0.13 and v0.17), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
+- [ ] **Prepares you for** (OQ-23): a `class_prepares_for` table (`class_id`, `prepares_class_id`, unique pair), with migration **`app/0020_class_prepares_for`** (renumbered in v0.8, v0.13, v0.17 and v0.18), the admin metadata checklist, and a table helper with tests. It is edited in the Class Schedules class dialog. Seed, from Mason's pairs (OQ-23):
   - Beginner Knotty Yoga → Knotty Yoga, Beginner Partner Acro
   - Knotty Yoga → Handstands, Aerial Rope, Beginner Partner Acro
   - Beginner Partner Acro → Intermediate Partner Acro
@@ -4201,7 +4252,7 @@ T30, T31, T41 and G18.
   - each start choice's charge and dates, with the billing run driven forward to the 1st (2.3)
   - one booking cancelled from a two-item cart refunds only its share, and matches the cancel preview (2.9, 10.13)
 - [ ] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 15 runs it.
-- [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0019 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
+- [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0020 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
 
 ### 14.3 Hand-testing walkthrough
 - [ ] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.

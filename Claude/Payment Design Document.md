@@ -156,6 +156,7 @@ erDiagram
   PURCHASES ||--o{ ENTITLEMENTS : "produces"
   ENTITLEMENTS ||--o{ ENTITLEMENT_ASSIGNMENTS : "assigned to"
   PEOPLE ||--o{ ENTITLEMENT_ASSIGNMENTS : "beneficiary"
+  PRODUCT_LISTINGS ||--|{ PRODUCTS : "describes"
   PRODUCTS ||--o{ PRODUCT_PRICES : "has prices"
   PRODUCTS ||--o{ PRODUCT_ENTITLEMENT_RULES : "defines access"
   PERMISSIONS ||--o{ PRODUCT_ENTITLEMENT_RULES : "grants"
@@ -170,6 +171,8 @@ erDiagram
   FACILITIES ||--o{ LOCATION_ROOMS : "contains"
   LOCATION_ROOM_TYPES ||--o{ LOCATION_ROOMS : "typed as"
 ```
+
+Every product points at one **listing** (Beta feedback Phase 6): the title, description and picture its card shows. Today each product has a listing of its own. From Phase 7, products that are sizes or options of one thing (a membership's Just me / Couple / Family) share one, and share a card.
 
 ## Pricing Resolution
 
@@ -309,8 +312,10 @@ All tables follow existing codebase patterns: schema defined via `DatabaseInfo::
 | id | BIGSERIAL | PK |
 | code | VARCHAR(64) | Unique, e.g. "MASSAGE_60" |
 | name | VARCHAR(128) | |
-| description | VARCHAR(1024) | |
-| kind | VARCHAR(32) | "one_time", "subscription", or "event" |
+| listing_id | BIGINT | FK → product_listings, required, `ON DELETE CASCADE`. The product's description lives there (Beta feedback Phase 6; `products.description` was dropped by `app/0018_product_listings`) |
+| option_label | VARCHAR | What a shared listing's card calls this choice, such as "Couple". Empty: the product's name. Shown as **Size Label** until Beta feedback 7.5. Added as `size_label` by `app/0017`, renamed by `app/0018` |
+| sort_order | INT | Display order, lower first; 0 = unordered (by name) |
+| kind | VARCHAR(32) | "one_time", "subscription", "event", "bookable_service", "class", "workshop" or "class_series" |
 | default_capacity | BIGINT | Nullable, for event products |
 | duration_minutes | BIGINT | Nullable, default event/service duration |
 | visibility_permission_id | BIGINT | FK → permissions, nullable. NULL = visible to all |
@@ -324,6 +329,21 @@ All tables follow existing codebase patterns: schema defined via `DatabaseInfo::
 | is_active | BOOLEAN | |
 | created_us | BIGINT | |
 | updated_us | BIGINT | |
+
+### product_listings
+What a product's card says. Beta feedback Phase 6; migration `app/0018_product_listings` gave every existing product a listing of its own carrying its old description.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | BIGSERIAL | PK |
+| title | VARCHAR | Default empty. The card's heading when products share the listing (Phase 7). Empty: the product's name |
+| description | VARCHAR | Default empty. The text every page shows for the product |
+| created_us | BIGINT | |
+| updated_us | BIGINT | |
+
+**Pictures:** both `products` and `product_listings` are photo hosts (`photo_support_tables`), so a picture can belong to a product (its own: a size's laurel, a service's image) or to a listing (the shared card's, from Phase 7). No picture moved in Phase 6.
+
+**Writing a product:** `TableHelpers::Products::AddProduct` makes the product's listing with it; `POST /api/admin/create_product` (Manage Products' **New product**) and `POST /api/admin/duplicate_product` (the copy gets its own copy of the listing) go through `ProductHelper`. A generic add-a-row call can't create a product, since it can't fill `listing_id`.
 
 ### price_schedules
 | Column        | Type         | Notes                     |

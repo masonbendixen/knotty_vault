@@ -243,7 +243,7 @@ Custom pages compose these existing controls with layout and workflow logic, rat
 
 | Section | Data Source | Operations |
 |---------|-------------|------------|
-| Product info | `products` | Edit name, code, description, kind, is_active |
+| Product info | `products`, and its `product_listings` row for the description (Beta feedback Phase 6) | Edit name, code, description, kind, is_active |
 | Pricing matrix | `product_prices` | Add/edit/delete prices per schedule × permission |
 | Entitlement rules | `product_entitlement_rules` | Edit seats_default, validity_kind, validity_days, grants_permission_id |
 | Variants | `product_variants` | CRUD variants |
@@ -437,7 +437,7 @@ Add missing tables to the existing metadata-driven admin system. This gives imme
 
 1. **Product Info** (top card):
    - [x] Editable fields: name, code, description, kind, is_active, default_capacity, duration_minutes
-   - [x] Save button calls `updateItem`
+   - [x] Save button calls `updateItem`. Since Beta feedback Phase 6 it makes two calls: the product's row, and its listing's (`product_listings`) for the description, which is read from the listing too.
    - Uses existing form controls (SimpleText, SimpleBool, SimpleEnum)
 
 2. **Entitlement Configuration** (card):
@@ -488,7 +488,7 @@ Add missing tables to the existing metadata-driven admin system. This gives imme
 - [ ] Prompt: "Would you like to configure pricing and entitlements?"
 - This naturally leads into the detail page sections
 
-**Backend**: Uses existing `addItemFetchPrimaryKey` on the `products` table.
+**Backend**: `POST /api/admin/create_product` (Beta feedback Phase 6, `manage_products`), which makes the product and a listing of its own holding the description, in one transaction. A blank code is made from the name ("Gold Membership" → `gold-membership`, numbered `-2`, `-3` when taken); a code already in use is refused with a 400 the page shows. It used to be the generic `addItemFetchPrimaryKey` on `products`, which can't fill the required `listing_id`.
 
 ### 3.4 Product Duplication
 
@@ -502,6 +502,7 @@ Add missing tables to the existing metadata-driven admin system. This gives imme
 **Backend** — New endpoint `POST /api/admin/duplicate_product`:
 - [x] Input: source product_id
 - [x] Creates a new product row (clone of source with name suffixed " (Copy)")
+- [x] Gives the copy a listing of its own, copied from the source's (description and title), so editing one's description leaves the other's alone (Beta feedback Phase 6). The listing's picture is not copied; Phase 7.1 adds that.
 - [x] Copies all `product_prices` rows for the source to the new product
 - [x] Copies `product_entitlement_rules` row for the source to the new product
 - [x] Returns the new product ID
