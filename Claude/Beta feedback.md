@@ -2910,14 +2910,214 @@ The page presents reading 1 on top of data built for reading 2. Each option belo
 
 **Questions for you.**
 1. Is Gold one membership in sizes (reading 1), or separate memberships shown together (reading 2)?
+   - → Mason (chat): distinct products, so reading 2. See *Mason's idea* below.
 2. Should the tier decide which classes you get (A2), or should each size keep deciding (A)?
+   - → Each product keeps its own, under his idea.
 3. Do you expect other "same thing, different sizes" products soon: class packs, gift amounts? If so, D's more general name is worth choosing now.
+   - → Mason's idea covers every product, not just memberships.
 4. For the release: build the chosen option first, or ship C and build it after?
 5. What should receipts, emails and My Membership call a size? Its own name ("Knotty Yoga Gold Couple's Membership", as now), or the tier plus the size ("Knotty Yoga Gold Membership, Couple")? A and A2 can do either. B would have to be the second.
+   - → Its own name: under his idea, the product keeps its name.
 6. The card's picture. The seeded pictures are the sizes' laurels: one, two and three people, shared by Silver and Gold, so they show the size, not the tier.
    - **Picture 1:** the tier's own picture at the top of the card, and each size's laurel small, beside its choice. The seed gives the tiers no picture, so a seeded card has just its title.
    - **Picture 2:** only the tier's picture. The laurels go unused on the card.
    - **Picture 3:** the chosen size's laurel at the top, as now. It's the one thing left that changes with the choice.
+   - → Superseded by question 10, below.
+
+---
+
+#### Mason's idea: products stay distinct and share their listing *(12/3, in chat)*
+Mason: "I don't really love the tier thing. I like the idea of these things staying distinct products but I like the idea of adding a new table that holds image, description, and possibly other things that products refer to. For most things, this will be one to one. For memberships, all the golds, silver, and platinums will share the same product info. But it would be nice to see the table relationships. If we do this, we need to go and modify the overall product design documents since this is a pretty big change."
+
+→ This answers questions 1–3 and 5: the products stay distinct (reading 2), each keeps its own classes, it's for every product rather than just memberships, and receipts keep each product's own name. I call it **E** below, and I like it better than my A2. It puts the link where it belongs: one row of words and a picture, which a product points at on purpose. And it doesn't invent a membership-only concept. "Tier" was also already taken: **Manage ▸ Membership Tiers** is where permissions are marked as customer-facing.
+
+**The tables behind a membership card today**
+
+```mermaid
+erDiagram
+  PRODUCTS {
+    bigint id PK
+    string name
+    string description
+    string kind
+    string size_label
+    bigint sort_order
+  }
+  PRODUCT_ENTITLEMENT_RULES {
+    bigint product_id FK
+    bigint grants_permission_id FK
+    bigint seats_default
+  }
+  PRICE_SCHEDULES {
+    bigint id PK
+    bigint valid_from_us
+    bigint valid_to_us
+  }
+  PRODUCT_PRICES {
+    bigint product_id FK
+    bigint price_schedule_id FK
+    bigint permission_id FK
+    bigint amount_cents
+  }
+  TABLE_ITEM_PHOTOS {
+    string table_name
+    bigint table_item_id
+    bigint source_photo_id FK
+  }
+  SOURCE_PHOTOS {
+    bigint id PK
+  }
+  PERMISSIONS {
+    bigint id PK
+    string name
+  }
+  PERMISSION_IMPLICATIONS {
+    bigint permission_id FK
+    bigint implies_permission_id FK
+  }
+  CLASSES {
+    bigint id PK
+    string name
+    string kind
+  }
+  CLASS_REQUIREMENT_GROUPS {
+    bigint id PK
+    bigint class_id FK
+  }
+  CLASS_REQUIREMENT_GROUP_LITERALS {
+    bigint group_id FK
+    bigint permission_id FK
+    bigint skill_level_id FK
+  }
+  PRODUCTS ||--o| PRODUCT_ENTITLEMENT_RULES : "product_id"
+  PERMISSIONS ||--o{ PRODUCT_ENTITLEMENT_RULES : "grants_permission_id"
+  PRODUCTS ||--o{ PRODUCT_PRICES : "product_id"
+  PRICE_SCHEDULES ||--o{ PRODUCT_PRICES : "price_schedule_id"
+  PERMISSIONS ||--o{ PRODUCT_PRICES : "permission_id"
+  PRODUCTS ||--o| TABLE_ITEM_PHOTOS : "table_item_id"
+  SOURCE_PHOTOS ||--o{ TABLE_ITEM_PHOTOS : "source_photo_id"
+  PERMISSIONS ||--o{ PERMISSION_IMPLICATIONS : "permission_id"
+  CLASSES ||--o{ CLASS_REQUIREMENT_GROUPS : "class_id"
+  CLASS_REQUIREMENT_GROUPS ||--o{ CLASS_REQUIREMENT_GROUP_LITERALS : "group_id"
+  PERMISSIONS ||--o{ CLASS_REQUIREMENT_GROUP_LITERALS : "permission_id"
+```
+
+How the catalog (`CatalogHelper::GetCatalog` and `/api/catalog_products`) builds each card, step by step:
+
+| Step | Tables | Joined on | What it gives the card |
+| --- | --- | --- | --- |
+| 1 | `products` | active, kind `subscription` | name, description, Size Label, order |
+| 2 | `price_schedules`, `product_prices` | the schedule valid now; `product_prices.product_id` = the product; a row for a permission you hold, else the row with none | the price |
+| 3 | `product_entitlement_rules` | `product_id` = the product | the seats, and the permission it grants |
+| 4 | `table_item_photos`, `source_photos` | `table_name` = 'products' and `table_item_id` = the product | the picture |
+| 5 | `permission_implications`, `classes`, `class_requirement_groups`, `class_requirement_group_literals` | the granted permission plus everything it implies, checked against each weekly class's requirement groups (a group that needs a skill instead makes it "with approval") | the comparison table |
+| signed in | `role_assignments`, `role_permissions`, `entitlement_assignments`, `entitlements`, `product_entitlement_rules`, `permission_implications` | the permissions you hold now | member prices, in step 2 |
+
+**There is no line between the three Gold products.** Nothing in the diagram joins one product to another. The page decides they belong together in the browser: same `grants_permission_id` in step 3 means same card. That's the link you didn't like.
+
+**E, drawn.** A new table, called `product_listings` here until we pick a name (question 7). Every product points at exactly one listing. The class-access tables don't change, so they're left out:
+
+```mermaid
+erDiagram
+  PRODUCT_LISTINGS {
+    bigint id PK
+    string title
+    string description
+  }
+  PRODUCTS {
+    bigint id PK
+    bigint listing_id FK
+    string name
+    string kind
+    string size_label
+    bigint sort_order
+  }
+  PRODUCT_ENTITLEMENT_RULES {
+    bigint product_id FK
+    bigint grants_permission_id FK
+    bigint seats_default
+  }
+  PRODUCT_PRICES {
+    bigint product_id FK
+    bigint price_schedule_id FK
+    bigint permission_id FK
+    bigint amount_cents
+  }
+  TABLE_ITEM_PHOTOS {
+    string table_name
+    bigint table_item_id
+    bigint source_photo_id FK
+  }
+  PRODUCT_LISTINGS ||--|{ PRODUCTS : "listing_id"
+  PRODUCT_LISTINGS ||--o| TABLE_ITEM_PHOTOS : "table_item_id"
+  PRODUCTS ||--o| PRODUCT_ENTITLEMENT_RULES : "product_id"
+  PRODUCTS ||--o{ PRODUCT_PRICES : "product_id"
+```
+
+The seed, as rows:
+
+| `product_listings` id | title | description |
+| --- | --- | --- |
+| 1 | Intro Workshop | Introduction to partner acrobatics |
+| 2 | Massage | Relaxing therapeutic massage |
+| 3 | Knotty Yoga Silver Membership | Our introductory membership … |
+| 4 | Knotty Yoga Gold Membership | More advanced classes … |
+| 5 | Class Drop-In | Per-session drop-in fee for recurring classes |
+
+| `products` code | name | listing | Size Label |
+| --- | --- | --- | --- |
+| silver-membership | Knotty Yoga Silver Membership | 3 | Just me |
+| silver-couples | Knotty Yoga Silver Couple's Membership | 3 | Couple |
+| gold-membership | Knotty Yoga Gold Membership | 4 | Just me |
+| gold-couples | Knotty Yoga Gold Couple's Membership | 4 | Couple |
+| gold-family | Knotty Yoga Gold Family Membership | 4 | Family (3) |
+| intro-workshop | Intro Workshop | 1 | |
+| massage | Massage | 2 | |
+| class-dropin | Class Drop-In | 5 | |
+
+Five memberships point at two listings. Everything else is one to one.
+
+**What moves, and what stays:**
+- **Moves to the listing:** the description and the picture, plus the title, if question 8 says yes.
+- **Stays on each product:**
+  - its name (receipts, emails, My Membership, Seat Assignments);
+  - code and kind;
+  - price;
+  - seats, and the permission it grants;
+  - booking rules;
+  - Size Label;
+  - display order.
+
+**How each page would read it:**
+- **Memberships:** one card per listing, with the listing's title, words and picture. Each product pointing at it is a size choice, showing its Size Label and price. Nothing changes when you pick a size, and nothing is grouped by permission.
+- **Every other place that shows a description or picture** (Services, Events, the shop, the subscribe page): the product's listing. Each of those products has its own listing, so they look exactly as they do today.
+- **Manage Products:** a product's page edits its listing's description and picture right there, as now. When the listing is shared, it says so above the fields: "Shared with Knotty Yoga Gold Couple's Membership and Knotty Yoga Gold Family Membership. A change shows on all three." Beside that: **Use another product's listing** (a product picker) and **Give this product its own**.
+
+**What it costs:**
+- **The migration moves data.** It gives every existing product its own listing, copies the description across, and moves the picture onto the listing. That's the table's structure, not seed content, so D8 doesn't rule it out: without it, every product on a migrated database loses its words and picture. A migrated database starts one to one, so its memberships are five cards until you share listings in Manage Products. New installs get the sharing from the seed.
+- **Picture addresses.** In about 17 places, the app asks for a product's picture by the product's id. Either:
+  - those places ask for the listing's picture instead, with the catalog sending each product's listing id; or
+  - the server answers a product's picture with its listing's.
+
+  The first is honest. The second touches fewer places, but it puts knowledge of products inside honuware's general photo code. I lean to the first.
+- **The server.** About 14 files read a product's name or description. The name stays, so only the description readers change: the catalog, **Duplicate**, the subscribe page's data and a few others.
+- **Design documents.**
+  - `Payment Design Document.md`: §5 *Core Entity Relationships* (the diagram) and §7 *Data Model* (`products`, plus the new table).
+  - `Product, Event, and Subscription Admin Portal.md`: the product editor.
+  - I'll check the rest for product columns when building.
+- **Size:** about two and a half days with both gates, plus the design documents.
+
+**More questions, for E:**
+
+7. **The table's name.** `product_listings` (how a product is listed in the shop), `product_details`, `product_content`, or your "product info" (`product_info`)? Whichever it is, the screens use the same words.
+8. **A title on the listing?** The Gold card needs a heading that isn't any one product's name. My suggestion: the listing has a **Title**, and each product keeps its own **Name** for receipts. A blank title shows the product's name, so one-to-one products need nothing new.
+9. **Does a product's Description move entirely to the listing,** or stay on the product as well? I'd move it, so there's only one place to edit.
+10. **The picture:** only on the listing, or can a product have its own that wins (the one-, two- and three-person laurels)? If only the listing: picture 1 or 2 from question 6.
+11. **On Memberships, products that share a listing share a card.** Is that the rule? It's a choice you make in Manage Products, not something inferred from the permission. On Services and Events, sharing a listing wouldn't merge cards. Or should it?
+12. **What else belongs on the listing?** Some possibilities:
+    - a short summary for cards, beside the longer description for the product's own page;
+    - a category for grouping the shop (OQ-19);
+    - a few highlight lines.
 
 ### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; planned, for your review)*
 Mason: "when I click on My Membership from the user profile menu, it is a very different page that doesn't have the comparison table and the panes for silver and gold are really narrow and ugly. Why is this two different pages?"
