@@ -3682,10 +3682,10 @@ Nothing on the site should look different, except Manage Data, a debug page. The
   - Both clean. The build's size warnings are the ones it already had; Phase 6 changes no styles.
 - [x] A strict audit of Memberships, Services and Manage Products, to show nothing on screen moved.
   - Strict, all seven sizes: every shop page (Memberships, Services, a product, the subscribe page, the cart and checkout pages) 77 passed, and Manage Products (the list, **Create Product** and a product's page) 21 passed.
-  - Nothing moved: each page's screenshot was compared pixel by pixel with the one taken on the committed Phase 5 code.
+  - Nothing moved: each page's screenshot was compared pixel by pixel with the one taken on the committed Phase 5 code. Memberships, Services and the other public shop pages are identical at every size. The subscribe page and the three Manage Products pages differ in one strip only, the footer's "© Copyright Knotty Yoga 2020" now reading 2026. That's 5.11's current-year footer: those four "before" pictures were taken earlier on 12/3, before 5.11.
 - [x] *Testing Phase 6 locally* run in a browser before hand-off (v0.18.1). Playwright against a real server on a blank scratch database, a screenshot at every Expect, each one looked at.
   - Fixed three steps (**Select Table** in Manage Data, **Show Inactive** after Duplicate, and going back to **Products** before **Create Product**) and two pale text colours: "Saved" and the refusal on Create Product. The same mistake was in four other places, fixed too.
-  - Angular after the fix: 4,703 on Windows and Linux. Build and lint clean. Memberships, Services and the other public shop pages are identical at every size. The subscribe page and the three Manage Products pages differ in one strip only, the footer's "© Copyright Knotty Yoga 2020" now reading 2026. That's 5.11's current-year footer: those four "before" pictures were taken earlier on 12/3, before 5.11.
+  - Angular after the fix: 4,703 on Windows and Linux. Build and lint clean.
 
 **Size:** about a day and a half.
 
@@ -3693,7 +3693,7 @@ Nothing on the site should look different, except Manage Data, a debug page. The
 
 # Phase 7 — Product listings on the pages
 
-The second half of 5.16: products that share a listing share a card. Every decision is in 5.16's *Decided*. It needs Phase 6, and it has no migration.
+The second half of 5.16: products that share a listing share a card. Every decision is in 5.16's *Decided*. It needs Phase 6. Its one migration, `app/0019`, only names two Manage Data columns (7.5).
 
 ### 7.1 Share and unshare *(business_logic/payment + endpoints)*
 - [ ] `ProductListingHelper`:
@@ -3735,6 +3735,8 @@ The second half of 5.16: products that share a listing share a card. Every decis
   - the **Image** card stays: the product's own picture.
 - [ ] The **Products** list gets a **Listing** column: a shared listing's title and how many products use it, or a dash. Sortable.
 - [ ] Specs.
+- [ ] Manage Data's **Listings** and **Products** tables name their timestamp columns **Created** and **Updated**, as About Sections does; today they show the raw `created_us` and `updated_us`. Found by v0.18.1's browser run.
+  - Column friendly names in `create_database.cpp`, plus migration `app/0019` for databases that already ran 0018, yours included. When this is built, 8.4's migrations become `0020` and `0021`. `CreateDatabaseTest` checks that a migrated database matches a fresh one.
 
 ### 7.6 Seed *(database_helper)*
 - [ ] **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership** listings, with titles and today's text. The five sizes point at them.
