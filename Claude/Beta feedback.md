@@ -4096,7 +4096,7 @@ The run found and fixed six things:
 
 **Corrected 12/4, after Mason's first try.** Part C step 1 left out a click the browser run made: signed out, **Our Classes** in the header opens **All Classes**, and the week is behind its **Weekly schedule** button (now step 2). I've also checked every other click in the run's script against the written steps. That was the only one missing.
 
-**Corrected again 12/4, after Mason's try of Part F.** Step 5 said "use **Next** if you need to"; on a Friday there's none, since the run never looked. The dialog Mason saw, with **Cancel**, came from an `ng serve` started on 12/2 that was still serving an old build. Restart it before going on (8.10). The dialog's title now names the class, "Can't make Knotty Yoga?", in steps 5 and G5.
+**Corrected again 12/4, after Mason's try of Part F.** Step 5 said "use **Next** if you need to"; on a Friday there's none, since the run never looked. The dialog Mason saw, with **Cancel**, came from an `ng serve` started on 12/2 that was still serving an old build. Restart it before going on (8.10). The dialog's title now names the class, "Can't make Knotty Yoga?", in steps 5 and G5. Part H step 4 now sets **Day** again, since the form starts on Monday each time.
 
 **Dates.** The Expects give the dates from the run, a Friday. The steps say "the next Monday", "the next Sunday" and so on. Early in the week, some of those fall in this week, not next, so look one week earlier.
 
@@ -4219,8 +4219,9 @@ The run found and fixed six things:
 2. Open the **Class Schedules** card. Under **Class**, choose **Knotty Yoga**. Under **Class Instances**, click **Perpetual** to open it, then click **Default schedule** under it.
 3. Click **Add class schedule slot**.
    - **Day**: today. **Start time**: the quarter hour 15 to 30 minutes ago (the run used `4:30 AM` at 4:55 AM). **Duration (min)** `60`. **Facility** **Knotty Yoga Studio**. **Room** **Main Gym**. Click **Save**.
-4. Do it again for a class that's already over: **Start time** an hour and three quarters before the first (the run used `2:45 AM`), **Duration (min)** `60`.
-   - Expect: both under **Class Schedule Slots**, for example "Fri · 2:45 AM" and "Fri · 4:30 AM".
+4. Click **Add class schedule slot** again, for a class that's already over. The form starts on Monday each time it opens, so set every field again (8.10):
+   - **Day**: today. **Start time**: an hour and three quarters before the first (the run used `2:45 AM`). **Duration (min)** `60`. **Facility** **Knotty Yoga Studio**. **Room** **Main Gym**. Click **Save**.
+   - Expect: both under **Class Schedule Slots**, both on today, for example "Fri · 2:45 AM" and "Fri · 4:30 AM". If one says "Mon", click its pencil, set **Day** to today and click **Save**.
 5. Kit: click **Kit** in the header, then **Profile**, then **Today's Classes**.
    - Expect, under **Earlier today**: the 2:45 AM – 3:45 AM **Knotty Yoga**, "**Ended 3:45 AM** · You can still mark attendance until 5:45 AM"; the 4:30 AM – 5:30 AM one, "**Started 26 minutes ago**". Each has a "Not planned" box.
    - The home page's **Upcoming classes** shows the same **Earlier today** group, first, since nothing else is left today.
@@ -4272,6 +4273,8 @@ Mason, on Part F step 5: "There is no Next. When I click on the Going button, yo
 - [x] **The one dialog's title names the class:** "Can't make Knotty Yoga?", as the old home page dialog did. The buttons stay **Keep my spot** and **I can't make it**.
   - Spec: the dialog's title reads "Can't make Knotty Yoga?" for Knotty Yoga.
 - [x] **Step 5 said "use Next if you need to"**, and on a Friday there's none. It now says what the list holds on a Friday, and what to do on a day when the next Monday isn't in it. Part G step 5 names the new title.
+- [x] **Part H step 4 left out the Day** (Mason, 11:45: "the 10am class isn't listed even though it is less than two hours ago"). The **Add class schedule slot** form starts on Monday each time it opens. Step 4 said only "Do it again" with a start time and duration, so Mason's 10:00 slot was saved for Monday and Today's Classes was right to leave it out. The run's script chose today in both forms; the step didn't say to. Step 4 now lists every field.
+  - Checked every field the run's script filled against the written steps, not just its clicks. That was the only one left out, apart from an optional card nickname in Part E.
 - [ ] Gates, and Parts E to G run in a browser with the new title.
 
 ---
