@@ -3377,13 +3377,21 @@ For that state, 3.3 put the cards on My Membership so the page wasn't empty and 
 
 The Memberships page has the same grid: on a wide screen its two cards also leave the third column empty, but there's room enough that they don't look squeezed.
 
-- [ ] One shared block holding the cards and the comparison (what Memberships shows today), used by Memberships and by My Membership with no membership. T6 still holds: no extra click.
-- [ ] My Membership with no membership becomes a wide page, like Memberships.
-- [ ] The card grid sizes itself to the number of tiers and the room it has, so two tiers fill the row instead of two-thirds of it. Memberships and the home page get this too.
-- [ ] Specs:
+- [x] One shared block holding the cards and the comparison (what Memberships shows today), used by Memberships and by My Membership with no membership. T6 still holds: no extra click.
+  - `shared/components/compare-memberships`. The Shop page (`/shop`, which also shows the tiers and the comparison) uses it too, so all three are one block.
+- [x] My Membership with no membership becomes a wide page, like Memberships.
+  - Only in that state. With a membership, a seat on someone else's, while it loads, or when loading fails, it keeps the account pages' 800-pixel column.
+- [x] The card grid sizes itself to the number of tiers and the room it has, so two tiers fill the row instead of two-thirds of it. Memberships and the home page get this too.
+  - Up to three across, none narrower than 16rem (256 pixels), and the full width on a phone narrower than that. Two tiers split the row. One tier keeps a third of a wide row rather than stretching across it. A fourth tier starts a new row.
+  - The old grid chose its columns from the window's width (three from 1024 pixels up), whatever the width of the column it sat in. The new one goes by the room it has, so it behaves the same on Memberships, in a narrower column and on the home page.
+- [x] Specs:
   - both pages show the same block;
   - two tiers fill the width at phone, 800-pixel and wide sizes, checked by measuring the cards.
-- [ ] A strict audit of the three pages.
+  - `compare-memberships.component.spec.ts` has the block, and nine card-grid measurements: two tiers wide, in an 800-pixel row and on a phone; three across; a fourth on a new row; one tier on a wide row and on a phone; three in an 800-pixel row. **My Membership**, **Memberships**, the Shop page and the home page each check that they use the block, or the grid, and the two that show two tiers measure them.
+  - The measurements are taken in a frame at a real desktop width. The first version sized the block inside the test runner's window, which gave the old grid two columns, so "two tiers fill the row" passed against the bug. With the old grid put back, five measurements now fail: two tiers wide, two in an 800-pixel row, three in an 800-pixel row, My Membership's page and the home page's band. With the new grid, all pass.
+- [x] A strict audit of the three pages.
+  - Every public page (Memberships, the Shop page and the home page among them): 167 passed, 1 skipped (the open-menu check at desktop width, where there's no menu button).
+  - My Membership: 21 passed. That's three cases at each of seven sizes: with a membership, the detail page, and a new audit state, **no-membership**, for the wide page. The audit's own customer has a membership, so without that state the new page would never be audited.
 
 **Order:** built now, before Phase 6 (Mason, 12/3). 5.17 is the frame: one block, a wide page, and a grid that fills its row. Phase 7 then changes what goes inside the cards (grouped by listing), not the frame. The only rework is the specs that count cards, which 7.3 updates anyway.
 
