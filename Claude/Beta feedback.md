@@ -3111,6 +3111,8 @@ Five memberships point at two listings. Everything else is one to one.
 
 7. **The table's name.** `product_listings` (how a product is listed in the shop), `product_details`, `product_content`, or your "product info" (`product_info`)? Whichever it is, the screens use the same words.
 8. **A title on the listing?** The Gold card needs a heading that isn't any one product's name. My suggestion: the listing has a **Title**, and each product keeps its own **Name** for receipts. A blank title shows the product's name, so one-to-one products need nothing new.
+   - Mason (chat): "In the proposed product_listings table, what is title? Shouldn't size label be there as well? What is the size label for? The product has seats and the name has plain, couples, family, etc."
+   - → See *Title and Size Label*, below question 12.
 9. **Does a product's Description move entirely to the listing,** or stay on the product as well? I'd move it, so there's only one place to edit.
 10. **The picture:** only on the listing, or can a product have its own that wins (the one-, two- and three-person laurels)? If only the listing: picture 1 or 2 from question 6.
 11. **On Memberships, products that share a listing share a card.** Is that the rule? It's a choice you make in Manage Products, not something inferred from the permission. On Services and Events, sharing a listing wouldn't merge cards. Or should it?
@@ -3118,6 +3120,54 @@ Five memberships point at two listings. Everything else is one to one.
     - a short summary for cards, beside the longer description for the product's own page;
     - a category for grouping the shop (OQ-19);
     - a few highlight lines.
+
+**Title and Size Label** *(Mason's questions under 8)*
+
+Both exist only because of the shared card. **Title** is its heading; **Size Label** is each of its rows:
+
+```
+┌ Knotty Yoga Gold Membership ─────────────┐   ← the listing's Title
+│ More advanced classes …                  │   ← the listing's Description
+│                                          │
+│ ● Just me      $200/month                │   ← each product's Size Label,
+│ ○ Couple       $300/month                │     then its price
+│     $150 each, save $50 a person         │   ← from each product's seats
+│ ○ Family (3)   $400/month                │
+│                                          │
+│             [ Subscribe ]                │
+└──────────────────────────────────────────┘
+```
+
+- **Title.** A shared card needs a heading that belongs to none of its products, and so does its column in the comparison table. Without one, the card borrows a product's name, which is how it ends up saying "Gold Couple's" today. A listing with one product doesn't need a title, because the product's name is the heading. So Manage Products would only show **Title** when a listing is shared.
+- **Why Size Label can't go on the listing.** It's the one thing that has to differ between the products sharing a listing. A label on the listing would read the same on all three choices.
+- **What Size Label is for.** It gives each choice short words. Without it, each choice shows its product's full name ("Knotty Yoga Gold Couple's Membership \$300/month"), repeating the heading in every row. That's what your server showed, because of the 5.15 bug.
+- **You're right that it repeats things.** "Couple" is already in the name, and two people is already in the seats.
+  - The seats *are* used on the card, but only for the price per person ("\$150 each, save \$50 a person").
+  - 5.2 did make the words from the seats ("Just me", "Couple", "Family (N)"). 5.8 replaced that with Size Label, because those were the code's words, not the studio's.
+
+**Ways to stop the repetition:**
+- **Keep Size Label, but only where it's needed.**
+  - It shows in Manage Products only when the listing is shared. Left blank, the choice shows the product's name.
+  - It works whatever makes the products differ: seats now, or monthly versus yearly later.
+- **Make the words from the seats, in neutral terms:** "1 person", "2 people", "3 people".
+  - There's no field to fill in, and nothing in it is specific to Knotty Yoga.
+  - It can't say "Couple" or "Family".
+  - It breaks as soon as two products on a listing have the same seats, like a monthly and a yearly Gold.
+- **Show each product's full name on its choice,** with no Size Label.
+  - Nothing is stored twice.
+  - The card is wordier, and the heading repeats on every row.
+- **Build each name from the listing.** A product's name becomes the listing's Title plus its Size Label ("Knotty Yoga Gold Membership, Couple"), on receipts too, so the product stops storing a full name of its own.
+  - Nothing is stored twice.
+  - The name leaves the product, which works against keeping them distinct products.
+  - Every receipt, email and My Membership line changes.
+
+**My lean: the first.** Title and Size Label are the two halves of a shared card, the heading and the rows. Both show up only when a listing is shared, so a one-to-one product never sees either.
+
+13. **Size Label:**
+    - keep it, shown only for a shared listing (my lean);
+    - make the words from the seat count;
+    - show the full names;
+    - or build the names from the listing?
 
 ### 5.17 One place to compare memberships *(ui; Mason, 12/3/2026; planned, for your review)*
 Mason: "when I click on My Membership from the user profile menu, it is a very different page that doesn't have the comparison table and the panes for silver and gold are really narrow and ugly. Why is this two different pages?"
