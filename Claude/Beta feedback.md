@@ -4073,6 +4073,7 @@ F25: the class list's big button reads as the status, and a skipped class looks 
   - a failed save puts the box back
   - a layout spec at 320 and 1280 px: the control and the class name share a line
   - *As built:* the layout specs measure where the name's words end, not the name's box, which stretched across the row and passed a box pushed to the far edge.
+    - Whether the widest box ("Going · On your weekly plan") fits beside a short name at 320 px depends on the font. It did on Windows; on the Linux test run, with its wider fallback font, it didn't. That spec now measures first: beside the name when the two fit, right under it when they don't. The one-line spec uses "Going · Planned", which fits in either.
 
 ### 8.7 Documents and walkthrough
 - [x] *Testing Phase 8 locally*, below. Every step was run in a browser first.
