@@ -4240,6 +4240,23 @@ The run found and fixed six things:
   - My Weekly Plan 14, Today's Classes 14, Class Schedules 14 and Studio Settings 7, all passed.
   - Every page in the walkthrough was also checked by eye in a browser, and the view toggle at 320 px.
 
+### 8.9 From Mason's first try of Part C *(business_logic/scheduling + endpoints + ui; 12/4/2026)*
+Mason, on a class page: "for the pricing where it says Members only: Gold membership, I would like that Gold membership to be a clickable link to the Memberships page. For required skills, I would like hovering over or clicking the skill to show the description text for the skill under the skill pill."
+- [x] **The skill's description reaches the class page.** It only had the skill names; the description is on the skill (**Admin ▸ Manage Products ▸ Skills**, the same words the "Skill required" dialog shows).
+  - `RequirementLiteralView` reads `skill_levels.description` with the name. `ClassDetail` gains `requiredSkillDescriptions` (name, description), in the same order as the names.
+  - The class detail endpoint sends `required_skill_descriptions`.
+  - Tests: the access helper, the catalog reader (one skill with a description, one without), the key-value conversion, the endpoint, and the seed through the reader (Handstands' page carries the seed's Handstand description).
+- [x] **Members only links each membership name** to Memberships (`/shop`), in the Leads to links' colour. "Silver or Gold membership" is one link, since it's one requirement; two requirements are two links.
+- [x] **The Required skills pills open their description underneath:**
+  - Hovering with a mouse previews it. It stays while the mouse is anywhere over the pills or the words, so they can be read.
+  - A click or tap opens it until the pill is clicked again or another is opened. Enter and Space do the same; Escape closes it.
+  - A pill has a small arrow that turns up when it's open. One whose skill has no description is a plain label with no arrow.
+  - Signed in, the pills keep their held (green tick) and missing (red cross) marks.
+  - The pills are 32 px high with a 44 px tap area.
+  - *As built:* a small component of its own, `skill-pills`, so the class page's stylesheet stays under its 8 kB limit. A finger's tap doesn't count as a hover, so a second tap closes the pill.
+- [x] Specs: the pills (open, close, hover, touch, keyboard, held marks, no description, tap area, words under the pill), the class page (links, pills built from the server's descriptions, signed in, skills lookup failed), the mock and the network mapping.
+- [ ] Gates, and Part C of the walkthrough updated and run in a browser.
+
 ---
 
 # Phase 9 — Speed
