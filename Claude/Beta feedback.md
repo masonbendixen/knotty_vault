@@ -4320,6 +4320,17 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
     | `/api/me/upcoming_classes`, 90 days, a Gold member | 2,394 | 2,051 ms | 82,570 bytes |
 
   - Where the queries went: a column-list lookup on every row read (276 on the calendar, 571 on upcoming classes), and four reads per class per day to work out the schedule (the run, its schedule, that day's slots, then each occurrence's saved row). Then, per occurrence: the teacher's name, the co-instructors, the booking window, the facility, the room and the prerequisite.
+  - **First paint was measured late**, after the UI changes, by serving Phase 8's committed UI next to Phase 9's. Both were production builds against the same Phase 9 server, so this compares the UIs only; the server's gains are in 9.5's table. The script is `p9_heading_why.mjs` (Playwright, seven fresh browsers each, medians): the time from opening the address to the first heading showing.
+
+    | Signed-out home page | Phase 8 UI | Phase 9 UI |
+    |---|---|---|
+    | First visit: first paint | 180–184 ms | 196–204 ms |
+    | First visit: the heading shows | 341–346 ms | 313–328 ms |
+    | Second visit: the heading shows | 230 ms | 228–234 ms |
+    | First visit: the page's data arrives | 320–326 ms | 232–239 ms |
+
+    Phase 8's heading waited for the studio's fonts, which the app loaded after it started. With Google's font stylesheet answered instantly, one of its runs still took 832 ms. Phase 9's heading doesn't depend on it.
+  - An earlier script reported Phase 9's first-visit heading as 200 ms *later*. It started timing only after the load event plus 300 ms. The load event now comes later, because the page names its fonts in the head and the browser fetches the font files during the load. Nothing the visitor sees is later.
 
 ### 9.2 `site_info` from memory *(server_components: platform)*
 - [x] `SecretsHelper::LookupMany(names)` reads every slot in **one** query.
@@ -4470,10 +4481,23 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - Confirmed: `INVALIDATE_PATHS` has `/index.html` and `/shell/*`. The deploy never deletes the previous build's scripts (no `--delete`; pruning is opt-in), so a page that still names them works during the minute or two before the server and CloudFront pick up the new shell.
 - [x] Critical CSS stays inlined (D7). After 9.4, check the served page no longer carries the font CSS twice.
   - Checked on a production build: one `site-head` block, one Google Fonts stylesheet link, no `@font-face` in the page, one inlined critical-CSS `<style>`, and no D-DIN in any built stylesheet. The served page's fonts are the server's links in the block, so they're never baked in twice.
-- [ ] After numbers for first paint, next to 9.1's.
+- [x] After numbers for first paint, next to 9.1's.
+  - In 9.1's second table. Locally the UI is a little faster to its first heading (about 20–30 ms) and gets the page's data about 90 ms sooner, since sign-in and the site's settings are asked for together (9.3, 9.6). On one machine there's no network delay to save; the bigger wins are the server's (9.5) and CloudFront's (9.4, 9.8), which only the live site will show.
 
 ### 9.8 Public photos from CloudFront's edge *(server_components: platform; @honuware/ui: access; ui/package; OQ-21)*
-- [ ] **Measure first** (9.1): how many photo requests the home page and Gallery make, and how long each takes.
+- [x] **Measure first** (9.1): how many photo requests the home page and Gallery make, and how long each takes.
+  - Measured with `p9_first_paint.mjs`, Phase 8's UI next to Phase 9's, against the same local server (medians of five):
+
+    | | Phase 8 | Phase 9 |
+    |---|---|---|
+    | Home page: photo requests | 10 | 20 (10 redirects, 10 pictures) |
+    | Home page, first visit: the slowest photo | 94–97 ms | 77–83 ms |
+    | Home page, second visit: the slowest photo | 91–104 ms | 2–4 ms |
+    | Gallery: photo requests | 7 | 14 (7 redirects) |
+    | Gallery, second visit: the slowest photo | 68–70 ms | 3–5 ms |
+
+  - On a second visit every picture now comes from the browser's own copy. Before, each one went back to the server, which read it from the database again.
+  - A first visit costs one redirect per picture. Locally each takes a couple of milliseconds; on the live site CloudFront answers them itself once 9.8's cache policy is in.
 - [x] **A public photo route:** `GET /api/public_photo/<table>/<id>/<width>/<height>?v=<stamp>`.
   - It serves only the tables `get_scaled_photo` already treats as public (the class, instructor, gallery and carousel photos; to list them from the code). Anything else gets 404. People's own photos stay on `get_scaled_photo`, `private, no-cache` (F20).
   - `v` is the photo's update stamp, so a replaced photo has a new address.
@@ -4501,11 +4525,12 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - a replaced photo's URL changes (library spec)
   - `public_photo_test.cpp` (honuware): the year-long header and no cookie on the current stamp; the minute-long redirect with no stamp; a stale stamp redirected, and a replaced photo's new stamp; an unlisted table, no public list, a row the rule refuses and a row without a photo each a 404. `get_scaled_photo`'s own tests still pass, so its headers are unchanged.
   - The replaced photo's new address is checked in that server test, since the browser's address no longer carries the stamp. The UI specs check each builder names the public route, and `cover-photo-url.spec.ts` checks the manage screens still use `get_scaled_photo`.
-- [ ] **No in-memory cache in the server yet.** Once CloudFront answers repeat requests, the server only sees each photo's first request per edge location. If 9.1's numbers show those first views are slow, a small LRU cache of scaled bytes in the server is the next step (OQ-21).
+- [x] **No in-memory cache in the server yet.** Once CloudFront answers repeat requests, the server only sees each photo's first request per edge location. If 9.1's numbers show those first views are slow, a small LRU cache of scaled bytes in the server is the next step (OQ-21).
+  - Not needed now: a first view's slowest picture is under 100 ms locally, read from the scaled copy already in the database. To revisit only if the live site's first views are slow.
 
 ### 9.9 Gates and the walkthrough
 - [ ] Gates on Windows and Linux, against the local honuware checkout (honuware isn't pushed yet).
-- [ ] The walkthrough below, run in a browser as written on a blank database, before Mason tries it.
+- [x] The walkthrough below, run in a browser as written on a blank database, before Mason tries it.
 - [ ] **Mason:** push honuware, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt` to that commit.
 - [ ] **Mason, at the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI are deployed.
 
@@ -4517,6 +4542,8 @@ Phase 9 makes the site faster without changing what it shows, so most of it is c
 - the calendar.
 
 Use two windows: an ordinary one for Mason, and a private one for a visitor who never signs in.
+
+**Walked through in a browser first,** on Friday, December 4, against a real server on a blank database, with a fresh `ng serve`. The script makes one action per written click or field and asserts all 33 Expects word for word. Every one matched, and a screenshot of each was checked by eye. It hit both sides of the one-minute rule: reloaded 11 seconds after Part A, the private window still showed the side planks, and after the minute, the handstands. The calendar's month took 0.4 s, **Full schedule** 0.2 s and the next month under 0.1 s, on the Debug server.
 
 **One rule runs through Parts B and C.** A visitor's browser keeps a picture's current address, and the site's settings, for a minute. So the private window shows a change a minute after **it last loaded the page**, not a minute after the save. If it shows the old picture or title, wait until a minute has passed since its last load, then reload. Your own window shows your change at once, because the manage pages ask past the browser's copy.
 
