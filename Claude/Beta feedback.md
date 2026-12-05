@@ -4812,7 +4812,7 @@ Phase 10 is polish across the site. This walks through what you can see:
 - the new icon and the **Show me how** button;
 - Back and Forward going back to where you were;
 - the menu's names;
-- Services naming who provides them, **Book with Caleb**, and the booking page's **Provider** choice (10.16);
+- Services naming who provides them, **Book with Caleb**, and the booking page looking the same from **Book Now** and from **Book with Caleb** (10.16, 10.17);
 - **Sign in** and **Update** saying they're working while the server checks a password (10.15);
 - the cancellation policy: its page, the booking page, and the warning before a cancel;
 - **Change Password**;
@@ -4826,7 +4826,7 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 - 10.12's emails. Locally the mail password is a fake one, so nothing is sent. The tests read every template.
 - 10.13's workshop and series wording. A blank database has no workshop sessions or series. Also the store-credit refund order and cancelling your own unpaid order.
 - The iPhone home-screen icon (10.2).
-- A service with more than three providers reading "With 4 providers" (10.16). A blank database has one provider.
+- A service with more than three providers reading "With 4 providers" (10.16), and its booking page's **Provider** choice (10.17). A blank database has one provider.
 - **Register** reading **Registering…** while it waits (10.15).
 
 **Setting up**
@@ -4898,16 +4898,18 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
    - Expect: the day as a heading, and a **Caleb Ault** card with hours.
 3. Click the first hour, then **60-Minute Massage**.
    - Expect: **Booking Summary**, with **Total** **\$160.00**, and under it "Full refund up to 24 hours before. No refund after that." and a **Cancellation policy** link, its two words on one line.
-6. In **Payment Details**, with **Credit Card** chosen, type the card `4111 1111 1111 1111`, expiry `12/30`, CVV `111` and zip `98052`. Click **Book and Pay \$160.00**.
+4. In **Payment Details**, with **Credit Card** chosen, type the card `4111 1111 1111 1111`, expiry `12/30`, CVV `111` and zip `98052`. Click **Book and Pay \$160.00**.
    - Expect: **Booking Confirmed!**
-7. Click **Kit** in the header, then **My Bookings**.
+5. Click **Kit** in the header, then **My Bookings**.
    - Expect: the **Massage** booking with **Cancel Booking**, and under it **Browse events →** and **Browse services →**.
-8. Click **Cancel Booking**.
+6. Click **Cancel Booking**.
    - Expect: "Cancel now and you get **\$160.00** back (full refund until 24 hours before). **Cancellation policy**", then **Yes, Cancel** and **No, Keep It**.
-9. Click **No, Keep It**.
+7. Click **No, Keep It**.
    - Expect: the warning goes away, and the booking is still there.
-10. Click **Browse services →**.
-    - Expect: **Services**, not Memberships.
+8. Click **Browse services →**.
+   - Expect: **Services**, not Memberships.
+9. Under **Massage**, click **Book Now**.
+   - Expect: the same **Massage** booking page as step 1: the week of days, and no **Provider** box.
 
 ### 10.15 Change Password says it's working *(ui; found in Mason's run of Part B, 12/5)*
 Mason: "When I did part b and updated my password, when I clicked update, it sat there for several seconds before completing the operation. I thought the server had hung."
@@ -5014,7 +5016,7 @@ Mason (12/5): "For the provider thing, if there are three of fewer, let's show t
   - Choosing someone shows only their open days and times. The address carries it (`?provider=`), so a reload or a shared link keeps the choice. **Anyone** takes it out again. The page stays on the same week and day.
   - **Book with Caleb** arrives with **Caleb Ault** chosen.
   - "Caleb Ault has no open times in these dates." still shows when the chosen person has none that week.
-  - A service with one provider shows no choice when you come from **Services**: there's nobody else. It does show when the address chose that person, so you can see whose times these are.
+  - ~~A service with one provider shows no choice when you come from **Services**. It does show when the address chose that person.~~ Replaced by 10.17: three providers or fewer, no choice from any link.
   - Both of your customers are covered: the loyal one picks their person (or comes from **Providers**); the busy one leaves it on **Anyone**.
 
 **Built**
@@ -5029,7 +5031,7 @@ Mason (12/5): "For the provider thing, if there are three of fewer, let's show t
 - [x] The walkthrough's Part C steps 1–3 use the choice.
 - Not built: the day still shows one card of hours per provider. With **Anyone** and 20 providers that's 20 cards. A choice narrows it; a better day view for **Anyone** (by time, say) is a later item if you see it in use.
 
-### 10.17 The Provider choice should look the same however you arrive *(open; Mason's hand test, 12/5)*
+### 10.17 The Provider choice should look the same however you arrive *(decided and built 12/5; Mason's hand test)*
 
 Mason (12/5): "When I click Services and then Book Now, and then click a Date, I get a panel with Caleb Ault and then times. If I do Services, click on Caleb Ault from With Caleb Ault, and then click Book with Caleb, I get the same day picking page with a Provider dropdown with Caleb Ault selected. I don't know why I don't get the same page with the provider drop down set to anyone if I click Book Now from the Services page."
 
@@ -5049,6 +5051,18 @@ Mason (12/5): "When I click Services and then Book Now, and then click a Date, I
 **Questions**
 1. A, B or C?
 2. If A: with one provider, should **Book Now** still start on **Anyone**, or start on that one person since the times are the same? I'd keep **Anyone**, so the rule doesn't depend on how many providers there are.
+
+Mason (12/5): "I actually kind of like the idea of not showing the provider box and just braking things down into panes with names like do if there are three or fewer providers but I want it to be consistent no matter how you get there and the separated panes won't scale to a lot of providers."
+
+**Decided:** the Services card's rule, on the booking page too.
+- **Three providers or fewer:** no **Provider** box. The week shows every provider's open days, and a day shows one pane of times per provider, each named. **Book Now** and **Book with Caleb** open the same page; the provider in the address is ignored.
+- **More than three:** the **Provider** box, as 10.16 built it. **Book Now** starts on **Anyone**; **Book with Caleb** starts on **Caleb Ault**.
+- The one number lives in `shared/utils/providers-named.ts` (`MOST_PROVIDERS_NAMED`, `namesEveryProvider`). The Services card and the booking page both use it, so they switch together.
+- A loyal client of a small studio finds their person by name on the day. One thing to watch: the week lights up a day when *anyone* is free, so they may open a day and find only someone else's pane. With three panes at most, that's quick to see.
+
+**Built**
+- [x] The rule. Specs: `providers-named.spec.ts` (0–3 named, 4/12/20 not, no providers listed); the booking page with 1, 2 and 3 providers, from no address, a listed provider and an unlisted one: no box, everyone's days, a pane per provider on the day; no providers listed; four providers from **Book Now** (**Anyone**) and from **Book with …** (that person). The choice's other specs now use four providers.
+- [x] The walkthrough's Part C: step 1 expects no **Provider** box, the old steps 2–3 are gone, and a new last step clicks **Book Now** and expects the same page as step 1.
 
 ---
 
