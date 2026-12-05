@@ -4503,6 +4503,78 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - The replaced photo's new address is checked in that server test, since the browser's address no longer carries the stamp. The UI specs check each builder names the public route, and `cover-photo-url.spec.ts` checks the manage screens still use `get_scaled_photo`.
 - [ ] **No in-memory cache in the server yet.** Once CloudFront answers repeat requests, the server only sees each photo's first request per edge location. If 9.1's numbers show those first views are slow, a small LRU cache of scaled bytes in the server is the next step (OQ-21).
 
+### 9.9 Gates and the walkthrough
+- [ ] Gates on Windows and Linux, against the local honuware checkout (honuware isn't pushed yet).
+- [ ] The walkthrough below, run in a browser as written on a blank database, before Mason tries it.
+- [ ] **Mason:** push honuware, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt` to that commit.
+- [ ] **Mason, at the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI are deployed.
+
+#### Testing Phase 9 locally
+Phase 9 makes the site faster without changing what it shows, so most of it is covered by the automated tests (9.5's answers are byte-for-byte the same as before). This walks through the parts you can see:
+- the pictures, now at addresses that can be kept a year;
+- a replaced picture showing up;
+- a Site Theme change showing up;
+- the calendar.
+
+Use two windows: an ordinary one for Mason, and a private one for a visitor who never signs in.
+
+**One rule runs through Parts B and C.** A visitor's browser keeps a picture's current address, and the site's settings, for a minute. So the private window shows a change a minute after **it last loaded the page**, not a minute after the save. If it shows the old picture or title, wait until a minute has passed since its last load, then reload. Your own window shows your change at once, because the manage pages ask past the browser's copy.
+
+**Covered by the automated tests, not here:**
+- 9.4's page head (fonts, title and link previews in the page as served). Locally `ng serve` serves the pages, so the server's page route isn't in the path; it starts at the next deploy, with 9.4's CloudFront steps.
+- 9.1 and 9.5's query counts, and the schedule pages' answers being the same as before.
+- 9.3's remembered settings at start-up and the boot order, and 9.6's requests in parallel.
+- 9.8's headers: a year for the current address, a minute for the redirect, no cookie, and a private table or row refused.
+
+**Setting up**
+1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
+2. **Server build.** In Visual Studio, choose the **x64-Debug (local honuware checkout)** configuration and build. honuware's Phase 9 changes aren't pushed yet, so the plain **x64-Debug** configuration, still pinned to `0512548`, doesn't have the new picture route. `ui\` is still on `@honuware/ui` **0.5.0**.
+   - After you push honuware and bump `GIT_TAG`, go back to **x64-Debug**: **Project ▸ Delete Cache and Reconfigure** first, since both use the same build folder and it remembers the local checkout.
+3. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+4. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
+
+**Part A: a visitor's pictures (9.8).** The private window.
+1. Open the site.
+   - Expect: the home page with every picture showing: the big photo at the top, the safe-space badge, the three studio photos in the carousel, the **Get Started** banner, the pictures beside **Why Knotty Yoga**, **Types of classes** and **Additional health services**, and the **Come join the fun!** banner near the bottom.
+2. Click **Our Classes** in the header.
+   - Expect: **All Classes**, with a picture on each of the six tiles.
+3. Click **Knotty Yoga**.
+   - Expect: the class page, and on the right a picture of people side-planking with one foot in red fabric slings.
+4. Right-click the picture, choose **Open image in new tab**, and switch to that tab.
+   - Expect: the picture, and an address with `public_photo/classes/` in it that ends `?v=` and a long number. Note the number, then close the tab.
+
+**Part B: Mason replaces the picture (9.8).**
+1. In Mason's window, open the site, click **Sign In** and sign in as Mason, password `pass`.
+2. Go to **Admin ▸ Manage Products** and open the **Class Schedules** card. Under **Class**, choose **Knotty Yoga**.
+   - Expect: the side-planks picture at the left of the class's card.
+3. Click **Edit class**.
+   - Expect: **Edit class**, with the same picture under **Photo**.
+4. Under the picture, click **choose file**. Pick `Handstand.jpg` from `server\knottyyoga_server\src\database_helper\img`.
+   - Expect: "Processing...", then a picture of people in handstands, each with a partner holding their hips.
+5. Click **Save**.
+   - Expect: the handstands picture on the class's card at once.
+6. In the private window, reload Knotty Yoga's page.
+   - Expect: the handstands picture. If this window loaded the page less than a minute ago, it still shows the side planks; wait until the minute is up and reload again.
+7. Right-click the picture and choose **Open image in new tab** again.
+   - Expect: the number after `?v=` is different from the one in Part A step 4. Close the tab.
+
+**Part C: a Site Theme change (9.2).**
+1. In Mason's window, go to **Admin ▸ Manage Products** and open the **Site Theme** card.
+   - Expect: the **Brand basics** tab, with **Browser tab title** "Knotty Yoga Fitness Studio".
+2. Change **Browser tab title** to `Knotty Yoga Test Studio` and click **Save this section**.
+   - Expect: "Saved. Your site is using these changes now." The browser tab is called "Knotty Yoga Test Studio" at once.
+3. In the private window, reload.
+   - Expect: the tab is called "Knotty Yoga Test Studio". If this window last loaded a page less than a minute ago (Part B step 6), it's still "Knotty Yoga Fitness Studio"; wait until the minute is up and reload again.
+4. Back in Mason's window, change **Browser tab title** back to `Knotty Yoga Fitness Studio` and click **Save this section**.
+   - Expect: the tab is called "Knotty Yoga Fitness Studio" again.
+
+**Part D: the calendar (9.5).** Mason's window.
+1. Click **Your Calendar** in the header, then **Full schedule** above the month.
+   - Expect: "Loading the schedule…" goes away within about a second each time.
+   - Expect: this month. From today on, **Knotty Yoga** at 6:00 PM on every Monday and Wednesday, and at 10:00 AM on every Saturday. Every class has a lock, since Mason has no membership on a blank database.
+2. Click the arrow to the right of the month's name.
+   - Expect: next month, within about a second, with Knotty Yoga on the same days and times all month.
+
 ---
 
 # Phase 10 — Polish and the site's navigation
