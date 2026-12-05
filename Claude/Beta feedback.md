@@ -4697,6 +4697,7 @@ T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A
   - The providers response gains each provider's bookable services. To verify where that link lives: the provider's types or their shifts.
   - Endpoint test. Specs for the button, the one-service and several-service cases, and the filtered booking page.
   - **Where the link lives:** the provider's types. A person offers each active bookable service whose **Provider Type** they hold (`provider_type_assignments`). The booking page says "Showing only Caleb Ault's times." above the week, with **Show every provider**; when that person has no open times in the dates shown, "… has no open times in these dates."
+  - *12/5: 10.16 replaced that line and its button with a **Provider** choice, and the card counts its providers past three.*
 - [x] The name **Services** stays, since more services than massage are coming (OQ-11, decided).
 
 ### 10.7 Link colour *(ui: tokens)*
@@ -4811,7 +4812,8 @@ Phase 10 is polish across the site. This walks through what you can see:
 - the new icon and the **Show me how** button;
 - Back and Forward going back to where you were;
 - the menu's names;
-- Services naming who provides them, and **Book with Caleb**;
+- Services naming who provides them, **Book with Caleb**, and the booking page's **Provider** choice (10.16);
+- **Sign in** and **Update** saying they're working while the server checks a password (10.15);
 - the cancellation policy: its page, the booking page, and the warning before a cancel;
 - **Change Password**;
 - Cancellation Policies and Site Theme's wording, for staff.
@@ -4824,12 +4826,15 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 - 10.12's emails. Locally the mail password is a fake one, so nothing is sent. The tests read every template.
 - 10.13's workshop and series wording. A blank database has no workshop sessions or series. Also the store-credit refund order and cancelling your own unpaid order.
 - The iPhone home-screen icon (10.2).
+- A service with more than three providers reading "With 4 providers" (10.16). A blank database has one provider.
+- **Register** reading **Registering…** while it waits (10.15).
 
 **Setting up**
 1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
-2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`7635ec2`**, the same as Phase 9. `ui\` is still on `@honuware/ui` **0.5.0**.
-3. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
-4. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`7635ec2`**, the same as Phase 9.
+3. **`@honuware/ui` 0.5.1.** Release it as 10.15 says, then in `ui\` run `npm install @honuware/ui@0.5.1 --save-exact`. Part B's **Signing in…** needs it.
+4. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+5. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
 
 **Part A: a visitor (10.1, 10.2, 10.4, 10.5, 10.6, 10.13).** The private window.
 1. Open the site.
@@ -4862,9 +4867,10 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 12. Click **Book with Caleb**.
     - Expect: **Log In**, since booking needs an account. Leave the window here for Part C.
 
-**Part B: Mason (10.3, 10.4, 10.9, 10.13).** The ordinary window.
-1. Open the site, click **Sign In** and sign in as Mason, password `pass`.
-   - Expect: the header's class link reads **Classes**.
+**Part B: Mason (10.3, 10.4, 10.9, 10.13, 10.15).** The ordinary window.
+1. Open the site and click **Sign In**. Fill in Mason's email and the password `pass`, and click the **Sign in** button.
+   - Expect: for a second or two, the button reads **Signing in…** with a spinner, and can't be clicked.
+   - Expect: then the header's class link reads **Classes**.
 2. Click **Classes**, then **Browse all classes**.
    - Expect: **All Classes**.
 3. Click **Knotty Yoga**.
@@ -4878,31 +4884,34 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 7. Change **Current Password** to `pass` and **Confirm New Password** to `pass3`.
    - Expect: "The new passwords don't match." under **Confirm New Password**.
 8. Change **Confirm New Password** to `pass2` and click **Update**.
-   - Expect: **User Information**. Mason's password is now `pass2`; a blank database sets it back to `pass`.
+   - Expect: for a few seconds, the button reads **Updating…** with a spinner.
+   - Expect: then **User Information**. Mason's password is now `pass2`; a blank database sets it back to `pass`.
 9. Click **Admin** in the header, then **Manage Products**, then the **Cancellation Policies** tile.
    - Expect: the same three policies as the visitor's page, each with **Edit**. Under each, **Used by:** **Class Drop-In**, **Massage** and **Intro Workshop**.
 10. Click **Admin**, then **Manage Products**, then the **Site Theme** tile, then its **Copy** tab.
     - Expect: under **About page heading**, a hint ending "Type it exactly as you want it to read.", and under **Hero subline**, "Not shown on the site yet."
 
-**Part C: Kit books a massage (10.6, 10.8, 10.13).** The private window, still on **Log In** from Part A.
+**Part C: Kit books a massage (10.6, 10.8, 10.13, 10.16).** The private window, still on **Log In** from Part A.
 1. Sign in as Kit, password `kit`.
-   - Expect: the **Massage** booking page, with "Showing only Caleb Ault's times." and a **Show every provider** button above the week.
-2. Click **Show every provider**.
-   - Expect: that line goes away. The same days are open, since Caleb is the only provider.
-3. Click an open day (red border) at least two days from today. If this week has none, use the arrow to the right of the week first.
+   - Expect: the **Massage** booking page, with **Provider** above the week, set to **Caleb Ault**.
+2. Click **Provider**.
+   - Expect: a list of **Anyone** and **Caleb Ault**.
+3. Choose **Anyone**.
+   - Expect: **Provider** reads **Anyone**. The same days are open, since Caleb is the only provider.
+4. Click an open day (red border) at least two days from today. If this week has none, use the arrow to the right of the week first.
    - Expect: the day as a heading, and a **Caleb Ault** card with hours.
-4. Click the first hour, then **60-Minute Massage**.
+5. Click the first hour, then **60-Minute Massage**.
    - Expect: **Booking Summary**, with **Total** **\$160.00**, and under it "Full refund up to 24 hours before. No refund after that." and a **Cancellation policy** link, its two words on one line.
-5. In **Payment Details**, with **Credit Card** chosen, type the card `4111 1111 1111 1111`, expiry `12/30`, CVV `111` and zip `98052`. Click **Book and Pay \$160.00**.
+6. In **Payment Details**, with **Credit Card** chosen, type the card `4111 1111 1111 1111`, expiry `12/30`, CVV `111` and zip `98052`. Click **Book and Pay \$160.00**.
    - Expect: **Booking Confirmed!**
-6. Click **Kit** in the header, then **My Bookings**.
+7. Click **Kit** in the header, then **My Bookings**.
    - Expect: the **Massage** booking with **Cancel Booking**, and under it **Browse events →** and **Browse services →**.
-7. Click **Cancel Booking**.
+8. Click **Cancel Booking**.
    - Expect: "Cancel now and you get **\$160.00** back (full refund until 24 hours before). **Cancellation policy**", then **Yes, Cancel** and **No, Keep It**.
-8. Click **No, Keep It**.
+9. Click **No, Keep It**.
    - Expect: the warning goes away, and the booking is still there.
-9. Click **Browse services →**.
-   - Expect: **Services**, not Memberships.
+10. Click **Browse services →**.
+    - Expect: **Services**, not Memberships.
 
 ### 10.15 Change Password says it's working *(ui; found in Mason's run of Part B, 12/5)*
 Mason: "When I did part b and updated my password, when I clicked update, it sat there for several seconds before completing the operation. I thought the server had hung."
@@ -4920,14 +4929,25 @@ Mason: "When I did part b and updated my password, when I clicked update, it sat
 
 **What was wrong.** While it waited, the page greyed out **Update** and nothing moved, so it looked frozen.
 - [x] **Update** now shows a spinner and reads **Updating…** until the server answers, then goes back to **Update** if it stays on the page. Spec: "shows it is working while the server checks, then goes back to Update".
-- **Not changed: Sign In.** The sign-in page lives in `@honuware/ui`. Its **Sign in** button doesn't show it's working and isn't even disabled, so a second click sends a second sign-in, and each one costs a hash. The fix (disable it and show **Signing in…**) belongs in the library's next release.
-- The walkthrough's steps are unchanged. In Part B step 8, **Updating…** now shows while you wait.
-- Gates (12/5): Angular 5,205 on Windows and on Linux. `ng build` and lint are clean. Only the UI changed, so the server counts are still 10.14's.
+- [x] **Sign in** and **Register** (`@honuware/ui` **0.5.1**; Mason, 12/5: "Let's fix the sign in thing now. I'm fine with revving UI."). Both buttons used to stay as they were and take more clicks, each one another request and another hash.
+  - Now each is disabled and reads **Signing in…** or **Registering…** with a spinner until the server answers. Enter in a field doesn't send a second one either.
+  - Library specs: "shows it is working until the server answers, and takes one sign-in" (and "… one request" for Register), plus "is ready again after a sign-in that worked".
+  - **To release it** (`honuware-web-components`, version already bumped to 0.5.1 in `projects/honuware-ui/package.json`):
+    1. Commit and push.
+    2. `git tag v0.5.1`, then `git push origin v0.5.1`. Pushing the tag is what publishes.
+    3. When the Actions run is green, in knottyyoga's `ui\`: `npm install @honuware/ui@0.5.1 --save-exact`, and commit `package.json` and `package-lock.json`.
+  - CommunityFinder uses the same login page, so it picks this up whenever it moves to 0.5.1.
+- The walkthrough checks both: Part B step 1 (**Signing in…**) and step 8 (**Updating…**).
+- Gates (12/5), with 10.16:
+  - `@honuware/ui`: 569 on Windows and on Linux; lint clean.
+  - Angular ui against the 0.5.1 package: 5,209 on Linux, with `ng build` clean.
+  - Windows runs on the installed 0.5.0 until the release. The app's specs don't touch the login page, so the count is the same.
+  - Only the UI changed, so the server counts are still 10.14's.
 
-### 10.16 How many names fit on a Services card *(open: Mason's question, 12/5)*
+### 10.16 How many names fit on a Services card *(decided and built 12/5)*
 Mason: "When I click Services it shows massage with Caleb Ault. That's fine right now with one provider but what will happen when we have 20? I'm not sure that this is a good change."
 
-*A working section: options and questions, nothing decided. Reply under any question with "Mason-". Nothing gets built or tested until you pick.*
+*→ Decided 12/5: B on the card, up to three names; and C on the booking page. Options A to D are kept below as the record. The plan is under* Decided, *at the end of this section.*
 
 **My verdict: you're right, and it doesn't scale.** I built 10.6 for a studio with one to three providers. The card writes out every name, each one a link. With 20 providers that's a paragraph of 20 names under one service, repeated on every service they share, and nothing to help you choose among them.
 - The booking page has the same problem. It already lists each provider's open hours under the chosen day, one card per person. With 20 providers, that's up to 20 cards per day. That one predates 10.6.
@@ -4987,6 +5007,32 @@ Both readings happen, so the real question is where each one is served.
 2. For massage at Knotty Yoga, do clients mostly book a person or a time?
 3. If names stay on the card, how many before "and N more", and in what order?
 4. Until this is decided: leave the line as it is (one provider, so it reads well today), or take it off before the next deploy?
+
+Mason (12/5): "For the provider thing, if there are three of fewer, let's show the names on the page. When we pass that, show the "{count} proviers". I like having the provider page let you filter by provider and defaulting to Anyone. I feel like most people really get favorites and gravitate towards those people but if they really need a massage and have a busy schedule, they will go with what is available. But some people are really loyal and will wait for their provider of choice. Regardless, we should support both models."
+
+**Decided**
+- **The card** (Services): three providers or fewer, their names, as 10.6 built it. More than three, "With **12 providers**", and no names.
+  - The count isn't a link. **Book Now** opens the booking page, where the **Provider** list names them all.
+  - Three is `ServiceCatalogComponent.MOST_PROVIDERS_NAMED`.
+- **The booking page:** a **Provider** choice above the week, set to **Anyone** (everyone's times), then each provider by name.
+  - It replaces "Showing only Caleb Ault's times." and **Show every provider**.
+  - Choosing someone shows only their open days and times. The address carries it (`?provider=`), so a reload or a shared link keeps the choice. **Anyone** takes it out again. The page stays on the same week and day.
+  - **Book with Caleb** arrives with **Caleb Ault** chosen.
+  - "Caleb Ault has no open times in these dates." still shows when the chosen person has none that week.
+  - A service with one provider shows no choice when you come from **Services**: there's nobody else. It does show when the address chose that person, so you can see whose times these are.
+  - Both of your customers are covered: the loyal one picks their person (or comes from **Providers**); the busy one leaves it on **Anyone**.
+
+**Built**
+- [x] The card's count. Spec: "says how many, and names nobody, past three" (4 and 20 providers), and the three-name spec checks no count shows.
+- [x] The **Provider** choice. Specs:
+  - arriving with a provider chosen;
+  - the list (**Anyone**, then by name);
+  - choosing one (days, times, the address);
+  - **Anyone** widening it again;
+  - someone with no times, and someone the catalog doesn't list ("This provider");
+  - the one-provider case.
+- [x] The walkthrough's Part C steps 1–3 use the choice.
+- Not built: the day still shows one card of hours per provider. With **Anyone** and 20 providers that's 20 cards. A choice narrows it; a better day view for **Anyone** (by time, say) is a later item if you see it in use.
 
 ---
 
