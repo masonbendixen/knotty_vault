@@ -5121,10 +5121,10 @@ T29, T32–T37, G19, and P6–P8.
 ### 11.3 The login prompt *(@honuware/ui: auth; server_components: platform/auth)*
 - [ ] **At start-up:** an error that isn't a 401 from `/api/me` or `/api/remember` (5xx, network, 429) is retried once. The person isn't treated as signed out on its account.
 - [ ] **Mid-visit:** a 401 tries `/api/remember` once and repeats the request. Only if that fails does it clear the sign-in and go to Log In **with `returnUrl`**.
-- [ ] **Two tabs:** a device token stays valid for 30 seconds after it is rotated, so the slower tab isn't signed out. The server records the previous token's hash and its expiry: two columns on `device_tokens`, framework migration **`honuware/0004_device_token_grace`**.
+- [ ] **Two tabs:** a device token stays valid for 30 seconds after it is rotated, so the slower tab isn't signed out. The server records the previous token's hash and its expiry: two columns on `device_tokens`, framework migration **`honuware/0005_device_token_grace`** (0004 went to 4.8's lower-case emails).
 - [ ] Tests:
   - library specs for each path
-  - server tests: the old token works for 30 s and is refused after; a reused token outside the window still ends every session, as today
+  - server tests: the old token works for 30 s and is refused after, as any stale token is today. (The plan said a reused token "still ends every session, as today"; nothing does that today. A stale token is simply refused.)
 - [ ] Ship as one server_components change and one `@honuware/ui` release.
 
 ### 11.4 Attendance plans: search people, not plans *(table helpers + endpoint + ui)*
@@ -5205,7 +5205,7 @@ T30, T31, T41 and G18.
 **Decided (OQ-20):** Manage Data is a developer's tool, so it gets its own permission and a warning rather than a friendlier editor. v0.1's help text, foreign-key previews, table list and history (its 12.1–12.4) are deferred to 10.3. A bad edit can still be undone, coarsely, from RDS's seven days of point-in-time backups (Deploying to AWS).
 
 ### 12.1 Its own permission *(server_components: platform; @honuware/ui: crud, auth; knottyyoga seed)*
-- [ ] A framework permission **`manage_data`**, given through a framework **Developer** role. Framework migration **`honuware/0005_manage_data_permission`** adds both, and gives the role to every current admin so CommunityFinder's admins keep access. It is idempotent.
+- [ ] A framework permission **`manage_data`**, given through a framework **Developer** role. Framework migration **`honuware/0006_manage_data_permission`** (0005 went to 11.3) adds both, and gives the role to every current admin so CommunityFinder's admins keep access. It is idempotent.
 - [ ] The Manage Data page (`/admin`), its menu item and `get_db_schema` require `manage_data`, not just admin.
   - The generic endpoints keep Phase 1's rule (a table grant), because about twenty Manage Products pages use them (1.1).
 - [ ] The knottyyoga seed gives **Developer** to Mason's account only. Testers made admins for the beta no longer see Manage Data.
