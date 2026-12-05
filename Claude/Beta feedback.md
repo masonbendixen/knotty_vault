@@ -4798,6 +4798,7 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
   - knottyyoga C++: 6,194 on Windows and on Linux.
   - Your server was running, so its Windows link stopped at `LNK1168`; everything else built, and the tests ran. The Linux gate builds the server.
   - Angular: 5,204 on Windows and on Linux. Build and lint clean.
+  - Playwright at 390 and 1280 px: `navigation.spec.ts` 11 passed; `header.spec.ts` 7 passed. The header spec still waited for a logo picture, which 10.2 replaced with the studio's name for a studio without one (the mock has none). It now takes either.
 - [x] The walkthrough below, run in a browser as written on a blank database, before you try it. The last run came after the last change to the steps: 37 Expects, all passing.
   - The first run found the **Cancellation policy** link breaking across two lines in the booking summary ("Cancellation / policy"). It now stays on one line, there and in the cancel warning (specs).
   - It also found the **About** menu wrong on a first visit: "About Us", and no **Providers**. Since 9.3 a first visit starts from the built-in settings, and the studio's arrive a moment later. The menu was only rebuilt when someone signed in or out, so it kept the built-in names until then. It's now rebuilt whenever the settings change (specs, checked against the old code). Only a browser's first visit showed it: after that the browser remembers the settings and applies them before the menu is built, which is why your own browser never did.
