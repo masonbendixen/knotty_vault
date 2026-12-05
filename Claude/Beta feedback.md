@@ -4630,97 +4630,114 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor who 
 T19–T21, T25, T26, T28, T38, T40, G2, G4–G6, G8, G9, G11, G12, J1, J2, A5, A7, A10, A11 and P16.
 
 ### 10.1 Scrolling, Back, and the Android footer *(ui: app shell)*
-- [ ] `h-screen` → `h-dvh` on the shell, so its bottom is the visible bottom on Android. The footer and the checkout bar show without scrolling (T20).
-- [ ] The inner scroller gets real scroll restoration. `AppComponent` listens for the router's `Scroll` event:
+- [x] `h-screen` → `h-dvh` on the shell, so its bottom is the visible bottom on Android. The footer and the checkout bar show without scrolling (T20).
+- [x] The inner scroller gets real scroll restoration. `AppComponent` listens for the router's `Scroll` event:
   - a new page goes to the top, or to its `#fragment` once the content has loaded
   - Back and Forward go to the saved position
 
   That fixes Get Started (T21, J2) and every "Back lands somewhere odd" (T40).
-- [ ] Specs: top on a new page; restored on Back; fragment after a delayed load.
-- [ ] A Playwright check at 390 px Android: the footer is fully visible at the end of the home page.
+  - **How:** `ShellScroller` (`core/services/shell-scroller.service.ts`) is the router's `ViewportScroller`, pointed at the shell's own scroller (`data-test="page-scroller"`). The router's built-in restoration moved the *window*, which never scrolls here, so it did nothing. Now the router records real positions, and `follow` applies its `Scroll` events.
+  - Back and Forward, and a `#fragment`, retry every 50 ms for up to 3 seconds while the page's content arrives, and stop the moment the reader scrolls (wheel, touch, a key or a click), so a page never pulls itself away from where they went.
+  - A change of query only (a filter, the next week) keeps the place.
+- [x] Specs: top on a new page; restored on Back; fragment after a delayed load. Also Forward, a reader scrolling first, giving up after 3 s, a query-only change, and the shell being the visible height.
+- [x] A Playwright check at 390 px Android: the footer is fully visible at the end of the home page (`e2e/mobile-audit/layout/navigation.spec.ts`).
+  - Headless Chromium has no address bar that comes and goes, so on it `dvh` and `vh` are the same height. The check pins the layout (the shell is exactly the screen's height, and the footer ends at its bottom edge), not the browser bar itself. The bar is for your phone in the walkthrough.
 
 ### 10.2 Favicon *(ui + seed)*
-- [ ] The icon is **the figure hanging in the red fabric** from the logo (OQ-25, decided). That's the emblem at the left of `assets/svg/KnottyYoga_logo_white.svg`, cropped away from the wordmark.
+- [x] The icon is **the figure hanging in the red fabric** from the logo (OQ-25, decided). That's the emblem at the left of `assets/svg/KnottyYoga_logo_white.svg`, cropped away from the wordmark.
   - Its figure is white, which disappears on a light browser tab, so the icon puts the emblem on a rounded square in the brand ink.
   - It's made as `favicon.svg`, `favicon.ico` (16 and 32 px) and a 180 px `apple-touch-icon`.
   - Checked by eye at 16 px, where the fabric may need thickening.
-- [ ] `site_favicon_url` stays the studio override. A spec checks `index.html` names all three.
-- [ ] *(found in 5.11)* The logo and the icon are Knotty Yoga's, so the seed sets them as Knotty Yoga's own images (`site_logo_url`, `site_favicon_url`) rather than leaving them as the bundle's built-in files. The bundle's fallback then names no studio: the studio's name as text where the logo goes, and a plain icon. This is the last of the bundle's Knotty Yoga defaults. 5.11 removed the rest.
+  - **Changed:** the files in `ui/src` are now the *platform's* plain icon, which names no studio (see the third item). Knotty Yoga's figure-in-fabric icon is the seeded `favicon.svg` in `database_helper/img`.
+  - iPhones only take a PNG for the home-screen icon, so a studio's `site_favicon_url` (an SVG for Knotty Yoga) changes the browser tab, not the home-screen icon. That stays the platform's.
+- [x] `site_favicon_url` stays the studio override. A spec checks `index.html` names all three.
+- [x] *(found in 5.11)* The logo and the icon are Knotty Yoga's, so the seed sets them as Knotty Yoga's own images (`site_logo_url`, `site_favicon_url`) rather than leaving them as the bundle's built-in files. The bundle's fallback then names no studio: the studio's name as text where the logo goes, and a plain icon. This is the last of the bundle's Knotty Yoga defaults. 5.11 removed the rest.
 
 ### 10.3 Change Password *(ui: update_user_password)*
-- [ ] Fields: **Current Password**, **New Password**, **Confirm New Password**. The validator compares the two new ones.
-- [ ] A wrong current password stays on the page: "That current password isn't right." This closes Finishing website OQ-43.
-- [ ] Specs: the labels, mismatch, the wrong current password, and success.
+- [x] Fields: **Current Password**, **New Password**, **Confirm New Password**. The validator compares the two new ones ("The new passwords don't match.").
+- [x] A wrong current password stays on the page: "That current password isn't right." This closes Finishing website OQ-43. Any other refusal says "Your password wasn't changed. Please try again."
+- [x] Specs: the labels, mismatch, the wrong current password, and success.
 
 ### 10.4 Navigation and names *(ui: header menu + page titles)*
-- [ ] There's no new **Classes** menu, and **Gallery** stays under **About** (OQ-12, OQ-13: there are already enough top-level items). 8.3 fixes the empty My Schedule view behind G9.
-- [ ] **Upcoming Events** becomes **Events**, menu and page (G12).
-- [ ] **"Our":** menu labels drop it, and each page's title matches the label that opened it (OQ-10, decided):
+- [x] There's no new **Classes** menu, and **Gallery** stays under **About** (OQ-12, OQ-13: there are already enough top-level items). 8.3 fixes the empty My Schedule view behind G9.
+- [x] **Upcoming Events** becomes **Events**, menu and page (G12).
+- [x] **"Our":** menu labels drop it, and each page's title matches the label that opened it (OQ-10, decided):
   - Classes / All Classes, Services, Instructors, Location, Providers
   - "My Classes" and "Our Classes" stop swapping titles
-- [ ] **Finding All Classes** (A10, F26). Signed in, **Classes** opens the weekly page, and All Classes is only a button on it. Ashley is the third tester to look for it. The menu stays as you decided (OQ-13), and two links are added:
+- [x] **Finding All Classes** (A10, F26). Signed in, **Classes** opens the weekly page, and All Classes is only a button on it. Ashley is the third tester to look for it. The menu stays as you decided (OQ-13), and two links are added:
   - every class page starts with **← All classes**
   - the home page's **Upcoming classes** row adds **All classes →** next to its **Plan your weekly schedule →** link
-- [ ] Specs: the back link on a class page, and the home row's link.
-- [ ] Specs: the menu for signed out, member, staff and admin, desktop and mobile. The mobile-audit route list gains any new route.
+- [x] Specs: the back link on a class page, and the home row's link.
+- [x] Specs: the menu for signed out, member, staff and admin, desktop and mobile (`header-menus.spec.ts`). The mobile-audit route list gains any new route: `/cancellation-policy` (10.13).
+- *Found on the way:* the **About** menu's first item read "About Knotty Yoga" from a fixed string. It now names the studio from its settings.
 
 ### 10.5 "Show me how" under the headline *(seed + ui: home hero)*
-- [ ] The hero section shows its link as a button when it has one. The seed gives it **Show me how** → Getting Started. Spec.
+- [x] The hero section shows its link as a button when it has one. The seed gives it **Show me how** → Getting Started. Spec, and a seed test through the home-sections reader.
 
 ### 10.6 Services name their providers *(endpoints + ui)*
-- [ ] Each service card lists who provides it ("Massage with **Caleb Ault**"), linking to the provider's bio. The data is from the providers directory reader, on the service catalog response. Endpoint test; spec.
-- [ ] **Book with a provider** (A11). Each card on **Providers**, and each provider's own page, gets **Book with Caleb**.
+- [x] Each service card lists who provides it ("Massage with **Caleb Ault**"), linking to the provider's bio. The data is from the providers directory reader, on the service catalog response. Endpoint test; spec.
+  - The card says "With **Caleb Ault**" under the price, for the service chosen on the card; no line when nobody provides it yet.
+- [x] **Book with a provider** (A11). Each card on **Providers**, and each provider's own page, gets **Book with Caleb**.
   - It opens the service booking page showing only that provider's times (`/shop/service/<id>?provider=<personId>`), with **Show every provider** to widen it.
   - Someone who offers more than one service gets a short list of them first.
   - Today the cards have only **View profile** (`providers.component.html:46-50`). The booking page already groups times by provider (`service-booking.component.html:102-106`), but its address can't name one.
   - The providers response gains each provider's bookable services. To verify where that link lives: the provider's types or their shifts.
   - Endpoint test. Specs for the button, the one-service and several-service cases, and the filtered booking page.
-- [ ] The name **Services** stays, since more services than massage are coming (OQ-11, decided).
+  - **Where the link lives:** the provider's types. A person offers each active bookable service whose **Provider Type** they hold (`provider_type_assignments`). The booking page says "Showing only Caleb Ault's times." above the week, with **Show every provider**; when that person has no open times in the dates shown, "… has no open times in these dates."
+- [x] The name **Services** stays, since more services than massage are coming (OQ-11, decided).
 
 ### 10.7 Link colour *(ui: tokens)*
-- [ ] A `--theme-link` token (default: the brand's primary). `.back-link`, prose links and the 15 `text-blue-600` templates use it. `design-tokens.spec.ts` covers it.
+- [x] A `--theme-link` token (default: the brand's primary). `.back-link`, prose links and the 15 `text-blue-600` templates use it. `design-tokens.spec.ts` covers it. No `text-blue-600` is left in a template.
 
 ### 10.8 "Browse services" goes to Services *(ui)*
-- [ ] My Bookings (both links), the cart and the service booking page go to **Services**, not Memberships. Jennifer and Ashley both hit it (J1, A5). Specs pin each target.
+- [x] My Bookings (both links), the cart and the service booking page go to **Services**, not Memberships. Jennifer and Ashley both hit it (J1, A5). Specs pin each target.
 
 ### 10.9 Leftover "decision history" wording *(ui + seed + migration)*
-- [ ] **Site Theme:**
+- [x] **Site Theme:**
   - "…Type it exactly as you want it to read — it is no longer forced to capitals." becomes "Type it exactly as you want it to read." (and its spec)
   - "Stored for future use — no page renders this today." becomes "Not shown on the site yet."
-- [ ] The Manage Data field hints that name a phase or ticket:
+- [x] The Manage Data field hints that name a phase or ticket:
   - "(Phase 3 SL-11)", "(skill_levels.id, Phase 3)", "(Phase 4)", "(M-14; …)"
   - the "(M-13)" table description
 
   They are reworded in the seed only. Production gets them with the reinstall (D8).
-- [ ] **Guard tests:**
+- [x] **Guard tests:**
   - a C++ test that no seeded hint or description matches `Phase \d|OQ-\d|\(M-\d|SL-\d`
   - an Angular spec that no template under `src/app` has visible text matching `no longer|used to|Phase \d|OQ-\d`, outside comments
   - the developer-only style guide is exempt
+  - The Angular guard (`template-wording.spec.ts`) found one more: My Weekly Plan's badge "This time slot no longer exists — pick a new one", now "This time slot was removed — pick a new one".
 
 ### 10.10 Bios *(seed)*
 - [ ] Mason's and Gifford's bios, rewritten by Mason (OQ-7). They go into the seed (D8), and the seed test reads them back through the instructor reader.
 
 ### 10.11 Back and Forward, checked *(e2e)*
-- [ ] A Playwright journey spec at 390 and 1280 px. It goes Home → Classes → a class → Calendar → Back ×3, Forward ×3, then the purchase, sharing and Get Started paths. Each Back returns to the previous page, at its scroll position.
+- [x] A Playwright journey spec at 390 and 1280 px. It goes Home → Classes → a class → Calendar → Back ×3, Forward ×3, then the purchase, sharing and Get Started paths. Each Back returns to the previous page, at its scroll position.
+  - `e2e/mobile-audit/layout/navigation.spec.ts`, 11 tests, all passing: the journey (Home's **All classes →**, a class card from the bottom of the list, **See this class on the calendar**), Get Started (**Show me how**, a step's button, Back to each), a `#step` address opened fresh, Services → a service and Back, My Account → **Sharing** and Back, and 10.1's footer.
+  - Each page is scrolled partway before it's left, so "restored" is a real position. Each new page must open at the top.
+  - **Found by it:** Back from the calendar landed on the calendar again. Opened from a class page without a view, the calendar filled in its default view as a page of its own in the history. It now replaces the address instead (`calendar-home.component.ts`, with specs).
+  - The mock's two home heroes now carry the seed's **Show me how**, so the spec can follow it.
 
 ### 10.12 Every email links to its settings *(business_logic: mail templates; OQ-28)*
-- [ ] Each notification email (the weekly digest, reminders, sharing, class changes) ends with "**Change which emails you get**", linking to **Notifications**. The link is built from the site address.
-- [ ] Emails that must always go (verify, password reset, receipts) explain instead: "You're getting this because…".
-- [ ] The notification emails share one footer template, so a new email can't leave it out.
-- [ ] **The seat email names the last day** (OQ-53, added in v0.9). "Your seat on Knotty Yoga Gold Couple's Membership ends December 1, 2026" becomes "… ends after November 30, 2026", the date My Membership shows ("until Nov 30, 2026"). The payer's "Coming off on December 1, 2026" stays, since it matches the confirm's "Choose who comes off on Dec 1, 2026".
-- [ ] Tests:
+- [x] Each notification email (the weekly digest, reminders, sharing, class changes) ends with "**Change which emails you get**", linking to **Notifications**. The link is built from the site address.
+- [x] Emails that must always go (verify, password reset, receipts) explain instead: "You're getting this because…".
+  - **Changed:** the verify, password reset and welcome emails are honuware's own, so they keep honuware's footer and weren't touched (a honuware change and release for three sentences). The app's always-sent emails (receipts, booking confirmations, billing, staff notices: 19 templates) each say why.
+- [x] The notification emails share one footer template, so a new email can't leave it out (`business_logic/mail/mail_footer.h`: one footer for each kind, used by all 36 styled templates and the plain ones).
+- [x] **The seat email names the last day** (OQ-53, added in v0.9). "Your seat on Knotty Yoga Gold Couple's Membership ends December 1, 2026" becomes "… ends after November 30, 2026", the date My Membership shows ("until Nov 30, 2026"). The payer's "Coming off on December 1, 2026" stays, since it matches the confirm's "Choose who comes off on Dec 1, 2026".
+- [x] Tests:
   - every notification template's output contains the link
   - the test lists the templates, so a new one has to be added to it
   - the seat email's subject and body give the last day (`SubscriptionChangeMailTest`)
+  - `every_mail_template_test.cpp` names each always-sent template, so every other one must carry the link, and a renamed one fails the test. The seat email's own test is `membership_seat_ending_mail_test.cpp`.
 
 ### 10.13 The cancellation policy, written down and linked *(seed + business_logic/scheduling + business_logic/payment + endpoints + ui; A7, P16; OQ-31)*
 F24: no policy exists, so every cancellation refunds in full. The cancel warning names a policy that isn't there. **Decided: OQ-31.** Every policy is data: rows that staff edit, never rules in code.
-- [ ] **The policies in the seed** (D8), OQ-31's three, as starting rows only. The seed writes them once at install; `--migrate` never rewrites them, so staff edits stay.
+- [x] **The policies in the seed** (D8), OQ-31's three, as starting rows only. The seed writes them once at install; `--migrate` never rewrites them, so staff edits stay.
   - **Massage and other services**, attached to the service products.
   - **Workshops and events**, attached to the workshop and event products.
   - **Class bookings**: one window, no refund at any time. Attached to every class drop-in and series product. Description: "Class bookings aren't refunded. If something comes up, contact the studio; staff may give a voucher."
   - Seed tests through `CalculateRefundPercent`, the reader the cancel uses: a massage booked 48, 23 and 1 hours away; a workshop 8 days, 3 days and 1 day away; a class 48 hours away.
-- [ ] **The class rule becomes that row** (business_logic/scheduling). Today P-6 is code: `booking_helper.cpp:900-911` skips the refund for any session with a class. That branch goes, and every user cancel reads its product's policy.
+  - The seeded descriptions: "Your provider sets this time aside for you. Cancel at least 24 hours ahead for a full refund." (24 h: 100%, then none), and "Workshops are planned around who's coming. Cancel a week ahead for a full refund." (a week: 100%, 48 h: 50%, then none).
+- [x] **The class rule becomes that row** (business_logic/scheduling). Today P-6 is code: `booking_helper.cpp:900-911` skips the refund for any session with a class. That branch goes, and every user cancel reads its product's policy.
   - Two rules stay in code, because they aren't policy: a cancel by the studio refunds in full (`hasFreeCancelOverride`, `:926-927`), and so does leaving a waitlist, where there was never a seat (`:985-986`).
   - The cancel's `refund.reason` stays `non_refundable` whenever the policy gives nothing, for any product, and the response adds the policy's name.
   - Tests:
@@ -4729,35 +4746,39 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
     - a series booking follows its product's policy the same way
     - a studio cancel of a class still refunds in full
     - the existing P-6 tests attach the Class bookings policy in their setup, so they still pass for the right reason
-- [ ] **A cart paid partly by store credit refunds the credit first** (OQ-44, added in v0.9; business_logic/payment). `RefundBookingShare` refunds the booking's share against the purchase's first payment only. It now refunds the store-credit part first, back as store credit, then the card, never more than each paid.
-  - Tests: a cart paid $50 by credit and $110 by card, one booking cancelled for $80 back: $50 to credit, $30 to the card. The same cart's second cancel takes all of it from the card. A card-only cart is unchanged.
-- [ ] **Cancel your own unpaid order** (OQ-47, added in v0.9; business_logic/payment + endpoints + ui). Today **Cancel** in "Buy it again?" leaves the order **Pending**, because `cancelPurchase` calls `/api/purchase_cancel`, which the server has never had.
+- [x] **A cart paid partly by store credit refunds the credit first** (OQ-44, added in v0.9; business_logic/payment). `RefundBookingShare` refunds the booking's share against the purchase's first payment only. It now refunds the store-credit part first, back as store credit, then the card, never more than each paid.
+  - Tests: a cart paid \$50 by credit and \$110 by card, one booking cancelled for \$80 back: \$50 to credit, \$30 to the card. The same cart's second cancel takes all of it from the card. A card-only cart is unchanged.
+- [x] **Cancel your own unpaid order** (OQ-47, added in v0.9; business_logic/payment + endpoints + ui). Today **Cancel** in "Buy it again?" leaves the order **Pending**, because `cancelPurchase` calls `/api/purchase_cancel`, which the server has never had.
   - `POST /api/purchase_cancel/<id>`: the payer may cancel their own order while nothing is paid. It also releases the order's bookings and service sessions, which `cart_checkout` writes as confirmed before payment. 404 for anyone else's order, and a refusal once anything is paid.
   - **Shopping Cart** finds your unpaid order and pays that one, instead of making a second unpaid order with its own bookings.
   - Tests: the cancel releases each booking and its time slot, read through the booking and session readers; 401, 404, and the paid refusal; a cart opened twice makes one order. Specs: **Cancel** on checkout and the cart.
-- [ ] **Cancellation Policies** under **Manage Products** (the **Memberships & sales** group, 11.2): add, rename and edit each policy's description and refund windows. Today only Manage Data can, and that becomes developer-only (12.1).
+  - **A bug found on the way:** an order's lines came back newest first. They were sorted by their `created_us`, which is the wall clock (`clock_timestamp()`), newest first. So whenever two lines of a cart landed in different microseconds, the order came back reversed. The checkout pairs lines with the cart's items by position, so each booking was hung on the wrong line, and a cancel could refund another line's share. An order's lines are now read `ORDER BY id` (`purchase_items.cpp`, with a test).
+- [x] **Cancellation Policies** under **Manage Products** (the **Memberships & sales** group, 11.2): add, rename and edit each policy's description and refund windows. Today only Manage Data can, and that becomes developer-only (12.1).
   - Each policy lists the products that use it.
   - Which policy a product uses is already chosen on the product's page (**Cancellation Policy**, `product-detail.component.html:105`). A new product starts on **No policy (full refund always)**, as today.
   - Specs.
-- [ ] **A Cancellation Policy page** (`/cancellation-policy`, signed out too). It is built from the policy rows, so the page and the refund can't disagree:
+  - For now it's a tile of its own on the dashboard; 11.2 puts it in the **Memberships & sales** group.
+  - **A bug found by the Linux gate:** each product's **Active** read "Inactive" on Linux. Postgres sends a boolean as `t`, and the helper compared it with `"true"`. It now reads it with `StringToBool`, as everything else does.
+- [x] **A Cancellation Policy page** (`/cancellation-policy`, signed out too). It is built from the policy rows, so the page and the refund can't disagree:
   - each policy's name, its description, and its windows in words: "Full refund up to 24 hours before. No refund after that."
   - The class rule is simply the Class bookings row; the page has no fixed text about classes.
   - The footer links to it.
   - `GET /api/cancellation_policies` answers signed out. Endpoint test: signed out, with the windows in order.
-- [ ] **The booking pages say the product's own policy,** built from its windows, instead of fixed sentences:
+- [x] **The booking pages say the product's own policy,** built from its windows, instead of fixed sentences:
   - service booking: "Cancellation policy applies. See your booking confirmation for details." (`service-booking.component.ts:422-426`)
   - event booking (`event-booking.component.ts:177`); event sessions already carry their windows (`event_session_helper.cpp:316-340`)
   - "Series purchases are non-refundable…" on the series booking and class pages (`series-booking.component.html:76`, `class-detail.component.html:151`)
   - The shop's product response gains its policy's name and windows, as event sessions have. Endpoint test.
   - Specs: a product with a policy and one with none, on each page.
-- [ ] **A cancel preview:** `GET /api/bookings/<id>/cancel_preview` returns what cancelling now gives back: the amount (2.9's share), the percent, and the policy's name. It writes nothing. Only the booking's owner or payer may call it, as with the cancel; anyone else gets 404.
+  - **Also the class page's price box,** which said "No refunds — staff may issue a voucher case-by-case." for a paid class (a workshop). The class detail response, and each series run, now carries its product's policy (endpoint tests), and the page says that instead. A class page with several runs says it once above them when they share a policy, or on each run when they don't.
+- [x] **A cancel preview:** `GET /api/bookings/<id>/cancel_preview` returns what cancelling now gives back: the amount (2.9's share), the percent, and the policy's name. It writes nothing. Only the booking's owner or payer may call it, as with the cancel; anyone else gets 404.
   - Tests: the preview equals what the cancel then refunds, for a single booking and for one item of a cart; 401; 404 for someone else's booking.
-- [ ] **The warning on My Bookings,** and on Purchase History's cancel (`purchase_history.component.html:99`), gives the number and links the policy:
+- [x] **The warning on My Bookings,** and on Purchase History's cancel (`purchase_history.component.html:99`), gives the number and links the policy:
 
   > Cancel now and you get **$160** back (full refund until 24 hours before). **Cancellation policy**
 
   The generic service text goes (`my-events.component.ts:235`), and so do the class-only sentences (`:248-253` before the cancel, `:358-361` after it). A class says "No refund under the **Class bookings** policy", with the same link. Events use the preview too, so a cart's event shows its own share.
-- [ ] Specs: the warning for a full, a partial and no refund, including a class; the message after a cancel that refunded nothing; the link; the page.
+- [x] Specs: the warning for a full, a partial and no refund, including a class; the message after a cancel that refunded nothing; the link; the page.
 
 ---
 
