@@ -327,7 +327,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **Changed from the plan:** 9.8's pictures are named without their stamp, and the server redirects to the stamped address. The class page still works out 120 days of sessions; it now costs a handful of queries.
   - **At the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI.
   - **Walkthrough:** *Testing Phase 9 locally* (Parts A to D) under 9.9, run in a browser as written before you see it.
-  - **Gates:** honuware 2,061, knottyyoga C++ 6,127 and Angular 5,027, each on Windows and on Linux. CommunityFinder C++ 2,665 on Linux. All programs built on Linux for both apps.
+  - **Gates:** honuware 2,061, knottyyoga C++ 6,128 and Angular 5,027, each on Windows and on Linux. CommunityFinder C++ 2,665 on Linux. All programs built on Linux for both apps.
 
 - **v0.20.1 (12/4/2026)**: Mason's first try of Phase 8's walkthrough. Not shipped. No migration. Still honuware `0512548` and `@honuware/ui` 0.5.0.
   - **What you can see** (8.9, 8.10):
@@ -4461,7 +4461,7 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - the query count for each endpoint is below a ceiling set from 9.1's baseline (target ≥ 5× fewer)
   - the answers are identical to before on the seeded schedule (captured before the change and compared after)
   - `SeededStudioSpeedTest` fails if any page makes more than a fifth of its 9.1 count.
-  - **Identical, byte for byte:** the five answers were saved before any change and again after, from the same seeded studio with the clock pinned. All five match. New tests: `GetBySlotsAndDateRangeReadsTheRangesRowsInOrder` and `RememberedSlotTeamsAreReadOnceAndForgottenWhenAskedAgain`. The calendar, attendance-template and catalog helpers' existing tests pass unchanged.
+  - **Identical, byte for byte:** the five answers were saved before any change and again after, from the same seeded studio with the clock pinned. All five match. New tests: `GetBySlotsAndDateRangeReadsTheRangesRowsInOrder`, `CountUncancelledByClassCountsThisClassesLiveSessionsInTheRange` and `RememberedSlotTeamsAreReadOnceAndForgottenWhenAskedAgain`. The calendar, attendance-template and catalog helpers' existing tests pass unchanged.
 - [x] Record the after numbers next to the baselines.
 
   | Page | Queries before → after | Time before → after (Linux) |
@@ -4542,7 +4542,7 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
 ### 9.9 Gates and the walkthrough
 - [x] Gates on Windows and Linux, against the local honuware checkout (honuware isn't pushed yet).
   - honuware: 2,061 on Windows and on Linux.
-  - knottyyoga C++: 6,127 on Windows and on Linux, all four programs built on Linux.
+  - knottyyoga C++: 6,128 on Windows and on Linux, all four programs built on Linux (6,127 before `CountUncancelledByClass` got its own test).
   - CommunityFinder C++, Linux: 2,665, all four programs built.
   - Angular: 5,027 on Windows and on Linux. `ng build` and lint clean; the three stylesheet-size warnings on manage pages are older.
   - `site_head_check.test.mjs`: 4 on Linux.
