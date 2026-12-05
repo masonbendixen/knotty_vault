@@ -5086,6 +5086,14 @@ T29, T32–T37, G19, and P6–P8.
 - [ ] `GET /api/admin/business_overview` (`manage_products`).
 - [ ] Tests through the helper, on a seeded set of subscriptions, payments, refunds and check-ins with a fixed clock: each number, each cut-off and each edge (a refund in the next month, a cancellation effective mid-month).
 - [ ] **Business Overview** at the top of Manage Products: a stat row, revenue by month (12 months), and two class lists. Specs.
+- How each number is defined (built this way, 12/5):
+  - **A membership is in force** at an instant when a completed charge covers that instant and no cancellation has taken effect by then.
+  - **Monthly recurring revenue** is what billing would charge each membership in force: the catalog price of its tier for the person holding it. A tier that can no longer be bought counts 0, since billing would fail too.
+  - **Next month's forecast** is the same sum over the memberships still active and not cancelled that start by next month's 1st.
+  - **Revenue** is money taken through Square less card refunds, by the studio's calendar month. Store credit is left out: it isn't money in.
+  - **The change on last month** compares today's count with the count at the same point of last month (the 31st falls back to last month's last day).
+  - **The slot lists** are recurring classes only. A slot is "most often under 40%" or "most often full" when that holds for more than half of its meetings in the eight weeks around today.
+  - Utilization and monthly recurring revenue are worked out in the helper, not in SQL, because both need the derived schedule or the catalog's price rules. The table helper still holds every query.
 
 ### 11.2 Grouped tiles *(ui: manage dashboard)*
 - [ ] The tiles in headed groups (OQ-16, decided):
@@ -5158,6 +5166,11 @@ T29, T32–T37, G19, and P6–P8.
 - [ ] **Membership Revenue** (was Subscription Revenue until 3.8): totals by month, and counts labelled as counts (P8).
 - [ ] Each report links to the others in a **Reports** row, so they're found together (T37).
 - [ ] Tests through each helper on a fixed clock; specs.
+- How it's built (12/5):
+  - One rule fills a seat everywhere, the Business Overview included (`Scheduling::OccurrenceFill`): a class that has happened counts its check-ins; one still ahead counts its weekly plans if it's a recurring class, or its booked seats if it's paid.
+  - **Enrollment Trends** buckets by Monday-to-Sunday week. "This week" is the week today falls in where the class is held. **Last 12 weeks** runs up to now, **Next 4 weeks** from now.
+  - **Open-Seat Heatmap** buckets by the class's own day and start hour. It now shows weekly classes only: a one-off event doesn't repeat at a time of the week, so it doesn't belong in a weekly grid.
+  - **Who's Teaching What** keeps counting its roster as booked plus checked in. A class nobody has booked yet now counts with a roster of 0, where before it didn't appear. One-off workshops still count for whoever is staffed to teach them.
 
 ### 11.9 Staff change a member's membership as the member does *(ui: manage subscriptions; OQ-54, added in v0.9)*
 - [ ] The staff membership page's **Upgrade Membership** (**Upgrade Subscription** until 3.8) becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
