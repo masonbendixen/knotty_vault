@@ -5119,13 +5119,23 @@ T29, T32–T37, G19, and P6–P8.
   - Found doing it: Manage Products itself is guarded by `manage_products`, so a scheduler or a skills manager who lacks it never reaches the tiles their permission opens. And `manage_products` alone can't read `people` or `purchase_items`, which is why Entitlements is for admins only. Both fall under OQ-32 (grants when someone needs them), so nothing more was changed.
 
 ### 11.3 The login prompt *(@honuware/ui: auth; server_components: platform/auth)*
-- [ ] **At start-up:** an error that isn't a 401 from `/api/me` or `/api/remember` (5xx, network, 429) is retried once. The person isn't treated as signed out on its account.
-- [ ] **Mid-visit:** a 401 tries `/api/remember` once and repeats the request. Only if that fails does it clear the sign-in and go to Log In **with `returnUrl`**.
-- [ ] **Two tabs:** a device token stays valid for 30 seconds after it is rotated, so the slower tab isn't signed out. The server records the previous token's hash and its expiry: two columns on `device_tokens`, framework migration **`honuware/0005_device_token_grace`** (0004 went to 4.8's lower-case emails).
-- [ ] Tests:
+- [x] **At start-up:** an error that isn't a 401 from `/api/me` or `/api/remember` (5xx, network, 429) is retried once. The person isn't treated as signed out on its account.
+- [x] **Mid-visit:** a 401 tries `/api/remember` once and repeats the request. Only if that fails does it clear the sign-in and go to Log In **with `returnUrl`**.
+- [x] **Two tabs:** a device token stays valid for 30 seconds after it is rotated, so the slower tab isn't signed out. The server records the previous token's hash and its expiry: two columns on `device_tokens`, framework migration **`honuware/0005_device_token_grace`** (0004 went to 4.8's lower-case emails).
+- [x] Tests:
   - library specs for each path
   - server tests: the old token works for 30 s and is refused after, as any stale token is today. (The plan said a reused token "still ends every session, as today"; nothing does that today. A stale token is simply refused.)
-- [ ] Ship as one server_components change and one `@honuware/ui` release.
+- [ ] Ship as one server_components change and one `@honuware/ui` release. *(Mason: publish the release and the knottyyoga pin.)*
+- Done (12/5):
+  - **Start-up:** the second try comes a second after the first. A 401 is an answer, so it isn't retried, and a failure that isn't a 401 doesn't spend the remember-me cookie. A failure of the profile read after `/api/me` succeeds isn't retried; the plan named only the two sign-in calls.
+  - **Mid-visit:**
+    - Requests signed out at the same moment share one `/api/remember`.
+    - A repeated change carries the CSRF token the new session set; the old one would be refused.
+    - `/api/remember` goes straight through `HttpClient`, not the app's request queue. The queue lets four run at once, and four requests that are each waiting for `/api/remember` would hold every place.
+    - Log In gets `returnUrl`, except from the home page or Log In itself.
+    - A 401 from a sign-in endpoint (Log In, `/api/me`, `/api/remember`, Register, the password-reset pair) never triggers any of this. An expired session reported by one of them used to redirect; it no longer does, because start-up handles those itself.
+  - **Two tabs:** the slower tab's sign-in sends no device cookie back, because its browser already holds the newer one. Sign out everywhere and a password reset delete the row, so nothing outlives them. A second rotation ends the first token's 30 s.
+  - **Found doing it:** the old hash is credential material, so it is hidden from Manage Data like `secret_hash`. The seed hides it on a new database, and 0005 on an existing one.
 
 ### 11.4 Attendance plans: search people, not plans *(table helpers + endpoint + ui)*
 - [x] The search starts from `people`, left-joined to plans. It matches a full name ("Bri Smith") as well as each field, and pages with the shared pager instead of stopping at 25.
