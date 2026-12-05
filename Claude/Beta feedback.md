@@ -4800,7 +4800,7 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
   - Your server was running, so its Windows link stopped at `LNK1168`; everything else built, and the tests ran. The Linux gate builds the server.
   - Angular: 5,204 on Windows and on Linux. Build and lint clean.
   - Playwright at 390 and 1280 px: `navigation.spec.ts` 11 passed; `header.spec.ts` 7 passed. The header spec still waited for a logo picture, which 10.2 replaced with the studio's name for a studio without one (the mock has none). It now takes either.
-- [x] The walkthrough below, run in a browser as written on a blank database, before you try it. The last run came after the last change to the steps: 37 Expects, all passing.
+- [x] The walkthrough below, run in a browser as written on a blank database, before you try it. The last run came after the last change to the steps: 37 Expects, all passing. *12/5: again with 10.15 and 10.16's steps, 40 Expects, all passing.*
   - The first run found the **Cancellation policy** link breaking across two lines in the booking summary ("Cancellation / policy"). It now stays on one line, there and in the cancel warning (specs).
   - It also found the **About** menu wrong on a first visit: "About Us", and no **Providers**. Since 9.3 a first visit starts from the built-in settings, and the studio's arrive a moment later. The menu was only rebuilt when someone signed in or out, so it kept the built-in names until then. It's now rebuilt whenever the settings change (specs, checked against the old code). Only a browser's first visit showed it: after that the browser remembers the settings and applies them before the menu is built, which is why your own browser never did.
   - The full Angular run found 10.1's wait for late content running long. It counted 60 tries 50 ms apart, but a busy page runs timers late, so the "3 seconds" could stretch, and late content still moved the page. It now also stops at 3 seconds by the clock, whichever comes first (spec, checked against the old rule).
@@ -4940,9 +4940,9 @@ Mason: "When I did part b and updated my password, when I clicked update, it sat
 - The walkthrough checks both: Part B step 1 (**Signing in…**) and step 8 (**Updating…**).
 - Gates (12/5), with 10.16:
   - `@honuware/ui`: 569 on Windows and on Linux; lint clean.
-  - Angular ui against the 0.5.1 package: 5,209 on Linux, with `ng build` clean.
-  - Windows runs on the installed 0.5.0 until the release. The app's specs don't touch the login page, so the count is the same.
+  - Angular ui: 5,209 on Windows and on Linux. Linux ran against the 0.5.1 package, with `ng build` clean. Windows ran on the installed 0.5.0 until the release: the app's specs don't touch the login page, so the count is the same. Lint and build are clean on Windows.
   - Only the UI changed, so the server counts are still 10.14's.
+  - The walkthrough (*Testing Phase 10 locally*) ran again as written after these edits: a blank scratch database, the scratch server, and a scratch copy of `ui\` with 0.5.1. All 40 Expects passed, and I looked at the screenshots.
 
 ### 10.16 How many names fit on a Services card *(decided and built 12/5)*
 Mason: "When I click Services it shows massage with Caleb Ault. That's fine right now with one provider but what will happen when we have 20? I'm not sure that this is a good change."
