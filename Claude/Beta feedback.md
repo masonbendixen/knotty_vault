@@ -319,7 +319,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 # Revision notes and working agreement
 
 - **v0.21 (12/4/2026)**: Phase 9, speed, built and gated. Not shipped. No migration (the next is still `0022`). `@honuware/ui` is still **0.5.0**.
-  - **honuware's changes aren't pushed.** Everything was built and tested against the local `server_components` checkout. To do: push it, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt`. Until then build with **x64-Debug (local honuware checkout)**.
+  - **honuware pin: `7635ec2`** (Phase 9's honuware changes, CI green), in both knottyyoga and CommunityFinder. Pinned gates: knottyyoga 6,128 and CommunityFinder 2,665, each on Windows and on Linux, with all programs built on Linux. Build with the plain **x64-Debug**.
   - **What you can see:**
     - The schedule pages answer in tens of milliseconds, with 9 to 19 times fewer queries and byte-for-byte the same answers (9.5).
     - Public pictures are kept by the browser and, after the deploy, by CloudFront. A replaced picture shows for visitors within a minute; on the manage pages at once (9.8).
@@ -327,7 +327,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - **Changed from the plan:** 9.8's pictures are named without their stamp, and the server redirects to the stamped address. The class page still works out 120 days of sessions; it now costs a handful of queries.
   - **At the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI.
   - **Walkthrough:** *Testing Phase 9 locally* (Parts A to D) under 9.9, run in a browser as written before you see it.
-  - **Gates:** honuware 2,061, knottyyoga C++ 6,128 and Angular 5,027, each on Windows and on Linux. CommunityFinder C++ 2,665 on Linux. All programs built on Linux for both apps.
+  - **Gates:** honuware 2,061, knottyyoga C++ 6,128, CommunityFinder C++ 2,665 and Angular 5,027, each on Windows and on Linux. All programs built on Linux for both apps.
 
 - **v0.20.1 (12/4/2026)**: Mason's first try of Phase 8's walkthrough. Not shipped. No migration. Still honuware `0512548` and `@honuware/ui` 0.5.0.
   - **What you can see** (8.9, 8.10):
@@ -4540,7 +4540,7 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - Not needed now: a first view's slowest picture is under 100 ms locally, read from the scaled copy already in the database. To revisit only if the live site's first views are slow.
 
 ### 9.9 Gates and the walkthrough
-- [x] Gates on Windows and Linux, against the local honuware checkout (honuware isn't pushed yet).
+- [x] Gates on Windows and Linux, against the local honuware checkout (before honuware was pushed; the pinned gates are under the next item but one).
   - honuware: 2,061 on Windows and on Linux.
   - knottyyoga C++: 6,128 on Windows and on Linux, all four programs built on Linux (6,127 before `CountUncancelledByClass` got its own test).
   - CommunityFinder C++, Linux: 2,665, all four programs built.
@@ -4549,7 +4549,10 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - Found by the gates: `app_page_tags_test.cpp` was missing an include, and `NewcomerLinkTest.SiteInfoCarriesTheLinkUnderAppNewcomer` added its row through a table helper. That's a path that doesn't clear 9.2's cache, so the test got the cached answer. The test now says the settings changed, as the Page Content save does.
 - [x] The walkthrough below, run in a browser as written on a blank database, before Mason tries it.
 - [x] **Mason:** push honuware, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt` to that commit.
-  - Pushed as **`7635ec2`** (12/4), CI green. Both apps' `GIT_TAG` bumped to it; pinned gates below.
+  - Pushed as **`7635ec2`** (12/4), CI green. Both apps' `GIT_TAG` bumped to it.
+  - Pinned gates, each cloning `7635ec2` (checked in the build folder): knottyyoga C++ 6,128 on Windows and on Linux, with all four programs built on Linux. CommunityFinder C++ 2,665 on Windows and on Linux, with all four programs built on Linux.
+  - Your Windows `x64-Debug` build folder is back on the pinned commit.
+  - The walkthrough was run once more against that build, on a fresh blank database. All 33 Expects matched.
 - [ ] **Mason, at the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI are deployed.
 
 #### Testing Phase 9 locally
