@@ -4904,6 +4904,89 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 9. Click **Browse services →**.
    - Expect: **Services**, not Memberships.
 
+### 10.15 Change Password says it's working *(ui; found in Mason's run of Part B, 12/5)*
+Mason: "When I did part b and updated my password, when I clicked update, it sat there for several seconds before completing the operation. I thought the server had hung."
+
+**What the wait is.** Nothing hung. The server hashes passwords with Argon2id, which is slow on purpose. If the database ever leaked, every guess at a password would cost an attacker the same time. **Change Password** hashes twice: once to check the current password, and once to store the new one. **Sign In** hashes once.
+- The cost is libsodium's "moderate" setting: 3 passes over 256 MB. It comes from the security review (Phase 2.5), and the `auth_argon2_ops_limit` and `auth_argon2_mem_limit_kb` settings can change it. It should stay where it is.
+- Timed with honuware's own test, which hashes at that cost:
+
+| Build | One hash | Change Password (two) | Sign In (one) |
+|---|---|---|---|
+| Your Visual Studio **x64-Debug** | 2.2 to 2.5 s | about 5 s | about 2.3 s |
+| Linux Release, like production (this PC) | 0.4 to 0.5 s | about 1 s | about half a second |
+
+- The Debug build is about 5× slower because libsodium is compiled without optimisation there. The production server may be somewhat slower than this PC, so expect a second or two there.
+
+**What was wrong.** While it waited, the page greyed out **Update** and nothing moved, so it looked frozen.
+- [x] **Update** now shows a spinner and reads **Updating…** until the server answers, then goes back to **Update** if it stays on the page. Spec: "shows it is working while the server checks, then goes back to Update".
+- **Not changed: Sign In.** The sign-in page lives in `@honuware/ui`. Its **Sign in** button doesn't show it's working and isn't even disabled, so a second click sends a second sign-in, and each one costs a hash. The fix (disable it and show **Signing in…**) belongs in the library's next release.
+- The walkthrough's steps are unchanged. In Part B step 8, **Updating…** now shows while you wait.
+
+### 10.16 How many names fit on a Services card *(open: Mason's question, 12/5)*
+Mason: "When I click Services it shows massage with Caleb Ault. That's fine right now with one provider but what will happen when we have 20? I'm not sure that this is a good change."
+
+*A working section: options and questions, nothing decided. Reply under any question with "Mason-". Nothing gets built or tested until you pick.*
+
+**My verdict: you're right, and it doesn't scale.** I built 10.6 for a studio with one to three providers. The card writes out every name, each one a link. With 20 providers that's a paragraph of 20 names under one service, repeated on every service they share, and nothing to help you choose among them.
+- The booking page has the same problem. It already lists each provider's open hours under the chosen day, one card per person. With 20 providers, that's up to 20 cards per day. That one predates 10.6.
+- One thing scales well: Gifford's request (G11), read the other way round. Each **Providers** card says what that person offers, through **Book with Caleb**. A provider offers a few services; a service can have many providers.
+
+**The question underneath:** when there are many providers, how does a customer choose?
+1. **Time first.** "I want a massage on Saturday." Whoever is free is fine, and names are detail.
+2. **Person first.** "I want Caleb." With massage and bodywork, regulars usually follow their therapist.
+
+Both readings happen, so the real question is where each one is served.
+
+**A. A short list, then "and N more".**
+- **What it is:** up to 3 names on the card, then "and 17 more". That links to **Providers**, showing only the people who offer this service.
+- **Good:**
+  - Today's card stays exactly as it is.
+  - A big studio gets one line.
+  - The person-first customer finds the full list one click away.
+- **Weak:**
+  - Which 3 names show is a choice that looks like favouritism, unless it's a rule you control (the Providers page's order, say).
+  - **Providers** needs a "this service only" filter, a small server and UI change.
+- **Size:** about half a day.
+
+**B. A count, no names.**
+- **What it is:** "With **Caleb Ault**" for one provider; "**3 providers**" for more, linking to the same filtered **Providers** page.
+- **Good:** always one short line, and no one is picked out.
+- **Weak:** a studio with two or three providers loses the names, which is what Gifford liked.
+- **Size:** about half a day (the same filter as A).
+
+**C. No names on the card; choose the person on the booking page.**
+- **What it is:**
+  - The card goes back to how it was before 10.6.
+  - The booking page gets a **Provider** choice above the week: **Anyone**, then each name. That replaces "Showing only Caleb Ault's times." and **Show every provider**.
+  - **Book with Caleb** from **Providers** opens the page with Caleb chosen, as it does today.
+- **Good:**
+  - It fits both readings. Time-first customers leave it on **Anyone**. Person-first customers pick a name, or come from **Providers**.
+  - A list of 20 names is ordinary in a drop-down.
+  - It is also the start of fixing the 20-cards-a-day problem on the booking page.
+- **Weak:** on **Services**, a visitor can't see who does massage without opening the booking page or **Providers**.
+- **Size:** about a day.
+
+**D. Faces.**
+- **What it is:** a row of small round photos, up to 5, then "+15". Each photo links to that person's page.
+- **Good:** it looks like people, not a list, and it stays one row wide.
+- **Weak:**
+  - Many providers have no photo yet, so the row fills with placeholders.
+  - It still picks 5.
+  - It's the biggest visual change.
+- **Size:** about a day.
+
+**My lean:** C, plus A's short list if you want names on the card at all.
+- C puts the choice where it's made, and it scales.
+- A keeps today's look for a small studio.
+- I'd skip D until most providers have photos.
+
+**Questions**
+1. On **Services**, should a visitor see who provides each service, or only what the service is?
+2. For massage at Knotty Yoga, do clients mostly book a person or a time?
+3. If names stay on the card, how many before "and N more", and in what order?
+4. Until this is decided: leave the line as it is (one provider, so it reads well today), or take it off before the next deploy?
+
 ---
 
 # Phase 11 — Manage Products for running the business
