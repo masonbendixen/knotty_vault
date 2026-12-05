@@ -4832,7 +4832,7 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 **Setting up**
 1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
 2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`7635ec2`**, the same as Phase 9.
-3. **`@honuware/ui` 0.5.1.** Release it as 10.15 says, then in `ui\` run `npm install @honuware/ui@0.5.1 --save-exact`. Part B's **Signing in…** needs it.
+3. **`@honuware/ui` 0.5.1.** Nothing to do: it was released and installed in `ui\` on 12/5, and step 5's restart of `ng serve` picks it up. Part B's **Signing in…** needs it.
 4. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
 5. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
 
@@ -4932,11 +4932,10 @@ Mason: "When I did part b and updated my password, when I clicked update, it sat
 - [x] **Sign in** and **Register** (`@honuware/ui` **0.5.1**; Mason, 12/5: "Let's fix the sign in thing now. I'm fine with revving UI."). Both buttons used to stay as they were and take more clicks, each one another request and another hash.
   - Now each is disabled and reads **Signing in…** or **Registering…** with a spinner until the server answers. Enter in a field doesn't send a second one either.
   - Library specs: "shows it is working until the server answers, and takes one sign-in" (and "… one request" for Register), plus "is ready again after a sign-in that worked".
-  - **To release it** (`honuware-web-components`, version already bumped to 0.5.1 in `projects/honuware-ui/package.json`):
-    1. Commit and push.
-    2. `git tag v0.5.1`, then `git push origin v0.5.1`. Pushing the tag is what publishes.
-    3. When the Actions run is green, in knottyyoga's `ui\`: `npm install @honuware/ui@0.5.1 --save-exact`, and commit `package.json` and `package-lock.json`.
-  - CommunityFinder uses the same login page, so it picks this up whenever it moves to 0.5.1.
+  - [x] **Released** (Mason, 12/5): 0.5.1 is on npm.
+  - [x] **Installed in both apps** (12/5): `npm install @honuware/ui@0.5.1 --save-exact` in knottyyoga's `ui\` and in CommunityFinder's `ui\`. Each `package-lock.json` resolves to the npm registry's 0.5.1, so commit `package.json` and `package-lock.json` in both repos.
+    - knottyyoga ui: 5,209 on Windows and on Linux (Linux through `npm ci` from the lockfile); lint and `ng build` clean.
+    - CommunityFinder ui: 713 on Windows and on Linux (vitest, 84 files); `ng build` clean on both. It has no lint setup.
 - The walkthrough checks both: Part B step 1 (**Signing in…**) and step 8 (**Updating…**).
 - Gates (12/5), with 10.16:
   - `@honuware/ui`: 569 on Windows and on Linux; lint clean.
