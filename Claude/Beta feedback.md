@@ -4857,7 +4857,7 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 5. Click **Mason** in the header, then **Profile**, then the **Change Password** tile.
    - Expect: **Change Password**, with **Current Password**, **New Password** and **Confirm New Password**.
 6. Type `wrong` in **Current Password**, `pass2` in **New Password** and `pass2` in **Confirm New Password**. Click **Update**.
-   - Expect: "That current password isn't right." You stay on **Change Password**.
+   - Expect: after a second or two, "That current password isn't right." You stay on **Change Password**.
 7. Change **Current Password** to `pass` and **Confirm New Password** to `pass3`.
    - Expect: "The new passwords don't match." under **Confirm New Password**.
 8. Change **Confirm New Password** to `pass2` and click **Update**.
