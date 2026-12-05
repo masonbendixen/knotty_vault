@@ -5116,7 +5116,7 @@ T29, T32–T37, G19, and P6–P8.
   - **`manage_class_schedule`:** Class Schedules, Schedule Grid, Close Classes, Attendance Templates (11.4), Class Tags, Enrollment Trends, Open-Seat Heatmap.
   - **`manage_skills`:** Skills. **`view_admin_instructor_load`:** Who's Teaching What.
   - **Everyone who reaches Manage Products:** the rest.
-  - Found doing it: Manage Products itself is guarded by `manage_products`, so a scheduler or a skills manager who lacks it never reaches the tiles their permission opens. See OQ-62.
+  - Found doing it: Manage Products itself is guarded by `manage_products`, so a scheduler or a skills manager who lacks it never reaches the tiles their permission opens. And `manage_products` alone can't read `people` or `purchase_items`, which is why Entitlements is for admins only. Both fall under OQ-32 (grants when someone needs them), so nothing more was changed.
 
 ### 11.3 The login prompt *(@honuware/ui: auth; server_components: platform/auth)*
 - [ ] **At start-up:** an error that isn't a 401 from `/api/me` or `/api/remember` (5xx, network, 429) is retried once. The person isn't treated as signed out on its account.
@@ -5166,14 +5166,14 @@ T29, T32–T37, G19, and P6–P8.
 - The **Products** list itself has eight seeded products, so it stays as it is. If it grows, sectioning it by each product's existing kind, plus a search box, is a small change.
 
 ### 11.8 Reports that look forward *(business_logic/reporting + ui)*
-- [ ] **Enrollment Trends** and **Open-Seat Heatmap** get **Last 12 weeks** / **Next 4 weeks**:
+- [x] **Enrollment Trends** and **Open-Seat Heatmap** get **Last 12 weeks** / **Next 4 weeks**:
   - back: check-ins
   - forward: plans and bookings over the derived schedule
   - both count recurring classes, not only materialized sessions
-- [ ] **Who's Teaching What** counts recurring classes from the derived schedule (P8).
-- [ ] **Membership Revenue** (was Subscription Revenue until 3.8): totals by month, and counts labelled as counts (P8).
-- [ ] Each report links to the others in a **Reports** row, so they're found together (T37).
-- [ ] Tests through each helper on a fixed clock; specs.
+- [x] **Who's Teaching What** counts recurring classes from the derived schedule (P8).
+- [x] **Membership Revenue** (was Subscription Revenue until 3.8): totals by month, and counts labelled as counts (P8).
+- [x] Each report links to the others in a **Reports** row, so they're found together (T37).
+- [x] Tests through each helper on a fixed clock; specs.
 - How it's built (12/5):
   - One rule fills a seat everywhere, the Business Overview included (`Scheduling::OccurrenceFill`): a class that has happened counts its check-ins; one still ahead counts its weekly plans if it's a recurring class, or its booked seats if it's paid.
   - **Enrollment Trends** buckets by Monday-to-Sunday week. "This week" is the week today falls in where the class is held. **Last 12 weeks** runs up to now, **Next 4 weeks** from now.
@@ -5181,9 +5181,13 @@ T29, T32–T37, G19, and P6–P8.
   - **Who's Teaching What** keeps counting its roster as booked plus checked in. A class nobody has booked yet now counts with a roster of 0, where before it didn't appear. One-off workshops still count for whoever is staffed to teach them.
 
 ### 11.9 Staff change a member's membership as the member does *(ui: manage subscriptions; OQ-54, added in v0.9)*
-- [ ] The staff membership page's **Upgrade Membership** (**Upgrade Subscription** until 3.8) becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
-  - The panel is shared, not copied, so the member's page and the staff page can't drift apart. The confirm names the member ("We'll charge $51.33 to Kit's VISA ••••1111…").
-- [ ] Specs: the panel on the admin page, an upgrade, a switch, and fewer seats choosing who comes off.
+- [x] The staff membership page's **Upgrade Membership** (**Upgrade Subscription** until 3.8) becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
+  - The panel is shared, not copied, so the member's page and the staff page can't drift apart. The confirm names the member ("We'll charge \$51.33 to Kit's VISA ••••1111…").
+- [x] Specs: the panel on the admin page, an upgrade, a switch, and fewer seats choosing who comes off.
+- Done (12/5):
+  - **Server:** two staff reads (`manage_subscriptions`). One gives the member's name, their card as "VISA ••••1111", and the membership as the member's own page sees it, so "can it change" and "a switch is waiting" agree on both pages. The other is the member's own preview for a tier. The change itself already took "who comes off".
+  - **Page:** **Change membership** shows where the member's page would show it: an active membership, or one with a switch waiting. Its sentences are about the member ("Kit keeps Monthly Membership until…", "Kit is now on Premium Membership. We charged \$42.67."). An upgrade opens the new membership with that line on top. A switch stays on this one, now showing "Changing to … from …". **Card on File** names the card instead of Yes / No.
+  - **Found building it:** **Manual payment** on a member's membership page always failed. The server wrote an empty value into the card column, which the database refused. Fixed, with a test.
 
 ### 11.10 Found while building Phase 7 *(business_logic/payment + table helpers; added in v0.19)*
 Both are older than Phase 7 and were left as they are.
