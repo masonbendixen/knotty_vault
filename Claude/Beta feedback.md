@@ -329,7 +329,7 @@ Please create a plan with phases of implementation. Within each phase, please re
     - The cancellation policy shows on its own page (footer link), on each booking page, and in a warning before a cancel. A cancel that refunds nothing says so (10.13).
   - **Found by the walkthrough run and fixed:** the **Cancellation policy** link breaking in two; the **About** menu keeping "About Us", with no **Providers**, on a first visit; the 3-second wait for late content running long when the page was busy (all in 10.14).
   - **Walkthrough:** *Testing Phase 10 locally* (Parts A to C) under 10.14, run in a browser as written before you see it.
-  - **Gates:** knottyyoga C++ 6,194 on Windows and on Linux. Angular 5,204 on Windows and LINUX_COUNT on Linux. Build and lint clean.
+  - **Gates:** knottyyoga C++ 6,194 on Windows and on Linux. Angular 5,204 on Windows and on Linux. Build and lint clean.
 
 - **v0.21 (12/4/2026)**: Phase 9, speed, built and gated. Not shipped. No migration (the next is still `0022`). `@honuware/ui` is still **0.5.0**.
   - **honuware pin: `7635ec2`** (Phase 9's honuware changes, CI green), in both knottyyoga and CommunityFinder. Pinned gates: knottyyoga 6,128 and CommunityFinder 2,665, each on Windows and on Linux, with all programs built on Linux. Build with the plain **x64-Debug**.
@@ -4797,10 +4797,10 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
 - [x] Gates on Windows and Linux. No honuware change, so both build the pinned **`7635ec2`**.
   - knottyyoga C++: 6,194 on Windows and on Linux.
   - Your server was running, so its Windows link stopped at `LNK1168`; everything else built, and the tests ran. The Linux gate builds the server.
-  - Angular: see the last item.
-- [ ] The walkthrough below, run in a browser as written on a blank database, before you try it.
+  - Angular: 5,204 on Windows and on Linux. Build and lint clean.
+- [x] The walkthrough below, run in a browser as written on a blank database, before you try it. The last run came after the last change to the steps: 37 Expects, all passing.
   - The first run found the **Cancellation policy** link breaking across two lines in the booking summary ("Cancellation / policy"). It now stays on one line, there and in the cancel warning (specs).
-  - It also found the **About** menu wrong on a first visit: "About Us", and no **Providers**. Since 9.3 a first visit starts from the built-in settings, and the studio's arrive a moment later. The menu was only rebuilt when someone signed in or out, so it kept the built-in names until then. It's now rebuilt whenever the settings change (specs). Anyone who had visited before 9.3 shipped, Mason included, never saw this, because their browser remembered the settings.
+  - It also found the **About** menu wrong on a first visit: "About Us", and no **Providers**. Since 9.3 a first visit starts from the built-in settings, and the studio's arrive a moment later. The menu was only rebuilt when someone signed in or out, so it kept the built-in names until then. It's now rebuilt whenever the settings change (specs, checked against the old code). Only a browser's first visit showed it: after that the browser remembers the settings and applies them before the menu is built, which is why your own browser never did.
   - The full Angular run found 10.1's wait for late content running long. It counted 60 tries 50 ms apart, but a busy page runs timers late, so the "3 seconds" could stretch, and late content still moved the page. It now also stops at 3 seconds by the clock, whichever comes first (spec, checked against the old rule).
   - A signed-in customer's header asks for their own photo and gets a 400 ("people is not an allowed table"), then shows the plain person icon. That was already the case before Phase 10 and nothing looks wrong; it's noted here only because the walkthrough logs it.
 - [ ] **Mason, at the next deploy:** on an Android phone, open the home page in Chrome and scroll to the end. The whole footer shows, down to the copyright line, with the address bar showing (10.1, T20). Headless Chrome can't show this.
