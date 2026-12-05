@@ -5148,10 +5148,11 @@ T29, T32–T37, G19, and P6–P8.
   Saving opens the workshop's public page. Specs.
 
 ### 11.6 Pricing Overview says what it is *(ui)*
-- [ ] An intro line: "Each column is a price for people holding that membership or role. **Standard** is what everyone else pays, and what a member pays when their column is blank."
-- [ ] **Standard** becomes **Standard (everyone)**. Permission columns use display names.
-- [ ] **Bug (P6):** only pricing-eligible permissions become columns, as Membership Tiers promises.
-- [ ] Specs: the text, the names, and an ineligible permission's absence.
+- [x] An intro line: "Each column is a price for people holding that membership or role. **Standard** is what everyone else pays, and what a member pays when their column is blank."
+- [x] **Standard** becomes **Standard (everyone)**. Permission columns use display names.
+- [x] **Bug (P6):** only pricing-eligible permissions become columns, as Membership Tiers promises.
+- [x] Specs: the text, the names, and an ineligible permission's absence.
+- Done (12/5): both views (By Product and By Schedule) carry the new headings, and the back link reads **Back to Manage Products**. "Pricing-eligible" is the **Offered for pricing** tick on Membership Tiers, the same filter a product's own pricing matrix uses.
 
 ### 11.7 Products grouped *(OQ-19: nothing to build)*
 - Gifford's "categorize the products" most likely meant Manage Products' grid of tiles, the same point as Thomas's, and 11.2 groups those.
