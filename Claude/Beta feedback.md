@@ -5033,6 +5033,27 @@ Mason (12/5): "For the provider thing, if there are three of fewer, let's show t
 - [x] The walkthrough's Part C steps 1–3 use the choice.
 - Not built: the day still shows one card of hours per provider. With **Anyone** and 20 providers that's 20 cards. A choice narrows it; a better day view for **Anyone** (by time, say) is a later item if you see it in use.
 
+### 10.17 The Provider choice should look the same however you arrive *(open; Mason's hand test, 12/5)*
+
+Mason (12/5): "When I click Services and then Book Now, and then click a Date, I get a panel with Caleb Ault and then times. If I do Services, click on Caleb Ault from With Caleb Ault, and then click Book with Caleb, I get the same day picking page with a Provider dropdown with Caleb Ault selected. I don't know why I don't get the same page with the provider drop down set to anyone if I click Book Now from the Services page."
+
+**Verdict:** you're right, and the inconsistency is mine. Your decision was "a Provider choice, defaulting to Anyone". I added a rule of my own on top: hide it when the service has only one provider, unless the address named someone. My reasoning was that **Anyone** plus one name isn't a real choice. But it makes the same page look different depending on the link you came from, and the box would suddenly appear the day a second provider joins. How you arrive should change only where the choice starts, not whether it's there.
+
+**Options**
+
+| | What you'd see | Good | Weak | Size |
+|---|---|---|---|---|
+| **A. Always show it** | **Book Now**: **Provider** set to **Anyone**. **Book with Caleb**: set to **Caleb Ault**. Same box either way, whether there's one provider or twenty. | One page, one rule. Tells the client whose service it is before they pick a day. Nothing changes when a second provider joins. | With one provider, **Anyone** and **Caleb Ault** show the same times. | Small: drop the one-provider rule, rewrite one spec, add a Book Now check to the walkthrough. |
+| **B. Never show it with one provider** | No box from either link. The day's **Caleb Ault** card still names him. | The least on screen for a one-person service. | **Book with Caleb** gives no sign it did anything. The box appears out of nowhere at two providers. | Small. |
+| **C. One provider: a plain line, not a list** | "Provider: **Caleb Ault**" from either link. The list takes its place at two or more. | Says who without offering a choice that changes nothing. | Two looks for one feature. The line still swaps for a list later. | Small to medium. |
+| **D. Leave it as built** | What you saw. | Nothing to do. | What you saw. | None. |
+
+**My lean:** A. It's what you asked for in the first place, it's the same at one provider as at twenty, and the cost (two entries with the same times) is small.
+
+**Questions**
+1. A, B or C?
+2. If A: with one provider, should **Book Now** still start on **Anyone**, or start on that one person since the times are the same? I'd keep **Anyone**, so the rule doesn't depend on how many providers there are.
+
 ---
 
 # Phase 11 — Manage Products for running the business
