@@ -4891,16 +4891,12 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor, who
 10. Click **Admin**, then **Manage Products**, then the **Site Theme** tile, then its **Copy** tab.
     - Expect: under **About page heading**, a hint ending "Type it exactly as you want it to read.", and under **Hero subline**, "Not shown on the site yet."
 
-**Part C: Kit books a massage (10.6, 10.8, 10.13, 10.16).** The private window, still on **Log In** from Part A.
+**Part C: Kit books a massage (10.6, 10.8, 10.13, 10.16, 10.17).** The private window, still on **Log In** from Part A.
 1. Sign in as Kit, password `kit`.
-   - Expect: the **Massage** booking page, with **Provider** above the week, set to **Caleb Ault**.
-2. Click **Provider**.
-   - Expect: a list of **Anyone** and **Caleb Ault**.
-3. Choose **Anyone**.
-   - Expect: **Provider** reads **Anyone**. The same days are open, since Caleb is the only provider.
-4. Click an open day (red border) at least two days from today. If this week has none, use the arrow to the right of the week first.
+   - Expect: the **Massage** booking page: the week of days, and no **Provider** box, since Massage has only one provider.
+2. Click an open day (red border) at least two days from today. If this week has none, use the arrow to the right of the week first.
    - Expect: the day as a heading, and a **Caleb Ault** card with hours.
-5. Click the first hour, then **60-Minute Massage**.
+3. Click the first hour, then **60-Minute Massage**.
    - Expect: **Booking Summary**, with **Total** **\$160.00**, and under it "Full refund up to 24 hours before. No refund after that." and a **Cancellation policy** link, its two words on one line.
 6. In **Payment Details**, with **Credit Card** chosen, type the card `4111 1111 1111 1111`, expiry `12/30`, CVV `111` and zip `98052`. Click **Book and Pay \$160.00**.
    - Expect: **Booking Confirmed!**
