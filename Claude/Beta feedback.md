@@ -4800,7 +4800,7 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
   - Your server was running, so its Windows link stopped at `LNK1168`; everything else built, and the tests ran. The Linux gate builds the server.
   - Angular: 5,204 on Windows and on Linux. Build and lint clean.
   - Playwright at 390 and 1280 px: `navigation.spec.ts` 11 passed; `header.spec.ts` 7 passed. The header spec still waited for a logo picture, which 10.2 replaced with the studio's name for a studio without one (the mock has none). It now takes either.
-- [x] The walkthrough below, run in a browser as written on a blank database, before you try it. The last run came after the last change to the steps: 37 Expects, all passing. *12/5: again with 10.15 and 10.16's steps, 40 Expects, all passing.*
+- [x] The walkthrough below, run in a browser as written on a blank database, before you try it. The last run came after the last change to the steps: 37 Expects, all passing. *12/5: again with 10.15 and 10.16's steps, 40 Expects, all passing; then with 10.17's Part C, 39 Expects, all passing.*
   - The first run found the **Cancellation policy** link breaking across two lines in the booking summary ("Cancellation / policy"). It now stays on one line, there and in the cancel warning (specs).
   - It also found the **About** menu wrong on a first visit: "About Us", and no **Providers**. Since 9.3 a first visit starts from the built-in settings, and the studio's arrive a moment later. The menu was only rebuilt when someone signed in or out, so it kept the built-in names until then. It's now rebuilt whenever the settings change (specs, checked against the old code). Only a browser's first visit showed it: after that the browser remembers the settings and applies them before the menu is built, which is why your own browser never did.
   - The full Angular run found 10.1's wait for late content running long. It counted 60 tries 50 ms apart, but a busy page runs timers late, so the "3 seconds" could stretch, and late content still moved the page. It now also stops at 3 seconds by the clock, whichever comes first (spec, checked against the old rule).
@@ -5063,6 +5063,7 @@ Mason (12/5): "I actually kind of like the idea of not showing the provider box 
 **Built**
 - [x] The rule. Specs: `providers-named.spec.ts` (0–3 named, 4/12/20 not, no providers listed); the booking page with 1, 2 and 3 providers, from no address, a listed provider and an unlisted one: no box, everyone's days, a pane per provider on the day; no providers listed; four providers from **Book Now** (**Anyone**) and from **Book with …** (that person). The choice's other specs now use four providers.
 - [x] The walkthrough's Part C: step 1 expects no **Provider** box, the old steps 2–3 are gone, and a new last step clicks **Book Now** and expects the same page as step 1.
+- Gates (12/5): Angular ui 5,214 on Windows and on Linux (both on the published 0.5.1); lint and `ng build` clean. The walkthrough ran as written after the last doc edit, on a blank scratch database: 39 Expects, all passing. The screenshots of Part C steps 1 and 9 are the same page.
 
 ---
 
