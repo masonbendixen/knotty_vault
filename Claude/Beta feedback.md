@@ -5072,20 +5072,20 @@ Mason (12/5): "I actually kind of like the idea of not showing the provider box 
 T29, T32–T37, G19, and P6–P8.
 
 ### 11.1 Business overview *(table helpers + business_logic/reporting + endpoint + ui)*
-- [ ] **`TableHelpers::BusinessMetrics`**, aggregate SQL only:
+- [x] **`TableHelpers::BusinessMetrics`**, aggregate SQL only:
   - active memberships by product
   - monthly recurring revenue (the sum of current memberships' prices)
   - next month's forecast (memberships due to bill, less cancellations taking effect before then)
   - revenue by month (completed payments less refunds)
   - class seats planned vs capacity, from the derived schedule and the weekly plans
-- [ ] **`Reporting::BusinessOverviewHelper`** builds the overview (OQ-17):
+- [x] **`Reporting::BusinessOverviewHelper`** builds the overview (OQ-17):
   - **Members:** total, by tier, and the change on last month
   - **Revenue:** last month, this month so far, next month's forecast
   - **Classes:** utilization, the last 4 weeks from check-ins and the next 4 weeks from plans and bookings
   - the five slots most often under 40% full, and the five most often full
-- [ ] `GET /api/admin/business_overview` (`manage_products`).
-- [ ] Tests through the helper, on a seeded set of subscriptions, payments, refunds and check-ins with a fixed clock: each number, each cut-off and each edge (a refund in the next month, a cancellation effective mid-month).
-- [ ] **Business Overview** at the top of Manage Products: a stat row, revenue by month (12 months), and two class lists. Specs.
+- [x] `GET /api/admin/business_overview` (`manage_products`).
+- [x] Tests through the helper, on a seeded set of subscriptions, payments, refunds and check-ins with a fixed clock: each number, each cut-off and each edge (a refund in the next month, a cancellation effective mid-month).
+- [x] **Business Overview** at the top of Manage Products: a stat row, revenue by month (12 months), and two class lists. Specs.
 - How each number is defined (built this way, 12/5):
   - **A membership is in force** at an instant when a completed charge covers that instant and no cancellation has taken effect by then.
   - **Monthly recurring revenue** is what billing would charge each membership in force: the catalog price of its tier for the person holding it. A tier that can no longer be bought counts 0, since billing would fail too.
@@ -5096,7 +5096,7 @@ T29, T32–T37, G19, and P6–P8.
   - Utilization and monthly recurring revenue are worked out in the helper, not in SQL, because both need the derived schedule or the catalog's price rules. The table helper still holds every query.
 
 ### 11.2 Grouped tiles *(ui: manage dashboard)*
-- [ ] The tiles in headed groups (OQ-16, decided):
+- [x] The tiles in headed groups (OQ-16, decided):
 
   | Group | Tiles |
   |---|---|
@@ -5105,12 +5105,18 @@ T29, T32–T37, G19, and P6–P8.
   | **Memberships & sales** | Products, Pricing Overview, Price Schedules, Membership Tiers, Memberships, Entitlements, Event Sessions, Bundles, New Workshop, Cancellation Policies (10.13) |
   | **Discounts & credits** | Vouchers, Coupons, Comps, Refund Effectiveness |
   | **Reports** | Enrollment Trends, Open-Seat Heatmap, Room Occupancy, Membership Revenue |
-
-  *(v0.11: the **Subscriptions** tile is **Memberships** since 3.8, and its revenue page is **Membership Revenue Summary**.)*
   | **Website** | Site Theme, Fonts, Page Content, Studio Settings (2.8) |
 
-- [ ] Each tile is shown only to people who can use it. Today only **Roles** is filtered (P7).
-- [ ] Specs: the groups and their order, and the per-permission tile sets. `manage-dashboard.component.spec.ts`'s flat-list tests are rewritten.
+  *(v0.11: the **Subscriptions** tile is **Memberships** since 3.8, and its revenue page is **Membership Revenue Summary**.)*
+
+- [x] Each tile is shown only to people who can use it. Today only **Roles** is filtered (P7).
+- [x] Specs: the groups and their order, and the per-permission tile sets. `manage-dashboard.component.spec.ts`'s flat-list tests are rewritten.
+- Done (12/5): each group's tiles sort by title, and a group with none left isn't shown. A tile's gate is what its page's own endpoints check when it loads, not just the `manage_products` that Manage Products asks for. An admin sees every tile.
+  - **Admins only:** Scheduling Exceptions, Time Off Requests, Service Providers, Roles, Entitlements, Vouchers, Coupons, Comps, Refund Effectiveness, Site Theme, Fonts, Page Content. Their endpoints are admin-only, or the tables they read are open only to an admin.
+  - **`manage_class_schedule`:** Class Schedules, Schedule Grid, Close Classes, Attendance Templates (11.4), Class Tags, Enrollment Trends, Open-Seat Heatmap.
+  - **`manage_skills`:** Skills. **`view_admin_instructor_load`:** Who's Teaching What.
+  - **Everyone who reaches Manage Products:** the rest.
+  - Found doing it: Manage Products itself is guarded by `manage_products`, so a scheduler or a skills manager who lacks it never reaches the tiles their permission opens. See OQ-62.
 
 ### 11.3 The login prompt *(@honuware/ui: auth; server_components: platform/auth)*
 - [ ] **At start-up:** an error that isn't a 401 from `/api/me` or `/api/remember` (5xx, network, 429) is retried once. The person isn't treated as signed out on its account.
@@ -5122,22 +5128,23 @@ T29, T32–T37, G19, and P6–P8.
 - [ ] Ship as one server_components change and one `@honuware/ui` release.
 
 ### 11.4 Attendance plans: search people, not plans *(table helpers + endpoint + ui)*
-- [ ] The search starts from `people`, left-joined to plans. It matches a full name ("Bri Smith") as well as each field, and pages with the shared pager instead of stopping at 25.
-- [ ] A person without a plan shows **No plan yet**. Opening them shows an empty plan the admin can fill.
-- [ ] The tile follows its endpoint's permission, `manage_class_schedule` (P7).
-- [ ] Tests: someone with no plan is found; full-name search; paging; the permission.
+- [x] The search starts from `people`, left-joined to plans. It matches a full name ("Bri Smith") as well as each field, and pages with the shared pager instead of stopping at 25.
+- [x] A person without a plan shows **No plan yet**. Opening them shows an empty plan the admin can fill.
+- [x] The tile follows its endpoint's permission, `manage_class_schedule` (P7).
+- [x] Tests: someone with no plan is found; full-name search; paging; the permission.
 
 ### 11.5 New Workshop *(business_logic/scheduling + endpoint + ui)*
-- [ ] `WorkshopHelper::CreateOneOffWorkshop`, in one transaction, makes:
+- [x] `WorkshopHelper::CreateOneOffWorkshop`, in one transaction, makes:
   - an event product (name, description, capacity)
   - its price on the default schedule
   - one event session (date, start, duration, room)
   - the instructor's staffing. **The teacher must have an account and be an instructor** (OQ-18, decided). A visiting artist is set up under **Manage Products** ▸ **Instructors** first.
-- [ ] To verify: **Instructors** can add someone who has no account yet. If it can't, it gets **Add an instructor** (name, email), which creates the account and sends the set-password email. Tests.
+- [x] To verify: **Instructors** can add someone who has no account yet. If it can't, it gets **Add an instructor** (name, email), which creates the account and sends the set-password email. Tests.
+  - Verified (12/5): it couldn't. **Add instructor** only searched people who already had an account. It now has **Someone new** (first name, last name, email), which creates the account, makes them an instructor and sends the set-password email. An email that already has an account is refused with a pointer to search for them instead.
 
   Tests read the result back through the Events reader and the catalog.
-- [ ] `POST /api/admin/workshops` (`manage_products`). Endpoint tests.
-- [ ] **New Workshop**, a one-page form, shown on the dashboard and on Event Sessions. Its fields:
+- [x] `POST /api/admin/workshops` (`manage_products`). Endpoint tests.
+- [x] **New Workshop**, a one-page form, shown on the dashboard and on Event Sessions. Its fields:
   - Title, Description
   - Date, Start time, Length
   - Room
