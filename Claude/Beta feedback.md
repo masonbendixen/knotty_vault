@@ -5166,8 +5166,10 @@ T29, T32–T37, G19, and P6–P8.
 
 ### 11.10 Found while building Phase 7 *(business_logic/payment + table helpers; added in v0.19)*
 Both are older than Phase 7 and were left as they are.
-- [ ] **Duplicate leaves a bookable service half-copied.** The copy gets the listing (and since 7.1 its picture) and the prices. It gets no lengths (product variants), no **Provider Type** and no **Required Room Type**. Each copied price still points at the source's length, so the copy can't be booked until those are set again by hand. Fix: copy the variants, the two types, and point each copied price at the copied variant. Tests through `ProductHelper` and the booking reader.
-- [ ] **Deleting a product leaves its listing's picture behind.** `Products::DeleteProduct` removes an unshared listing, but not its picture's `table_item_photos` row. Sharing removes both (`ProductListingHelper`). It's harmless clutter, since listing ids aren't reused. The fix belongs in business logic, because table helpers can't call `ImageHelper`. A test should check that no picture row is left for a listing that's gone.
+- [x] **Duplicate leaves a bookable service half-copied.** The copy gets the listing (and since 7.1 its picture) and the prices. It gets no lengths (product variants), no **Provider Type** and no **Required Room Type**. Each copied price still points at the source's length, so the copy can't be booked until those are set again by hand. Fix: copy the variants, the two types, and point each copied price at the copied variant. Tests through `ProductHelper` and the booking reader.
+- [x] **Deleting a product leaves its listing's picture behind.** `Products::DeleteProduct` removes an unshared listing, but not its picture's `table_item_photos` row. Sharing removes both (`ProductListingHelper`). It's harmless clutter, since listing ids aren't reused. The fix belongs in business logic, because table helpers can't call `ImageHelper`. A test should check that no picture row is left for a listing that's gone.
+
+  Done: Duplicate copies the lengths, **Provider Type** and **Required Room Type**, and points each copied price at the copied length (`ProductHelper::DuplicateProduct`; tests book the copy through `CatalogHelper`). `ProductHelper::DeleteProduct` removes the product and its unshared listing's picture. Note: nothing on the site called `Products::DeleteProduct`; a product is deleted today only through Manage Data's generic delete, which bypasses both. `ProductHelper::DeleteProduct` is ready for a **Delete** button when one is wanted.
 
 ---
 
