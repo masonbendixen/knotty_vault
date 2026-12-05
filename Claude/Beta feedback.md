@@ -4780,6 +4780,113 @@ F24: no policy exists, so every cancellation refunds in full. The cancel warning
   The generic service text goes (`my-events.component.ts:235`), and so do the class-only sentences (`:248-253` before the cancel, `:358-361` after it). A class says "No refund under the **Class bookings** policy", with the same link. Events use the preview too, so a cart's event shows its own share.
 - [x] Specs: the warning for a full, a partial and no refund, including a class; the message after a cancel that refunded nothing; the link; the page.
 
+### 10.14 Gates and the walkthrough
+- [x] Gates on Windows and Linux. No honuware change, so both build the pinned **`7635ec2`**.
+  - knottyyoga C++: 6,194 on Windows and on Linux.
+  - Your server was running, so its Windows link stopped at `LNK1168`; everything else built, and the tests ran. The Linux gate builds the server.
+  - Angular: see the last item.
+- [ ] The walkthrough below, run in a browser as written on a blank database, before you try it.
+  - The first run found the **Cancellation policy** link breaking across two lines in the booking summary ("Cancellation / policy"). It now stays on one line, there and in the cancel warning (specs).
+- [ ] **Mason, at the next deploy:** on an Android phone, open the home page in Chrome and scroll to the end. The whole footer shows, down to the copyright line, with the address bar showing (10.1, T20). Headless Chrome can't show this.
+
+#### Testing Phase 10 locally
+Phase 10 is polish across the site. This walks through what you can see:
+- the new icon and the **Show me how** button;
+- Back and Forward going back to where you were;
+- the menu's names;
+- Services naming who provides them, and **Book with Caleb**;
+- the cancellation policy: its page, the booking page, and the warning before a cancel;
+- **Change Password**;
+- Cancellation Policies and Site Theme's wording, for staff.
+
+Use two windows: an ordinary one for Mason, and a private one for a visitor, who becomes Kit in Part C.
+
+**Covered by the automated tests, not here:**
+- The home page's **All classes →** (10.4). It's in the **Upcoming classes** row, which only shows classes on your weekly plan, and a blank database has none.
+- 10.11's journeys at phone and desktop widths, and 10.1's footer at 390 px (Playwright).
+- 10.12's emails. Locally the mail password is a fake one, so nothing is sent. The tests read every template.
+- 10.13's workshop and series wording. A blank database has no workshop sessions or series. Also the store-credit refund order and cancelling your own unpaid order.
+- The iPhone home-screen icon (10.2).
+
+**Setting up**
+1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`7635ec2`**, the same as Phase 9. `ui\` is still on `@honuware/ui` **0.5.0**.
+3. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+4. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
+
+**Part A: a visitor (10.1, 10.2, 10.4, 10.5, 10.6, 10.13).** The private window.
+1. Open the site.
+   - Expect: the browser tab's icon is the figure hanging in the red fabric, in white, on a dark rounded square.
+   - Expect: under the headline "GET INTO THE BEST SHAPE OF YOUR LIFE, THE RIGHT WAY.", a red **Show me how** button.
+   - Expect: the header reads **Get Started**, **About**, **All Classes**, **Services**, **Events**, **Blog**, **Memberships**, **Sign In**.
+2. Click **Show me how**.
+   - Expect: **Get Started**, at the top of the page.
+3. Click the browser's **Back** button.
+   - Expect: the home page, at the top.
+4. Scroll to the very bottom of the page.
+   - Expect: the footer, ending in a **Cancellation policy** link and the copyright line.
+5. Click **Cancellation policy**.
+   - Expect: **Cancellation Policy**, at the top of the page, with three policies, each with its description and then its refunds in bold:
+     - **Class bookings**: "Class bookings aren't refunded. If something comes up, contact the studio; staff may give a voucher." **No refund at any time.**
+     - **Massage and other services**: "Your provider sets this time aside for you. Cancel at least 24 hours ahead for a full refund." **Full refund up to 24 hours before. No refund after that.**
+     - **Workshops and events**: "Workshops are planned around who's coming. Cancel a week ahead for a full refund." **Full refund up to 7 days before. 50% refund up to 2 days before. No refund after that.**
+6. Click the browser's **Back** button.
+   - Expect: the home page, still scrolled to the bottom, with the footer showing.
+7. Click the browser's **Forward** button.
+   - Expect: **Cancellation Policy** again, at the top.
+8. Click **Events** in the header.
+   - Expect: **Events**, with "No upcoming events at this time."
+9. Click **About** in the header.
+   - Expect: **About Knotty Yoga**, **Instructors**, **Gallery**, **Location** and **Providers**. Press Esc to close the menu.
+10. Click **Services** in the header.
+    - Expect: the **Massage** card, with "With **Caleb Ault**" above **Book Now**.
+11. Click **Caleb Ault**.
+    - Expect: Caleb's page: **Caleb Ault**, "Massage Therapist", his bio, and a **Book with Caleb** button.
+12. Click **Book with Caleb**.
+    - Expect: **Log In**, since booking needs an account. Leave the window here for Part C.
+
+**Part B: Mason (10.3, 10.4, 10.9, 10.13).** The ordinary window.
+1. Open the site, click **Sign In** and sign in as Mason, password `pass`.
+   - Expect: the header's class link reads **Classes**.
+2. Click **Classes**, then **Browse all classes**.
+   - Expect: **All Classes**.
+3. Click **Knotty Yoga**.
+   - Expect: the class page, starting with **‹ All classes** above the name **Knotty Yoga**.
+4. Click **‹ All classes**.
+   - Expect: **All Classes** again.
+5. Click **Mason** in the header, then **Profile**, then the **Change Password** tile.
+   - Expect: **Change Password**, with **Current Password**, **New Password** and **Confirm New Password**.
+6. Type `wrong` in **Current Password**, `pass2` in **New Password** and `pass2` in **Confirm New Password**. Click **Update**.
+   - Expect: "That current password isn't right." You stay on **Change Password**.
+7. Change **Current Password** to `pass` and **Confirm New Password** to `pass3`.
+   - Expect: "The new passwords don't match." under **Confirm New Password**.
+8. Change **Confirm New Password** to `pass2` and click **Update**.
+   - Expect: **User Information**. Mason's password is now `pass2`; a blank database sets it back to `pass`.
+9. Click **Admin** in the header, then **Manage Products**, then the **Cancellation Policies** tile.
+   - Expect: the same three policies as the visitor's page, each with **Edit**. Under each, **Used by:** **Class Drop-In**, **Massage** and **Intro Workshop**.
+10. Click **Admin**, then **Manage Products**, then the **Site Theme** tile, then its **Copy** tab.
+    - Expect: under **About page heading**, a hint ending "Type it exactly as you want it to read.", and under **Hero subline**, "Not shown on the site yet."
+
+**Part C: Kit books a massage (10.6, 10.8, 10.13).** The private window, still on **Log In** from Part A.
+1. Sign in as Kit, password `kit`.
+   - Expect: the **Massage** booking page, with "Showing only Caleb Ault's times." and a **Show every provider** button above the week.
+2. Click **Show every provider**.
+   - Expect: that line goes away. The same days are open, since Caleb is the only provider.
+3. Click an open day (red border) at least two days from today. If this week has none, use the arrow to the right of the week first.
+   - Expect: the day as a heading, and a **Caleb Ault** card with hours.
+4. Click the first hour, then **60-Minute Massage**.
+   - Expect: **Booking Summary**, with **Total** **\$160.00**, and under it "Full refund up to 24 hours before. No refund after that." and a **Cancellation policy** link, its two words on one line.
+5. In **Payment Details**, with **Credit Card** chosen, type the card `4111 1111 1111 1111`, expiry `12/30`, CVV `111` and zip `98052`. Click **Book and Pay \$160.00**.
+   - Expect: **Booking Confirmed!**
+6. Click **Kit** in the header, then **My Bookings**.
+   - Expect: the **Massage** booking with **Cancel Booking**, and under it **Browse events →** and **Browse services →**.
+7. Click **Cancel Booking**.
+   - Expect: "Cancel now and you get **\$160.00** back (full refund until 24 hours before). **Cancellation policy**", then **Yes, Cancel** and **No, Keep It**.
+8. Click **No, Keep It**.
+   - Expect: the warning goes away, and the booking is still there.
+9. Click **Browse services →**.
+   - Expect: **Services**, not Memberships.
+
 ---
 
 # Phase 11 — Manage Products for running the business
