@@ -4922,6 +4922,7 @@ Mason: "When I did part b and updated my password, when I clicked update, it sat
 - [x] **Update** now shows a spinner and reads **Updating…** until the server answers, then goes back to **Update** if it stays on the page. Spec: "shows it is working while the server checks, then goes back to Update".
 - **Not changed: Sign In.** The sign-in page lives in `@honuware/ui`. Its **Sign in** button doesn't show it's working and isn't even disabled, so a second click sends a second sign-in, and each one costs a hash. The fix (disable it and show **Signing in…**) belongs in the library's next release.
 - The walkthrough's steps are unchanged. In Part B step 8, **Updating…** now shows while you wait.
+- Gates (12/5): Angular 5,205 on Windows and on Linux. `ng build` and lint are clean. Only the UI changed, so the server counts are still 10.14's.
 
 ### 10.16 How many names fit on a Services card *(open: Mason's question, 12/5)*
 Mason: "When I click Services it shows massage with Caleb Ault. That's fine right now with one provider but what will happen when we have 20? I'm not sure that this is a good change."
