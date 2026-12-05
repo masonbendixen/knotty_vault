@@ -318,6 +318,19 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.22 (12/4/2026)**: Phase 10, polish, built and gated, except **10.10** (the bios), which waits on OQ-7. Not shipped. No migration (the next is still `0022`). Still honuware **`7635ec2`** and `@honuware/ui` **0.5.0**.
+  - **What you can see:**
+    - Pages open at the top, and Back and Forward go back to where you were. The page scrolls inside the app, under the header, so the browser's own restore never moved it (10.1, 10.11).
+    - On an Android phone the footer shows in full above the address bar (10.1; check it at the deploy, see 10.14).
+    - The studio's own tab icon (10.2). Change Password's labels and messages (10.3). The menu says **Classes** and **All Classes**, and About names the studio (10.4).
+    - Services name who provides them; **Book with Caleb** opens his times only (10.6).
+    - Each notification email ends with **Change which emails you get**; the app's always-sent ones say why you're getting them; the seat email names the last day (10.12). honuware's verify, reset and welcome emails are unchanged.
+    - "Show me how" under the headline (10.5), readable link colours (10.7), **Browse services** going to Services (10.8), and no "Phase 3"-style wording left in hints (10.9).
+    - The cancellation policy shows on its own page (footer link), on each booking page, and in a warning before a cancel. A cancel that refunds nothing says so (10.13).
+  - **Found by the walkthrough run and fixed:** the **Cancellation policy** link breaking in two; the **About** menu keeping "About Us", with no **Providers**, on a first visit; the 3-second wait for late content running long when the page was busy (all in 10.14).
+  - **Walkthrough:** *Testing Phase 10 locally* (Parts A to C) under 10.14, run in a browser as written before you see it.
+  - **Gates:** knottyyoga C++ 6,194 on Windows and on Linux. Angular 5,204 on Windows and LINUX_COUNT on Linux. Build and lint clean.
+
 - **v0.21 (12/4/2026)**: Phase 9, speed, built and gated. Not shipped. No migration (the next is still `0022`). `@honuware/ui` is still **0.5.0**.
   - **honuware pin: `7635ec2`** (Phase 9's honuware changes, CI green), in both knottyyoga and CommunityFinder. Pinned gates: knottyyoga 6,128 and CommunityFinder 2,665, each on Windows and on Linux, with all programs built on Linux. Build with the plain **x64-Debug**.
   - **What you can see:**
