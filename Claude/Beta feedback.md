@@ -4548,7 +4548,8 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - `site_head_check.test.mjs`: 4 on Linux.
   - Found by the gates: `app_page_tags_test.cpp` was missing an include, and `NewcomerLinkTest.SiteInfoCarriesTheLinkUnderAppNewcomer` added its row through a table helper. That's a path that doesn't clear 9.2's cache, so the test got the cached answer. The test now says the settings changed, as the Page Content save does.
 - [x] The walkthrough below, run in a browser as written on a blank database, before Mason tries it.
-- [ ] **Mason:** push honuware, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt` to that commit.
+- [x] **Mason:** push honuware, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt` to that commit.
+  - Pushed as **`7635ec2`** (12/4), CI green. Both apps' `GIT_TAG` bumped to it; pinned gates below.
 - [ ] **Mason, at the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI are deployed.
 
 #### Testing Phase 9 locally
@@ -4572,8 +4573,8 @@ Use two windows: an ordinary one for Mason, and a private one for a visitor who 
 
 **Setting up**
 1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
-2. **Server build.** In Visual Studio, choose the **x64-Debug (local honuware checkout)** configuration and build. honuware's Phase 9 changes aren't pushed yet, so the plain **x64-Debug** configuration, still pinned to `0512548`, doesn't have the new picture route. `ui\` is still on `@honuware/ui` **0.5.0**.
-   - After you push honuware and bump `GIT_TAG`, go back to **x64-Debug**: **Project ▸ Delete Cache and Reconfigure** first, since both use the same build folder and it remembers the local checkout.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`7635ec2`**, which has Phase 9's changes. `ui\` is still on `@honuware/ui` **0.5.0**.
+   - The build folder was pointed at the local honuware checkout for the gates, and is back on the pinned commit now. If Visual Studio still names the local checkout when it configures, use **Project ▸ Delete Cache and Reconfigure**.
 3. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
 4. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
 
