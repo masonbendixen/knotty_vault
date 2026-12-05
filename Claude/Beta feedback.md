@@ -318,6 +318,17 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.21 (12/4/2026)**: Phase 9, speed, built and gated. Not shipped. No migration (the next is still `0022`). `@honuware/ui` is still **0.5.0**.
+  - **honuware's changes aren't pushed.** Everything was built and tested against the local `server_components` checkout. To do: push it, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt`. Until then build with **x64-Debug (local honuware checkout)**.
+  - **What you can see:**
+    - The schedule pages answer in tens of milliseconds, with 9 to 19 times fewer queries and byte-for-byte the same answers (9.5).
+    - Public pictures are kept by the browser and, after the deploy, by CloudFront. A replaced picture shows for visitors within a minute; on the manage pages at once (9.8).
+    - A Site Theme change shows for visitors within a minute; for you at once (9.2).
+  - **Changed from the plan:** 9.8's pictures are named without their stamp, and the server redirects to the stamped address. The class page still works out 120 days of sessions; it now costs a handful of queries.
+  - **At the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI.
+  - **Walkthrough:** *Testing Phase 9 locally* (Parts A to D) under 9.9, run in a browser as written before you see it.
+  - **Gates:** honuware 2,061, knottyyoga C++ 6,127 and Angular 5,027, each on Windows and on Linux. CommunityFinder C++ 2,665 on Linux. All programs built on Linux for both apps.
+
 - **v0.20.1 (12/4/2026)**: Mason's first try of Phase 8's walkthrough. Not shipped. No migration. Still honuware `0512548` and `@honuware/ui` 0.5.0.
   - **What you can see** (8.9, 8.10):
     - A class page's "Members only: Gold membership" links to **Memberships**.
@@ -4529,7 +4540,13 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - Not needed now: a first view's slowest picture is under 100 ms locally, read from the scaled copy already in the database. To revisit only if the live site's first views are slow.
 
 ### 9.9 Gates and the walkthrough
-- [ ] Gates on Windows and Linux, against the local honuware checkout (honuware isn't pushed yet).
+- [x] Gates on Windows and Linux, against the local honuware checkout (honuware isn't pushed yet).
+  - honuware: 2,061 on Windows and on Linux.
+  - knottyyoga C++: 6,127 on Windows and on Linux, all four programs built on Linux.
+  - CommunityFinder C++, Linux: 2,665, all four programs built.
+  - Angular: 5,027 on Windows and on Linux. `ng build` and lint clean; the three stylesheet-size warnings on manage pages are older.
+  - `site_head_check.test.mjs`: 4 on Linux.
+  - Found by the gates: `app_page_tags_test.cpp` was missing an include, and `NewcomerLinkTest.SiteInfoCarriesTheLinkUnderAppNewcomer` added its row through a table helper. That's a path that doesn't clear 9.2's cache, so the test got the cached answer. The test now says the settings changed, as the Page Content save does.
 - [x] The walkthrough below, run in a browser as written on a blank database, before Mason tries it.
 - [ ] **Mason:** push honuware, then bump `GIT_TAG` in knottyyoga's and CommunityFinder's `CMakeLists.txt` to that commit.
 - [ ] **Mason, at the next deploy:** the CloudFront steps in 9.4 and 9.8, after the server and the UI are deployed.
