@@ -204,7 +204,7 @@ Never unattended:
 
 These become the permission settings for stream sessions, so a stream that tries one stops and notifies you instead of doing it.
 
-Mason- You also tend to generate a LOT of questions as you implement features. I feel like most of the time I accept your default or basically tell you to make choosing between the options an admin level setting. I'd like you to better err on the side of making things configurable defaults. When you review things with me, explain what you did and why and ask if I want anything done differently. For things where you really do need input from me, possibly create different work trees with the different options and show me the different walkthroughs / screen captures so I can see the different options. At night, you have the time to do this. During the day, text me so that I can stop and answer the questions but possibly still try imple
+Mason- You also tend to generate a LOT of questions as you implement features. I feel like most of the time I accept your default or basically tell you to make choosing between the options an admin level setting. I'd like you to better err on the side of making things configurable defaults. When you review things with me, explain what you did and why and ask if I want anything done differently. For things where you really do need input from me, possibly create different work trees with the different options and show me the different walkthroughs / screen captures so I can see the different options. At night, you have the time to do this. During the day, text me so that I can stop and answer the questions but possibly still try implementing the different options. Especially if you don't have other things to do.
 
 ## D9 A second machine
 - **Not yet.** One machine with the queue is enough for two streams, if most of their time is writing code rather than compiling.
@@ -296,24 +296,30 @@ The plan is mostly scripts and conventions, not app code. The order follows the 
 **OQ-1. Who merges a branch into `master`?**
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
 - B: you merge and push, as today, from the commit messages I've already written on the branch.
+- Mason- I'd really love you to do this. I feel like you can do this a lot faster than I can and you will be aware of both sets of changes.
 
 **OQ-2. The vault: in place or branches?**
 - A (default): each stream edits its own sections in place, as today (D5).
 - B: a vault worktree per stream on a branch, merged into `main` by me when the stream merges.
+- Mason- I'll go with whay you think is the best option.
 
 **OQ-3. How do you want to be told?**
 - A (default): a phone notification plus `Queue.md`.
 - B: also an email per finished stream.
 - C: email only.
+- Mason- I'd like to get phone notifications during the day but really don't want to get them from midnight to 9am.
 
 **OQ-4. Where do screenshots and recordings live?**
 - A (default): an ignored folder inside the vault (`Claude\Review\media\`), so Obsidian shows them and git doesn't keep them. Deleted when the stream merges.
 - B: kept in git (the vault grows by tens of MB per phase).
 - C: outside the vault, linked by path (Obsidian won't play them inline).
+- Mason- Let's go with A
 
 **OQ-5. The video app.** `creator_studio` isn't a git repo yet. Where should it live (GitHub under `honuware`, like the others?), and is `video_library` in scope too, or only `creator_studio`? Default: `creator_studio` on GitHub under `honuware`, and `video_library` only through the shared setup scripts.
+- Mason- It will go in github under honuware like the other projects.
 
 **OQ-6. A second machine.** Default: decide after the pilot (D9), with one cloud-session trial for a GitHub repo first. Say if you'd rather buy now.
+- Mason- Let's hold off on that untile it
 
 **OQ-7. How many streams at once?** Default: two.
 
