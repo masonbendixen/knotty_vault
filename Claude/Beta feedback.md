@@ -5477,6 +5477,33 @@ T30, T31, T41 and G18.
 
 The route census can't ask Crow for its routes (the list is private). It reads Crow's debug print of its routing tree, then sends every path in it signed out.
 
+**12.2, what was fixed in this phase:**
+- **Finding 1:** the seven route files (thirteen routes) take `manage_products`, the permission their pages already need. Each has a test: a signed-in member without it gets 403 and nothing changes.
+- **Finding 2:** honuware's generic writes now leave the `permissions` table's names to admins. Adding a permission, deleting one, or changing a `name` takes the admin role; the grant still lets **Membership Tiers** tick "Offered for pricing". Tests: a grantee can't rename, add or delete, but can change other columns; an admin renames.
+- **Finding 4:** booking a class series for someone else makes the same gift-permission check as a single booking. Tests: refused without the permission, and nothing is booked; allowed with it.
+- **The route census** runs in honuware's tests, so it also runs in each app's test executable against all of that app's routes. Each app keeps its own public list in a test file, with a reason per entry.
+
+### 12.4 Follow-ups from the review *(planned, not built in Phase 12)*
+These are bigger than a fix with a test. Each one changes what a page can do, or touches dozens of files.
+- **Finding 3: `manage_products` writes money and access rows through the generic API.** About twenty Manage Products pages edit through it, so pulling the grants would break them. Plan:
+  - give each page that writes `subscriptions`, `subscription_charges`, `entitlements`, `entitlement_assignments` or `bookings` its own endpoint;
+  - then drop those tables from the grant.
+
+  Until then, only admins hold `manage_products` in the seed, so no one gains anything an admin doesn't already have.
+- **Finding 5: changing your email.**
+  - **Your Account** asks for the current password before an email change.
+  - The new address gets a link, and the change happens when it's opened. The old address is told.
+  - This needs the page, the server and a walkthrough.
+- **Finding 6: register and the generic writes.**
+  - Register gets a per-address rate limit through the same gate as sign-in.
+  - The three generic writes answer a plain "couldn't be saved" in place of the database's own message, which they log. Manage Data still shows a developer the reason, from the server log.
+- **The Phase 2 carry-overs:**
+  - **A wrong JSON type** in a body becomes `Json::TypeError`, which the shared endpoint handler turns into a 400. That touches about 70 endpoint files' catch blocks, so it's a sweep of its own.
+  - **A refused signup** gets a `code`.
+- **The Phase 1 carry-overs:**
+  - **The activation-token attempt count** is written outside the transaction that fails.
+  - **`get_scaled_photo`** stores only the sizes the site asks for.
+
 ### 12.3 Deferred (OQ-20)
 - Help text: a description under each table and field, written for every table and column.
 - Found by Phase 7's browser run: eleven tables show their raw table name, because they have no `admin_table_friendly_names` row. They are `admin_alerts`, `favorite_instructor_notifications`, `provider_availability`, `provider_buffer_overrides`, `schedule_template_entries`, `schedule_templates`, `scheduling_exceptions`, `shift_change_requests`, `signup_open_reminders`, `time_off_requests` and `user_favorite_instructors`. Most of their columns have no name either. 7.5 named the two under a product.
