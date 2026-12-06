@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/5/2026
-Version: 0.2
+Version: 0.3
 tags: 
 ---
 # Overview
@@ -77,6 +77,7 @@ So a stream that touches honuware needs a honuware worktree too, and the app wor
   - 11/18: the knottyyoga Linux gate and the MSVC build together, from about 15 GB free; both stopped.
   - A full MSVC build at default parallelism runs about 32 compilers at a time, each up to 1–2 GB on the big files. `-j 6` on Windows and `--cpuset-cpus=0-5` on Linux got through every rerun.
 - **So:** one heavy job at a time, with capped parallelism, fits. Two don't, unless the Linux side moves to another machine.
+- **Corrected by 0.2's measurements:** the "idle" figure above was taken while another session was compiling. And the builds aren't the main memory user: your browsers and Visual Studio are, plus Docker's VM keeping memory it no longer uses. Even one Linux gate alone was stopped for low memory while Edge held 14 GB. See 0.2.
 
 Each Windows build tree is large: knottyyoga's `out\` is 54 GB (three configurations), CommunityFinder's 18 GB. A worktree that builds needs its own tree, so plan on about 20–25 GB per knottyyoga worktree. Disk isn't a constraint.
 
@@ -123,10 +124,11 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
 
 ## D1 Streams and worktrees
 - A **stream** is one phase (or a part of one) of one plan doc, on branch `claude/<doc-short-name>/<phase>`, for example `claude/beta/p13-1`.
-- Each stream gets a git worktree under a short root: `C:\Users\mason\wt\<repo>\<stream>`, for example `C:\Users\mason\wt\ky\p13` and `C:\Users\mason\wt\hw\p13`. It's created by our setup script through Claude Code's `WorktreeCreate` hook (tried in 0.3).
+- Each stream works in a git worktree under a short root: `C:\Users\mason\wt\<repo>\<slot>`, for example `C:\Users\mason\wt\ky\a` and `C:\Users\mason\wt\hw\a`. It's created by our setup script through Claude Code's `WorktreeCreate` hook (tried in 0.3).
   - Short, because Windows' compiler stops at about 260 characters per file path, and a co-dev build's object file names already reach 248 from your checkout (0.3).
   - Not the default `.claude\worktrees\` inside the repo: a 25 GB build tree inside your checkout would show up in Visual Studio's folder view and its file watchers.
   - Background sessions start in the trusted repo, and the hook moves them into their worktree, since `--bg` refuses a folder you haven't trusted (0.3). Your own checkout (`source\repos\<repo>`) stays yours: your VS, your server, your `ng serve`. I don't build in it while streams run.
+- **Two long-lived worktrees per repo, reused** (`C:\Users\mason\wt\ky\a` and `\b`), not a fresh one per stream. A new worktree means a cold build, about 20 minutes on Windows before anything else happens (0.2). A stream checks out its branch in a free slot, so its build only recompiles what differs. Each slot keeps its own build tree, Linux volume, ports and scratch database.
 - A stream that changes honuware also gets a honuware worktree on the same branch name, and the app worktree's `CMakeUserPresets.json` points `FETCHCONTENT_SOURCE_DIR_HONUWARE` at it.
 - Each stream has a small setup file, `stream.json` in the worktree root (not committed), holding its ports, database names, Docker volume names and migration number. A setup script writes it. Everything that starts a server or a gate reads it.
 - **Two streams at once** (OQ-7, decided). More would slow both down: they'd wait on the one build queue, and on your review.
@@ -280,8 +282,33 @@ The plan is mostly scripts and conventions, plus one small server change. The or
 ### 0.1 Open questions
 - [x] You answer OQ-1 to OQ-9. All answered 12/5/2026.
 ### 0.2 Measure today
-- [ ] Peak memory and time for each heavy job on its own: knottyyoga MSVC build and tests, Linux pinned gate, Karma, honuware, CommunityFinder, at today's parallelism and at the D2 caps.
-- [ ] How long a phase spent waiting on builds in the last few phases (from the plan docs' notes), to compare the pilot with.
+- [ ] Peak memory and time for each heavy job on its own: knottyyoga MSVC build and tests, Linux pinned gate, Karma, honuware, CommunityFinder, at today's parallelism and at the D2 caps. **Half done, 12/5; the rest waits on 1.3 (below).**
+- [x] How long a phase spent waiting on builds in the last few phases (from the plan docs' notes), to compare the pilot with. **An estimate** (below): the docs record test counts, not times.
+
+**How it was measured.** Each job ran from a clean copy of the last commit under `C:\Users\mason\wt\` (made with `git archive`, so your checkouts and build trees weren't touched), from a cold build tree with Conan's packages already cached. That's what a new worktree costs. Every 2 seconds: the machine's free memory, Docker's VM, the compilers, and the job's own memory (its processes on Windows, its container on Linux), so another session's work doesn't count against it.
+
+| Job | Time | The job's own peak | Lowest free memory | Overlapped by |
+|---|---|---|---|---|
+| knottyyoga Windows build, cold, `-j 6` | 25.5 min | compilers 8.9 GB | 7.4 GB | another session's Windows tests (first 5 min) |
+| knottyyoga Windows build, cold, `-j 12` | 19.6 min | compilers 6.9 GB | 3.6 GB | another session's Linux gate (from minute 6) |
+| knottyyoga Windows tests (6,194 passed) | 13.4 min | 0.4 GB | 6.2 GB | nothing |
+| knottyyoga Karma, Linux (5,320 passed) | 2.8 min | container 3.8 GB | 0.2 GB | another session's Linux Karma (at the end) |
+| knottyyoga Linux gate, cold, 6 CPUs | **stopped after 19 min** | container 2.9 GB | 2.2 GB | nothing |
+| knottyyoga Linux gate, 12 CPUs; Karma on Windows; honuware and CommunityFinder on both platforms | not run yet | | | |
+
+Claude Code stopped two of my runs because the machine was critically low on memory: the first Linux Karma attempt (overlapping another session's Linux gate), and the 6-CPU Linux gate, which was **running alone**.
+
+**What the numbers say:**
+- **`-j 12` is worth it:** a cold Windows build is 23% faster than at `-j 6` (19.6 against 25.5 minutes), and the compilers stayed under 9 GB either way. D2's cap stands.
+- **The builds aren't what fills memory; the desktop is.** When the lone Linux gate was stopped, its container held under 3 GB. Edge held **14 GB** (48 processes, your own browsing; it was 7 GB two hours earlier), Chrome 6 GB, Visual Studio 6 GB across 7 windows, Obsidian 2 GB, and Docker's VM **9 GB**, three times what its one container was using. Windows was compressing another 7.5 GB.
+- **Docker's VM keeps what it once used.** It sat at 8–9 GB with nothing running in it. That's the memory 1.3's automatic reclaim gives back to Windows.
+- **Claude Code stops a background run when free memory gets critically low**, around 2 GB here. It does that to protect the machine, but it means even one heavy job can be lost while the browsers are large. (You can turn the stopping off: start Claude Code with `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`. Then Windows pages memory to disk instead, which slows everything but lets the job finish. I wouldn't, while 1.3 can fix it properly.)
+- **A new worktree means a cold build:** about 20 minutes on Windows before anything else happens, and a cold Linux build too. D1 now keeps two long-lived worktrees per repo and reuses them, so most builds stay incremental.
+- **Sessions already collide.** In two hours, another of your sessions (`knottyyoga-58`, on Beta feedback Phase 10) overlapped my jobs three times. Its runs weren't affected, but one of mine was stopped. I sent it the names of my jobs, and added a wait-until-quiet check to my script: a hand-made version of D2's queue.
+
+**What a phase spends on gates, estimated.** One full round, run one after another: the Windows tests (13.4 min), an incremental Windows build (a few minutes), the Linux gate (about 7 minutes warm, from earlier runs), and Karma on both platforms (a few minutes each). About **30 minutes per round**. The phase notes show one to three rounds per phase: Phase 9 ran twice (against your local honuware checkout, then the pinned commit), Phase 10 once plus re-runs for 10.15–10.17. So **half an hour to an hour and a half of machine time per phase**, during which today nothing else can build. With two streams and one queue, a stream's gates often wait behind the other's: at most one round, about 30 minutes.
+
+**Next, to finish 0.2:** 1.3's memory settings first (they restart Docker, so they wait for a time when no session is mid-gate), then the remaining six jobs, with the queue's start condition being both "nothing else heavy running" and "at least 10 GB free".
 ### 0.3 Try the Claude Code features this depends on
 Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch folder (not in any of your repos), with Haiku to keep it cheap.
 
@@ -319,8 +346,10 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] Wrappers for each heavy job in each repo (MSVC build, Windows tests, Linux gate pinned and co-dev, Karma Windows and Linux, honuware, CommunityFinder, `@honuware/ui`, obs_probe), reading the stream's `stream.json`.
 - [ ] Tests: two jobs queued run one after the other; a crashed job releases the lock; a job's result line is read correctly from a real log.
 ### 1.3 Memory settings
-- [ ] `.wslconfig`: `autoMemoryReclaim=gradual`; decide `memory=` from 0.2's numbers.
-- [ ] Parallelism caps per job from 0.2's numbers.
+- [ ] `.wslconfig`: `autoMemoryReclaim=gradual`; decide `memory=` from 0.2's numbers. Applying it needs `wsl --shutdown`, which stops Docker (Postgres, the GitLab runner, any gate running) for a minute, so it's done when no session is mid-gate.
+  - From 0.2: a Linux job needs at most about 4 GB (Karma 3.8 GB, the gate under 3 GB at 6 CPUs), while the VM held 8–9 GB idle. A cap of 16 GB instead of 40 leaves room for one Linux job at 12 CPUs; to confirm with the 12-CPU gate.
+- [ ] Parallelism caps per job from 0.2's numbers: `-j 12` on Windows (0.2). Linux after the 12-CPU gate is measured.
+- [ ] The queue starts a heavy job only when at least 10 GB is free, as well as nothing else heavy running (0.2).
 
 ## Phase 2 — Streams in the repos
 ### 2.1 The listening address *(server_components: foundation; knottyyoga; communityfinder; OQ-8)*
@@ -434,6 +463,10 @@ All answered 12/5/2026.
 
 # Version history
 - **0.1 (12/5/2026):** first draft: current flow, what's shared, the machine's memory, designs D1–D9, phases 0–7, OQ-1 to OQ-9. Claude Code's features checked against its documentation the same day.
+- **0.3 (12/5/2026):** Phase 0 run.
+  - 0.3 tried: background sessions, the worktree hook and headless runs all work on Windows. Deny rules need a guard hook beside them (D8). Phone notifications wait on your setup.
+  - 0.2 half measured: `-j 12` is 23% faster; your browsers, not the builds, fill memory; Docker's VM holds memory it isn't using; two runs stopped for low memory. The rest waits on 1.3.
+  - D1: short worktree paths, and two reused worktrees per repo instead of one per stream.
 - **0.2 (12/5/2026):** Mason's answers and comments.
   - Knotty Yoga first: both streams go to it when they can; the pilot is Phase 11 and 13.1 (D7).
   - I merge after sign-off (D6).
