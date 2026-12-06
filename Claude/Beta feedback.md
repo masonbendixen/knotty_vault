@@ -318,6 +318,31 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.23 (12/5/2026)**: Phase 11, Manage Products for running the business, built and gated. Not shipped. No app migration (the next is still `0022`); 11.3 adds honuware's `0005`, so Phase 12's is `0006`. The app is still pinned to honuware **`7635ec2`** with `@honuware/ui` **0.5.1**.
+  - **Waiting on you (11.3):** the login prompt is in `server_components` and `@honuware/ui`, neither released. Publish the library, push `server_components`, then bump both apps' pins.
+  - **What you can see:**
+    - Manage Products opens with a **Business Overview**: members, monthly memberships, revenue, next month, class fill, and revenue by month (11.1).
+    - The tiles sit in six headed groups (11.2).
+    - Attendance Templates finds anyone, with a plan or without (11.4).
+    - **Instructors** can add a visiting teacher, and **New Workshop** puts a one-off class on sale in one form (11.5).
+    - Pricing Overview says what its columns are (11.6).
+    - Enrollment Trends and the Open-Seat Heatmap look forward too (11.8).
+    - Staff change a member's membership the way the member does (11.9).
+    - **Duplicate** copies a service whole (11.10).
+  - **Found by the walkthrough run and fixed:**
+    - Duplicate dropped the cancellation policy, the booking windows and the other Access & Scheduling settings (11.10).
+    - Enrollment Trends hid every class without a capacity, which is all of yours (11.8).
+    - The overview read "0%" when no class has a capacity (11.1).
+    - The "Changing to …" banner fell into columns (11.9).
+  - **Found by the mobile audit and fixed:** an opened plan's **Also on the plan** wasn't paged (11.4).
+  - **New question:** OQ-58, class capacities.
+  - **Walkthrough:** *Testing Phase 11 locally* (Parts A to H) under 11.10, run in a browser as written before you see it: 67 Expects.
+  - **Gates:**
+    - knottyyoga C++: 6,261 on Windows and on Linux (pinned), with all four programs built on Linux.
+    - Angular: 5,320 on Windows and on Linux. Build and lint clean.
+    - Strict mobile audit: the Manage pages and My Membership.
+    - Playwright layout specs: 396 passed, plus the 2 known staff-table failures.
+
 - **v0.22 (12/4/2026)**: Phase 10, polish, built and gated, except **10.10** (the bios), which waits on OQ-7. Not shipped. No migration (the next is still `0022`). Still honuware **`7635ec2`** and `@honuware/ui` **0.5.0**.
   - **What you can see:**
     - Pages open at the top, and Back and Forward go back to where you were. The page scrolls inside the app, under the header, so the browser's own restore never moved it (10.1, 10.11).
