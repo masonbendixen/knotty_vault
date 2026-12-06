@@ -318,6 +318,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.23.2 (12/6/2026)**: **11.11 fixed and released.** honuware **`0925eec`** (CI green) answers a signed-out generic table read 401, so a session that runs out on Memberships and the other Manage Products lists is restored. Both apps are pinned to it; commit each app's `CMakeLists.txt`, plus CommunityFinder's `crud_test.cpp`. No migration and no `@honuware/ui` release (the library didn't change; its new spec is `web_components` `9539946`). Gates under 11.11.
 - **v0.23.1 (12/6/2026)**: 11.3 released, and Phase 11's first review packet.
   - honuware **`a169840`** and `@honuware/ui` **0.6.0** are in both apps. Commit each app's `CMakeLists.txt`, `ui\package.json` and `ui\package-lock.json`.
   - Gates: knottyyoga C++ 6,272 and CommunityFinder C++ 2,813, each on Windows and on Linux (pinned). Angular: knottyyoga 5,320 and CommunityFinder 733, each on Windows and on Linux; lint and build clean.
