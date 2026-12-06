@@ -123,7 +123,10 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
 
 ## D1 Streams and worktrees
 - A **stream** is one phase (or a part of one) of one plan doc, on branch `claude/<doc-short-name>/<phase>`, for example `claude/beta/p13-1`.
-- Each stream gets a git worktree beside the repo: `C:\Users\mason\source\worktrees\<repo>\<stream>`, created by our setup script through Claude Code's `WorktreeCreate` hook. Not the default `.claude\worktrees\` inside the repo: a 25 GB build tree inside your checkout would show up in Visual Studio's folder view and its file watchers. Your own checkout (`source\repos\<repo>`) stays yours: your VS, your server, your `ng serve`. I don't build in it while streams run.
+- Each stream gets a git worktree under a short root: `C:\Users\mason\wt\<repo>\<stream>`, for example `C:\Users\mason\wt\ky\p13` and `C:\Users\mason\wt\hw\p13`. It's created by our setup script through Claude Code's `WorktreeCreate` hook (tried in 0.3).
+  - Short, because Windows' compiler stops at about 260 characters per file path, and a co-dev build's object file names already reach 248 from your checkout (0.3).
+  - Not the default `.claude\worktrees\` inside the repo: a 25 GB build tree inside your checkout would show up in Visual Studio's folder view and its file watchers.
+  - Background sessions start in the trusted repo, and the hook moves them into their worktree, since `--bg` refuses a folder you haven't trusted (0.3). Your own checkout (`source\repos\<repo>`) stays yours: your VS, your server, your `ng serve`. I don't build in it while streams run.
 - A stream that changes honuware also gets a honuware worktree on the same branch name, and the app worktree's `CMakeUserPresets.json` points `FETCHCONTENT_SOURCE_DIR_HONUWARE` at it.
 - Each stream has a small setup file, `stream.json` in the worktree root (not committed), holding its ports, database names, Docker volume names and migration number. A setup script writes it. Everything that starts a server or a gate reads it.
 - **Two streams at once** (OQ-7, decided). More would slow both down: they'd wait on the one build queue, and on your review.
@@ -230,7 +233,10 @@ Overnight work only helps if nothing stops to ask permission. What a stream may 
 Never unattended:
 - `--recreate_database` (drops `knottyyoga`), anything on your `knottyyoga` database, anything against AWS or production, real Square calls outside the sandbox, sending email to real people, any `git push`.
 
-These become the permission settings for stream sessions, so a stream that tries one is refused, and notifies you instead.
+These become the permission settings for stream sessions, so a stream that tries one is refused, and notifies you instead. Two layers, because 0.3 showed a deny rule alone is easy to step around:
+- **Deny rules** for the plain forms (`git push`, `--recreate_database`, the production hosts). They beat your user settings' allow-everything rules.
+- **A guard hook** (`PreToolUse`) that reads every shell command before it runs and refuses one containing a forbidden action anywhere, including inside `bash -c '…'`, `cmd /c …` or `git -C <dir> push`. Tested in 0.3.
+- Neither stops a determined workaround (a script file that pushes, say). They're there to catch a mistake, not an adversary. The real protection for `git push` is that nothing pushes without you.
 
 **The firewall prompt** (OQ-8). Why you see it for my runs and not yours:
 - The server listens on every network address (Crow's default, `0.0.0.0`), not just this machine's. Windows Firewall asks the first time a program does that.
@@ -277,10 +283,32 @@ The plan is mostly scripts and conventions, plus one small server change. The or
 - [ ] Peak memory and time for each heavy job on its own: knottyyoga MSVC build and tests, Linux pinned gate, Karma, honuware, CommunityFinder, at today's parallelism and at the D2 caps.
 - [ ] How long a phase spent waiting on builds in the last few phases (from the plan docs' notes), to compare the pilot with.
 ### 0.3 Try the Claude Code features this depends on
-- [ ] `claude --bg` on native Windows: start one, detach, check it keeps working and can be attached again.
-- [ ] A `WorktreeCreate` hook that creates the worktree outside the repo.
-- [ ] Remote Control's server mode with push notifications to your phone.
-- [ ] A headless run with `--permission-prompts none`: a forbidden command is refused, not waited on.
+Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch folder (not in any of your repos), with Haiku to keep it cheap.
+
+- [x] `claude --bg` on native Windows: start one, detach, check it keeps working and can be attached again.
+  - **Works.** Started from your knottyyoga folder with a read-only prompt. It ran its tools, finished, and showed in `claude agents`; `claude logs`, `claude stop` and `claude rm` all worked. Nothing in the repo changed, and no worktree was made, since it didn't edit anything.
+  - **It needs a trusted folder.** In a folder you've never opened Claude Code in and accepted the trust prompt, `--bg` refuses: "Workspace not trusted." Your repos are trusted already. Each new worktree is a new folder, so 0.3's next point matters: `--bg` sessions should start in the trusted repo and let the hook make the worktree, not start inside a worktree.
+  - `claude logs` prints the session's screen, not a transcript, so it's for a quick look. The review note is what reports a stream's work.
+  - Not tried: attaching from a terminal (`claude attach`). That needs your terminal, and nothing in the plan depends on it.
+- [x] A `WorktreeCreate` hook that creates the worktree outside the repo.
+  - **Works,** in a headless run: `claude -p --worktree t1` ran the hook, which created `C:\Users\mason\wt\trial\t1` on branch `claude/trial/t1` and wrote its `stream.json` (ports and database name). The session started in that folder.
+  - The hook gets the worktree's name and the repo folder, and prints the folder it made. It's a PowerShell script, so it runs natively.
+  - The matching `WorktreeRemove` script (fed the same input Claude Code gives it) removed the worktree through git and deleted its branch. Claude Code never deletes a branch itself, so the script must.
+  - A headless run doesn't remove its worktree when it ends, as documented. `end_stream` does it.
+- [ ] Remote Control's server mode with push notifications to your phone. **Your step** (below).
+  - A notification sent from this session reached the desktop; Claude Code reported "Mobile push not sent (Remote Control inactive)", as expected.
+  - **To finish it:** install the Claude app on your phone and sign in with the same account. Allow its notifications. In a terminal, run `claude remote-control`, then in any Claude Code session run `/config` and turn on **Push when Claude decides** and **Push when actions required**. If `/config` says "No mobile registered", open the app once. Then tell me, and I'll send a test.
+  - Quiet hours on the phone side: Focus (iPhone) or Do Not Disturb (Android) for the Claude app, midnight to 9 AM.
+- [x] A headless run with `--permission-prompts none`: a forbidden command is refused, not waited on.
+  - **Works, with two findings that change D8.**
+  - **Your settings allow every command.** `~/.claude/settings.json` allows `Bash(*)` and `PowerShell(*)`, so nothing ever prompts, and `--permission-prompts none` has nothing to refuse. Forbidden actions have to be **deny** rules, which beat allow rules.
+  - A deny rule refused `git push origin main` and `cd . && git push origin main` at once, with no waiting. But it matches the start of a command, so `bash -c 'git push …'`, `git -C . push …` and `cmd //c git push …` **got through**.
+  - **A guard hook closes that gap.** A `PreToolUse` hook that looks for the forbidden actions anywhere in a command's text blocked all three wrapped pushes in a real session and let `git status` through. Its pattern was checked against 12 commands: the 7 forbidden forms are blocked, and `git stash push`, `git commit -m "push the button"`, `git status`, `git log` and `echo pushing ahead` are allowed. D8 now uses deny rules and the guard together.
+  - Unrelated, from your settings: Claude Code warns on every start that the allow rule `Write(//**)` has no effect, because only `Edit(…)` rules cover file writing. You already have `Edit(//**)`, so `Write(//**)` can simply be deleted.
+
+**Also found during 0.2 and 0.3:**
+- **Worktree paths must be short.** Your co-dev build tree's longest file path is 248 characters, against Windows' roughly 260 limit for the compiler, because the object file names embed the honuware folder's path. A worktree under `C:\Users\mason\source\worktrees\<repo>\<stream>` with a honuware worktree beside it would go over. D1 now uses `C:\Users\mason\wt\<repo>\<stream>` (for example `C:\Users\mason\wt\ky\p13`), which leaves room.
+- **Two sessions already collide.** While I measured, another of your Claude sessions (`knottyyoga-58`) was running the full knottyyoga Windows tests. Its test database is the one my measured test run uses, so mine waited for it to finish. That's the case the build queue is for. It also means the "idle" memory figure under *The machine* was taken while something was compiling.
 
 ## Phase 1 — The machine *(workstation_tools)*
 ### 1.1 Where the tools live
