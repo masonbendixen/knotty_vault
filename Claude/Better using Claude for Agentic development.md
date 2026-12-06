@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/5/2026
-Version: 0.1
+Version: 0.2
 tags: 
 ---
 # Overview
@@ -21,18 +21,17 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Summary
 
-**Verdict: yes, do it.** Today one phase is in flight at a time, so you wait on me, and I wait on you. Two changes fix most of that:
+**Verdict: yes, do it.** Today one phase is in flight at a time, so you wait on me, and I wait on you. Three changes fix most of that:
 
-1. **Two streams of work at once,** each in its own git worktree on its own branch. A stream is one plan doc's phase, start to finish: build, tests, walkthrough, review packet.
-2. **A review packet instead of a hand walkthrough.** Every finished phase comes with screenshots of each walkthrough step and a screen recording of the whole walkthrough, in a review note in the vault. You go through the stack when you have time, write your tweaks under it, and I apply them on the branch.
+1. **Two streams of Knotty Yoga work at once,** each in its own git worktree on its own branch. A stream is one plan doc's phase (or part of one), start to finish: build, tests, walkthrough, review packet. CommunityFinder and the video platform fill in only when no Knotty Yoga work can run.
+2. **A review packet instead of a hand walkthrough.** Every finished phase comes with screenshots of each walkthrough step and a recording of the whole walkthrough, in a review note in the vault. The note says what I did and why; you write what you'd like different, and I apply it on the branch. I merge it when you sign off.
+3. **Fewer questions.** I build the default, or a studio setting with a default, and tell you in the review note. A decision only you can make gets its options built side by side, so you choose by looking at them (D10).
 
-**The machine isn't too small; it's set up for one heavy job at a time.** The low-memory failures so far were all two heavy builds at once (details under *The machine*). A queue that runs one heavy build or test pass at a time removes them. That's the plan's first phase. It needs no purchase.
+**The machine isn't too small; it's set up for one heavy job at a time.** The low-memory failures so far were all two heavy builds at once (details under *The machine*). A queue that runs one heavy build or test pass at a time removes them. No second machine until it's needed (OQ-6).
 
-**Don't buy a second machine yet.** Run the pilot first. If the queue is often the thing a finished stream is waiting on, a Linux box that takes the Linux gates is the purchase that pays (D9). It doesn't need 64 GB.
+**Two Knotty Yoga streams need planning for it.** They share hot files (`create_database.cpp`, `main.cpp`, migrations, `ServerAccessNetwork`), so each phase says what it touches, and D7 decides what can run together. The first pair: the rest of Phase 11 and Phase 13.1.
 
-**The best pairs to run together are in different repos.** A Knotty Yoga phase next to a video-platform phase share almost nothing. Two Knotty Yoga phases share the hot files (`create_database.cpp`, `main.cpp`, migrations, `ServerAccessNetwork`), and need the overlap check in D7.
-
-**Merging the vault through branches costs more than it saves.** I recommend each stream edit its own sections of the plan docs in place, as today. That way you see progress in Obsidian as it happens (D5, OQ-2).
+**The vault stays on `main`.** Each stream edits its own sections of the plan docs in place, as today, so you see progress in Obsidian as it happens (D5, OQ-2).
 
 # How the work flows today
 
@@ -46,6 +45,7 @@ Where the waiting is:
 - Step 2 is mostly machine time. You can't plan the next phase with me while I'm in it, because one session is doing it.
 - Step 3 takes your time to set up: stop the server, rebuild, recreate the database, restart `ng serve`, then click through. Most of the tweaks you find are visual or wording.
 - Steps 3 and 4 block the next phase, because the next phase starts from the committed tree.
+- Open questions mid-phase stop the phase until you answer, and most answers are "the default" or "make it a setting".
 
 # What I found
 
@@ -53,16 +53,16 @@ Where the waiting is:
 
 | Repo | Folder | Host | Notes |
 |---|---|---|---|
-| knottyyoga | `knottyyoga` | GitLab | App: server, `ui/`, database helper. CI on the self-hosted runner. |
+| knottyyoga | `knottyyoga` | GitLab | App: server, `ui/`, database helper. CI on the self-hosted runner. **The priority.** |
 | honuware components | `server_components` | GitHub | The C++ libraries both apps pin by `GIT_TAG`. |
 | CommunityFinder | `communityfinder` | GitHub | Second app on honuware. |
 | `@honuware/ui` | `honuware-web-components` | GitHub | Angular library both apps install by version. |
-| Video platform | `creator_studio` | **not a git repo yet** | `tools/obs_probe` only, so far. Plan docs: `Video Streaming Platform.md`, `Video Streaming Platform API.md`. |
+| Video platform | `creator_studio` | **not a git repo yet**; goes to GitHub under `honuware` (OQ-5) | `tools/obs_probe` only, so far. Plan docs: `Video Streaming Platform.md`, `Video Streaming Platform API.md`. |
 | video_library | `video_library` | GitHub | The older Qt app the video platform copies its toolchain from. |
 | The vault | `Documents\Obsidian\Knotty Yoga` | GitHub | Obsidian Git commits `main` on change and syncs every five minutes. |
 
 Changes travel between repos in two ways, and both matter for branches:
-- **honuware → apps:** each app pins a honuware commit. A phase that changes honuware builds the app against the local checkout (co-dev), then you push honuware and I bump the pin in both apps.
+- **honuware → apps:** each app pins a honuware commit. A phase that changes honuware builds the app against the local checkout (co-dev), then honuware is pushed and the pin bumped in both apps.
 - **`@honuware/ui` → apps:** a version is released, then installed with `--save-exact`.
 
 So a stream that touches honuware needs a honuware worktree too, and the app worktree points at it (`FETCHCONTENT_SOURCE_DIR_HONUWARE`). Two streams that both change honuware are the hardest case; avoid running those together (D7).
@@ -92,6 +92,7 @@ Each Windows build tree is large: knottyyoga's `out\` is 54 GB (three configurat
 | Linux build volumes | `knottyyoga-linux-build`, `-pinned` | One per stream, or the two trees overwrite each other's objects. |
 | Your running server and VS | lock `knottyyoga_the_server.exe` | Streams build in their own trees, so this goes away. |
 | Mutation runs | edit source in place | Each stream mutates only its own worktree. |
+| Windows Firewall | one allow rule for your build's server | Every new copy of the server program asks again (OQ-8, D8). |
 
 ## Claude Code features this uses
 
@@ -121,75 +122,102 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
 # Design
 
 ## D1 Streams and worktrees
-- A **stream** is one phase of one plan doc, on branch `claude/<doc-short-name>/<phase>`, for example `claude/beta/p12`.
+- A **stream** is one phase (or a part of one) of one plan doc, on branch `claude/<doc-short-name>/<phase>`, for example `claude/beta/p13-1`.
 - Each stream gets a git worktree beside the repo: `C:\Users\mason\source\worktrees\<repo>\<stream>`, created by our setup script through Claude Code's `WorktreeCreate` hook. Not the default `.claude\worktrees\` inside the repo: a 25 GB build tree inside your checkout would show up in Visual Studio's folder view and its file watchers. Your own checkout (`source\repos\<repo>`) stays yours: your VS, your server, your `ng serve`. I don't build in it while streams run.
 - A stream that changes honuware also gets a honuware worktree on the same branch name, and the app worktree's `CMakeUserPresets.json` points `FETCHCONTENT_SOURCE_DIR_HONUWARE` at it.
 - Each stream has a small setup file, `stream.json` in the worktree root (not committed), holding its ports, database names, Docker volume names and migration number. A setup script writes it. Everything that starts a server or a gate reads it.
-- **Two streams at once, to start** (OQ-7). Your review is the real limit: more streams than you can review means rebasing later branches onto your tweaks to earlier ones.
+- **Two streams at once** (OQ-7, decided). More would slow both down: they'd wait on the one build queue, and on your review.
 
 ## D2 One build queue
 - A single queue for heavy jobs on this machine: MSVC builds, the Windows test suites, the Linux Docker gates, Karma, Playwright audits.
 - One job at a time. A job waits for the one before it. Light work (editing, reading, a single spec file, a `--gtest_filter` run) doesn't queue.
-- Parallelism capped per job: `-j 12` for MSVC, `--cpuset-cpus=0-11` and `JOBS=12` for Docker, rather than all 32 threads. With only one job at a time, these can be higher than today's emergency `-j 6`; the pilot measures it.
+- Parallelism capped per job: `-j 12` for MSVC, `--cpuset-cpus=0-11` and `JOBS=12` for Docker, rather than all 32 threads. With only one job at a time, these can be higher than today's emergency `-j 6`; Phase 0 measures it.
 - The queue writes one log per job and a one-line result (`knottyyoga Windows: 6128 passed`) that the stream's notes pick up.
 - It's a script with a system-wide lock, used by every session. A gate that someone starts by hand outside the queue still collides, so the queue also checks whether `cl.exe`, `ninja` or a gate container is already running.
 - Docker's VM: turn on WSL's automatic memory reclaim (`autoMemoryReclaim=gradual`), so memory a Linux gate used comes back to Windows afterwards instead of sitting in `vmmemWSL`.
 
 ## D3 The review packet
 For every finished phase, a review note in the vault, `Claude\Review\<date> <stream>.md`, with:
-- **What changed,** in a few lines, and which plan items it ticks.
-- **The judgment calls** I made without asking, each marked easy or hard to undo.
+- **What I did and why,** in a few lines per change, and which plan items it ticks. Each choice I made without asking is listed with its reason, the setting that controls it if I made one (D10), and whether it's easy or hard to change later.
+- **Anything you'd like different?** An empty checklist where you write your tweaks. I pick them up from there (3.3).
 - **Screenshots** of each walkthrough step, embedded in order, with the step's Expect line under each.
 - **A recording** of the whole walkthrough (Playwright records video of the browser session), embedded so it plays in Obsidian.
 - **Gates:** each platform's count.
 - **How to try it yourself,** only for things a recording can't show (payments with Square, email, timing).
-- **Your tweaks:** an empty checklist where you write what you want changed. I pick it up from there.
+- **Sign-off:** a checkbox. Ticking it is your approval to merge (D6).
 
-The walkthrough script already exists for every phase (it's how I verify before handing a phase over). Recording it costs only a flag and disk space. The pictures and videos stay **out of git** (OQ-4): an ignored folder in the vault, so Obsidian shows them, and they don't bloat `knotty_vault`.
+The walkthrough script already exists for every phase (it's how I verify before handing a phase over). Recording it costs only a flag and disk space.
 
 What this changes for you: you watch a two-minute recording and flip through the screenshots instead of rebuilding, recreating the database and clicking through. You still try the risky flows by hand.
+
+**Folders and clean-up** (OQ-4, decided: A):
+- `Claude\Review\` holds the notes waiting for you, and `Queue.md`.
+- `Claude\Review\Completed\` holds notes you've signed off, once the branch has merged. I move them there.
+- `Claude\Review\media\` holds the screenshots and recordings. It's ignored by git, so `knotty_vault` doesn't grow.
+- **A month after sign-off,** a stream's screenshots and recordings are deleted. Its note stays in `Completed\`, and its embeds are replaced with one line: "Screenshots and recording removed on `<date>`." A note still waiting for you keeps its media however old it is.
+
 Mason- I like the idea of a folder with these documents in it but I think it would be nice to move them into some kind of completed folder after they are done and signed off on. Also, after a  month, it would be nice to delete the snapshots and walk through videos since those will add up over time.
+- → Plan: done above: a `Completed\` folder after sign-off and merge, and media deleted a month after sign-off. The clean-up is a daily scheduled script (4.3).
 
 ## D4 Notifications
-- When a stream finishes, or gets stuck on something only you can decide, you get a phone notification, and the review note is ready.
-- A morning summary: one note, `Claude\Review\Queue.md`, listing what's waiting for you, oldest first, with links to the review notes.
-- Email is possible, but it's another inbox, and the vault already syncs to your phone (OQ-3).
-- How it's sent: the streams run under Remote Control's server mode (`claude remote-control`), with "Push when Claude decides" and "Push when actions required" turned on in `/config`. A stream sends one notification when its review note is ready, and one when it's blocked. Without Remote Control, the same notification only reaches this machine's desktop.
+- When a stream finishes, or needs a decision only you can make (D10), you get a phone notification, and the review note is ready.
+- **Quiet hours, midnight to 9 AM** (OQ-3, decided): nothing reaches your phone then. Two layers, so one slip doesn't wake you:
+  - The streams don't send a notification between midnight and 9 AM. What happens overnight goes into `Queue.md` instead.
+  - Your phone's Do Not Disturb (Android) or Focus (iPhone) is scheduled for midnight to 9 AM for the Claude app, so anything sent anyway arrives silently and is waiting when you wake.
+- **At 9 AM,** one notification summarizes the night: "3 ready to review, 1 decision waiting", pointing at `Queue.md`.
+- `Claude\Review\Queue.md` lists what's waiting, oldest first: review notes, decisions, and blocked streams.
+- How it's sent: the streams run under Remote Control's server mode (`claude remote-control`), with "Push when Claude decides" and "Push when actions required" turned on in `/config`. Without Remote Control, notifications only reach this machine's desktop.
 - Remote Control also lets you look in on a stream from your phone, and answer it if it's blocked.
+- No email.
 
 ## D5 The vault
-**Recommendation: no branches for the vault; edit in place, with each stream owning its own sections.**
+**Decided (OQ-2): no branches for the vault; edit in place, with each stream owning its own sections.**
 - Why not branches: you review in Obsidian, so a stream's progress on a branch is invisible until merged. Obsidian Git commits `main` on every change, so a merge into `main` races the plugin. And the docs change in separate sections (each stream ticks its own phase's boxes), which in-place editing handles without merging.
 - What protects two sessions editing one file: my edit tool refuses to write a file that changed since I read it, so the second session re-reads and applies its edit again. Nothing is silently overwritten.
 - What each stream writes:
   - its own phase's checkboxes and *as built* notes in the plan doc;
   - its own review note;
   - nothing in shared sections (version history, open questions) except one line each, added at the end of the list.
-- **The alternative you suggested** (branches in a worktree of the vault, merged by me) works too, and gives a clean history per stream. It costs a merge per stream into a `main` the plugin is committing, and your view in Obsidian lags until the merge. It's OQ-2.
+- A plan doc's checkboxes are ticked as work lands on the branch, so a ticked box means "built on its branch". The review note says whether that branch has merged.
 
 ## D6 Git: who does what
-Today I only read git; you do every write. Streams need some writes from me:
-- **Me:** create worktrees and branches named `claude/...`; commit on those branches as each step lands (small commits, with the message we'd write today); rebase a branch onto `master` when something merges ahead of it; remove a worktree when its branch has merged.
-- **You:** approve a branch in its review note; push.
-- **Merging into `master`:** OQ-1. Default: after you approve, I merge the branch into `master` locally, run the gates once more on the merged tree, and tell you it's ready to push. You push, as today.
-- **Never by me:** push to any remote, force-push, change `master` without your approval, touch a branch that isn't `claude/...`.
-- `creator_studio` needs `git init` and a remote before it can have worktrees (OQ-5).
+Today I only read git; you do every write. Streams need writes from me:
+- **Me:**
+  - create worktrees and branches named `claude/...`;
+  - commit on those branches as each step lands (small commits, with the message we'd write today);
+  - rebase a branch onto `master` when something merges ahead of it, and rerun its gates;
+  - **merge into `master`** (OQ-1, decided) once you've signed off the review note: merge, rerun the gates on the merged tree, record the counts in the note, and move it to `Completed\`;
+  - remove the worktree once its branch has merged.
+- **You:** sign off the review note; push.
+- **honuware and `@honuware/ui`:** the same, in their own repos. The pin bump and the package version follow your push, as today: once honuware is pushed, I bump the pin in both apps and run their pinned gates.
+- **Never by me:** push to any remote, force-push, merge without your sign-off, touch a branch that isn't `claude/...` (other than merging into `master`).
+- `creator_studio` needs `git init` and a remote under `honuware` on GitHub before it can have worktrees (OQ-5).
 
 ## D7 Picking work that can run in parallel
-Each phase in a plan doc gets a short **Touches** line when it's planned:
+**Knotty Yoga comes first.** Both streams run Knotty Yoga work whenever two pieces of it can run side by side. CommunityFinder and the video platform get a stream only when no second Knotty Yoga stream can run (everything left depends on something unreviewed, for example). The machine and your review time go to Knotty Yoga first.
+
+That makes this section the important one. Each phase in a plan doc gets a short **Touches** line when it's planned:
 - repos (and whether it changes honuware or `@honuware/ui`);
 - the hot files: `create_database.cpp`, `main.cpp`, `make_database_info.cpp`, the migrations list, `ServerAccessNetwork`, `app.routes.ts`, `seed_app_data.cpp`;
 - whether it needs a migration (and which number it reserved);
 - what it depends on.
 
 Rules:
-- Different repos: run together.
 - Same repo, no shared hot files, no honuware change in both: run together.
-- Both change honuware: one at a time. The pin bump makes them depend on each other.
-- One depends on the other: stack it (start the second from the first's branch) only if the first is already reviewed; otherwise wait. Stacking on an unreviewed branch means redoing work when your tweaks land.
-- A hot-file conflict at merge is usually mechanical (two lists both gained an entry); I resolve it when rebasing and rerun the gates.
+- A shared hot file where both only add an entry to a list (a route, a table registration, a seed row): run together. The merge is mechanical, and I resolve it when rebasing and rerun the gates.
+- Both change the same honuware or `@honuware/ui` code: one at a time. The pin bump makes them depend on each other. Changes to different honuware files can run together; the second to merge is rebased and the pin bumped once for both.
+- One depends on the other: start the second from the first's branch only if the first is already signed off; otherwise wait. Stacking on an unsigned branch means redoing work when your tweaks land.
+- **Plan phases to be parallel.** When we plan, I split a phase where it helps: a server half and a UI half once the endpoint is agreed, or independent sub-items as separate streams. That's how there's nearly always a second Knotty Yoga stream ready.
+
+**Other ways to keep two Knotty Yoga streams busy:**
+- Your tweaks on a reviewed branch, while the next phase builds in the other stream.
+- The options for a decision (D10).
+- Planning: drafting the next phase's plan, its Touches line and its walkthrough while the current phase builds.
+
+**The first pair** (the pilot, Phase 6): the rest of **Phase 11** (Manage Products for running the business; its 11.10 work is in progress in your checkout) and **Phase 13.1** (search engine basics: each public page's title, description and link-preview tags, `robots.txt` and a sitemap). It touches the page route and the UI's page titles, not Manage Products; as far as I can tell from the plan, the two meet only where both may add an endpoint or route to a list, which merges mechanically. The Touches lines (Phase 5) confirm it before the pilot starts. Phase 12 waits, since 11.3 and 12.1 both change honuware's auth code.
 
 Mason- It's important to understand that knotty yoga is the priority. I understand that working on other things is good and easier but the main driver here is to be able to get work done on knotty yoga faster. Yes, I can time slice in the other projects but knotty yoga and speeding it up is the main priority.
+- → Plan: agreed, and this section now says so. Both streams go to Knotty Yoga when they can. Phases get planned to run side by side, and the other projects only fill a slot Knotty Yoga can't use. The pilot pair is two Knotty Yoga phases.
 
 ## D8 Unattended runs
 Overnight work only helps if nothing stops to ask permission. What a stream may do without asking:
@@ -197,33 +225,54 @@ Overnight work only helps if nothing stops to ask permission. What a stream may 
 - build and test through the queue;
 - start a server and `ng serve` on its own ports, against its own scratch database;
 - create and drop its own scratch databases (names start with `stream_`);
-- commit on its own branch.
+- commit on its own branch, and merge a signed-off branch into `master` (D6).
 
 Never unattended:
 - `--recreate_database` (drops `knottyyoga`), anything on your `knottyyoga` database, anything against AWS or production, real Square calls outside the sandbox, sending email to real people, any `git push`.
 
-These become the permission settings for stream sessions, so a stream that tries one stops and notifies you instead of doing it.
+These become the permission settings for stream sessions, so a stream that tries one is refused, and notifies you instead.
+
+**The firewall prompt** (OQ-8). Why you see it for my runs and not yours:
+- The server listens on every network address (Crow's default, `0.0.0.0`), not just this machine's. Windows Firewall asks the first time a program does that.
+- Its answer is remembered **per program file**. Your build's `knottyyoga_the_server.exe` was allowed once, so you never see it again.
+- My runs use a different copy of the program: a scratch copy linked when your running server locks the real one, or a worktree's build. Each new copy is a new program to Windows, so it asks again. With streams, every worktree would ask.
+- **The fix:** a new setting, `HONUWARE_BIND_ADDRESS`, for the address the server listens on. The default stays `0.0.0.0`, so production and your own runs don't change. Streams and my walkthroughs set it to `127.0.0.1`. A program that listens only on this machine's own address never triggers the prompt, and Playwright only needs that address.
+- Until that's built, it's safe to dismiss the prompt: my walkthrough connects through `localhost`, which the firewall doesn't block.
 
 Mason- You also tend to generate a LOT of questions as you implement features. I feel like most of the time I accept your default or basically tell you to make choosing between the options an admin level setting. I'd like you to better err on the side of making things configurable defaults. When you review things with me, explain what you did and why and ask if I want anything done differently. For things where you really do need input from me, possibly create different work trees with the different options and show me the different walkthroughs / screen captures so I can see the different options. At night, you have the time to do this. During the day, text me so that I can stop and answer the questions but possibly still try implementing the different options. Especially if you don't have other things to do.
+- → Plan: new section D10 below. The review note now leads with what I did and why (D3). I've also saved this as a standing rule in my notes, so it applies from now on, not only once this plan is built.
 
 ## D9 A second machine
-- **Not yet.** One machine with the queue is enough for two streams, if most of their time is writing code rather than compiling.
-- **What would justify it:** the pilot shows streams often waiting on the queue. Then the best purchase is a **Linux box for the Linux gates and Karma**: half the heavy jobs move off this machine, and Docker's VM here can shrink. It also becomes the CI runner for the GitHub repos (honuware, CommunityFinder, `@honuware/ui`), which have no self-hosted runner today.
+**Decided (OQ-6): not until it's necessary.**
+- **What would make it necessary:** after the pilot, streams often waiting on the queue. Then the best purchase is a **Linux box for the Linux gates and Karma**: half the heavy jobs move off this machine, and Docker's VM here can shrink. It would also be the CI runner for the GitHub repos.
 - **Size:** 16 or more cores, 32 GB is enough for one gate at a time, and a fast SSD. A used workstation or a small-form-factor PC is fine; it needs no GPU.
 - Windows gates stay here, since that's where VS and MSVC are.
-- **A no-purchase alternative to try first: cloud sessions for the GitHub repos.** honuware, CommunityFinder, `@honuware/ui` and (once on GitHub) `creator_studio` could run their Linux work in Claude Code's cloud sessions, which have Docker and push a branch back. That takes Linux gates off this machine for those repos with no hardware. Limits:
-  - it starts Postgres and the build images from scratch each session, so a cold Conan build every time unless the environment caches them;
-  - knottyyoga is on GitLab, which is unconfirmed there;
-  - it uses the same usage limits as your local sessions.
-  - Worth one trial in the pilot, on a honuware or CommunityFinder stream.
+- Cloud sessions could take the GitHub repos' Linux work at no cost. Knottyyoga is on GitLab and is the priority, so this is unlikely to matter; it's noted here in case the queue gets busy with honuware work.
+
+## D10 Decisions: defaults, settings, and options to compare
+How I handle a choice while building, in order:
+1. **An engineering choice** (how the code is shaped, a name, a query): I pick, and the review note says what and why.
+2. **A choice a studio owner could reasonably want either way** (wording, what a page shows first, a policy like how far ahead to book): I build the default and make it a studio setting, in Studio Settings or Site Theme, with the default we'd have picked. The review note names the setting.
+   - Not everything becomes a setting. Each one adds a control, tests for both values, and something the studio owner has to understand. A setting is for a real preference between studios, not for something we just haven't decided.
+3. **A choice only you can make, that you'd want to see** (a layout, a flow, which page something lives on): I build the options side by side, each on its own branch (`claude/beta/p11-4-a`, `-b`), each with its own walkthrough screenshots and recording, and one note comparing them. You pick by looking. The branch you pick carries on; the others are deleted.
+   - Options are built only as far as the difference shows: enough for the walkthrough and screenshots. Full gates run only on the one you pick.
+   - At most three options.
+4. **A choice only you can make, that can't be shown** (a data model, a price rule, something about the business): a short question in `Queue.md` with my default. The stream carries on with the default where the work doesn't depend on it.
+
+**Day and night:**
+- **9 AM to midnight:** a decision of kind 3 or 4 sends you a notification at once, so you can answer when you have a minute. Meanwhile the stream builds the options (kind 3) or carries on with the rest of the phase (kind 4), especially if nothing else is waiting for the slot.
+- **Midnight to 9 AM:** no notification. The stream builds the options, and the 9 AM summary lists the comparison note.
+- Options use a stream slot like any other work, so they count toward the two streams. Knotty Yoga options come before other projects' work.
+
+**Open questions in plan docs** then hold only what your answer would change, with a default. Most of what used to be questions becomes the "what I did and why" list in the review note.
 
 # Implementation plan
 
-The plan is mostly scripts and conventions, not app code. The order follows the layers: the machine first, then the repos, then the review packet, then the pilot.
+The plan is mostly scripts and conventions, plus one small server change. The order follows the layers: the machine first, then the repos, then the review packet, then the pilot.
 
 ## Phase 0 — Decisions and a baseline
 ### 0.1 Open questions
-- [ ] You answer OQ-1 to OQ-9 (defaults stand where you don't).
+- [x] You answer OQ-1 to OQ-9. All answered 12/5/2026.
 ### 0.2 Measure today
 - [ ] Peak memory and time for each heavy job on its own: knottyyoga MSVC build and tests, Linux pinned gate, Karma, honuware, CommunityFinder, at today's parallelism and at the D2 caps.
 - [ ] How long a phase spent waiting on builds in the last few phases (from the plan docs' notes), to compare the pilot with.
@@ -233,9 +282,9 @@ The plan is mostly scripts and conventions, not app code. The order follows the 
 - [ ] Remote Control's server mode with push notifications to your phone.
 - [ ] A headless run with `--permission-prompts none`: a forbidden command is refused, not waited on.
 
-## Phase 1 — The machine *(workstation tools)*
+## Phase 1 — The machine *(workstation_tools)*
 ### 1.1 Where the tools live
-- [ ] A small repo for the workstation scripts (OQ-9), with its own tests.
+- [ ] A new private repo, `workstation_tools`, on GitHub (OQ-9), with its own tests.
 ### 1.2 The build queue (D2)
 - [ ] The queue script: a system-wide lock, one job at a time, a log per job, a one-line result.
 - [ ] It refuses to start while an unqueued heavy job is running, and says which.
@@ -246,89 +295,113 @@ The plan is mostly scripts and conventions, not app code. The order follows the 
 - [ ] Parallelism caps per job from 0.2's numbers.
 
 ## Phase 2 — Streams in the repos
-### 2.1 Stream setup and teardown (D1)
-- [ ] `new_stream`: creates the worktree(s) and branch, allocates ports, database names, Docker volumes and a migration number, writes `stream.json`.
+### 2.1 The listening address *(server_components: foundation; knottyyoga; communityfinder; OQ-8)*
+- [ ] honuware: read `HONUWARE_BIND_ADDRESS` (default `0.0.0.0`) through the existing environment helpers, and refuse a value that isn't an IP address. Tests: unset, set, set but empty, and invalid.
+- [ ] Both apps' `main.cpp` pass it to Crow's `bindaddr`.
+- [ ] The environment-variable table in both apps' CLAUDE.md.
+### 2.2 Stream setup and teardown (D1)
+- [ ] `new_stream`: creates the worktree(s) and branch, allocates ports, database names, Docker volumes and a migration number, writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`).
 - [ ] `end_stream`: removes the worktree(s), drops its scratch databases and volumes, frees its allocations. Refuses if the branch isn't merged.
-- [ ] Per repo: knottyyoga (server, `ui/` with its own `node_modules`), honuware, CommunityFinder, `@honuware/ui`, `creator_studio`, video_library.
+- [ ] Per repo: knottyyoga first (server, `ui/` with its own `node_modules`), then honuware and `@honuware/ui`; CommunityFinder, `creator_studio` and video_library after the pilot.
 - [ ] Tests: two streams get different ports, databases, volumes and migration numbers; teardown leaves nothing behind; a honuware stream's app preset points at its honuware worktree.
-### 2.2 The repos read `stream.json`
-- [ ] knottyyoga and CommunityFinder: the server port, `ng serve` port and proxy target, the Playwright base URL, the database name, all from `stream.json` when it exists, defaults otherwise.
+### 2.3 The repos read `stream.json`
+- [ ] knottyyoga: the server port and listening address, `ng serve` port and proxy target, the Playwright base URL, the database name, all from `stream.json` when it exists, defaults otherwise. CommunityFinder the same, after the pilot.
 - [ ] The walkthrough setup uses `CREATE DATABASE` plus `--install_schema` on the stream's database.
 - [ ] Tests in each repo for the settings it reads.
-### 2.3 `creator_studio` under git
-- [ ] `git init`, `.gitignore` for `out/`, and a remote (OQ-5).
-### 2.4 Git permissions (D6)
-- [ ] Update the CLAUDE.md files and my notes: what I may do in git, and the `claude/...` branch rule.
+### 2.4 `creator_studio` under git
+- [ ] You create `honuware/creator_studio` on GitHub; I add `git init`, a `.gitignore` for `out/`, and the remote (OQ-5).
+### 2.5 Git permissions (D6)
+- [ ] Update the CLAUDE.md files and my notes: what I may do in git, the `claude/...` branch rule, and that I merge after sign-off.
 
 ## Phase 3 — The review packet *(D3)*
 ### 3.1 Recording
 - [ ] The walkthrough runner records video and a screenshot per step, and names them by step.
-- [ ] Media goes to the ignored review folder in the vault; `.gitignore` in the vault keeps it out of git.
+- [ ] Media goes to `Claude\Review\media\`; the vault's `.gitignore` keeps it out of git.
 ### 3.2 The review note
-- [ ] A template: what changed, judgment calls, steps with screenshots and Expects, the recording, gates, try-it-yourself, your tweaks.
+- [ ] A template: what I did and why, anything you'd like different, steps with screenshots and Expects, the recording, gates, try-it-yourself, sign-off.
+- [ ] A comparison template for D10's options: one column of screenshots per option, step by step, and the recordings.
 - [ ] Generated from the walkthrough run and the gate results, then finished by hand.
 - [ ] `Queue.md`: what's waiting, oldest first.
-### 3.3 Your tweaks
-- [ ] When you add tweaks under a review note, the stream picks them up, applies them on the branch, and records the result under each one.
+### 3.3 Your tweaks and sign-off
+- [ ] When you add tweaks under a review note, the stream picks them up, applies them on the branch, and records the result under each one, with new screenshots where they changed something visible.
+- [ ] When you tick sign-off: merge (D6), move the note to `Completed\`, update `Queue.md`.
 
-## Phase 4 — Notifications *(D4)*
-- [ ] A notification when a stream finishes or is blocked, with the review note's name.
-- [ ] Morning summary in `Queue.md`.
-- [ ] Email only if OQ-3 says so.
+## Phase 4 — Notifications and clean-up *(D3, D4)*
+### 4.1 Notifications
+- [ ] A notification when a stream finishes, needs a decision, or is blocked, with the review note's name.
+- [ ] Nothing sent from midnight to 9 AM; overnight events go to `Queue.md`. Tests: an event at 11:59 PM sends, at 12:00 AM queues, at 9:00 AM sends.
+### 4.2 The 9 AM summary
+- [ ] One notification at 9 AM with the night's count, if anything happened overnight.
+- [ ] You: schedule Do Not Disturb or Focus for the Claude app, midnight to 9 AM, on your phone.
+### 4.3 Media clean-up
+- [ ] A daily scheduled script deletes a signed-off stream's screenshots and recordings a month after sign-off, and replaces the note's embeds with the "removed on" line. Notes waiting for you are never touched.
+- [ ] Tests: a note signed off 31 days ago is cleaned, 29 days ago isn't, an unsigned note of any age isn't, and the note's text other than the embeds is unchanged.
 
-## Phase 5 — Planning docs *(D5, D7)*
-- [ ] A **Touches** line for each phase not yet built in Beta feedback, the video platform API doc and any CommunityFinder plan.
-- [ ] The section-ownership rule for streams, recorded in my notes.
+## Phase 5 — Planning and decisions *(D5, D7, D10)*
+- [ ] A **Touches** line for each Knotty Yoga phase not yet built in Beta feedback, first; then the video platform API doc and CommunityFinder's plans.
+- [ ] Phases that can be split for two streams, split (D7).
+- [ ] The section-ownership rule for streams, and D10's order for decisions, recorded in my notes.
 - [ ] Unattended permission settings (D8), with a dry run that tries each forbidden action and checks it's refused.
 
 ## Phase 6 — Pilot
-- [ ] Pick two streams by D7's rules: I'd suggest the next Beta feedback phase and the next video-platform API phase (different repos, so they share only the queue).
-- [ ] Run them through to review notes; you review from the packets.
-- [ ] Record: time each stream waited on the queue, merge conflicts, how often you still tried something by hand, and what the packet missed.
-- [ ] Decide on a third stream and on the second machine (D9).
+- [ ] Two Knotty Yoga streams: the rest of Phase 11 and Phase 13.1 (D7).
+- [ ] Run them through to review notes; you review from the packets and sign off.
+- [ ] At least one D10 decision handled as built options, if one comes up.
+- [ ] Record: time each stream waited on the queue, merge conflicts, how often you still tried something by hand, what the packet missed, and how many questions reached you.
+- [ ] Decide whether a second machine is necessary (D9).
 
-## Phase 7 — The second machine *(only if Phase 6 says so)*
+## Phase 7 — The second machine *(only if Phase 6 says it's necessary)*
 - [ ] Buy, set up Docker and the build images, register it as a runner.
 - [ ] The queue sends Linux jobs there.
 
 # Open questions
 
-**OQ-1. Who merges a branch into `master`?**
+All answered 12/5/2026.
+
+**OQ-1. Who merges a branch into `master`?** **Decided: I do**, after your sign-off, with the gates rerun on the merged tree. You push. (D6)
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
 - B: you merge and push, as today, from the commit messages I've already written on the branch.
 - Mason- I'd really love you to do this. I feel like you can do this a lot faster than I can and you will be aware of both sets of changes.
 
-**OQ-2. The vault: in place or branches?**
+**OQ-2. The vault: in place or branches?** **Decided: A, in place.** (D5)
 - A (default): each stream edits its own sections in place, as today (D5).
 - B: a vault worktree per stream on a branch, merged into `main` by me when the stream merges.
 - Mason- I'll go with whay you think is the best option.
 
-**OQ-3. How do you want to be told?**
+**OQ-3. How do you want to be told?** **Decided: phone notifications, none from midnight to 9 AM.** (D4)
 - A (default): a phone notification plus `Queue.md`.
 - B: also an email per finished stream.
 - C: email only.
 - Mason- I'd like to get phone notifications during the day but really don't want to get them from midnight to 9am.
 
-**OQ-4. Where do screenshots and recordings live?**
-- A (default): an ignored folder inside the vault (`Claude\Review\media\`), so Obsidian shows them and git doesn't keep them. Deleted when the stream merges.
+**OQ-4. Where do screenshots and recordings live?** **Decided: A,** plus a `Completed\` folder and deletion a month after sign-off. (D3)
+- A (default): an ignored folder inside the vault (`Claude\Review\media\`), so Obsidian shows them and git doesn't keep them.
 - B: kept in git (the vault grows by tens of MB per phase).
 - C: outside the vault, linked by path (Obsidian won't play them inline).
 - Mason- Let's go with A
 
-**OQ-5. The video app.** `creator_studio` isn't a git repo yet. Where should it live (GitHub under `honuware`, like the others?), and is `video_library` in scope too, or only `creator_studio`? Default: `creator_studio` on GitHub under `honuware`, and `video_library` only through the shared setup scripts.
+**OQ-5. The video app.** **Decided: `creator_studio` goes on GitHub under `honuware`.** `video_library` is covered by the shared setup scripts only. (2.4)
 - Mason- It will go in github under honuware like the other projects.
 
-**OQ-6. A second machine.** Default: decide after the pilot (D9), with one cloud-session trial for a GitHub repo first. Say if you'd rather buy now.
+**OQ-6. A second machine.** **Decided: not until it's necessary.** (D9)
 - Mason- Let's hold off on that until it is necessary.
 
-**OQ-7. How many streams at once?** Default: two.
+**OQ-7. How many streams at once?** **Decided: two.** (D1)
 - Mason- This seems pretty reasonable. If you are doing these overnight or while I'm busy doing stuff during the day, trying to do more in parallel will probably slow things down.
 
-**OQ-8. Unattended runs.** Is D8's list right? Anything to add to *never unattended*?
+**OQ-8. Unattended runs.** **Decided: D8's list as written.** The firewall prompt gets its own fix: the server listens only on this machine's address for my runs (D8, 2.1).
 - Mason- Not that I can think of. I have noticed that when you run stuff in playwright, I get a firewall notification for knotty yoga to allow it that I don't get when I run it myself. There is no option to not show this prompt in the future. How do we configure this to always be allowed?
 
-**OQ-9. Where do the workstation scripts live?** Default: a new private repo, `workstation_tools`, on GitHub.
+**OQ-9. Where do the workstation scripts live?** **Decided: a new private repo, `workstation_tools`, on GitHub.** (1.1)
 - Mason- This sounds fine to me.
 
 # Version history
 - **0.1 (12/5/2026):** first draft: current flow, what's shared, the machine's memory, designs D1–D9, phases 0–7, OQ-1 to OQ-9. Claude Code's features checked against its documentation the same day.
+- **0.2 (12/5/2026):** Mason's answers and comments.
+  - Knotty Yoga first: both streams go to it when they can; the pilot is Phase 11 and 13.1 (D7).
+  - I merge after sign-off (D6).
+  - Review notes: what I did and why, sign-off, a `Completed\` folder, media deleted a month after sign-off (D3).
+  - No notifications from midnight to 9 AM, and a 9 AM summary (D4).
+  - New D10: defaults, studio settings, and options built side by side for real decisions.
+  - The firewall prompt explained, with a fix: `HONUWARE_BIND_ADDRESS` (D8, 2.1).
+  - All OQs decided.
