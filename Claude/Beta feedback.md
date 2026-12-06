@@ -5429,18 +5429,18 @@ T30, T31, T41 and G18.
 **Decided (OQ-20):** Manage Data is a developer's tool, so it gets its own permission and a warning rather than a friendlier editor. v0.1's help text, foreign-key previews, table list and history (its 12.1–12.4) are deferred to 10.3. A bad edit can still be undone, coarsely, from RDS's seven days of point-in-time backups (Deploying to AWS).
 
 ### 12.1 Its own permission *(server_components: platform; @honuware/ui: crud, auth; knottyyoga seed)*
-- [ ] A framework permission **`manage_data`**, given through a framework **Developer** role. Framework migration **`honuware/0006_manage_data_permission`** (0005 went to 11.3) adds both, and gives the role to every current admin so CommunityFinder's admins keep access. It is idempotent.
-- [ ] The Manage Data page (`/admin`), its menu item and `get_db_schema` require `manage_data`, not just admin.
+- [x] A framework permission **`manage_data`**, given through a framework **Developer** role. Framework migration **`honuware/0006_manage_data_permission`** (0005 went to 11.3) adds both, and gives the role to every current admin so CommunityFinder's admins keep access. It is idempotent.
+- [x] The Manage Data page (`/admin`), its menu item and `get_db_schema` require `manage_data`, not just admin.
   - The generic endpoints keep Phase 1's rule (a table grant), because about twenty Manage Products pages use them (1.1).
-- [ ] The knottyyoga seed gives **Developer** to Mason's account only. Testers made admins for the beta no longer see Manage Data.
-- [ ] A banner on the page: "Developer tool: this edits the raw data, with no undo. Day-to-day work belongs in Manage Products."
-- [ ] Tests:
+- [x] The knottyyoga seed gives **Developer** to Mason's account only. Testers made admins for the beta no longer see Manage Data.
+- [x] A banner on the page: "Developer tool: this edits the raw data, with no undo. Day-to-day work belongs in Manage Products."
+- [x] Tests:
   - an admin without the role gets 403 on `get_db_schema` and has no menu item; with the role, both work
   - the migration grants the role to existing admins, and running it twice changes nothing
   - library specs for the guard and the banner
 
 ### 12.2 Red-team pass *(server_components + knottyyoga)*
-- [ ] **Route census test:** walk every registered route. Signed out, each one must answer 401 unless it is on a reviewed public list. The list lives in the test with a reason per entry, so a new endpoint is private until someone says otherwise.
+- [x] **Route census test:** walk every registered route. Signed out, each one must answer 401 unless it is on a reviewed public list. The list lives in the test with a reason per entry, so a new endpoint is private until someone says otherwise.
   - Crow's router exposes its rules; to verify. If it doesn't, a test-time list is checked against the anchors in `web_app.cpp`.
 - [ ] **Ownership tests** for every route that takes another person's id or a row id (subscriptions, purchases, bookings, gift permissions, entitlements, templates): a second member gets 404.
 - [ ] **An adversarial review by Claude** against a local server:
@@ -5448,6 +5448,7 @@ T30, T31, T41 and G18.
   - CSRF, IDOR, mass assignment through `update_item` (writing `person_id` or `status`), rate limits, and what `get_db_schema` reveals
 
   Findings are recorded here and each one is fixed with a test.
+  - → Done as a code read of every route (findings 1–7 below). Findings 1, 2 and 4 are fixed with tests; the rest are planned in 12.4. The ownership tests above are planned there too.
 - [ ] **Carried from Phase 1** (1.1 and 1.3), each with a test first:
   - `manage_products`' grant on `permissions` lets its holder edit any permission row, `admin_portal` included
   - a wrong activation token's attempt count and admin alert are rolled back with the error, so the limit may never trip
@@ -5482,6 +5483,15 @@ The route census can't ask Crow for its routes (the list is private). It reads C
 - **Finding 2:** honuware's generic writes now leave the `permissions` table's names to admins. Adding a permission, deleting one, or changing a `name` takes the admin role; the grant still lets **Membership Tiers** tick "Offered for pricing". Tests: a grantee can't rename, add or delete, but can change other columns; an admin renames.
 - **Finding 4:** booking a class series for someone else makes the same gift-permission check as a single booking. Tests: refused without the permission, and nothing is booked; allowed with it.
 - **The route census** runs in honuware's tests, so it also runs in each app's test executable against all of that app's routes. Each app keeps its own public list in a test file, with a reason per entry.
+  - **What its first runs found.** Signed out, 31 routes in honuware and the app checked the request before sign-in, so they answered 400 naming the missing field instead of 401:
+    - honuware's three generic writes and `update_user_password`;
+    - 27 app route files (class schedules, series, tags, specialty costs, the person plan, Add instructor, New Workshop, check-in, quick accounts).
+
+    None of them let anything through: each refused the real request later. Each now checks sign-in first.
+  - **The public lists.**
+    - honuware's: 21 routes, which are signing in and out, the emailed links, site info, fonts and photos, the generic reads, and one route that only honuware's tests register.
+    - knottyyoga's (`app_public_routes_test.cpp`): 31 routes, which are the public pages' content, classes, instructors and events, the shop and the cart quote, membership start options, and the calendar feed, whose address carries its token.
+  - CommunityFinder will need its own list when it moves to this pin (its OQ15).
 
 #### Testing Phase 12 locally
 Phase 12 makes Manage Data a developer's tool. This walks through what you can see:
@@ -5562,7 +5572,8 @@ These are bigger than a fix with a test. Each one changes what a page can do, or
 - **The Phase 2 carry-overs:**
   - **A wrong JSON type** in a body becomes `Json::TypeError`, which the shared endpoint handler turns into a 400. That touches about 70 endpoint files' catch blocks, so it's a sweep of its own.
   - **A refused signup** gets a `code`.
-- **The Phase 1 carry-overs:**
+- **Ownership tests:** for each route that takes another person's id or a row id, a second member gets 404. The code read found no route missing its owner check, apart from finding 4. These tests keep it that way.
+- **The Phase 1 carry-overs** (the `permissions` one is fixed, finding 2):
   - **The activation-token attempt count** is written outside the transaction that fails.
   - **`get_scaled_photo`** stores only the sizes the site asks for.
 
