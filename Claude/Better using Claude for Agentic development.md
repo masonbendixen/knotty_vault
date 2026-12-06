@@ -358,42 +358,51 @@ The plan is mostly scripts and conventions, plus one small server change. The or
 
 All answered 12/5/2026.
 
-**OQ-1. Who merges a branch into `master`?** **Decided: I do**, after your sign-off, with the gates rerun on the merged tree. You push. (D6)
+**OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
 - B: you merge and push, as today, from the commit messages I've already written on the branch.
 - Mason- I'd really love you to do this. I feel like you can do this a lot faster than I can and you will be aware of both sets of changes.
+- → Plan: **Decided: A.** I merge once you tick sign-off in the review note, rerun the gates on the merged tree, record the counts in the note and move it to `Completed\`. You push. D6 and 2.5 say so.
 
-**OQ-2. The vault: in place or branches?** **Decided: A, in place.** (D5)
+**OQ-2. The vault: in place or branches?** *(D5)*
 - A (default): each stream edits its own sections in place, as today (D5).
 - B: a vault worktree per stream on a branch, merged into `main` by me when the stream merges.
 - Mason- I'll go with whay you think is the best option.
+- → Plan: **Decided: A, in place.** Each stream edits only its own phase's sections, plus one line at the end of a shared list. D5 records it.
 
-**OQ-3. How do you want to be told?** **Decided: phone notifications, none from midnight to 9 AM.** (D4)
+**OQ-3. How do you want to be told?** *(D4)*
 - A (default): a phone notification plus `Queue.md`.
 - B: also an email per finished stream.
 - C: email only.
 - Mason- I'd like to get phone notifications during the day but really don't want to get them from midnight to 9am.
+- → Plan: **Decided: A, with quiet hours.** Phone notifications from 9 AM to midnight, nothing from midnight to 9 AM, then one 9 AM summary of the night. No email. Your phone's Do Not Disturb or Focus schedule backs it up. D4 and Phase 4 have it.
 
-**OQ-4. Where do screenshots and recordings live?** **Decided: A,** plus a `Completed\` folder and deletion a month after sign-off. (D3)
+**OQ-4. Where do screenshots and recordings live?** *(D3)*
 - A (default): an ignored folder inside the vault (`Claude\Review\media\`), so Obsidian shows them and git doesn't keep them.
 - B: kept in git (the vault grows by tens of MB per phase).
 - C: outside the vault, linked by path (Obsidian won't play them inline).
 - Mason- Let's go with A
+- → Plan: **Decided: A.** With your D3 comment added: signed-off notes move to `Claude\Review\Completed\`, and their screenshots and recordings are deleted a month after sign-off (4.3).
 
-**OQ-5. The video app.** **Decided: `creator_studio` goes on GitHub under `honuware`.** `video_library` is covered by the shared setup scripts only. (2.4)
+**OQ-5. The video app.** `creator_studio` isn't a git repo yet. Where should it live (GitHub under `honuware`, like the others?), and is `video_library` in scope too, or only `creator_studio`? Default: `creator_studio` on GitHub under `honuware`, and `video_library` only through the shared setup scripts.
 - Mason- It will go in github under honuware like the other projects.
+- → Plan: **Decided: GitHub under `honuware`.** You create the repo, and I add `git init`, the `.gitignore` and the remote (2.4). `video_library` stays at the default: covered by the shared setup scripts only.
 
-**OQ-6. A second machine.** **Decided: not until it's necessary.** (D9)
+**OQ-6. A second machine.** Default: decide after the pilot (D9), with one cloud-session trial for a GitHub repo first. Say if you'd rather buy now.
 - Mason- Let's hold off on that until it is necessary.
+- → Plan: **Decided: not until it's necessary.** The pilot measures how long streams wait on the build queue, and Phase 7 only happens if that says so. The cloud-session trial is dropped from the pilot, since Knotty Yoga is on GitLab and is the priority (D9).
 
-**OQ-7. How many streams at once?** **Decided: two.** (D1)
+**OQ-7. How many streams at once?** Default: two.
 - Mason- This seems pretty reasonable. If you are doing these overnight or while I'm busy doing stuff during the day, trying to do more in parallel will probably slow things down.
+- → Plan: **Decided: two.** D10's options count toward the two, and Knotty Yoga gets the slots first (D1, D7).
 
-**OQ-8. Unattended runs.** **Decided: D8's list as written.** The firewall prompt gets its own fix: the server listens only on this machine's address for my runs (D8, 2.1).
+**OQ-8. Unattended runs.** Is D8's list right? Anything to add to *never unattended*?
 - Mason- Not that I can think of. I have noticed that when you run stuff in playwright, I get a firewall notification for knotty yoga to allow it that I don't get when I run it myself. There is no option to not show this prompt in the future. How do we configure this to always be allowed?
+- → Plan: **Decided: D8's list as written.** The firewall prompt comes from my runs using a different copy of the server program, which Windows treats as a new program and asks about again. The fix is a new `HONUWARE_BIND_ADDRESS` setting: my runs and the streams listen only on this machine's own address, which never prompts, and your runs and production don't change. D8 explains it, and 2.1 builds it. Until then, dismissing the prompt is safe.
 
-**OQ-9. Where do the workstation scripts live?** **Decided: a new private repo, `workstation_tools`, on GitHub.** (1.1)
+**OQ-9. Where do the workstation scripts live?** Default: a new private repo, `workstation_tools`, on GitHub.
 - Mason- This sounds fine to me.
+- → Plan: **Decided: a new private repo, `workstation_tools`, on GitHub** (1.1).
 
 # Version history
 - **0.1 (12/5/2026):** first draft: current flow, what's shared, the machine's memory, designs D1–D9, phases 0–7, OQ-1 to OQ-9. Claude Code's features checked against its documentation the same day.
@@ -404,4 +413,4 @@ All answered 12/5/2026.
   - No notifications from midnight to 9 AM, and a 9 AM summary (D4).
   - New D10: defaults, studio settings, and options built side by side for real decisions.
   - The firewall prompt explained, with a fix: `HONUWARE_BIND_ADDRESS` (D8, 2.1).
-  - All OQs decided.
+  - All OQs decided, each with a "→ Plan: Decided" note under your answer.
