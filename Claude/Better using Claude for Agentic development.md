@@ -77,7 +77,7 @@ So a stream that touches honuware needs a honuware worktree too, and the app wor
   - 11/18: the knottyyoga Linux gate and the MSVC build together, from about 15 GB free; both stopped.
   - A full MSVC build at default parallelism runs about 32 compilers at a time, each up to 1–2 GB on the big files. `-j 6` on Windows and `--cpuset-cpus=0-5` on Linux got through every rerun.
 - **So:** one heavy job at a time, with capped parallelism, fits. Two don't, unless the Linux side moves to another machine.
-- **Corrected by 0.2's measurements:** the "idle" figure above was taken while another session was compiling. And the builds aren't the main memory user: your browsers and Visual Studio are, plus Docker's VM keeping memory it no longer uses. Even one Linux gate alone was stopped for low memory while Edge held 14 GB. See 0.2.
+- **Corrected by 0.2's measurements:** the "idle" figure above was taken while another session was compiling. And the builds aren't the main memory user: your browsers and Visual Studio are, plus Docker's VM keeping memory it no longer uses. Even one Linux gate alone was stopped for low memory while Edge (the Facebook app) held 14 GB. See 0.2.
 
 Each Windows build tree is large: knottyyoga's `out\` is 54 GB (three configurations), CommunityFinder's 18 GB. A worktree that builds needs its own tree, so plan on about 20–25 GB per knottyyoga worktree. Disk isn't a constraint.
 
@@ -300,7 +300,7 @@ Claude Code stopped two of my runs because the machine was critically low on mem
 
 **What the numbers say:**
 - **`-j 12` is worth it:** a cold Windows build is 23% faster than at `-j 6` (19.6 against 25.5 minutes), and the compilers stayed under 9 GB either way. D2's cap stands.
-- **The builds aren't what fills memory; the desktop is.** When the lone Linux gate was stopped, its container held under 3 GB. Edge held **14 GB** (48 processes, your own browsing; it was 7 GB two hours earlier), Chrome 6 GB, Visual Studio 6 GB across 7 windows, Obsidian 2 GB, and Docker's VM **9 GB**, three times what its one container was using. Windows was compressing another 7.5 GB.
+- **The builds aren't what fills memory; the desktop is.** When the lone Linux gate was stopped, its container held under 3 GB. Edge held **14 GB** (48 processes, all of them the Facebook app from the Microsoft Store, which runs on Edge; not Playwright: no session had a browser open. It was 7 GB two hours earlier and 1.9 GB an hour later, so it was the app's own growth), Chrome 6 GB, Visual Studio 6 GB across 7 windows, Obsidian 2 GB, and Docker's VM **9 GB**, three times what its one container was using. Windows was compressing another 7.5 GB.
 - **Docker's VM keeps what it once used.** It sat at 8–9 GB with nothing running in it. That's the memory 1.3's automatic reclaim gives back to Windows.
 - **Claude Code stops a background run when free memory gets critically low**, around 2 GB here. It does that to protect the machine, but it means even one heavy job can be lost while the browsers are large. (You can turn the stopping off: start Claude Code with `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`. Then Windows pages memory to disk instead, which slows everything but lets the job finish. I wouldn't, while 1.3 can fix it properly.)
 - **A new worktree means a cold build:** about 20 minutes on Windows before anything else happens, and a cold Linux build too. D1 now keeps two long-lived worktrees per repo and reuses them, so most builds stay incremental.
