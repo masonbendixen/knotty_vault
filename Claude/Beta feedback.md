@@ -5530,9 +5530,9 @@ Use two windows: an ordinary one for you, and a private one for Caleb, an admin 
 
 **Part B: the Developer role (12.1).** Your window.
 1. Scroll to **Staff** and click **Roles**.
-   - Under **All roles**, expect **Developer**, "Develops the site: may open Manage Data, the raw table editor.", with **People** 1 and **What it allows** "Manage Data".
+   - Under **All roles**, expect **Developer**, "Develops the site: may open Manage Data, the raw table editor.", with **People** 1 and **What it allows** "Manage data".
 2. Click **Developer**.
-   - Expect **Developer**, **What it allows:** **Manage Data**, and **People with this role (1)**: you.
+   - Expect **Developer**, **What it allows:** **Manage data**, and **People with this role (1)**: you.
 
 **Part C: an admin who isn't a developer (12.1).** The private window.
 1. Click **Sign In**, and sign in as Caleb, password `caleb`.
@@ -5540,7 +5540,7 @@ Use two windows: an ordinary one for you, and a private one for Caleb, an admin 
    - Expect **Manage Products**, and no **Manage Data**.
 
 **Part D: giving the role, and taking it back (12.1).**
-1. In your window, on **Developer**, type `Caleb` under **Add a person**, then click **Caleb Ault**.
+1. In your window, on **Developer**, type `Caleb` in **Search for a person** under **Add a person**, then click **Caleb Ault**.
    - Expect **People with this role (2)**, with **Caleb Ault** in it.
 2. In Caleb's window, reload the page, then open the **Admin** menu.
    - Expect **Manage Data** under **Manage Products**. The menu catches up when the site loads.
