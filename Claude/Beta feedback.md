@@ -5554,7 +5554,7 @@ Use two windows: an ordinary one for you, and a private one for Caleb, an admin 
 **Part E: a price schedule's prices (12.1).** Your window.
 1. Click **← Back to Roles**, then **← Back to manage portal**. Scroll to **Memberships & sales** and click **Price Schedules**, then **2026 Standard Pricing**.
    - Expect **Product Prices**: "To change a price, open the product.", then the columns **PRODUCT**, **TIER**, **OPTION** and **PRICE**. It's a plain list, with no **New Item** and nothing to edit.
-   - Nine prices, all **Standard**, by product:
+   - Nine prices, all **Standard**, by product. Each product's name is a link, in the link colour:
      - **Intro Workshop** \$9.00
      - **Knotty Yoga Gold Couple's Membership** \$300.00
      - **Knotty Yoga Gold Family Membership** \$400.00
