@@ -5151,7 +5151,11 @@ T29, T32–T37, G19, and P6–P8.
 - [x] Tests:
   - library specs for each path
   - server tests: the old token works for 30 s and is refused after, as any stale token is today. (The plan said a reused token "still ends every session, as today"; nothing does that today. A stale token is simply refused.)
-- [ ] Ship as one server_components change and one `@honuware/ui` release. *(Mason: publish the release and the knottyyoga pin.)*
+- [x] Ship as one server_components change and one `@honuware/ui` release. *(Mason: publish the release and the knottyyoga pin.)*
+  - **Released 12/6:** honuware **`a169840`** (CI green) and `@honuware/ui` **0.6.0** (a minor version: the library gained exports). Both apps' `GIT_TAG` bumped to `a169840` and 0.6.0 installed with `--save-exact`; commit each app's `CMakeLists.txt`, `ui\package.json` and `ui\package-lock.json`.
+  - Pinned gates: knottyyoga C++ 6,272 and CommunityFinder C++ 2,813, each on Windows and on Linux, cloning `a169840` (checked in the build folder); all programs built on Linux. The 11 new tests are 11.3's honuware tests.
+  - **An existing database needs honuware's `0005`** before Remember Me works on it: `knottyyoga_database_helper --migrate` (or `--recreate_database`).
+- **Found recording it (12/6):** the session running out mid-visit isn't recovered on pages that read a members-only table through the generic table endpoints (Memberships, for one). Signed out, those answer **400** "Table(…) is not an allowed table", not 401, so the restore never starts and the page says "Failed to load memberships". Pages with their own endpoints (Enrollment Trends) recover. The fix is **11.11**.
 - Done (12/5):
   - **Start-up:** the second try comes a second after the first. A 401 is an answer, so it isn't retried, and a failure that isn't a 401 doesn't spend the remember-me cookie. A failure of the profile read after `/api/me` succeeds isn't retried; the plan named only the two sign-in calls.
   - **Mid-visit:**
@@ -5237,6 +5241,11 @@ Both are older than Phase 7 and were left as they are.
 
   **Found walking it (12/5):** the copied **Massage** still wasn't the same service. Its **Cancellation Policy** read "No policy (full refund always)", and its **Booking Windows** had no "Anyone (no membership)" row, where the original has 7 days. Duplicate also dropped Visibility and Booking Permission, Reminder Hours, Booking Cutoff Hours, capacity, length, and the check-in and room-schedule settings. Now one table-helper call, `Products::CopyBookingSettings`, copies every one of those from the original's row in a single statement. Each Booking Window is copied too. Tests: the table helper's copy (every column, a blank one included, and nothing else moved), and `ProductHelper` reading the windows back as the booking page does.
 
+### 11.11 A session that runs out on a generic-table page *(server_components: platform endpoints; found recording the review packet, 12/6)*
+- [ ] A signed-out request through the generic table endpoints for a table that isn't public answers **401** (not authenticated), so 11.3's restore starts. A signed-in request without access keeps today's **400** "not an allowed table". Public tables stay readable signed out.
+- [ ] Tests: each generic read and write endpoint signed out on a members-only table (401), signed in without the grant (400), and signed out on a public table (200); a library spec that a 401 from `get_filtered_table_rows` restores and repeats.
+- [ ] Ships as a honuware change and a pin bump in both apps. No migration.
+
 #### Testing Phase 11 locally
 Phase 11 is Manage Products for running the business. This walks through what you can see:
 - the **Business Overview** and the tiles in groups (11.1, 11.2);
@@ -5252,7 +5261,7 @@ Use two windows: an ordinary one for you, and a private one for Kit.
 Money amounts and dates depend on the day you run it. Each step says how they're worked out, with the figures for December 5.
 
 **Covered by the automated tests, not here:**
-- 11.3, the login prompt. It's in `server_components` and `@honuware/ui`, which aren't released yet: the library specs and the server tests cover start-up, mid-visit and two tabs.
+- 11.3, the login prompt: deleting a cookie or failing a server answer on cue isn't a hand step. The library specs and the server tests cover start-up, mid-visit and two tabs, and the review packet's recording shows each one (Part I of `Claude\Review\2026-12-06 Beta feedback Phase 11`).
 - **Change membership**'s "choose who comes off" for fewer seats (11.9). Kit holds a one-seat membership.
 - 11.2's tiles for someone who isn't an admin, and an Instructors email that already has an account being refused (11.5).
 - 11.8's **Who's Teaching What** and **Membership Revenue** numbers, and the fill percentages once classes have a capacity (OQ-58).
@@ -5261,8 +5270,8 @@ Money amounts and dates depend on the day you run it. Each step says how they're
 
 **Setting up**
 1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
-2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`7635ec2`**, as for Phase 10.
-3. **`@honuware/ui`.** Nothing to do: 0.5.1 is installed in `ui\`.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`a169840`**, which has 11.3.
+3. **`@honuware/ui`.** Nothing to do: 0.6.0 is installed in `ui\`, and step 5's restart of `ng serve` picks it up.
 4. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
 5. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
 
