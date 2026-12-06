@@ -2,3 +2,8 @@
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
 .obsidian/cache/
+
+# Review packets' screenshots and recordings: kept on this machine only, and
+# deleted a month after sign-off ("Better using Claude for Agentic
+# development", OQ-4 and D3).
+Claude/Review/media/
