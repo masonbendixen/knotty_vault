@@ -148,6 +148,7 @@ For every finished phase, a review note in the vault, `Claude\Review\<date> <str
 The walkthrough script already exists for every phase (it's how I verify before handing a phase over). Recording it costs only a flag and disk space. The pictures and videos stay **out of git** (OQ-4): an ignored folder in the vault, so Obsidian shows them, and they don't bloat `knotty_vault`.
 
 What this changes for you: you watch a two-minute recording and flip through the screenshots instead of rebuilding, recreating the database and clicking through. You still try the risky flows by hand.
+Mason- I like the idea of a folder with these documents in it but I think it would be nice to move them into some kind of completed folder after they are done and signed off on. Also, after a  month, it would be nice to delete the snapshots and walk through videos since those will add up over time.
 
 ## D4 Notifications
 - When a stream finishes, or gets stuck on something only you can decide, you get a phone notification, and the review note is ready.

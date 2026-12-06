@@ -5094,6 +5094,7 @@ T29, T32–T37, G19, and P6–P8.
   - **The change on last month** compares today's count with the count at the same point of last month (the 31st falls back to last month's last day).
   - **The slot lists** are recurring classes only. A slot is "most often under 40%" or "most often full" when that holds for more than half of its meetings in the eight weeks around today.
   - Utilization and monthly recurring revenue are worked out in the helper, not in SQL, because both need the derived schedule or the catalog's price rules. The table helper still holds every query.
+- **Found walking it (12/5):** no class or slot in the seed has a capacity, on a blank database or on yours. A class's fill is planned seats against its capacity, so the **Classes** card read **0%** and both lists said no class was usually under 40% or usually full, as if the classes ran empty. Now, when no class had a seat to fill on either side of today, the card shows **—** and "No class has a capacity yet, so there's nothing to fill. Set a class's Default capacity under Class Schedules.", and both lists say "Shown once a class has a capacity." Specs. Whether to set capacities is OQ-58.
 
 ### 11.2 Grouped tiles *(ui: manage dashboard)*
 - [x] The tiles in headed groups (OQ-16, decided):
@@ -5189,6 +5190,7 @@ T29, T32–T37, G19, and P6–P8.
   - **Enrollment Trends** buckets by Monday-to-Sunday week. "This week" is the week today falls in where the class is held. **Last 12 weeks** runs up to now, **Next 4 weeks** from now.
   - **Open-Seat Heatmap** buckets by the class's own day and start hour. It now shows weekly classes only: a one-off event doesn't repeat at a time of the week, so it doesn't belong in a weekly grid.
   - **Who's Teaching What** keeps counting its roster as booked plus checked in. A class nobody has booked yet now counts with a roster of 0, where before it didn't appear. One-off workshops still count for whoever is staffed to teach them.
+- **Found walking it (12/5):** **Enrollment Trends** left out every class without a capacity, which is every one of yours (OQ-58). **Next 4 weeks** read "No classes in these weeks" over a full timetable, with Kit's plan in it. The trend counts people, so a class without a capacity now counts too; its bar's tooltip gives the number without "/ capacity (%)". The **Open-Seat Heatmap** is about open seats, so it still leaves such a class out. Tests through `ReportingHelper` (both directions, and the heatmap still skipping it) and a spec.
 
 ### 11.9 Staff change a member's membership as the member does *(ui: manage subscriptions; OQ-54, added in v0.9)*
 - [x] The staff membership page's **Upgrade Membership** (**Upgrade Subscription** until 3.8) becomes the member's **Change membership** panel (3.3): every tier with its preview, the confirm in words, and "choose who comes off" for fewer seats. The server already takes any tier from there (3.2), and a cheaper one waits for the period end. Today the page offers only the dearer tiers, and a change to fewer seats gets the server's refusal, since the page can't ask.
@@ -5198,6 +5200,7 @@ T29, T32–T37, G19, and P6–P8.
   - **Server:** two staff reads (`manage_subscriptions`). One gives the member's name, their card as "VISA ••••1111", and the membership as the member's own page sees it, so "can it change" and "a switch is waiting" agree on both pages. The other is the member's own preview for a tier. The change itself already took "who comes off".
   - **Page:** **Change membership** shows where the member's page would show it: an active membership, or one with a switch waiting. Its sentences are about the member ("Kit keeps Monthly Membership until…", "Kit is now on Premium Membership. We charged \$42.67."). An upgrade opens the new membership with that line on top. A switch stays on this one, now showing "Changing to … from …". **Card on File** names the card instead of Yes / No.
   - **Found building it:** **Manual payment** on a member's membership page always failed. The server wrote an empty value into the card column, which the database refused. Fixed, with a test.
+  - **Found walking it (12/5):** "Changing to **…** from …." read as three columns, with a gap before the full stop, on this page and on the member's **My Membership**. The banner is a flex row, so the words, the bold name and the "." each became a column. They're one sentence now on both pages, with a layout spec on each.
 
 ### 11.10 Found while building Phase 7 *(business_logic/payment + table helpers; added in v0.19)*
 Both are older than Phase 7 and were left as they are.
@@ -5205,6 +5208,169 @@ Both are older than Phase 7 and were left as they are.
 - [x] **Deleting a product leaves its listing's picture behind.** `Products::DeleteProduct` removes an unshared listing, but not its picture's `table_item_photos` row. Sharing removes both (`ProductListingHelper`). It's harmless clutter, since listing ids aren't reused. The fix belongs in business logic, because table helpers can't call `ImageHelper`. A test should check that no picture row is left for a listing that's gone.
 
   Done: Duplicate copies the lengths, **Provider Type** and **Required Room Type**, and points each copied price at the copied length (`ProductHelper::DuplicateProduct`; tests book the copy through `CatalogHelper`). `ProductHelper::DeleteProduct` removes the product and its unshared listing's picture. Note: nothing on the site called `Products::DeleteProduct`; a product is deleted today only through Manage Data's generic delete, which bypasses both. `ProductHelper::DeleteProduct` is ready for a **Delete** button when one is wanted.
+
+  **Found walking it (12/5):** the copied **Massage** still wasn't the same service. Its **Cancellation Policy** read "No policy (full refund always)", and its **Booking Windows** had no "Anyone (no membership)" row, where the original has 7 days. Duplicate also dropped Visibility and Booking Permission, Reminder Hours, Booking Cutoff Hours, capacity, length, and the check-in and room-schedule settings. Now one table-helper call, `Products::CopyBookingSettings`, copies every one of those from the original's row in a single statement. Each Booking Window is copied too. Tests: the table helper's copy (every column, a blank one included, and nothing else moved), and `ProductHelper` reading the windows back as the booking page does.
+
+#### Testing Phase 11 locally
+Phase 11 is Manage Products for running the business. This walks through what you can see:
+- the **Business Overview** and the tiles in groups (11.1, 11.2);
+- a visiting teacher added under **Instructors**, and a **New Workshop** with them (11.5);
+- **Pricing Overview**'s wording (11.6);
+- the overview after a sale, and staff changing a member's membership as the member would (11.1, 11.9);
+- **Attendance Templates** finding people, with a plan or without (11.4);
+- the reports looking forward, and their **Reports** row (11.8);
+- **Duplicate** on a bookable service (11.10).
+
+Use two windows: an ordinary one for you, and a private one for Kit.
+
+Money amounts and dates depend on the day you run it. Each step says how they're worked out, with the figures for December 5.
+
+**Covered by the automated tests, not here:**
+- 11.3, the login prompt. It's in `server_components` and `@honuware/ui`, which aren't released yet: the library specs and the server tests cover start-up, mid-visit and two tabs.
+- **Change membership**'s "choose who comes off" for fewer seats (11.9). Kit holds a one-seat membership.
+- 11.2's tiles for someone who isn't an admin, and an Instructors email that already has an account being refused (11.5).
+- 11.8's **Who's Teaching What** and **Membership Revenue** numbers, and the fill percentages once classes have a capacity (OQ-58).
+- The set-password email to a new instructor. Locally the mail password is a fake one, so nothing is sent.
+- 11.10's delete removing a listing's picture: nothing on the site deletes a product yet.
+
+**Setting up**
+1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`7635ec2`**, as for Phase 10.
+3. **`@honuware/ui`.** Nothing to do: 0.5.1 is installed in `ui\`.
+4. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+5. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
+
+**Part A: Manage Products before any sales (11.1, 11.2).** Your window.
+1. Click **Sign In**, and sign in as yourself, password `pass`.
+2. Open the **Admin** menu and click **Manage Products**.
+   - Expect, under **Manage Products**, **Business Overview** with five figures:
+     - **Members**: 0, "Same as last month"
+     - **Monthly memberships**: \$0.00, "What the memberships in force bill each month"
+     - **Revenue**: \$0.00, "This month so far", "Last month: \$0.00"
+     - **Next month**: \$0.00, "Memberships due to bill, less cancellations"
+     - **Classes**: **—**, "No class has a capacity yet, so there's nothing to fill. Set a class's Default capacity under Class Schedules." (OQ-58)
+   - Expect, under them, **Revenue by month** with twelve month names and no bars, then **Often under 40% full** and **Often full**, each reading "Shown once a class has a capacity."
+3. Scroll down.
+   - Expect six headed groups, in this order, each group's tiles in alphabetical order:
+     - **Classes & scheduling**: Attendance Templates, Class Schedules, Class Tags, Close Classes, Locations, Room Schedules, Schedule Grid, Scheduling Exceptions, Skills
+     - **Staff**: Instructors, Roles, Service Providers, Shift Requests, Time Off Requests, Who's Teaching What
+     - **Memberships & sales**: Bundles, Cancellation Policies, Entitlements, Event Sessions, Membership Tiers, Memberships, New Workshop, Price Schedules, Pricing Overview, Products
+     - **Discounts & credits**: Comps, Coupons, Refund Effectiveness, Vouchers
+     - **Reports**: Enrollment Trends, Membership Revenue, Open-Seat Heatmap, Room Occupancy
+     - **Website**: Fonts, Page Content, Site Theme, Studio Settings
+
+**Part B: a visiting teacher, and a workshop with them (11.5).** Your window.
+1. Click **Instructors**, then **Add instructor**.
+   - Expect **Add an instructor**, with **Someone new** chosen over **Someone with an account**, and under it: "A visiting teacher, say. If the email has no account, one is made and we email them a link to set a password."
+   - Then **First name**, **Last name**, **Email**, **Bio**, **Photo**, and **Create**.
+2. Type `Nadia` in **First name**, `Visitor` in **Last name** and `nadia.visitor@example.com` in **Email**. Click **Create**.
+   - Expect, in green: "Added Nadia Visitor. We've emailed nadia.visitor@example.com a link to set a password." **Nadia Visitor** is in the list.
+3. Click **← Back to Manage Products**, then **New Workshop**.
+   - Expect **New Workshop** and "A one-off class with its own price. Saving puts it on sale and opens its page."
+   - Under **Instructor**: "Visiting teacher? Add them under Instructors first."
+   - Under the buttons: "Still needed: a title, a date, a room, an instructor and a price." **Save** is greyed out.
+4. Fill it in:
+   - **Title**: `Partner Acro Intensive`
+   - **Description**: `Two hours of partner acrobatics with a visiting teacher.`
+   - **Date**: a week from today
+   - **Start time**: `10:00 AM`
+   - **Length**: **2 hours**
+   - **Room**: **Main Gym**
+   - **Instructor**: **Nadia Visitor**. Expect her in the list, with the five seeded instructors.
+   - Leave **Capacity** at 12. **Price**: `45`
+   - Expect: the "Still needed" line is gone and **Save** can be clicked.
+5. Click **Save**.
+   - Expect the workshop's own page, **Book Event**: **Partner Acro Intensive**, "Two hours of partner acrobatics with a visiting teacher.", the date with "10:00 AM - 12:00 PM", "Knotty Yoga Studio — Main Gym", "12 of 12 spots remaining" and **Total** \$45.00.
+6. Click **Events** in the header.
+   - Expect **Partner Acro Intensive** with \$45.00 and **Book Now**.
+
+**Part C: Pricing Overview (11.6).** Your window.
+1. Open **Admin** ▸ **Manage Products** and click **Pricing Overview**.
+   - Expect **← Back to Manage Products** above the title, and under it: "Each column is a price for people holding that membership or role. **Standard** is what everyone else pays, and what a member pays when their column is blank."
+   - The price columns read **Standard (everyone)**, **Gold member**, **Platinum fitness**, **Silver member**. **Partner Acro Intensive** is listed at \$45.00 under **Standard (everyone)**.
+2. Click **By Schedule**.
+   - Expect the same intro, and the same four columns under **2026 Standard Pricing**.
+
+**Part D: Kit buys a membership and plans a class (11.1, 11.8).** The private window.
+1. Click **Sign In**, and sign in as Kit, password `kit`. Click **Memberships**.
+2. On **Knotty Yoga Silver Membership**, leave **Just me** chosen and click **Subscribe**.
+   - Expect **Subscribe to Knotty Yoga Silver Membership**, with **Start today**: "*X* today for the rest of December, then \$160.00 on the 1st of each month." *X* is \$160.00 times the days left in the month, today included, over the days in the month. On December 5 it's \$139.35.
+3. Under **Payment Method**, enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP, and click **Save Card**. Then click **Subscribe & pay** *X*.
+   - Expect **Membership Created!** and "Your first payment of *X* has been processed."
+4. Click **Classes** in the header, then **Next week**.
+   - Expect **Classes I can take** chosen, and each class marked **Not planned**, "Tap to plan".
+5. On the first class, **Beginner Knotty Yoga** on Sunday, click **Not planned**.
+   - Expect: **Going**, "Planned".
+
+**Part E: the overview after a sale, and changing Kit's membership (11.1, 11.9).** Your window.
+1. Open **Admin** ▸ **Manage Products**.
+   - Expect, under **Business Overview**:
+     - **Members**: 1, "1 more than last month", and under it **Knotty Yoga Silver Membership** 1
+     - **Monthly memberships**: \$160.00
+     - **Revenue**: *X*, "This month so far"
+     - **Next month**: \$160.00
+   - **Revenue by month** has one bar, over **Dec**.
+2. Click **Memberships**.
+   - Expect one row: **Kit Williams** with Kit's address, **Knotty Yoga Silver Membership**, **Active**, from today to the month's last day, next billing on the 1st of next month, card on file **Yes**.
+3. Click **Knotty Yoga Silver Membership** in that row, not Kit's name, which opens Kit's record in Manage Data.
+   - Expect **Knotty Yoga Silver Membership**, **Active**, **Card on File** "VISA ••••1111", and a **Change membership** button.
+4. Click **Change membership**.
+   - Expect **Change membership** with every other tier, and **Never mind**. Each says what today costs: the price difference times the same fraction of the month as in Part D. On December 5:
+     - **Knotty Yoga Silver Couple's Membership**, \$240.00 a month: "Upgrade — \$69.68 today, then \$240.00 a month"
+     - **Knotty Yoga Gold Membership**, \$200.00 a month: "Upgrade — \$34.84 today, then \$200.00 a month"
+     - **Knotty Yoga Gold Couple's Membership**, \$300.00 a month: "Upgrade — \$121.94 today, then \$300.00 a month"
+     - **Knotty Yoga Gold Family Membership**, \$400.00 a month: "Upgrade — \$209.03 today, then \$400.00 a month"
+5. On **Knotty Yoga Gold Membership**, click **Choose**. Call its amount *U*.
+   - Expect **Upgrade to Knotty Yoga Gold Membership**: "We'll charge *U* to Kit's VISA ••••1111 today for the *N* days left in this month, and Kit moves to Knotty Yoga Gold Membership now. From" the 1st of next month "it's \$200.00 a month." *N* counts today. Then **Confirm** and **Back**.
+6. Click **Confirm**.
+   - Expect **Knotty Yoga Gold Membership**, **Active**, and in green: "Kit is now on Knotty Yoga Gold Membership. We charged *U*."
+7. Click **Change membership** again.
+   - Expect **Knotty Yoga Silver Membership** first now: \$160.00 a month, "Switch on" the 1st of next month ", then \$160.00 a month". Kit is on Gold, so Gold isn't offered.
+8. On **Knotty Yoga Silver Membership**, click **Choose**.
+   - Expect **Switch to Knotty Yoga Silver Membership**: "Kit keeps Knotty Yoga Gold Membership until" the month's last day ". Knotty Yoga Silver Membership starts" the 1st of next month "at \$160.00 a month. Nothing is charged today."
+9. Click **Confirm**.
+   - Expect, in green: "Kit is switching to Knotty Yoga Silver Membership on" the 1st of next month.
+   - Under it, in blue, one sentence with the full stop right after the date: "Changing to Knotty Yoga Silver Membership from Jan 1, 2027." (on December 5), all of it after "Changing to" in bold.
+   - **Cancel Reason**: "Switching to Knotty Yoga Silver Membership".
+10. Open **Admin** ▸ **Manage Products**.
+    - Expect: **Members** 1, now under **Knotty Yoga Gold Membership**. **Monthly memberships** \$200.00. **Revenue** *X* + *U*. **Next month** \$160.00: Silver, from the 1st.
+11. In Kit's window, open the menu under Kit's name and click **My Membership**.
+    - Expect **Knotty Yoga Gold Membership**, **Active**, and the same blue sentence: "Changing to Knotty Yoga Silver Membership from Jan 1, 2027." (on December 5).
+
+**Part F: Attendance Templates (11.4).** Your window.
+1. Open **Admin** ▸ **Manage Products** and click **Attendance Templates**.
+   - Expect "Members' weekly class plans. Find anyone by name or email, with a plan or without, and open them to see or change it.", a **Search by name or email** box, and **Everyone with a weekly plan:** with **Kit Williams**, "No classes yet". Part D's tap was for one date only, not every week.
+2. Type `Kit Will` in **Search by name or email**.
+   - Expect **Kit Williams** again: the search matches a whole name.
+3. Clear the box and type `Nadia`.
+   - Expect **Nadia Visitor**, nadia.visitor@example.com, "No plan yet".
+4. Click **Nadia Visitor**.
+   - Expect her plan, open and empty: **Back to the list**, **Weekly classes** with "No membership or role lets Nadia Visitor plan a weekly class.", and **Exceptions**, "None."
+5. Click **Back to the list**.
+   - Expect the search still showing **Nadia Visitor**.
+
+**Part G: reports that look forward (11.8).** Your window.
+1. Open **Admin** ▸ **Manage Products** and click **Enrollment Trends**.
+   - Expect, under the title, a **Reports** row: **Enrollment Trends**, **Open-Seat Heatmap**, **Who's Teaching What**, **Room Occupancy**, **Membership Revenue**.
+   - "Each class's weeks so far: the people checked in.", **Range** **Last 12 weeks**, and "No classes in this range.": no class has met yet.
+2. Open **Range**.
+   - Expect: **Last 4 weeks**, **Last 8 weeks**, **Last 12 weeks**, **Last 26 weeks**, **Last 52 weeks**, **Next 4 weeks**, **Next 8 weeks**.
+3. Click **Next 4 weeks**.
+   - Expect "Each class's coming weeks: the members planning to come, and the seats booked for paid classes."
+   - A row of weekly bars for each class: **Aerial Rope**, **Beginner Knotty Yoga**, **Beginner Partner Acro**, **Handstands**, **Intermediate Partner Acro**, **Knotty Yoga**. Weeks run Monday to Sunday, each labelled with its Monday.
+   - **Beginner Knotty Yoga** has one bar reading 1: the week holding the Sunday Kit planned. Every other bar reads 0.
+4. Click **Open-Seat Heatmap** in the **Reports** row, then choose **Next 4 weeks** under **Range**.
+   - Expect "How full the weekly classes are set to be, by day and hour: the members planning to come. Red slots have room to fill." and "No weekly classes with seats in these weeks.": it counts open seats, and no class has a capacity (OQ-58).
+
+**Part H: Duplicate a bookable service (11.10).** Your window.
+1. Open **Admin** ▸ **Manage Products**, click **Products**, then **Massage**.
+   - Note what it has: **Cancellation Policy** "Massage and other services", **Provider Type** **Massage Therapist**, **Required Room Type** **Massage Room**, three lengths under **Product Variants** (60-, 90- and 120-Minute Massage), their prices \$160.00, \$220.00 and \$300.00, and under **Booking Windows**, "Anyone (no membership)" 7 days.
+2. Click **Duplicate**.
+   - Expect **Massage (Copy)**, "This product is inactive and will not appear in the product list by default.", and everything from step 1: the same cancellation policy, Provider Type, Required Room Type, three lengths, three prices and 7-day booking window.
+3. Click **← Back to manage portal**, then **Products**.
+   - Expect: no **Massage (Copy)** in the list.
+4. Tick **Show Inactive**.
+   - Expect **Massage (Copy)**, code `massage_copy`, under **Massage**, marked inactive.
 
 ---
 
@@ -5342,6 +5508,12 @@ T30, T31, T41 and G18.
 - Paste them here when ready.
 - → Plan: still waiting. They're seed text (10.10), so they can arrive any time before Phase 15's reinstall.
 - → v0.3: still waiting, as you said. Nothing else depends on them.
+
+**OQ-58 — None of your classes has a capacity** *(11.1, 11.8)*
+- No class's **Default capacity** and no slot's **Capacity override** is set, on your database or a blank one. So nothing is ever "full", and anyone can plan any class.
+- That hides three of Phase 11's numbers: the Business Overview's **Classes** figure and its two lists (11.1), and the **Open-Seat Heatmap** (11.8). Each measures planned seats against seats offered. They now say "Shown once a class has a capacity" (or **—**) instead of a misleading 0%. **Enrollment Trends** counts people, so it works without one (fixed 12/5).
+- **Default:** leave the classes without capacities, and those three stay empty.
+- Or give each class a capacity: the room's limit, or the most you'd teach at once? Tell me the numbers and I'll put them in the seed, so the reinstall (D8) has them; on the live site they're one field each under **Class Schedules**.
 
 ### Resolved 12/2/2026
 
