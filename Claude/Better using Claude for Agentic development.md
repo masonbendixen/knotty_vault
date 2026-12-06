@@ -319,13 +319,16 @@ The plan is mostly scripts and conventions, not app code. The order follows the 
 - Mason- It will go in github under honuware like the other projects.
 
 **OQ-6. A second machine.** Default: decide after the pilot (D9), with one cloud-session trial for a GitHub repo first. Say if you'd rather buy now.
-- Mason- Let's hold off on that untile it
+- Mason- Let's hold off on that until it is necessary.
 
 **OQ-7. How many streams at once?** Default: two.
+- Mason- This seems pretty reasonable. If you are doing these overnight or while I'm busy doing stuff during the day, trying to do more in parallel will probably slow things down.
 
 **OQ-8. Unattended runs.** Is D8's list right? Anything to add to *never unattended*?
+- Mason- Not that I can think of. I have noticed that when you run stuff in playwright, I get a firewall notification for knotty yoga to allow it that I don't get when I run it myself. There is no option to not show this prompt in the future. How do we configure this to always be allowed?
 
 **OQ-9. Where do the workstation scripts live?** Default: a new private repo, `workstation_tools`, on GitHub.
+- Mason- This sounds fine to me.
 
 # Version history
 - **0.1 (12/5/2026):** first draft: current flow, what's shared, the machine's memory, designs D1–D9, phases 0–7, OQ-1 to OQ-9. Claude Code's features checked against its documentation the same day.
