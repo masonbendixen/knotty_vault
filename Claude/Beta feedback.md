@@ -5483,6 +5483,68 @@ The route census can't ask Crow for its routes (the list is private). It reads C
 - **Finding 4:** booking a class series for someone else makes the same gift-permission check as a single booking. Tests: refused without the permission, and nothing is booked; allowed with it.
 - **The route census** runs in honuware's tests, so it also runs in each app's test executable against all of that app's routes. Each app keeps its own public list in a test file, with a reason per entry.
 
+#### Testing Phase 12 locally
+Phase 12 makes Manage Data a developer's tool. This walks through what you can see:
+- Manage Data's menu item and banner, for you as the site's developer (12.1);
+- the **Developer** role on **Roles**, and an admin without it (12.1);
+- giving the role to someone and taking it back (12.1);
+- a price schedule's **Product Prices**, now a plain list (12.1).
+
+Use two windows: an ordinary one for you, and a private one for Caleb, an admin who isn't a developer.
+
+**Covered by the automated tests, not here:**
+- 12.2's fixes, because nothing on the site lets a member reach them:
+  - the thirteen routes that now take `manage_products`;
+  - the permissions table's names;
+  - booking a class series for someone else;
+  - the route census.
+- `get_db_schema` refusing an admin without `manage_data`, which leaves Manage Data with no tables to show.
+- Migrations `honuware/0006` and `0022` on a database that already has admins. This walkthrough starts from a blank one, which gets the role from the seed.
+
+**Setting up**
+1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build.
+3. **`@honuware/ui`.** Nothing to do: 0.7.0 is installed in `ui\`, and step 5's restart of `ng serve` picks it up.
+4. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+5. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
+
+**Part A: Manage Data, for you (12.1).** Your window.
+1. Click **Sign In**, and sign in as yourself, password `pass`.
+2. Open the **Admin** menu.
+   - Expect **Manage Products** and **Manage Data**.
+3. Click **Manage Data**.
+   - Expect **Admin Portal**, and under it a yellow banner: "⚠ **Developer tool:** this edits the raw data, with no undo. Day-to-day work belongs in Manage Products."
+   - Under the banner, **Select Table**, as before.
+4. Click **Manage Products** in the banner.
+   - Expect **Manage Products**, with **Business Overview**.
+
+**Part B: the Developer role (12.1).** Your window.
+1. Scroll to **Staff** and click **Roles**.
+   - Under **All roles**, expect **Developer**, "Develops the site: may open Manage Data, the raw table editor.", with **People** 1 and **What it allows** "Manage Data".
+2. Click **Developer**.
+   - Expect **Developer**, **What it allows:** **Manage Data**, and **People with this role (1)**: you.
+
+**Part C: an admin who isn't a developer (12.1).** The private window.
+1. Click **Sign In**, and sign in as Caleb, password `caleb`.
+2. Open the **Admin** menu.
+   - Expect **Manage Products**, and no **Manage Data**.
+
+**Part D: giving the role, and taking it back (12.1).**
+1. In your window, on **Developer**, type `Caleb` under **Add a person**, then click **Caleb Ault**.
+   - Expect **People with this role (2)**, with **Caleb Ault** in it.
+2. In Caleb's window, reload the page, then open the **Admin** menu.
+   - Expect **Manage Data** under **Manage Products**. The menu catches up when the site loads.
+3. Click **Manage Data**.
+   - Expect **Admin Portal** and the same banner as in Part A.
+4. In your window, on **Caleb Ault**'s row, click **Remove**, then **Confirm**.
+   - Expect **People with this role (1)**.
+5. In Caleb's window, reload the page, then open the **Admin** menu.
+   - Expect **Manage Products**, and no **Manage Data**.
+
+**Part E: a price schedule's prices (12.1).** Your window.
+1. Click **← Back to Roles**, then **← Back to manage portal**. Scroll to **Memberships & sales** and click **Price Schedules**, then **2026 Standard Pricing**.
+   - PART_E_EXPECT
+
 ### 12.4 Follow-ups from the review *(planned, not built in Phase 12)*
 These are bigger than a fix with a test. Each one changes what a page can do, or touches dozens of files.
 - **Finding 3: `manage_products` writes money and access rows through the generic API.** About twenty Manage Products pages edit through it, so pulling the grants would break them. Plan:
