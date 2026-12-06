@@ -5456,6 +5456,27 @@ T30, T31, T41 and G18.
   - a body field of the wrong JSON type (`"product_id": "abc"`) answers 500, not 400. Every endpoint that reads `Json::Value::Get<T>()` straight off the body does this, the two subscribe endpoints among them.
   - a refused signup (declined card, unknown product) answers a bare 400 with the message and no `code`, so a page can only show the text
 
+### 12.1–12.2 as built *(12/6/2026, in progress)*
+
+**12.1, decided while building:**
+- **Who holds `manage_data`.** The framework seeds the permission and a **Developer** role holding only it. Administrator does *not* get it.
+  - Migration `honuware/0006` gives Developer to every admin, but only when that run creates the role. A database seeded after 12.1 already has the role, with its app seed's choice of holders, so its first `--migrate` must not hand it to every admin.
+  - knottyyoga's seed gives Developer to your account only. Your local database and production get the migration, which gives it to every admin there, so **app migration `0022`** then takes it from everyone but the seed's developer account. After that, you give or take it on **Manage Products ▸ Roles** like any role.
+- **CommunityFinder's curators work in Manage Data** (CM3 OQ24: each curator sees their own tables there). So in CommunityFinder, `manage_data` means "may open the raw editor": its seed and a migration grant it to its admin and curator roles, and nothing changes for its users. Its page gets no Developer banner.
+- **The Price Schedule page used Manage Data's table viewer** for its Product Prices card (**Manage Products ▸ Price Schedules ▸** a schedule). That viewer reads the schema, which now takes `manage_data`, and its rows opened Manage Data to edit. The card becomes a plain list of the schedule's prices, each product linking to its own page, where prices are edited.
+- A Developer who isn't an admin sees in Manage Data only the tables their permissions grant. The generic endpoints keep Phase 1's rule, as planned.
+
+**12.2, what the review found** (a code read of every route; each one is checked live before its fix):
+1. **Seven "admin" routes check only that you're signed in.** Any member could cancel a class session (with refunds), block a provider's dates (cancelling their bookings), promote a waitlist and raise capacity, approve time off and shift swaps, and write any provider's availability and templates. Fixed by giving each the permission its page already requires.
+2. **`manage_products` can edit the `permissions` table**, and every permission check looks a permission up by *name*. A holder could rename their own permission to `admin_portal` or `run_scheduled_jobs` and pass those checks. (Carried from Phase 1, now with the route to exploit it.)
+3. **`manage_products`' table grants include other people's money and access rows** (subscriptions, charges, entitlements, bookings) through the generic writes, with no column limit.
+4. **Booking a class series for someone else** skips the gift-permission check that single bookings and the cart make.
+5. **Changing your email needs no password** and no confirmation of the new address, so a stolen session can take the account for good.
+6. **Register has no rate limit**, and three generic writes echo raw database errors.
+7. The two Phase 2 carry-overs are confirmed: a wrong JSON type in a body answers 500 (about 320 reads in 70 files), and a refused signup has no `code`.
+
+The route census can't ask Crow for its routes (the list is private). It reads Crow's debug print of its routing tree, then sends every path in it signed out.
+
 ### 12.3 Deferred (OQ-20)
 - Help text: a description under each table and field, written for every table and column.
 - Found by Phase 7's browser run: eleven tables show their raw table name, because they have no `admin_table_friendly_names` row. They are `admin_alerts`, `favorite_instructor_notifications`, `provider_availability`, `provider_buffer_overrides`, `schedule_template_entries`, `schedule_templates`, `scheduling_exceptions`, `shift_change_requests`, `signup_open_reminders`, `time_off_requests` and `user_favorite_instructors`. Most of their columns have no name either. 7.5 named the two under a product.
