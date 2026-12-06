@@ -42,8 +42,8 @@ Money and dates are December 6's: *X* = \$134.19 (26 of 31 days), *U* = \$33.55,
 
 ## Found while recording it
 
-- [ ] **The session running out on a Manage Products list isn't recovered.** Pages that read a members-only table through the generic table endpoints (Memberships, and other Manage Products lists built the same way) get **400** "Table(…) is not an allowed table" when signed out, not 401, so 11.3's restore never starts: the page says "Failed to load memberships" (Part I, the "found" step, screenshot 41). Pages with their own endpoints, like Enrollment Trends, do recover (step 2).
-  - Proposed fix, in honuware: a signed-out request for a table that isn't public answers **401**, so the restore starts; a signed-in one without access keeps its 400. Tests on the endpoint helper and the generic endpoints. It needs another honuware push and pin bump, so I haven't started it; it's **11.11** in *Beta feedback*.
+- [x] **The session running out on a Manage Products list isn't recovered.** Pages that read a members-only table through the generic table endpoints (Memberships, and other Manage Products lists built the same way) get **400** "Table(…) is not an allowed table" when signed out, not 401, so 11.3's restore never starts: the page says "Failed to load memberships" (Part I, the "found" step, screenshot 41). Pages with their own endpoints, like Enrollment Trends, do recover (step 2).
+  - **Fixed 12/6 (11.11), honuware `0925eec`:** a signed-out request for a table that isn't public now answers **401**, so the restore starts; a signed-in one without access keeps its 400. Both apps are pinned to it (not committed). The recording above is from before the fix, so screenshot 41 still shows the old message.
 
 ## Anything you'd like different?
 

@@ -5248,9 +5248,14 @@ Both are older than Phase 7 and were left as they are.
   **Found walking it (12/5):** the copied **Massage** still wasn't the same service. Its **Cancellation Policy** read "No policy (full refund always)", and its **Booking Windows** had no "Anyone (no membership)" row, where the original has 7 days. Duplicate also dropped Visibility and Booking Permission, Reminder Hours, Booking Cutoff Hours, capacity, length, and the check-in and room-schedule settings. Now one table-helper call, `Products::CopyBookingSettings`, copies every one of those from the original's row in a single statement. Each Booking Window is copied too. Tests: the table helper's copy (every column, a blank one included, and nothing else moved), and `ProductHelper` reading the windows back as the booking page does.
 
 ### 11.11 A session that runs out on a generic-table page *(server_components: platform endpoints; found recording the review packet, 12/6)*
-- [ ] A signed-out request through the generic table endpoints for a table that isn't public answers **401** (not authenticated), so 11.3's restore starts. A signed-in request without access keeps today's **400** "not an allowed table". Public tables stay readable signed out.
-- [ ] Tests: each generic read and write endpoint signed out on a members-only table (401), signed in without the grant (400), and signed out on a public table (200); a library spec that a 401 from `get_filtered_table_rows` restores and repeats.
-- [ ] Ships as a honuware change and a pin bump in both apps. No migration.
+- [x] A signed-out request through the generic table endpoints for a table that isn't public answers **401** (not authenticated), so 11.3's restore starts. A signed-in request without access keeps today's **400** "not an allowed table". Public tables stay readable signed out.
+- [x] Tests: each generic read and write endpoint signed out on a members-only table (401), signed in without the grant (400), and signed out on a public table (200); a library spec that a 401 from `get_filtered_table_rows` restores and repeats.
+- [x] Ships as a honuware change and a pin bump in both apps. No migration.
+
+  **Done 12/6, honuware `0925eec`** (committed and pushed by me, per Mason's go-ahead for the two honuware repos). The seven generic **reads** (`get_table_rows`, `get_filtered_table_rows`, `get_row`, `get_rows_by_column`, `get_row_by_values`, `get_fk_options`, `resolve_fk_display`) now share one check, `EndpointAuthHelper::RequireTableAllowed`: signed out, 401; signed in without access, 400 as before. The four **writes** already answered 401 signed out (`RequireTableWriteAccess`), and the two photo reads check sign-in first, so they didn't change.
+  - Before switching to 401 I checked that no public page reads a members-only table signed out, because a 401 sends the visitor to Log In. In knottyyoga every caller is a Manage or Staff page; CommunityFinder's public pages read only its four public tables (categories, scene tags, neighbourhoods, venues); the library reads generic tables only in its admin editors.
+  - **No `@honuware/ui` release:** the interceptor already restores any 401, so the library didn't change. Its new spec (`web_components` `9539946`) pins it for `get_filtered_table_rows`, but a 0.6.1 would publish the same code as 0.6.0. Both apps stay on 0.6.0.
+  - CommunityFinder's `crud_test.cpp` expected 400 signed out in three places; now 401.
 
 #### Testing Phase 11 locally
 Phase 11 is Manage Products for running the business. This walks through what you can see:
