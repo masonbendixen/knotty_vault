@@ -5143,6 +5143,7 @@ T29, T32–T37, G19, and P6–P8.
 - [x] A person without a plan shows **No plan yet**. Opening them shows an empty plan the admin can fill.
 - [x] The tile follows its endpoint's permission, `manage_class_schedule` (P7).
 - [x] Tests: someone with no plan is found; full-name search; paging; the permission.
+- **Found by the mobile audit (12/5):** an opened plan's **Also on the plan** (classes they can no longer plan) listed every one on one page; before 11.4 those were in the paged plan list. It pages ten at a time now, like **Weekly classes** and **Exceptions**, with a spec. The audit's "open someone's plan" step and the pagination layout spec still picked from the old drop-down; both open a row from the list now.
 
 ### 11.5 New Workshop *(business_logic/scheduling + endpoint + ui)*
 - [x] `WorkshopHelper::CreateOneOffWorkshop`, in one transaction, makes:
