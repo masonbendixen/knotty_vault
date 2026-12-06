@@ -189,6 +189,8 @@ Rules:
 - One depends on the other: stack it (start the second from the first's branch) only if the first is already reviewed; otherwise wait. Stacking on an unreviewed branch means redoing work when your tweaks land.
 - A hot-file conflict at merge is usually mechanical (two lists both gained an entry); I resolve it when rebasing and rerun the gates.
 
+Mason- It's important to understand that knotty yoga is the priority. I understand that working on other things is good and easier but the main driver here is to be able to get work done on knotty yoga faster. Yes, I can time slice in the other projects but knotty yoga and speeding it up is the main priority.
+
 ## D8 Unattended runs
 Overnight work only helps if nothing stops to ask permission. What a stream may do without asking:
 - edit files in its worktrees and the vault;
@@ -201,6 +203,8 @@ Never unattended:
 - `--recreate_database` (drops `knottyyoga`), anything on your `knottyyoga` database, anything against AWS or production, real Square calls outside the sandbox, sending email to real people, any `git push`.
 
 These become the permission settings for stream sessions, so a stream that tries one stops and notifies you instead of doing it.
+
+Mason- You also tend to generate a LOT of questions as you implement features. I feel like most of the time I accept your default or basically tell you to make choosing between the options an admin level setting. I'd like you to better err on the side of making things configurable defaults. When you review things with me, explain what you did and why and ask if I want anything done differently. For things where you really do need input from me, possibly create different work trees with the different options and show me the different walkthroughs / screen captures so I can see the different options. At night, you have the time to do this. During the day, text me so that I can stop and answer the questions but possibly still try imple
 
 ## D9 A second machine
 - **Not yet.** One machine with the queue is enough for two streams, if most of their time is writing code rather than compiling.
