@@ -5257,6 +5257,7 @@ Both are older than Phase 7 and were left as they are.
   - Before switching to 401 I checked that no public page reads a members-only table signed out, because a 401 sends the visitor to Log In. In knottyyoga every caller is a Manage or Staff page; CommunityFinder's public pages read only its four public tables (categories, scene tags, neighbourhoods, venues); the library reads generic tables only in its admin editors.
   - **No `@honuware/ui` release:** the interceptor already restores any 401, so the library didn't change. Its new spec (`web_components` `9539946`) pins it for `get_filtered_table_rows`, but a 0.6.1 would publish the same code as 0.6.0. Both apps stay on 0.6.0.
   - CommunityFinder's `crud_test.cpp` expected 400 signed out in three places; now 401.
+  - Gates: honuware **2,084** on Windows and on Linux (+12) and CI green; at the pin, knottyyoga **6,284** and CommunityFinder **2,825**, each on Windows and on Linux, every program built, both clones checked at `0925eec`. `@honuware/ui` 583 on Windows, lint clean, CI green. The apps' Angular code didn't change, so 5,320 and 733 stand.
 
 #### Testing Phase 11 locally
 Phase 11 is Manage Products for running the business. This walks through what you can see:
