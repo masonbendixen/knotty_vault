@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/5/2026
-Version: 0.3
+Last Updated: 12/6/2026
+Version: 0.4
 tags: 
 ---
 # Overview
@@ -373,7 +373,14 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 ## Phase 3 — The review packet *(D3)*
 ### 3.1 Recording
 - [ ] The walkthrough runner records video and a screenshot per step, and names them by step.
-- [ ] Media goes to `Claude\Review\media\`; the vault's `.gitignore` keeps it out of git.
+- [x] Media goes to `Claude\Review\media\`; the vault's `.gitignore` keeps it out of git. (12/6)
+- **Tried by hand, 12/6, for Beta feedback Phase 11** (`Claude\Review\2026-12-06 Beta feedback Phase 11`). What it taught the runner:
+  - **Playwright records one video per window**, and a walkthrough moves between windows (yours, Kit's). The script marks where each Part starts and ends in its window's video; ffmpeg cuts a clip per Part and joins them in the walkthrough's order. Four minutes, 8 MB as MP4, which Obsidian plays inline.
+  - **A caption box and a mouse dot** make the recording followable without me narrating. They sit outside the page and ignore the pointer, so the checks and clicks don't change.
+  - **A pause after each step** (about 1.5 s) is enough to read the screen.
+  - **Things a person can't do on cue** (delete a cookie, fail a server answer, reload two tabs at the same moment) can still be shown, in a part marked "shown by Playwright". 11.3 had been "covered by tests only"; the recording found a gap in it (Beta feedback 11.11).
+  - **The run must start and end on the same day**, or the day's money figures change mid-run (it crossed midnight once). The runner should refuse to start within 15 minutes of midnight.
+  - `ng serve` needs `-c development` and the stream's proxy; plain `ng serve` serves the mock data.
 ### 3.2 The review note
 - [ ] A template: what I did and why, anything you'd like different, steps with screenshots and Expects, the recording, gates, try-it-yourself, sign-off.
 - [ ] A comparison template for D10's options: one column of screenshots per option, step by step, and the recordings.
@@ -462,6 +469,7 @@ All answered 12/5/2026.
 - → Plan: **Decided: a new private repo, `workstation_tools`, on GitHub** (1.1).
 
 # Version history
+- **0.4 (12/6/2026):** the first review packet, made by hand for Beta feedback Phase 11, with a recording, a screenshot per step and what I did and why. What it taught the runner is under 3.1. `Claude\Review\`, `media\` (ignored by git) and `Queue.md` exist now.
 - **0.1 (12/5/2026):** first draft: current flow, what's shared, the machine's memory, designs D1–D9, phases 0–7, OQ-1 to OQ-9. Claude Code's features checked against its documentation the same day.
 - **0.3 (12/5/2026):** Phase 0 run.
   - 0.3 tried: background sessions, the worktree hook and headless runs all work on Windows. Deny rules need a guard hook beside them (D8). Phone notifications wait on your setup.

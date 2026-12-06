@@ -318,6 +318,12 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.23.1 (12/6/2026)**: 11.3 released, and Phase 11's first review packet.
+  - honuware **`a169840`** and `@honuware/ui` **0.6.0** are in both apps. Commit each app's `CMakeLists.txt`, `ui\package.json` and `ui\package-lock.json`.
+  - Gates: knottyyoga C++ 6,272 and CommunityFinder C++ 2,813, each on Windows and on Linux (pinned). Angular: knottyyoga 5,320 and CommunityFinder 733, each on Windows and on Linux; lint and build clean.
+  - **Your database needs honuware's `0005`** before Remember Me works on it: `--migrate`, or `--recreate_database`.
+  - **The review packet:** `Claude\Review\2026-12-06 Beta feedback Phase 11`, with a four-minute recording, a screenshot per step and what I did and why. The walkthrough ran as written on a blank scratch database (67 Expects), plus a Part I showing 11.3 (6 checks).
+  - **Found recording it:** a session that runs out isn't recovered on generic-table pages like Memberships; they answer 400, not 401. New **11.11**.
 - **v0.23 (12/5/2026)**: Phase 11, Manage Products for running the business, built and gated. Not shipped. No app migration (the next is still `0022`); 11.3 adds honuware's `0005`, so Phase 12's is `0006`. The app is still pinned to honuware **`7635ec2`** with `@honuware/ui` **0.5.1**.
   - **Waiting on you (11.3):** the login prompt is in `server_components` and `@honuware/ui`, neither released. Publish the library, push `server_components`, then bump both apps' pins.
   - **What you can see:**

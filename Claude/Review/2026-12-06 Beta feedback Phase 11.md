@@ -223,7 +223,8 @@ Playwright does what you can't on cue: deletes a cookie, reloads two tabs at the
 At honuware **`a169840`**, `@honuware/ui` **0.6.0**:
 - knottyyoga C++: **6,272** on Windows and on Linux (all four programs built on Linux).
 - CommunityFinder C++: **2,813** on Windows and on Linux (both programs built on Linux).
-- Angular: *running next; filled in when done.*
+- knottyyoga `ui\`: **5,320** on Windows and on Linux (Linux with the published 0.6.0); lint and `ng build` clean.
+- CommunityFinder `ui\`: **733** on Windows and on Linux; `ng build` clean.
 
 ## Try it yourself
 
