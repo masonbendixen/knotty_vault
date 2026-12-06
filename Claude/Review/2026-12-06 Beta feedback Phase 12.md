@@ -122,4 +122,8 @@ Write each under its Part, or here. I'll apply them and note what changed, with 
 
 ## Gates
 
-GATES_PLACEHOLDER
+All on 12/6, after the last change:
+- **honuware** `6908d29`: 2100 on Windows and Linux; GitHub CI green.
+- **knottyyoga server**, pinned to `6908d29`: 6319 on Windows and Linux. On Linux all four programs built, and the build cloned exactly `6908d29`.
+- **knottyyoga `ui\`**, with `@honuware/ui` 0.7.0: 5330 on Windows and Linux; lint clean.
+- **The walkthrough**: 27 of 27 Expects, on a blank database.

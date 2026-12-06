@@ -322,6 +322,7 @@ Please create a plan with phases of implementation. Within each phase, please re
   - honuware **`6908d29`** (CI green) and `@honuware/ui` **0.7.0** (npm) are in knottyyoga. Commit `server\knottyyoga_server\CMakeLists.txt`, `ui\package.json`, `ui\package-lock.json` and the rest of the working tree.
   - Migrations taken: honuware **`0006`** (the `manage_data` permission and the Developer role) and app **`0022`** (Developer only on the site developer). The next are app `0023` and honuware `0007`.
   - CommunityFinder stays on `0925eec` until you decide its EV3 OQ15. It took `@honuware/ui` 0.7.0 for its client.
+  - Gates: honuware 2100, knottyyoga 6319 (all four programs built on Linux) and Angular 5330, each on Windows and Linux; lint clean.
   - Review packet: `Claude\Review\2026-12-06 Beta feedback Phase 12.md`, a 1½-minute recording, 27 Expects passing on a blank database. Found while recording, and fixed: the banner's link and Product Prices' product names now look like links, and a product's options list in their own order. One question there: Massage's Pricing card shows raw tier names.
 - **v0.23.2 (12/6/2026)**: **11.11 fixed and released.** honuware **`0925eec`** (CI green) answers a signed-out generic table read 401, so a session that runs out on Memberships and the other Manage Products lists is restored. Both apps are pinned to it; commit each app's `CMakeLists.txt`, plus CommunityFinder's `crud_test.cpp`. No migration and no `@honuware/ui` release (the library didn't change; its new spec is `web_components` `9539946`). Gates under 11.11.
 - **v0.23.1 (12/6/2026)**: 11.3 released, and Phase 11's first review packet.
@@ -5456,13 +5457,14 @@ T30, T31, T41 and G18.
   - → Done as a code read of every route (findings 1–7 below). Findings 1, 2 and 4 are fixed with tests; the rest are planned in 12.4. The ownership tests above are planned there too.
 - [ ] **Carried from Phase 1** (1.1 and 1.3), each with a test first:
   - `manage_products`' grant on `permissions` lets its holder edit any permission row, `admin_portal` included
+    - → Fixed in 12.2 (finding 2): only an admin adds, deletes or renames a permission. The other two are planned in 12.4.
   - a wrong activation token's attempt count and admin alert are rolled back with the error, so the limit may never trip
   - `get_scaled_photo` stores a new copy for every size a signed-out caller asks for
 - [ ] **Carried from Phase 2** (found while porting its tests), each with a test first:
   - a body field of the wrong JSON type (`"product_id": "abc"`) answers 500, not 400. Every endpoint that reads `Json::Value::Get<T>()` straight off the body does this, the two subscribe endpoints among them.
   - a refused signup (declined card, unknown product) answers a bare 400 with the message and no `code`, so a page can only show the text
 
-### 12.1–12.2 as built *(12/6/2026, in progress)*
+### 12.1–12.2 as built *(12/6/2026)*
 
 **12.1, decided while building:**
 - **Who holds `manage_data`.** The framework seeds the permission and a **Developer** role holding only it. Administrator does *not* get it.
