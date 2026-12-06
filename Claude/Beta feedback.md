@@ -318,6 +318,11 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.24 (12/6/2026)**: **Phase 12, Manage Data becomes a developer's tool, built and gated.** Not shipped.
+  - honuware **`6908d29`** (CI green) and `@honuware/ui` **0.7.0** (npm) are in knottyyoga. Commit `server\knottyyoga_server\CMakeLists.txt`, `ui\package.json`, `ui\package-lock.json` and the rest of the working tree.
+  - Migrations taken: honuware **`0006`** (the `manage_data` permission and the Developer role) and app **`0022`** (Developer only on the site developer). The next are app `0023` and honuware `0007`.
+  - CommunityFinder stays on `0925eec` until you decide its EV3 OQ15. It took `@honuware/ui` 0.7.0 for its client.
+  - Review packet: `Claude\Review\2026-12-06 Beta feedback Phase 12.md`, a 1½-minute recording, 27 Expects passing on a blank database. Found while recording, and fixed: the banner's link and Product Prices' product names now look like links, and a product's options list in their own order. One question there: Massage's Pricing card shows raw tier names.
 - **v0.23.2 (12/6/2026)**: **11.11 fixed and released.** honuware **`0925eec`** (CI green) answers a signed-out generic table read 401, so a session that runs out on Memberships and the other Manage Products lists is restored. Both apps are pinned to it; commit each app's `CMakeLists.txt`, plus CommunityFinder's `crud_test.cpp`. No migration and no `@honuware/ui` release (the library didn't change; its new spec is `web_components` `9539946`). Gates under 11.11.
 - **v0.23.1 (12/6/2026)**: 11.3 released, and Phase 11's first review packet.
   - honuware **`a169840`** and `@honuware/ui` **0.6.0** are in both apps. Commit each app's `CMakeLists.txt`, `ui\package.json` and `ui\package-lock.json`.
@@ -5465,6 +5470,7 @@ T30, T31, T41 and G18.
   - knottyyoga's seed gives Developer to your account only. Your local database and production get the migration, which gives it to every admin there, so **app migration `0022`** then takes it from everyone but the seed's developer account. After that, you give or take it on **Manage Products ▸ Roles** like any role.
 - **CommunityFinder's curators work in Manage Data** (CM3 OQ24: each curator sees their own tables there). So in CommunityFinder, `manage_data` means "may open the raw editor": its seed and a migration grant it to its admin and curator roles, and nothing changes for its users. Its page gets no Developer banner.
 - **The Price Schedule page used Manage Data's table viewer** for its Product Prices card (**Manage Products ▸ Price Schedules ▸** a schedule). That viewer reads the schema, which now takes `manage_data`, and its rows opened Manage Data to edit. The card becomes a plain list of the schedule's prices, each product linking to its own page, where prices are edited.
+  - Found by the recording: the rows listed a product's options by name (Massage's 120 before 60). They now sort by product, then **Standard** before any tier, then the product's own option order (its variants' `sort_order`). The product names are in the link colour, and Manage Data's banner link is underlined. Specs for all three.
 - A Developer who isn't an admin sees in Manage Data only the tables their permissions grant. The generic endpoints keep Phase 1's rule, as planned.
 
 **12.2, what the review found** (a code read of every route; each one is checked live before its fix):
