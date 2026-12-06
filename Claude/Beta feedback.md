@@ -3170,13 +3170,13 @@ The page presents reading 1 on top of data built for reading 2. Each option belo
 
 **Side by side:**
 
-| | A | A2 | B | C |
-| --- | --- | --- | --- | --- |
-| The card's title and words come from | the tier | the tier | the one product | each product |
-| You edit Gold's words | once, on the tier | once, on the tier | once, on the product | on each card |
-| Sizes can disagree about classes | yes | no | no | separate cards |
-| Billing, seats and sharing change | no | where they find the permission | throughout | no |
-| Rough size | 1.5 days | 2 days | several days | half a day |
+|                                      | A                 | A2                             | B                    | C              |
+| ------------------------------------ | ----------------- | ------------------------------ | -------------------- | -------------- |
+| The card's title and words come from | the tier          | the tier                       | the one product      | each product   |
+| You edit Gold's words                | once, on the tier | once, on the tier              | once, on the product | on each card   |
+| Sizes can disagree about classes     | yes               | no                             | no                   | separate cards |
+| Billing, seats and sharing change    | no                | where they find the permission | throughout           | no             |
+| Rough size                           | 1.5 days          | 2 days                         | several days         | half a day     |
 
 **My lean: A2.** It makes reading 1 true wherever the studio or a customer looks: Gold has one name, one description, one picture and one set of classes. And it leaves buying, billing and sharing alone, because each size stays a product. B is the purest model, but it rebuilds Phases 2–4 right before release. If time is the worry: C for the release, then A2.
 
