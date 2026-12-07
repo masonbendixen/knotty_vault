@@ -6609,7 +6609,7 @@ Money amounts and dates depend on the day you run it. Each step says how they're
 
 **A1. Tell the testers.** Tell them their accounts will be removed, and that they'll register again afterwards.
 
-**A2. CloudFront: cache the public photos at the edge.** The new UI asks for class, instructor and gallery pictures at `/api/public_photo/…?v=…`. This behaviour lets CloudFront keep a copy of each picture, so most requests never reach the EC2. The old site never asks for these addresses, so this is safe any time before Part B.
+**A2. CloudFront: cache the public photos at the edge.** *(12/7/2026: done, then given up in D2. The plan allows only five behaviours, and Part D needs this one's place. Nothing more to do here; if you haven't made it yet, skip A2.)* The new UI asks for class, instructor and gallery pictures at `/api/public_photo/…?v=…`. This behaviour lets CloudFront keep a copy of each picture, so most requests never reach the EC2. The old site never asks for these addresses, so this is safe any time before Part B.
 
 Sign in to the AWS console (the link at the top of 15.1). Type **CloudFront** in the search box at the top and open it. Under **Distributions**, click the ID of the one whose **Domain name** is `dv1tgxa9ok30f.cloudfront.net` (ID `E23TY4IAUHGM6H`).
 
@@ -6883,41 +6883,41 @@ Do this only after C8 printed `(fetched)`. In the AWS console, go to **CloudFron
   Then click **Cancel**.
 - **Error pages** tab: there are two custom error responses, 403 and 404, each pointing to `/index.html` with response code 200.
 
-**D2. Keep the built files on S3.**
-- **Behaviors** → **Create behavior**, nine times, once per path pattern:
-  - `*.js`
-  - `*.css`
-  - `media/*`
-  - `assets/*`
-  - `shell/*`
-  - `favicon.*`
-  - `apple-touch-icon.png`
-  - `VERSION`
-  - `MANIFEST.txt`
-- Fill in each one the same way, then click **Create behavior**:
-  - **Origin and origin groups:** the S3 origin (`knottyyoga-ui-prod…`, the one Default uses now)
-  - **Compress objects automatically:** Yes
-  - **Viewer protocol policy:** Redirect HTTP to HTTPS
-  - **Allowed HTTP methods:** GET, HEAD
-  - **Restrict viewer access:** No
-  - **Cache key and origin requests:** Cache policy and origin request policy
-  - **Cache policy:** `Managed-CachingOptimized`
-  - **Origin request policy:** none
-  - **Response headers policy:** `Managed-SecurityHeadersPolicy`
+**The plan allows five behaviours, Default included** (found 12/7/2026: *You've reached your plan's cache behavior limit*). So the built files stay on S3 under one pattern, `*.*`: every file whose name has a dot.
+- **On S3:** the scripts, styles, fonts, icons, `shell/index.html` and `MANIFEST.txt`. Every built file has a dot in its name.
+- **On the server:** page addresses, which never have a dot. Their ids are numbers.
+- **Two exceptions:** `robots.txt` and `sitemap.xml` have dots but come from the server, so each gets its own behaviour above `*.*`.
+- **The photo behaviour from A2 gives up its place.** Photos then go through `api/*` uncached at CloudFront. Browsers still keep each picture for a year, so the cost is only the first view per visitor.
+- **`/VERSION` has no dot,** so after D5 it answers with the page. `/api/health` names the release instead.
 
-  If D1 showed different values, use what D1 showed.
-- **Why all nine:** every file without a behaviour of its own goes to the server after D5, and the server would answer it with the page.
-  - Browsers would then get no icon (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`).
-  - `/VERSION` would stop naming the release.
-  - The server itself reads its page template from `shell/index.html`, so that one must stay on S3.
+The five, top to bottom: `api/*`, `robots.txt`, `sitemap.xml`, `*.*`, Default.
+
+**D2. Rearrange the behaviours.** On the **Behaviors** tab:
+1. **Turn `*.js` into `*.*`:** select `*.js` → **Edit**, change **Path pattern** to `*.*`, and click **Save changes**. Its other settings stay: the S3 origin, `CachingOptimized`, no origin request policy, `SecurityHeadersPolicy`.
+2. **Delete `*.css`:** select it → **Delete** → confirm. `*.*` covers it now.
+3. **Delete `api/public_photo/*`:** select it → **Delete** → confirm.
+4. **Create `robots.txt`:** **Create behavior**, and fill in:
+   - **Path pattern:** `robots.txt`
+   - **Origin and origin groups:** the API origin, `ec2-34-215-204-200.us-west-2.compute.amazonaws.com`
+   - **Compress objects automatically:** Yes
+   - **Viewer protocol policy:** Redirect HTTP to HTTPS
+   - **Allowed HTTP methods:** GET, HEAD
+   - **Restrict viewer access:** No
+   - **Cache policy:** `UseOriginCacheControlHeaders`. It keeps the file for the server's hour.
+   - **Origin request policy:** `AllViewerExceptHostHeader`
+   - **Response headers policy:** `SecurityHeadersPolicy`
+
+   Click **Create behavior**.
+5. **Create `sitemap.xml`:** the same as step 4, with **Path pattern** `sitemap.xml`.
 
 **D3. Check the order.** On the **Behaviors** tab, top to bottom:
-1. `api/public_photo/*`
-2. `api/*`
-3. the nine from D2, in any order
-4. Default (`*`) last
+1. `api/*`
+2. `robots.txt`
+3. `sitemap.xml`
+4. `*.*`
+5. Default (`*`) last
 
-Use **Move up** or **Move down** to fix it, then **Save** if asked.
+Use **Move up** or **Move down** to fix it, then **Save** if asked. `api/*` has to come before `*.*` so that no API address with a dot ever goes to S3.
 
 **D4. No page cache policy to create.** On the flat-rate plan, custom cache policies need the Business plan (see A2). D5 uses AWS's `CachingOptimized`, which suits pages:
 - **No cookies or query strings in the key,** so every visitor shares one copy of each page. The page is the same for any query; the app reads the query in the browser, and the origin request policy still passes it to the server.
@@ -6933,7 +6933,9 @@ Use **Move up** or **Move down** to fix it, then **Save** if asked.
    - **Response headers policy:** unchanged (`SecurityHeadersPolicy`)
 2. Click **Save changes**.
 
-The distribution's **Default root object** (`index.html`, on the **General** tab under **Settings**) can stay. CloudFront asks the server for `/index.html` when someone opens `/`, and the server treats `/index.html` as the home page.
+3. **Clear the Default root object.** Go to the **General** tab → **Settings** → **Edit**, empty **Default root object** (it says `index.html`), and click **Save changes**.
+   - Otherwise `/` could become `/index.html`, which matches `*.*` and would come from S3 without the studio's head filled in.
+   - With it empty, `/` reaches Default and the server answers it as the home page.
 
 **D6. Remove the old fallback.**
 1. **Error pages** tab: delete the 403 and the 404 custom error responses. The server now answers every page address itself.
@@ -6945,7 +6947,7 @@ The distribution's **Default root object** (`index.html`, on the **General** tab
 SITE=https://dv1tgxa9ok30f.cloudfront.net
 curl -sS -m 10 -D - -o /dev/null "$SITE/" | grep -iE '^(HTTP|content-type|cache-control)'
 curl -sS -m 10 "$SITE/" | grep -oE '<title>[^<]*</title>|fonts.googleapis.com/css2[^"]*' | head -3
-for f in favicon.ico favicon.svg apple-touch-icon.png VERSION; do curl -sS -m 10 -o /dev/null -w "$f %{http_code} %{content_type}\n" "$SITE/$f"; done
+for f in favicon.ico favicon.svg apple-touch-icon.png MANIFEST.txt; do curl -sS -m 10 -o /dev/null -w "$f %{http_code} %{content_type}\n" "$SITE/$f"; done
 curl -sS -m 10 "$SITE/robots.txt"
 curl -sS -m 10 "$SITE/sitemap.xml" | head -c 300; echo
 ```
@@ -6954,21 +6956,24 @@ curl -sS -m 10 "$SITE/sitemap.xml" | head -c 300; echo
   - `content-type: text/html…`
   - `cache-control: public, s-maxage=60, stale-if-error=86400`
 - **The title and fonts:** a `<title>` with the studio's name, then the font address or addresses.
-- **The four files:** each `200`, as `image/x-icon` (or `image/vnd.microsoft.icon`), `image/svg+xml`, `image/png` and `text/plain` or `binary/octet-stream`. None of them is `text/html`.
+- **The four files:** each `200`, as `image/x-icon` (or `image/vnd.microsoft.icon`), `image/svg+xml`, `image/png` and `text/plain`. None of them is `text/html`, which would mean the file went to the server.
 - **`robots.txt`:** ends with `Sitemap: https://dv1tgxa9ok30f.cloudfront.net/sitemap.xml`.
 - **The sitemap:** starts with `<?xml`, and its addresses start with `https://dv1tgxa9ok30f.cloudfront.net/`.
 
 Then in a browser:
 - **A class page:** open one from **Classes**, then view its source (Ctrl+U). The `<title>` is the class's name, then the studio's.
 - **A deep link:** in a private window, open `https://dv1tgxa9ok30f.cloudfront.net/memberships`. It loads the page, not an error.
-- **The photo cache (A2's check):** on a class page, right-click its picture → **Open image in new tab**. The address contains `/api/public_photo/` and ends with `?v=` and a long number. Open DevTools (F12) → **Network** tab, then reload the tab. Click the picture's row: under **Response Headers**, `x-cache` says `Hit from cloudfront`. The first load can say `Miss from cloudfront`; reload once more.
+- **The photos:** on a class page, the picture shows. Right-click it → **Open image in new tab**. The address contains `/api/public_photo/` and ends with `?v=` and a long number.
+  - Open DevTools (F12) → **Network** tab, then reload the class page, not the picture's tab.
+  - The picture's row says `(memory cache)` or `(disk cache)` in the **Size** column: the browser kept it.
 
 **To undo Part D:**
 1. Edit Default back to the origin and policies you noted in D1.
-2. Re-create the two error responses: 403 and 404 → `/index.html`, response code 200.
-3. Invalidate `/*`.
+2. Put `index.html` back as the **Default root object** (General → Settings → Edit).
+3. Re-create the two error responses: 403 and 404 → `/index.html`, response code 200.
+4. Invalidate `/*`.
 
-The nine S3 behaviours can stay; they're harmless.
+The `*.*`, `robots.txt` and `sitemap.xml` behaviours can stay. They're harmless with Default on S3.
 
 ### Part E — After *(browser)*
 
