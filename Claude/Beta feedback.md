@@ -6875,6 +6875,7 @@ Do this only after C8 printed `(fetched)`. In the AWS console, go to **CloudFron
 **D1. Note the current Default first.** It's how to undo the switch.
 - **Behaviors** tab → select **Default (`*`)** → **Edit**. Write down its four settings. They should be:
   - **Origin:** the S3 origin, whose name starts `knottyyoga-ui-prod`
+	  - knottyyoga-ui-prod.s3.us-west-2.amazonaws.com-mpbmqeuilyn
   - **Cache policy:** `Managed-CachingOptimized`
   - **Origin request policy:** none
   - **Response headers policy:** `Managed-SecurityHeadersPolicy`
