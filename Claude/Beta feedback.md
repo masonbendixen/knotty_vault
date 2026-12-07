@@ -6572,8 +6572,9 @@ Money amounts and dates depend on the day you run it. Each step says how they're
 1. **A second beta** on the Square sandbox: the steps below. The students give it a short run.
 2. **If nothing major is left, the real release** on live Square, with the database installed from scratch again: sandbox payments mean nothing to live Square.
    - Same reinstall, but the `set_secret` block takes the **production** Square token and `square_environment production`.
-   - It ends with Deploying to AWS 5.1 step 9's switch to `knottyyoga.com`.
+   - It ends with the switch to `knottyyoga.com`.
    - The testers' beta-2 accounts go too, so tell them again.
+   - Every step is under *Later* at the end of 15.1.
 
 - [x] Phase 1 and Phase 2 are already out (sandbox.14 and .15, both by `--migrate`).
 
@@ -6824,7 +6825,7 @@ You get eight lines, each `Secret '…' set to '…'.`
 sudo cp /etc/knottyyoga/server.env /etc/knottyyoga/server.env.before-sandbox16
 ```
 
-**C7. Give the server its page template (9.4).** It's new in this release.
+**C7. Give the server its page template.** It's new in this release. With this line set, the server answers page addresses itself, using the `shell/index.html` that B6 uploaded. Part D then sends page addresses to it.
 ```bash
 sudo grep -c '^HONUWARE_SHELL_URL=' /etc/knottyyoga/server.env
 ```
@@ -6982,26 +6983,163 @@ The nine S3 behaviours can stay; they're harmless.
 
 ### Part E — After *(browser)*
 
-**E1. Your own passwords.** The seeded passwords are in source control, so change them as in Finishing website 19.3 step 1, for both of your accounts. Give Caleb and Kit temporary passwords as in 19.3 step 2, and let the others in as in 19.3 step 3.
+**E1. Change your own two passwords.** *(Browser, https://dv1tgxa9ok30f.cloudfront.net/)* The seeded passwords are in source control.
 
-**E2. Look at the site signed out.**
-- The home page.
+| Your account | Seeded password | The first-name menu reads |
+|---|---|---|
+| your Gmail address | `pass` | **Mason** |
+| your Hotmail address | `mason` | **Mason2** |
+
+For each account:
+1. Click **Sign In**, then enter the address and its seeded password.
+2. Click your first name in the header → **Profile** → the **Change Password** tile.
+3. Fill in:
+   - **Current Password:** the seeded one
+   - **New Password:** your new one
+   - **Confirm New Password:** your new one again
+4. Click **Update**. The hash is deliberately slow, so it takes a second or two.
+5. Click your first name → **Sign Out**.
+
+- [ ] Gmail account
+- [ ] Hotmail account
+
+**E2. Give Caleb and Kit a temporary password.** *(EC2: sign in as at the start of Part C)* Their seeded passwords, `caleb` and `kit`, are in source control too. With a temporary password, each has to choose a new one at their first sign-in. Run one block per person, and hand them the password it prints, in person.
+```bash
+TEMP=$(openssl rand -base64 9 | tr -d '/+='); echo "Caleb's temporary password: $TEMP"
+sudo docker exec -it knottyyoga-server knottyyoga_test_helper --nosend_real_email \
+    --command=set_password --email=mr.calebault@gmail.com --password="$TEMP"
+```
+For Kit, replace `PASTE_KIT_EMAIL` with Kit's sign-in address first:
+```bash
+TEMP=$(openssl rand -base64 9 | tr -d '/+='); echo "Kit's temporary password: $TEMP"
+sudo docker exec -it knottyyoga-server knottyyoga_test_helper --nosend_real_email \
+    --command=set_password --email=PASTE_KIT_EMAIL --password="$TEMP"
+```
+Each one reports that the person must choose a new password at their next sign-in.
+- [ ] Caleb
+- [ ] Kit
+
+**E3. Let Beth, Gifford and Tiana in.** They have no password yet. There are two ways to do it.
+- **Forgot password,** if SES can send mail to anyone.
+  - To check, go to the AWS console → **SES** → **Account dashboard**. If it says the account is **in the sandbox**, SES only delivers to verified addresses, so use the temporary password instead.
+  - Otherwise, tell each of them: open https://dv1tgxa9ok30f.cloudfront.net/ → **Sign In** → **Forgot password?**, enter your email, and follow the link.
+- **Temporary password,** the same as E2:
+```bash
+TEMP=$(openssl rand -base64 9 | tr -d '/+='); echo "Beth's temporary password: $TEMP"
+sudo docker exec -it knottyyoga-server knottyyoga_test_helper --nosend_real_email \
+    --command=set_password --email=bethismoving@gmail.com --password="$TEMP"
+```
+```bash
+TEMP=$(openssl rand -base64 9 | tr -d '/+='); echo "Gifford's temporary password: $TEMP"
+sudo docker exec -it knottyyoga-server knottyyoga_test_helper --nosend_real_email \
+    --command=set_password --email=giffordcheung@gmail.com --password="$TEMP"
+```
+```bash
+TEMP=$(openssl rand -base64 9 | tr -d '/+='); echo "Tiana's temporary password: $TEMP"
+sudo docker exec -it knottyyoga-server knottyyoga_test_helper --nosend_real_email \
+    --command=set_password --email=tianabun@hotmail.com --password="$TEMP"
+```
+- [ ] Beth
+- [ ] Gifford
+- [ ] Tiana
+
+**E4. Look at the site signed out.** Use a private window, so you're signed out.
+- The home page: the studio's fonts are there from the first paint, with no flash of a plain font.
 - **Classes**, then a class page.
 - **Memberships**.
-- **About** → **Gallery**.
+- **About** → **Gallery**: two rows of photos.
 
-**E3. Tell the testers** to register again, then ask me to probe production signed out. I'll write each tester's short list of what changed against their points.
+If an old picture shows, reload with Ctrl+F5.
 
-**E4. Tick the boxes above.** Also record the CloudFront changes as done in `Deploying to AWS.md`.
+**E5. Tell the testers** (Thomas, Gifford, Jennifer and Ashley) to register again. Then ask me to probe production signed out. I'll write each tester a short list of what changed against their points.
+
+**E6. Tick the boxes** at the top of 15.1.
 
 ### Later — the real release on live Square
-The same steps, with these differences:
-- **The UI needs live Square IDs.** That's a code change before the tag: fill in `environment.prod-square-live.ts` and point `angular.json`'s production build at it (its header says how). Ask me when you're ready; it's a commit like any other.
-- **C5's secrets:** use the **production** Square token and `set_secret square_environment production`.
-- **Then Deploying to AWS 5.1 step 9**, the switch to `knottyyoga.com`, including `website_address_login`.
-  - `HONUWARE_SHELL_URL` can stay on the `cloudfront.net` address.
-  - Submit the sitemap in Google Search Console only after this switch.
-- **Accounts:** the testers' beta-2 accounts go too, so tell them again.
+
+The steps are the same as above, with the differences below. Parts A and D are done once and stay done. Do L1 to L3 before release day, and L4 to L7 on the day.
+
+**L1. The UI needs the live Square IDs** *(a code change, before the tag)*. The card form in the browser has to know the production app.
+1. Open https://developer.squareup.com/apps and sign in, then open the studio's app.
+2. At the top of the page, switch from **Sandbox** to **Production**.
+3. **Credentials** (left sidebar): copy the **Application ID** (it starts `sq0idp-`). Also copy the **Production access token** into the password manager, since L4 needs it.
+4. **Locations** (left sidebar): copy the studio's **Location ID**.
+5. Send me the application ID and the location ID. Both are public, since every visitor's browser gets them. I'll fill in `ui/src/environments/environment.prod-square-live.ts` and point `angular.json`'s production build at it. You commit and push it like any other change.
+
+**L2. Email to anyone: take SES out of its sandbox.** While SES is in the sandbox, it only delivers to verified addresses, so a new customer would never get their activation email.
+1. In the AWS console (us-west-2), go to **SES** → **Account dashboard**. If it doesn't say *sandbox*, skip the rest of L2.
+2. Click **Request production access** and fill in:
+   - **Mail type:** Transactional
+   - **Website URL:** `https://knottyyoga.com`
+   - **Use case description:** account activation, password resets, and booking and payment receipts for a yoga studio's members, sent only to people who registered on the site
+3. Submit. AWS usually answers within a day, by email and on the same page.
+
+**L3. The domain** *(once, any time before release day)*. This makes https://knottyyoga.com reach the same CloudFront distribution.
+1. **The certificate.**
+   1. In the AWS console, switch the region picker to **US East (N. Virginia) us-east-1**. CloudFront only uses certificates from there.
+   2. Go to **Certificate Manager** → **List certificates**. If one covers `knottyyoga.com` and `www.knottyyoga.com` and says **Issued**, skip to step 2.
+   3. Otherwise, click **Request** → **Request a public certificate** → **Next**, and fill in:
+      - **Fully qualified domain name:** `knottyyoga.com`. Then click **Add another name to this certificate** and add `www.knottyyoga.com`.
+      - **Validation method:** DNS validation
+      - **Key algorithm:** RSA 2048
+   4. Click **Request**, then open the new certificate. Click **Create records in Route 53** → **Create records**.
+   5. Wait 5–30 minutes until its status says **Issued**.
+   6. Switch the region picker back to **us-west-2**.
+2. **CloudFront answers to the domain.** Go to CloudFront → the distribution → **General** tab → **Settings** → **Edit**, and fill in:
+   - **Alternate domain names (CNAMEs):** **Add item** `knottyyoga.com`, then **Add item** `www.knottyyoga.com`
+   - **Custom SSL certificate:** the certificate from step 1
+
+   Click **Save changes**, and wait until **Last modified** shows a date rather than *Deploying*.
+3. **DNS points at CloudFront.** Go to **Route 53** → **Hosted zones** → `knottyyoga.com` → **Create record**, and fill in:
+   - **Record name:** leave it blank
+   - **Record type:** `A`
+   - **Alias:** on
+   - **Route traffic to:** **Alias to CloudFront distribution**, then pick `dv1tgxa9ok30f.cloudfront.net`
+
+   Click **Create records**. Repeat with **Record name** `www`. Then make the same two again with **Record type** `AAAA`, since the distribution serves IPv6 too.
+4. **Check**, from Git Bash, a few minutes later:
+   ```bash
+   curl -sS -m 10 https://knottyyoga.com/api/health; echo
+   ```
+   It prints the same `{"db":"ok",…}` as the `cloudfront.net` address.
+
+**L4. Release day: Parts B and C again,** with these differences:
+- **The tag:** `v1.0.0`, with the message `The real release on live Square`. Any tag name starts the release pipeline.
+- **Tell the testers first** that their beta-2 accounts will go too.
+- **C5:** paste the **production** Square access token from L1 as `SQUARE_TOKEN`, and change the `square_environment` line to:
+  ```bash
+  set_secret square_environment    production
+  ```
+- **C6 and C7:** the `HONUWARE_SHELL_URL` line is already there; C7 prints `1`. It can stay on the `cloudfront.net` address.
+
+**L5. Switch the site to its domain** *(EC2, straight after C5, before C8)*. In the same session, so `set_secret` and `$TAG` still exist:
+```bash
+set_secret website_address       knottyyoga.com
+set_secret website_address_login https://knottyyoga.com/
+set_secret production_mode_on    true
+```
+- Three lines, each `Secret '…' set to '…'.`
+- `website_address_login` needs the trailing `/`, since email links are written as that address followed by `verify?…`.
+- Production mode ties the sign-in cookie and the allowed origin to `knottyyoga.com`. From then on, signing in works only at https://knottyyoga.com, not at the `cloudfront.net` address.
+
+Then carry on with C8 to C10. In C10, use `https://knottyyoga.com/api/health`.
+
+**L6. Part E again,** at https://knottyyoga.com. Then smoke-test with a real card:
+1. Register a new account and activate it from the email.
+2. Buy the cheapest item.
+3. In the **Square Dashboard** (production), refund that payment.
+
+**L7. Tell Google about the site.** Do this only now, so Google learns the real domain.
+1. Open https://search.google.com/search-console and click **Add property** → **Domain** → `knottyyoga.com` → **Continue**.
+2. Google shows a `TXT` record. Copy it.
+3. In **Route 53** → **Hosted zones** → `knottyyoga.com` → **Create record**, fill in:
+   - **Record name:** blank
+   - **Record type:** `TXT`
+   - **Value:** the copied text, in quotes
+4. Click **Create records**, then click **Verify** in Search Console. It can take a few minutes.
+5. In Search Console, open **Sitemaps** (left sidebar), enter `sitemap.xml`, and click **Submit**.
+
+Check first that `https://knottyyoga.com/robots.txt` ends with `Sitemap: https://knottyyoga.com/sitemap.xml`. It names the domain once L5 has changed `website_address_login`.
 
 ---
 
