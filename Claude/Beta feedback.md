@@ -5749,7 +5749,7 @@ Use one ordinary window. Each step says what the **tab** reads.
 - [ ] `@honuware/ui`: specs, lint, build.
 
 ### 14.2 End to end
-- [ ] A throwaway database with `--install_schema`, then the scripted checks:
+- [x] A throwaway database with `--install_schema`, then the scripted checks:
   - signed-out writes refused
   - a second membership refused without the tick, allowed with it
   - a declined card leaves nothing
@@ -5760,8 +5760,32 @@ Use one ordinary window. Each step says what the **tab** reads.
   - a page address served with the site's font links and a class page's own tags (9.4)
   - each start choice's charge and dates, with the billing run driven forward to the 1st (2.3)
   - one booking cancelled from a two-item cart refunds only its share, and matches the cancel preview (2.9, 10.13)
-- [ ] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 15 runs it.
+- [x] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 15 runs it.
 - ~~A copy of a sandbox.15-era database with `--migrate`~~ Dropped 12/6: every release starts from a new database (Decided, above).
+
+#### 14.2 as built (12/6/2026)
+**The scripted checks: 82 of 82 pass**, against the real Windows server on a blank `--install_schema` database, paying the Square sandbox. Billing runs go through the test helper, as the scheduler would. Mail goes to a local catcher on the same machine, so registration's activation email and the invitation are really sent and nothing leaves the machine. What each check proves:
+- **Signed-out writes:** seven writes (cards, subscriptions, an order, the cart, Manage Data's add, an invite, a sharing request) are refused with 403 by CSRF. With a forged CSRF cookie and header, which a script can send, each is refused with 401 by the sign-in check. Nothing is written.
+- **A second membership:** refused (409, "This person already has a membership") without the tick and nothing written; with it, bought.
+- **A declined card:** a membership on the sandbox's declining card, and a cart order paid with Square's declining card, each leave no membership, no entitlement and no completed payment. The order stays unpaid and can be cancelled, which frees its time.
+- **An invitation:** inviting an address with no account answers `invitation_sent`; registering turns it into a request for that seat; accepting seats them.
+- **The seat after renewal (P14):** after the billing run charges the next month, the invitee is still on the membership, on the new month's entitlement.
+- **`site_info`:** a minute's cache, `Vary` naming the site, and 304 on a matching ETag. The cache hit is shown by what it serves. The test helper, a separate program the server isn't told about, changes the hero headline. A plain ask still gets the old headline and ETag; a `no-cache` ask gets the new ones.
+- **A public photo:** the plain address redirects to the `?v=` one, which is an image kept for a year, `immutable`.
+- **A page address (9.4):** the home page and a class page come from the server with the site's Google font links. The class page has its own title, description and `og:url`.
+- **Start choices (2.3):** **Start today** charges exactly the shown part-month amount and bills next on the 1st at studio midnight; **Start on the 1st** charges nothing, grants nothing, and the billing run on the 1st charges the full price and grants the month from the 1st; staff's **rest of this month free** charges the full price now and next on the 1st of the month after; staff's **later month** charges nothing until that 1st; a member sending a staff choice gets 400.
+- **One booking from a two-item cart (2.9, 10.13):** the cancel preview's refund is that booking's line times the policy's percent; cancelling refunds exactly that, Square is asked for that share only, the order reads partially refunded, and the other booking stays confirmed.
+
+**Two bugs found, both fixed with tests:**
+- **A card Square declines with its general code answered 500.** Paying an order with the sandbox's declining card got "An unexpected error occurred" instead of the decline. The pay endpoint knew three of Square's decline codes, and the sandbox (like many real cards) answers `GENERIC_DECLINE`. `PayWithCard` now marks every decline as one, whatever Square's code, and the endpoint answers 400 with Square's reason, as a declined membership already did. App-only: `payment_helper.h/.cpp`, `purchase_pay_card.cpp`, plus a helper test and an endpoint test.
+- **`Vary: X-Honuware-Site` never reached a client** (honuware `b4da168`, both apps pinned to it). The security-headers middleware replaced every response's `Vary` with `Origin`, so `site_info`, page addresses, robots.txt and the sitemap lost the header that keeps one site's answer from being served for another. Unit tests call the routes without the middleware, so only a running server shows it. It now adds `Origin` to the endpoint's own value. Three honuware tests.
+
+**The reinstall rehearsal, exactly as Phase 15 runs it** (Finishing website 19.2 steps 3–6), on Linux with the Release programs from the pinned build, into a throwaway database that already held a site:
+- `--install_schema --force` without `HONUWARE_ALLOW_DESTRUCTIVE` is refused (exit 1); with it, it finishes: `install_schema_done` once, **36** `seed_image_added`, and nothing from the problems search.
+  - 19.2 step 3 says to expect **34**. The seed has 36 pictures now, so that line needs updating before Phase 15.
+- `--migrate`: `[migrate] event=success applied=28 skipped=0`.
+- The eight `set_secret` lines (dummy values) each print `Secret '<name>' set to '<value>'.`
+- The server starts; health answers `{"db":"ok","status":"ok",…}`; `/robots.txt` and `/sitemap.xml` carry `website_address_login`'s address; the scheduler helper logs `login_success` and `event_loop_starting`.
 
 ### 14.3 Hand-testing walkthrough
 - [ ] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.

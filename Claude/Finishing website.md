@@ -4063,7 +4063,7 @@ grep -c 'event=seed_image_added' ~/install_schema.log
 grep -E 'seed_image_(missing|failed)|seed_lookup_missing|_skipped|refused|install_schema failed|SQL error' ~/install_schema.log
 ```
 - `1`: it finished.
-- `34`: every picture is attached.
+- `36`: every picture is attached. (It was 34 at Finishing website; Beta feedback added two. Rehearsed 12/6/2026, Beta feedback 14.2.)
 - The last command prints **nothing**.
 
 What it did: it dropped and recreated every table and seeded the studio's content. It also created the scheduler account from `server.env`'s password.
