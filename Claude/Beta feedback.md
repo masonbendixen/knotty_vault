@@ -6782,8 +6782,9 @@ It prints `[migrate] event=success applied=28 skipped=0`. The rehearsal had 28; 
 **C5. Put the settings back.** The new database has every setting at its default, so mail and Square are empty. The server won't start without a mail password. This is still the **sandbox** Square token.
 
 First paste these three lines one at a time, replacing each `PASTE_…` with the value from your password manager:
-- `SES_USER`: the SES SMTP username (it starts `AKIA`), from the `ses-smtp-knottyyoga` `.csv`
-- `SES_PASS`: the SES SMTP password, from the same `.csv`
+- `SES_USER`: the SES SMTP username, from the `ses-smtp-knottyyoga` `.csv`. Use its **Smtp Username** column (20 characters, starting `AKIA`), not **IAM User Name**.
+- `SES_PASS`: the **Smtp Password** column of the same `.csv`, about 44 characters. It's not the IAM user's console password.
+- **No `.csv`?** AWS can't show the password again, so make a new pair. In the AWS console (us-west-2), go to **SES** → **SMTP settings** → **Create SMTP credentials** → **Create user** → **Download .csv file**, and use that file's two values. The old pair keeps working until you delete its IAM user.
 - `SQUARE_TOKEN`: the Square **sandbox** access token
 
 Keep the quotes. The leading space keeps them out of the shell history.
