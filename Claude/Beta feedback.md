@@ -5624,7 +5624,8 @@ These are bigger than a fix with a test. Each one changes what a page can do, or
   - The answer isn't cached on the server: a renamed class shows on the next page change. The browser revalidates it each time (an ETag, so usually a 304).
   - If it fails, the tab keeps the site's title, as today.
 - **Every public page gets its own title and description** (knottyyoga's hook, one list):
-  - The title is the menu label that opens the page: **Get Started**, **About**, **Location**, **Cancellation Policy**, **Classes**, **All Classes**, **Instructors**, **Gallery**, **Events**, **Providers**, **Blog**, **Memberships**, **Services**, **Calendar**, **Sign In**, **Create an account**. The tab reads "Classes | *the site's title*". The home page keeps the site's title alone.
+  - The title is the menu label that opens the page: **Get Started**, **About *studio***, **Location**, **Cancellation Policy**, **Classes**, **All Classes**, **Instructors**, **Gallery**, **Events**, **Providers**, **Blog**, **Memberships**, **Services**, **Calendar**, **Sign In**, **Create an account**. The tab reads "Classes | *the site's title*". The home page keeps the site's title alone.
+    - *As built:* About's title names the studio, as its menu entry does ("About Harbor Pilates"). A studio with no name gets the site's title there.
   - The description is one sentence naming the studio, for example "Workshops and events coming up at *studio*." The studio's name is data (`{site_name}`, filled in by honuware); the sentence is the platform's.
   - Detail pages: a class, an instructor, a provider, an event, a product (`/shop/<id>` and its subscribe page) get their own name, description and photo.
   - Signed-in pages (My Account, Manage Products, Staff…) keep the site's title, as today.
