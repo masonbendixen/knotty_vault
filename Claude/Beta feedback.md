@@ -6551,7 +6551,7 @@ Money amounts and dates depend on the day you run it. Each step says how they're
   | knottyyoga, pinned `b4da168`; all four programs built | 6356 | 6356 |
   | Angular `ui/` | 5350 | 5350 |
 
-  Lint and build are clean.
+  Lint and build are clean. The full mobile audit, rerun after the fixes (every route at all seven sizes, plus every layout spec): **1501 passed, 2 failed**, the same as 14.1. Both failures are 5.11's known staff-table bug on a phone. The harness self-test and typecheck passed.
 - **Noticed, not changed:**
   - Manage Data's links row under **Products** lists "Product Add-Ons" twice.
   - One payment-confirmation subject arrived as raw UTF-8 rather than encoded (mailio). Mail clients show it fine; no check depends on it.

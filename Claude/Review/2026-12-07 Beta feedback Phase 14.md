@@ -57,6 +57,8 @@ The private window (a visitor who becomes Kit, and Caleb in Part O):
 3. **Kit's seat read "Through Dec 31" after your renewal was charged,** while your My Membership showed January. The Sharing page now follows the seat into a month that's already paid.
 4. **A console error** when picking a permission for a class's requirements. Nothing showed on the page.
 
+The walkthrough runs at desktop size only, so after these fixes I reran the full mobile audit: every route at all seven sizes, from a 320 px phone to desktop. **1501 passed.** The only 2 failures are the known staff-table bug on a phone, the same as in 14.1. The staff table on a session card sticks out past the card: Staff ▸ My Sessions and Manage ▸ Event Sessions, open since 5.11.
+
 **Choices I made without asking:**
 - **No migration work**, as you said: the second beta and the real release each start from a new database.
 - The walkthrough leaves out what the automated tests already cover (the list is at its top), so a hand run stays one sitting.
