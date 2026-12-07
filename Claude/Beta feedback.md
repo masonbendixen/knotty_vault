@@ -318,7 +318,8 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
-- **v0.26 (12/6/2026)**: **Phase 14, verification: 14.1 and 14.2 done; 14.3's walkthrough is being run.** Not shipped.
+- **v0.26 (12/6/2026)**: **Phase 14, verification, done.** Not shipped.
+  - **12/7, 14.3:** the walkthrough across every phase is written and runs green in Playwright (972 of 972). The run found four more bugs, now fixed: leading-zero times, card last fours losing their zeros, a seat holder's "Through" not following a renewal, and a console error. Afterwards: knottyyoga 6356 and Angular 5350, each on Windows and Linux.
   - **Decided (Mason): no migration work.** The second beta and the real release each start from a new database. The migrate check is dropped (Phases 14 and 15).
   - **Three bugs found and fixed, each with tests:**
     - A card Square declines with its general code (`GENERIC_DECLINE`) made paying an order answer "An unexpected error occurred". Every decline now answers as a decline (14.2).
@@ -5813,7 +5814,747 @@ Everything at honuware **`b4da168`** (14.2's `Vary` fix), pinned in both apps; n
 - The server starts; health answers `{"db":"ok","status":"ok",…}`; `/robots.txt` and `/sitemap.xml` carry `website_address_login`'s address; the scheduler helper logs `login_success` and `event_loop_starting`.
 
 ### 14.3 Hand-testing walkthrough
-- [ ] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.
+- [x] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.
+
+#### Testing everything locally (14.3)
+One sitting, one blank database, every phase's headline behaviours in the order a studio would meet them. Each step names the phase item it checks, such as "(2.3)". The parts are journeys, and later parts lean on what earlier ones made, so run them top to bottom. It walks through:
+- a visitor finding their way, signed out: the home page, Get Started, intro workshops, classes, Services, Memberships and the page names (Phases 5, 7, 8, 9, 10, 13);
+- Kit signed in without a membership, and the newcomer link (Phases 3, 5, 8);
+- Manage Products before any sale: the overview, the tiles, Studio Settings, prices, Site Theme and Page Content (Phases 2, 5, 8, 10, 11, 12, 13);
+- your own membership, a second one, and an invitation you call off (Phases 2, 3, 4);
+- Kit's membership: a declined card, a declined upgrade, an upgrade, a seat shared and a switch to fewer seats called off (Phases 2, 3, 4);
+- sharing a seat by invitation, and the billing run carrying the seat into next month (Phases 2, 3, 4);
+- a service booked through its provider, a cart, and cancelling one booking of it (Phases 2, 7, 10);
+- product listings shared between sizes (Phase 7);
+- planning the week, the calendar and the late window (Phase 8);
+- classes, pictures, workshops, pricing, the revenue chart and staff changing a membership (Phases 1, 3, 8, 9, 11);
+- cancelling a membership, Manage Data as a developer's tool, and Change Password (Phases 1, 3, 6, 7, 10, 12).
+
+Use two windows: an ordinary one for you, and a private one for a visitor who becomes Kit. Part G borrows your window for Mason2 for a while, and Part O borrows the private one for Caleb. Each charge goes to Square's sandbox, so no real money moves.
+
+Money amounts and dates depend on the day you run it. Each step says how they're worked out. **Start today** and an upgrade charge by the day, today included, in the studio's months. Where a source gave the figures for December 5, they're quoted as an example.
+
+**Covered by the automated tests, not here:**
+- Phase 1's refusals: a signed-out visitor's or a member's add, update or delete (401 or 403), reading the five private tables signed out, GET on `delete_item` (405), and CommunityFinder's public tables. Also someone with `manage_products` who isn't an admin (OQ-32).
+- The billing run on the 1st for a membership waiting to start, a switch's first charge, and a declined renewal; the **Past due** badge; and a member sending a staff-only start choice (400).
+- The **Already bought** dialog (2.5, 2.6): no seeded product reaches it by hand. `e2e/mobile-audit/layout/pay-once.spec.ts` runs Thomas's pay, Back, Pay.
+- Coupon-discounted shares, guest pairs, a 50% policy window, the studio cancelling one session of a cart, a cart paid partly by store credit, and cancelling your own unpaid order (2.9, 10.13).
+- The seats changing between opening a confirm and pressing **Confirm**, and naming the wrong people (3.1).
+- Months the clocks change, a studio east of UTC, and an evening between 4 PM and midnight Pacific (3.6). *Testing 3.6 locally* is the hand test for the evening.
+- More than ten people you share with, and paging on **Sharing**, My Membership and **Shared with you**.
+- A brand-new person registering from an emailed invitation and taking the saved seat, and that seat surviving a renewal (4.3, 4.5, 4.9): an automated end-to-end check.
+- Migrations on a database you keep (Phases 6, 7, 8 and 12's Part A steps): this walkthrough starts from a blank one.
+- 9.4's page head and 13.1's link previews, `/robots.txt` and `/sitemap.xml`: locally `ng serve` sends the pages, not the server. Phase 13's Part D shows them with Playwright.
+- 9.8's photo headers and addresses, 9.1 and 9.5's query counts, 9.3's boot order and 9.6's requests in parallel.
+- 10.11's Back and Forward journeys at phone and desktop widths, 10.1's footer at 390 px, and the iPhone home-screen icon (10.2).
+- A service with more than three providers (10.16, 10.17), and **Register** reading **Registering…** (10.15).
+- 11.3, the login prompt; 11.2's tiles for someone who isn't an admin; **Change membership**'s "choose who comes off" from the staff page (11.9).
+- 11.8's **Who's Teaching What** and **Membership Revenue** numbers, and fill percentages once classes have a capacity (OQ-58).
+- 12.2's fixes: the thirteen routes that now take `manage_products`, the permissions table's names, booking a series for someone else, and the route census.
+- `get_db_schema` refusing an admin without `manage_data`.
+- 5.11's email subjects, calendar text and the studio's font in emails (`every_mail_template_test.cpp`), and the site with no settings at all.
+
+**Setting up**
+1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`b4da168`**. Parts F and H also use **knottyyoga_test_helper.exe** from the same build.
+3. **`@honuware/ui`.** Nothing to do: 0.7.0 is installed in `ui\`, and step 6's restart of `ng serve` picks it up.
+4. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+5. **Mail (optional).** Nothing in this walkthrough needs it. Mail works locally once the database helper's launch settings have the Gmail app password (`server/SERVER.md`, *Gmail app password for outgoing mail*); a made-up one lets the server start and sends nothing. If mail is set up locally, booking a massage (Part I) emails its provider, Caleb, at their real address, and the "If mail is set up locally" lines can be checked. Without it, skip those lines.
+6. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again, so it serves this build.
+
+**Part A: a visitor, signed out (5.1, 5.2, 5.3, 5.11, 7.3, 8.3–8.5, 8.9, 9.8, 10.1, 10.2, 10.4–10.6, 10.13, 13.1).** The private window.
+1. Open the site. (10.2, 10.4, 10.5, 5.5, 5.1, 9.8, 13.1)
+   - Expect the tab to read **Knotty Yoga Fitness Studio**: the home page has the site's title alone.
+   - Expect: the browser tab's icon is the figure hanging in the red fabric, in white, on a dark rounded square.
+   - Expect: under the headline "GET INTO THE BEST SHAPE OF YOUR LIFE, THE RIGHT WAY.", a red **Show me how** button.
+   - Expect: the header reads **Get Started**, **About**, **All Classes**, **Services**, **Events**, **Blog**, **Memberships**, **Sign In**.
+   - Expect: no **Upcoming classes** row; the page opens on the big photo.
+   - Further down, the **Get Started** band: "The Get Started guide walks through your first visit, memberships and how classes work.", **Show me how**, and under it "New here? **Try an intro workshop**".
+   - Expect every picture showing: the big photo at the top, the safe-space badge, the three studio photos in the carousel, the **Get Started** banner, the pictures beside **Why Knotty Yoga**, **Types of classes** and **Additional health services**, and the **Come join the fun!** banner near the bottom.
+2. Click **Show me how**. (10.1, 10.5, 13.1)
+   - Expect: **Get Started**, at the top of the page.
+   - Expect **Get Started | Knotty Yoga Fitness Studio**.
+3. Click the browser's **Back** button. (10.1)
+   - Expect: the home page, at the top.
+4. Scroll to the very bottom of the page. (5.11, 10.13)
+   - Expect: the footer, ending in a **Cancellation policy** link and the copyright line, "© Copyright Knotty Yoga 2026 all rights reserved".
+   - **Address:** and **Email:** with the studio's address and email.
+5. Click **Cancellation policy**. (10.13)
+   - Expect: **Cancellation Policy**, at the top of the page, with three policies, each with its description and then its refunds in bold:
+     - **Class bookings**: "Class bookings aren't refunded. If something comes up, contact the studio; staff may give a voucher." **No refund at any time.**
+     - **Massage and other services**: "Your provider sets this time aside for you. Cancel at least 24 hours ahead for a full refund." **Full refund up to 24 hours before. No refund after that.**
+     - **Workshops and events**: "Workshops are planned around who's coming. Cancel a week ahead for a full refund." **Full refund up to 7 days before. 50% refund up to 2 days before. No refund after that.**
+6. Click the browser's **Back** button. (10.1)
+   - Expect: the home page, still scrolled to the bottom, with the footer showing.
+7. Click the browser's **Forward** button. (10.1)
+   - Expect: **Cancellation Policy** again, at the top.
+8. Click **Get Started** in the header. (5.3)
+   - Expect six numbered steps, in this order, each with its button:
+     1. **What to expect**, with **See All Classes**
+     2. **Try an intro workshop**, with **See intro workshops**
+     3. **Find the classes for you**, with **See the class schedule**
+     4. **Meet the instructors**, with **Meet the instructors**
+     5. **Pick a membership**, with **Compare memberships**
+     6. **Create your account and plan your week**, with **Plan my week**
+   - Step 1 has three headings: **Is Knotty Yoga right for me?**, **What to wear** and **What to bring**, each over your text. "contact us", in the first, is a link.
+   - Step 6 ends: "Classes in your membership need no booking: come to the studio and staff check you in at the door. Workshops and series are booked on their own pages, and My Account ▸ Notifications sets up a weekly digest and a calendar feed."
+   - At the bottom of the page: "Still not sure where to start? Ask us. Our email address is at the bottom of every page." No mention of intro workshops, and no link.
+9. Click **contact us**. (5.3)
+   - Expect: an email to the studio's contact address (Site Theme's **Contact email**). Close it without sending.
+10. Click **See intro workshops**. (5.1, 5.9)
+    - Expect: the heading **Intro Workshop** (the product's name), with **See all events** beside it, and no **Series & workshops coming up**.
+    - "No Intro Workshop is on the calendar right now. **Email us** and we'll set one up." A blank database schedules none.
+11. Click **See all events**. (10.4, 13.1)
+    - Expect: **Events**, with "No upcoming events at this time.", and no **See all events**.
+    - Expect **Events | Knotty Yoga Fitness Studio**.
+12. Open the **About** menu. (10.4)
+    - Expect: **About Knotty Yoga**, **Instructors**, **Gallery**, **Location** and **Providers**.
+13. Click **About Knotty Yoga**. Find the block that ends "Please come to our next intro workshop." (5.1, 13.1)
+    - Expect **About Knotty Yoga | Knotty Yoga Fitness Studio**.
+    - Expect: its button reads **Find an intro workshop**. Clicking it opens **Intro Workshop**.
+14. Open the **About** menu and click **Instructors**, then **Caleb Ault**. (13.1)
+    - Expect **Instructors | Knotty Yoga Fitness Studio**, then **Caleb Ault | Knotty Yoga Fitness Studio**.
+15. Click **All Classes** in the header. (9.8, 13.1)
+    - Expect: **All Classes**, with a picture on each of the six tiles.
+    - Expect **All Classes | Knotty Yoga Fitness Studio**.
+16. Click **Weekly schedule**, at the top of **All Classes**. (8.3)
+    - Expect: **Classes**, the rest of this week from today, with no view choice above it. Every class shows a lock: "Requires a membership", except **Handstands**, **Aerial Rope** and **Intermediate Partner Acro**, which read "Prerequisite needed".
+17. Click **Next week**, then **Beginner Knotty Yoga** on the next Sunday. (8.4, 8.5, 8.9, 10.4, 13.1)
+    - Expect **Beginner Knotty Yoga | Knotty Yoga Fitness Studio**.
+    - Expect: the class page, starting with **‹ All classes** above the name.
+    - Expect: **Start here** under the title, and "**Leads to:** Beginner Partner Acro, Knotty Yoga". **Pricing** reads "Members only: Silver or Gold membership", with "Silver or Gold membership" a link.
+    - **When it runs:** "Sundays, 10:00–11:00 AM", "Mondays, Wednesdays & Thursdays, 5:00–6:00 PM" and "Tuesdays, 6:00–7:00 PM".
+18. Click **Silver or Gold membership**. (8.9)
+    - Expect: **Memberships**, with the tiers. Go back.
+19. Click **Services** in the header. (10.6, 13.1)
+    - Expect **Services | Knotty Yoga Fitness Studio**.
+    - Expect: the **Massage** card, with "With **Caleb Ault**" above **Book Now**.
+20. Click **Caleb Ault**. (10.6)
+    - Expect: Caleb's page: **Caleb Ault**, "Massage Therapist", their bio, and a **Book with Caleb** button.
+21. Click **Memberships** in the header. (5.2, 7.3, 13.1)
+    - Expect **Memberships | Knotty Yoga Fitness Studio**.
+    - Expect: two cards, **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**. Each has a plain laurel at the top, with no people in it. Silver's text begins "Our introductory membership", and Gold's "More advanced classes".
+    - Silver: **Just me** at \$160/month, already chosen, and **Couple** at \$240/month, with "\$120 each, save \$40 a person". Beside each, a small laurel with one or two people.
+    - Gold: **Just me** at \$200/month; **Couple** at \$300/month, with "\$150 each, save \$50 a person"; **Family (3)** at \$400/month, with "\$133.33 each, save \$66.67 a person". One, two and three people in their laurels.
+    - No "Browse bookable services →".
+22. On the Gold card, choose **Couple**, then **Family (3)**. (7.3)
+    - Expect: the heading, the text and the picture stay as they are. Only the chosen size changes.
+23. Under the cards, **What each membership includes**. (5.2, 5.7, 7.3)
+    - Expect: the columns headed **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**.
+    - **Beginner Knotty Yoga** and **Beginner Partner Acro**: ✓ under both.
+    - **Knotty Yoga**: — under Silver, ✓ under Gold.
+    - **Handstands**, **Aerial Rope** and **Intermediate Partner Acro**: — under Silver, and ✓ "with approval" under Gold.
+    - Under the table: "With approval: an instructor approves you for the class first."
+24. On the Gold card, choose **Couple**, then click **Subscribe**. (5.2, 7.3, 2.3)
+    - Expect: **Subscribe to Knotty Yoga Gold Couple's Membership**. Under **Membership Details**: \$300.00/mo, **Option** **Couple**, and Gold's text.
+    - Under **When to Start**: **Start today**, with today's part-month amount then "\$300.00 on the 1st of each month", and **Start on** the 1st of next month, with "Nothing today."
+    - Then "Sign in or create an account to continue", with **Sign in** and **Create an account**. There's no **Payment Method** and no subscribe button.
+25. Choose **Start on** (the 1st), then click **Sign in**. Sign in as Kit, password `kit`. (5.2, 4.5)
+    - Expect: back on **Subscribe to Knotty Yoga Gold Couple's Membership**, with **Option** still **Couple** and **Start on** still chosen.
+    - **Payment Method** shows now, and the button reads **Subscribe**, since nothing is charged today. Don't press it.
+
+**Part B: Kit, signed in, without a membership (3.3, 3.7, 4.6, 5.4, 5.5, 5.17, 8.3).** The private window, as Kit.
+1. Open the menu under your name. (3.3)
+   - Expect: **My Membership**, where **My Subscriptions** was.
+2. Click **Profile**. (5.4, 4.6, 3.3)
+   - Expect, under **Welcome, Kit**: a card saying "You don't have a membership yet", with **Choose a membership** and **Try an intro workshop**.
+   - Then the tiles in four groups, each under its heading:
+     - **Classes**: My Weekly Plan, Today's Classes, My Bookings, Workshops & Series, Attendance History
+     - **Membership & payments**: My Membership, Purchase History, Saved Cards, Vouchers & Credits
+     - **People**: Sharing, Favorite Instructors ("Instructors you follow and their next classes")
+     - **Profile & settings**: User Information, Change Password, Notifications, My Skills
+   - There's no **My Schedule** tile. **My Membership** reads "See your membership and change it", and **Sharing** "The people you share memberships and class packs with".
+3. Click **Try an intro workshop**, then go back. Click **Choose a membership**, then go back. (5.4)
+   - Expect: **Intro Workshop**, then **Memberships**.
+4. Click **My Weekly Plan**. (5.5)
+   - Expect: the page heading **My Weekly Plan**. Under the **My Weekly Plan** tab, no classes; instead, "You need a membership to plan classes", with **Choose a membership** and **Try an intro workshop**.
+5. Click the **Upcoming** tab. (5.5)
+   - Expect: the same block.
+6. Open the menu under your name and click **My Membership**. (3.3, 5.17)
+   - Expect: the page is titled **My Membership**, with "You don't have a membership yet. Choose one to start:".
+   - Under that, as wide as the Memberships page: the same two cards with **Subscribe**, and **What each membership includes** under them. There's no **Browse Memberships** button.
+   - Under the cards: "Not sure yet? **Try an intro workshop**".
+7. Click **Try an intro workshop**. (5.9)
+   - Expect: **Intro Workshop**.
+8. Click **Classes** in the header. (8.3)
+   - Expect: three choices above the week, **On my plan**, **Classes I can take** and **Full schedule**, with **Full schedule** chosen. While the week loads, none of the three is chosen; that may be too quick to see.
+9. Click **Next week**. On the next Sunday's **Beginner Knotty Yoga**, click "Requires a membership". (8.3)
+   - Expect: **Memberships**.
+10. Go to the home page. (5.5)
+    - Expect: still no **Upcoming classes** row. The **Get Started** band now reads "Not sure what to do next? The Get Started guide walks through booking, memberships and planning your week.", with **Show me how** and "New here? **Try an intro workshop**".
+11. Open the menu under your name, click **Profile**, then **Saved Cards**. Click **Add a Card**, enter Square's decline card `4000 0000 0000 0002` with any future date, CVV and ZIP, and click **Save Card**. (3.7)
+    - Expect: a red message giving Square's reason, and no new card. The sandbox won't save this card at all. Click **Cancel**.
+
+**Part C: you, before any sales (2.8, 8.2, 8.3, 8.4, 9.2, 9.5, 10.4, 10.9, 10.13, 10.15, 11.1, 11.2, 12.1, 13.1).** Your window.
+1. Open the site and click **Sign In**. (13.1)
+   - Expect **Sign In | Knotty Yoga Fitness Studio**.
+2. Sign in as yourself, password `pass`, and click the **Sign in** button. (10.15, 10.4, 13.1)
+   - Expect: for a second or two, the button reads **Signing in…** with a spinner, and can't be clicked.
+   - Expect: then the header's class link reads **Classes**, and the tab **Knotty Yoga Fitness Studio**: you're back on the home page.
+3. Click **Classes**. (8.3, 13.1)
+   - Expect **Classes | Knotty Yoga Fitness Studio**.
+   - Expect: three choices above the week, **On my plan**, **Classes I can take** and **Full schedule**, with **Full schedule** chosen. "My Schedule" is gone.
+4. Click **Browse all classes**. (8.4, 10.4)
+   - Expect: **All Classes**, in the seed's order, not A to Z: Beginner Knotty Yoga, Beginner Partner Acro, Knotty Yoga, Handstands, Aerial Rope, Intermediate Partner Acro.
+5. Click **Your Calendar** in the header, then **Full schedule** above the month. (9.5)
+   - Expect: "Loading the schedule…" goes away within about a second each time.
+   - Expect: this month. From today on, **Knotty Yoga** at 6:00 PM on every Monday and Wednesday, and at 10:00 AM on every Saturday. Every class has a lock, since you have no membership on a blank database.
+6. Click the arrow to the right of the month's name. (9.5)
+   - Expect: next month, within about a second, with Knotty Yoga on the same days and times all month.
+7. Open your name's menu and click **Profile**. (13.1)
+   - Expect **Knotty Yoga Fitness Studio**: your own pages keep the site's title.
+8. Open the **Admin** menu. (12.1)
+   - Expect **Manage Data**, **Manage Products** and **Blog Posts**.
+9. Click **Manage Products**. (11.1)
+   - Expect, under **Manage Products**, **Business Overview** with five figures:
+     - **Members**: 0, "Same as last month"
+     - **Monthly memberships**: \$0.00, "What the memberships in force bill each month"
+     - **Revenue**: \$0.00, "This month so far", "Last month: \$0.00"
+     - **Next month**: \$0.00, "Memberships due to bill, less cancellations"
+     - **Classes**: **—**, "No class has a capacity yet, so there's nothing to fill. Set a class's Default capacity under Class Schedules." (OQ-58)
+   - Expect, under them, **Revenue by month** with twelve month names and no bars, then **Often under 40% full** and **Often full**, each reading "Shown once a class has a capacity."
+10. Scroll down. (11.2)
+    - Expect six headed groups, in this order, each group's tiles in alphabetical order:
+      - **Classes & scheduling**: Attendance Templates, Class Schedules, Class Tags, Close Classes, Locations, Room Schedules, Schedule Grid, Scheduling Exceptions, Skills
+      - **Staff**: Instructors, Roles, Service Providers, Shift Requests, Time Off Requests, Who's Teaching What
+      - **Memberships & sales**: Bundles, Cancellation Policies, Entitlements, Event Sessions, Membership Tiers, Memberships, New Workshop, Price Schedules, Pricing Overview, Products
+      - **Discounts & credits**: Comps, Coupons, Refund Effectiveness, Vouchers
+      - **Reports**: Enrollment Trends, Membership Revenue, Open-Seat Heatmap, Room Occupancy
+      - **Website**: Fonts, Page Content, Site Theme, Studio Settings
+11. Click **Cancellation Policies**. (10.13)
+    - Expect: the same three policies as the visitor's page, each with **Edit**. Under each, **Used by:** **Class Drop-In**, **Massage** and **Intro Workshop**.
+12. Open the **Admin** menu, click **Manage Products**, then **Studio Settings**. (2.8, 8.2)
+    - Expect: **Duplicate orders**, and "Ask before charging for the same order again within **10** minutes." with "0 turns this off." under it.
+    - Expect: **Late sign-up**: "Keep a class open for sign-up and attendance until **120** minutes after it ends." and "Late arrivals and walk-ins can still be marked until then. 0 closes a class as it ends."
+13. In the duplicate-order field, type `1441` and click **Save**. (2.8)
+    - Expect: "The duplicate-order window must be a whole number of minutes, from 0 to 1440". Nothing is saved.
+14. Type `0` and click **Save**, then reload the page. (2.8)
+    - Expect: "Saved. The studio is using these now.", and after the reload the field still reads `0`.
+15. Set it back to `10` and click **Save**. (2.8)
+16. Open the **Admin** menu, click **Manage Products**, then **Price Schedules**, then **2026 Standard Pricing**. (12.1)
+    - Expect **Product Prices**: "To change a price, open the product.", then the columns **PRODUCT**, **TIER**, **OPTION** and **PRICE**. It's a plain list, with no **New Item** and nothing to edit.
+    - Nine prices, all **Standard**, by product. Each product's name is a link, in the link colour:
+      - **Intro Workshop** \$9.00
+      - **Knotty Yoga Gold Couple's Membership** \$300.00
+      - **Knotty Yoga Gold Family Membership** \$400.00
+      - **Knotty Yoga Gold Membership** \$200.00
+      - **Knotty Yoga Silver Couple's Membership** \$240.00
+      - **Knotty Yoga Silver Membership** \$160.00
+      - **Massage**, in its own order: **60-Minute Massage** \$160.00, **90-Minute Massage** \$220.00, **120-Minute Massage** \$300.00
+17. Click **Massage** in the list. (12.1)
+    - Expect **Massage**'s own page, marked **Bookable Service**, with its **Pricing** card, where prices are edited.
+18. Open the **Admin** menu, click **Manage Products**, then **Site Theme**. (13.1, 9.2)
+    - Expect **Knotty Yoga Fitness Studio**, and the **Brand basics** tab, with **Browser tab title** "Knotty Yoga Fitness Studio".
+19. On **Brand basics**, change **Browser tab title** to `Knotty Yoga Studio` and click **Save this section**. (13.1, 9.2)
+    - Expect "Saved. Your site is using these changes now.", and the tab to read **Knotty Yoga Studio** at once.
+20. In Kit's window, go to the home page and reload. (9.2)
+    - Expect: the tab is called "Knotty Yoga Studio". A visitor's browser keeps the site's settings for a minute, so if this window last loaded a page less than a minute ago, it's still "Knotty Yoga Fitness Studio"; wait until the minute is up and reload again.
+21. In your window, click **Events**. (13.1)
+    - Expect **Events | Knotty Yoga Studio**.
+22. Open the **Admin** menu, click **Manage Products**, then **Site Theme**. Change **Browser tab title** back to `Knotty Yoga Fitness Studio` and click **Save this section**. (13.1)
+    - Expect the tab to read **Knotty Yoga Fitness Studio** again.
+23. Click the **Copy** tab. (10.9)
+    - Expect: under **About page heading**, a hint ending "Type it exactly as you want it to read.", and under **Hero subline**, "Not shown on the site yet."
+
+**Part D: the newcomer link, and an intro workshop on the calendar (5.1, 5.9, 5.10, 5.14).** You, then Kit (still without a membership).
+1. You: open the **Admin** menu, click **Manage Products**, then **Page Content**. Under **Home sections**, click the pencil beside **Get Started banner**. (5.9)
+   - Expect: **Link route** `/events?product=intro-workshop`, with the hint "Also shown on My Account, My Membership and My Weekly Plan to people without a membership. Leave either blank for no link.", and **Link label** "Try an intro workshop". No **Body** field: the band writes its own words.
+2. Change **Link route** to `/shop` and **Link label** to `See our memberships`. Click **Save**. (5.9)
+3. Kit: wait a minute, then reload the page, then open the menu under your name and click **Profile**. (5.9, 9.2)
+   - Kit's browser keeps the site's settings for up to a minute, so a reload sooner can still show **Try an intro workshop**.
+   - Expect: **Choose a membership** and **See our memberships**. Clicking **See our memberships** opens **Memberships**.
+   - **My Weekly Plan** shows the same two buttons, and the home page's band ends "New here? **See our memberships**".
+4. You: open **Get Started banner** again, clear **Link label**, and click **Save**. Kit: wait a minute, then reload **Profile**. (5.9, 9.2)
+   - Expect: only **Choose a membership**. The home page's band has no "New here?" line.
+5. You: put it back. **Link route** `/events?product=intro-workshop`, **Link label** `Try an intro workshop`, **Save**. (5.9)
+6. You: open the **Admin** menu, click **Manage Products**, then **Event Sessions**. Click **Create Event Session**. For **Product**, choose **Intro Workshop**. (5.1)
+7. Under **Time & Scheduling**, click the clock at the end of **Start Time**. (5.10, 5.14)
+   - Expect: a list of times a quarter hour apart, not a box to type in. Choose **6:00 PM**.
+   - Expect: **End Time** changes from 11:00 AM to **7:00 PM** by itself, an hour after the start.
+8. Click the clock at the end of **End Time**. (5.10)
+   - Expect: the list starts at **6:15 PM**, so you can still pick a shorter or longer session. Choose **7:00 PM**.
+9. Pick a **Date** in the next week. Leave the rest as it is and click **Create Session**. (5.1)
+   - Expect: back on **Event Sessions**, with the new session listed.
+10. Kit: reload the home page, and click **Try an intro workshop**. (5.1)
+    - Expect: under **Intro Workshop**, a card for **Intro Workshop** on the day you chose, at 6:00 PM. The "No Intro Workshop…" line is gone.
+11. Click **See all events**. (5.1, 10.4)
+    - Expect: the same card under **Events**.
+
+**Part E: your membership, and a second one (2.2, 2.3, 2.4, 2.6, 3.6, 4.3, 4.6, 4.9, 4.10; OQ-56).** Your window.
+
+*This makes the database's first membership, which Part H's billing run charges as membership 1. Don't skip it or buy another first.*
+1. Click **Memberships**. On the Gold card, choose **Couple**, then click **Subscribe**. (2.3, 3.6)
+   - Expect: **Subscribe to Knotty Yoga Gold Couple's Membership**, with **Start today** chosen under **When to Start**, and two choices:
+     - **Start today**: "*X* today for the rest of December, then \$300.00 on the 1st of each month." *X* is \$300.00 times the days left in the month, today included, over the days in the month: on December 10, "\$212.90 today for the rest of December". On December 1 it's "\$300.00 today for December, then …".
+     - **Start on January 1**: "Nothing today. \$300.00 on January 1, then on the 1st of each month."
+2. Leave **Start today** chosen. Under **Payment Method** there's no **Card** list yet: a new card's fields are already open, with **Card nickname (optional)** and **Save Card**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**. Click **Subscribe & pay**. (2.3, 2.6, 4.6)
+   - Expect: while it works, the button shows its spinner and **Processing...** on one line (T23).
+   - Expect: **Membership Created!**, "Your first payment of *X* has been processed.", and under it **Assign Your Seats** with "1/2 seats assigned".
+   - The one seat reads **You**, with no email beside it. There's no **Assign to myself** button.
+   - "Invite someone by email", an **Email address** field and an **Invite** button, then **See everyone you share with**.
+   - If mail is set up locally: exactly one email, **Welcome to Knotty Yoga Gold Couple's Membership!**, saying "You've been charged *X* for December *D*–31. Your next charge is \$300.00 on January 1." There's no separate payment receipt (2.4).
+3. Press the browser's **Back**, then **Forward**. (2.6)
+   - Expect: **Membership Created!** again, not a fresh form.
+4. Type `kit` in **Email address** and click **Invite**. (4.3)
+   - Expect, in amber: "Enter an email address, like name@example.com." The field keeps `kit`. Clear it.
+5. Click **View My Membership**. (3.3, 3.6)
+   - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
+     - **This period**: from today to Dec 31, 2026
+     - **Next charge**: Jan 1, 2027 · \$300.00
+     - **Card on file**: VISA ••••1111
+     - **Seats (1 of 2)**: your name
+6. Click **Memberships**. On the Silver card, click **Buy another membership**, the small link under **Switch to this**. (2.2, 2.6)
+   - Expect, above **Payment Method**: "You already have a **Gold Couple's** membership. Subscribing adds another membership, billed separately.", with **I want an additional membership** and **Change my membership instead**.
+   - **Subscribe & pay** is greyed out.
+7. Tick **I want an additional membership**. Leave **Start today**, choose **Good (VISA ...1111)** in **Card**, and click **Subscribe & pay**. (2.2, 4.6)
+   - Expect: **Membership Created!** and "0/1 seats assigned". You aren't on it: you already have a seat on Gold Couple's.
+   - Under it, "**Who is this membership for?**", then a **Me** button, then "Invite someone by email" with **Email address** and **Invite**, then **See everyone you share with**.
+8. Type your own address with `+shar1` added before the "@", as if you'd mistyped it, in **Email address**, and stop typing for a moment. (4.9, 4.10)
+   - Expect, under the field: "No one has an account with that address yet. Invite emails them a link to join." No name button.
+9. Click **Invite**. (4.9, 4.10)
+   - Expect, in green: "We've saved *that address* a seat on your Knotty Yoga Silver Membership and emailed them. It's theirs once they create an account and accept."
+   - The count reads "0/1 seats assigned · 1 saved". A row shows only the address, with a blue **Invited** and a **✕** (pointing at it reads **Free this seat**).
+   - "**Who is this membership for?**", **Me** and the email field are gone: the one seat is saved.
+10. Open your name's menu, click **Profile**, then **Sharing**. (4.6, 4.10; OQ-56)
+    - Expect the page titled **Sharing**. Under **People you share with**, a row with only the address, "A seat saved on your Knotty Yoga Silver Membership", a blue **Invited**, and **Remove**.
+    - Then **Add a person**, with **Email address** and **Invite**.
+11. Beside the address, click **Remove**. (4.10; OQ-56)
+    - Expect a box, **Cancel the invitation?**: "Cancel the invitation to *that address*? The seat saved for them is free again.", with **Remove** and **Cancel**.
+12. Click **Remove** in the box. (4.10)
+    - Expect: the row is gone.
+13. Open your name's menu and click **My Membership**. On **Knotty Yoga Silver Membership**, click **Details**. (4.9)
+    - Expect: "0/1 seats assigned", no "saved", and "**Who is this membership for?**", **Me** and "Invite someone by email" with the email field back.
+
+**Part F: Kit's own membership: a declined card, a declined upgrade, an upgrade (2.1, 2.2, 2.6, 2.7, 3.1, 3.3, 3.7, 5.4).** The private window, as Kit.
+1. Open the menu under your name and click **My Membership**. On the Silver card, leave **Just me** chosen and click **Subscribe**. (2.3)
+   - Expect **Subscribe to Knotty Yoga Silver Membership**, with **Start today**: "*X* today for the rest of December, then \$160.00 on the 1st of each month." *X* is \$160.00 times the days left in the month, today included, over the days in the month. On December 5 it's \$139.35.
+2. Under **Payment Method** there's no **Card** list yet: a new card's fields are already open, with **Card nickname (optional)** and **Save Card**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**. Click **Subscribe & pay** *X*. (2.3, 3.3)
+   - Expect: **Membership Created!**, "Your first payment of *X* has been processed.", with **View My Membership**.
+3. Click **View My Membership**. (3.3, 3.6)
+   - Expect one card, **Knotty Yoga Silver Membership**, with a green **Active** badge and a **Silver member** badge. It says **Silver member**, not `silver_member` (T24).
+   - **This period**: from today to the month's last day (in December, "– Dec 31, 2026")
+   - **Next charge**: the 1st of next month · \$160.00
+   - **Card on file**: VISA ••••1111
+   - **Seats (1 of 1)**: Kit Williams
+   - Buttons **Change membership** and **Details**.
+4. Click **Details**, the grey button beside the red **Change membership**. (3.3)
+   - Expect: the membership's page, with **Silver member** in words, and a back link that reads "← Back to My Membership". Click it.
+5. Open the menu under your name, click **Profile**, then **User Information**. (3.3, 3.7)
+   - Expect: **Memberships:** **Silver member** (T24).
+6. Click **Memberships**. (2.7)
+   - Expect, above the cards: "You're a **Silver** member", with **Change membership**.
+   - The Silver card reads **Your membership**, with **Manage**. The Gold card reads **Switch to this**.
+   - Every card has a smaller **Buy another membership**.
+7. **Give Kit a card that declines.** Run **knottyyoga_test_helper.exe**. Press **:** for **Command mode**, type `add_declining_card --email=` followed by Kit's address, and press Enter. (3.7)
+   - Expect: "Added VISA ending 0002 (Decline) for Kit Williams. Square's sandbox declines every charge to it."
+   - Type `quit` and press Enter.
+8. Kit: on the Gold card, leave **Just me** chosen and click **Buy another membership**. (2.2)
+   - Expect, above **Payment Method**: "You already have a **Silver** membership. Subscribing adds another membership, billed separately."
+   - **Subscribe & pay** is greyed out.
+9. Tick **I want an additional membership**. Leave **Start today**, choose **Decline (VISA ...0002)** in **Card**, and click **Subscribe & pay**. (2.1, 2.6)
+   - Expect: while it works, the button shows its spinner and **Processing...** on one line (T23).
+   - Then a red message that the card was declined, with the form still there.
+10. Click **Subscribe & pay** twice more, as the testers did. (2.1)
+    - Expect: the same message each time.
+11. Click **Change my membership instead**. (2.1, 2.6)
+    - Expect: **My Membership**, with only **Knotty Yoga Silver Membership**, **Active**. No second membership and no **Past memberships**: a declined first charge leaves nothing behind.
+12. Click **Details**, then **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**. (3.1)
+    - Expect: **Card on file** reads VISA ••••0002.
+13. Click **Change membership**. (3.1, 3.3)
+    - Expect: a **Change membership** panel inside the card, with the four other tiers, each with its monthly price. Silver itself isn't offered. Each says what today costs: the price difference times the same fraction of the month as in step 1. On December 5:
+      - **Knotty Yoga Silver Couple's Membership**: "**Upgrade** — \$69.68 today, then \$240.00 a month"
+      - **Knotty Yoga Gold Membership**: "**Upgrade** — \$34.84 today, then \$200.00 a month"
+      - **Knotty Yoga Gold Couple's Membership**: "**Upgrade** — \$121.94 today, then \$300.00 a month"
+      - **Knotty Yoga Gold Family Membership**: "**Upgrade** — \$209.03 today, then \$400.00 a month"
+    - Each has **Choose**, and the panel ends with **Never mind**.
+14. On Gold, click **Choose**. Call its amount *U*. (3.1, 3.3)
+    - Expect: **Upgrade to Knotty Yoga Gold Membership**, and "We'll charge *U* to VISA ••••0002 today for the *N* days left in this month, and you move to Knotty Yoga Gold Membership now. From" the 1st of next month "it's \$200.00 a month." *N* counts today.
+    - Buttons **Confirm** and **Back**. Nothing has been charged yet.
+15. Click **Confirm**. (3.1)
+    - Expect: **Confirming...** with a spinner, then a red message under the text that starts "Upgrade charge failed:", gives Square's reason, and ends "Nothing has changed." The sandbox's reason for this card is "Authorization error: 'GENERIC_DECLINE'".
+    - The confirm stays open.
+16. Reload the page. (3.1)
+    - Expect: still **Knotty Yoga Silver Membership**, **Active**, **Silver member**, with Kit's seat and the same period and next charge. No **Past memberships**.
+17. Put the good card back: **Details** ▸ **Change Payment Method**, choose **VISA ••••1111 (Good)**, click **Save**, and click **Back to My Membership**. (3.1)
+18. Click **Memberships**. On the Gold card, choose **Couple**, then click **Switch to this**. (3.3)
+    - Expect: **My Membership**, with the panel already open at **Upgrade to Knotty Yoga Gold Couple's Membership**: "We'll charge" the Gold Couple's amount from step 13 "to VISA ••••1111 today for the *N* days left in this month, and you move to Knotty Yoga Gold Couple's Membership now. From" the 1st of next month "it's \$300.00 a month."
+19. Click **Back**. (3.3)
+    - Expect: the four tiers again. Click **Never mind**: the panel closes and **Change membership** comes back.
+20. Click **Change membership**, then **Choose** on Gold Couple's, then **Confirm**. (3.1, 3.3)
+    - Expect, in green at the top: "You're now on Knotty Yoga Gold Couple's Membership. We charged" that amount.
+    - The card now reads **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
+      - **This period**: the same as before
+      - **Next charge**: the 1st of next month · \$300.00
+      - **Seats (1 of 2)**: Kit Williams. The seat moved over.
+    - Under **Past memberships**: **Knotty Yoga Silver Membership**, "*today* – ended *today*", "Upgraded to Knotty Yoga Gold Couple's Membership".
+    - If mail is set up locally: exactly one email to Kit, headed **Membership Updated**, with **Prorated Charge** and **Next Billing Date**. There's no separate receipt.
+21. Open the menu under your name and click **Profile**. (5.4)
+    - Expect, under **Welcome, Kit**: **Knotty Yoga Gold Couple's Membership**, a green **Active**, and its dates, from today to the month's last day (in December, ending "Dec 31, 2026"). Then **Manage membership**.
+    - Click **Manage membership**. Expect: **My Membership**.
+
+**Part G: Kit shares a seat, switches to fewer seats, then keeps it (3.1, 3.3, 3.7, 4.3, 4.6, 4.9; OQ-48).** Kit, and Mason2 in your window.
+1. Kit: on **Knotty Yoga Gold Couple's Membership**, click **Details**. In **Seat Assignments**, type Mason2's address in **Email address**, and click the **Mason2 Bendixen** button that appears. (4.9, 4.10)
+   - Expect: "We've saved Mason2 Bendixen a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they accept."
+2. Your window: open your name's menu, click **Sign Out**, and confirm with **Log Out**. Sign in as Mason2, password `mason`. (4.6)
+   - Expect, at the top of the home page: "**Kit Williams** is sharing their **Knotty Yoga Gold Couple's Membership** with you. Accept to start using it.", with **Accept** and **Decline**.
+3. Click **Accept**. (4.3, 4.6)
+   - Expect, in green: "You're on Kit's Knotty Yoga Gold Couple's Membership now.", with **See My Membership**.
+4. Click **See My Membership**. (3.3, 3.7)
+   - Expect: no membership card and no tier cards. Under **Shared with you**: **Knotty Yoga Gold Couple's Membership** with a **Gold member** badge, and "Shared by Kit Williams".
+5. Open your name's menu, click **Profile**, then **User Information**. (3.7)
+   - Expect: **Memberships:** **Gold member**.
+6. Kit: click **Back to My Membership**. (3.3)
+   - Expect: **Seats (2 of 2)**: Kit Williams and Mason2 Bendixen, in either order.
+7. Kit: click **Change membership**. (3.1, 3.3)
+   - Expect:
+     - **Knotty Yoga Silver Membership**: "**Switch** on" the 1st of next month ", then \$160.00 a month"
+     - **Knotty Yoga Silver Couple's Membership**: "**Switch** on" the 1st ", then \$240.00 a month"
+     - **Knotty Yoga Gold Membership**: "**Switch** on" the 1st ", then \$200.00 a month"
+     - **Knotty Yoga Gold Family Membership**: "**Upgrade** —" the difference for the days left "today, then \$400.00 a month"
+8. On Gold, click **Choose**. (3.1, 3.3; OQ-3)
+   - Expect: **Switch to Knotty Yoga Gold Membership**, and "You keep Knotty Yoga Gold Couple's Membership until" the month's last day ". Knotty Yoga Gold Membership starts" the 1st of next month "at \$200.00 a month. Nothing is charged today."
+   - A box: "Knotty Yoga Gold Membership has 1 seat. Choose who comes off on" the 1st ":", with a check box for **Kit Williams** and one for **Mason2 Bendixen**.
+   - **Confirm** is greyed out.
+9. Tick **Mason2 Bendixen**. (3.3)
+   - Expect: **Confirm** turns on, and Kit's box greys out.
+10. Untick it. (3.3)
+    - Expect: **Confirm** greys out again. Tick **Mason2 Bendixen** again.
+11. Click **Confirm**. (3.1, 3.3, 11.9)
+    - Expect, in green: "You're switching to Knotty Yoga Gold Membership on" the 1st ". Mason2 Bendixen keeps a seat until then."
+    - The card still reads **Knotty Yoga Gold Couple's Membership** and **Active**. Under the title, one sentence: "Changing to Knotty Yoga Gold Membership from" the 1st, everything after "Changing to" in bold, and the full stop, not bold, right after the date.
+    - **Next charge**: the 1st · \$200.00 (Knotty Yoga Gold Membership)
+    - **Seats (2 of 2)**: Kit Williams and Mason2 Bendixen, in either order, with Mason2 Bendixen marked **until** the month's last day.
+    - **Past memberships** still lists only Silver.
+12. Mason2: reload **My Membership**. (3.1)
+    - Expect: **Shared with you** still lists Gold Couple's. The seat lasts until the 1st.
+13. Kit: click **Details**. In **Seat Assignments** (2/2 seats assigned), click the **✕** beside Mason2 Bendixen (pointing at it reads **Remove**). (4.3, 4.6; OQ-48)
+    - Expect: "1/2 seats assigned", and in place of the buttons and the email field: "You're switching to Knotty Yoga Gold Membership on" the 1st of next month, written out ", which has 1 seat, so no one new can join before then." (In December: "on January 1, 2027, which has 1 seat, …".)
+14. Click **Back to My Membership**, then **Change membership**. (3.1)
+    - Expect: **Knotty Yoga Gold Couple's Membership**, "**Keep** Knotty Yoga Gold Couple's Membership — calls off the switch to Knotty Yoga Gold Membership". Gold isn't offered, since it's the switch already waiting. Silver, Silver Couple's and Gold Family are offered as in step 7.
+15. On **Knotty Yoga Silver Couple's Membership**, click **Choose**. (3.1)
+    - Expect: the confirm ends "This replaces your switch to Knotty Yoga Gold Membership." Silver Couple's has 2 seats, so no one is asked to come off. Click **Back**.
+16. On Gold Couple's (**Keep**), click **Choose**. (3.1)
+    - Expect: **Keep Knotty Yoga Gold Couple's Membership**, and "You stay on Knotty Yoga Gold Couple's Membership, and the switch to Knotty Yoga Gold Membership is called off."
+17. Click **Confirm**. (3.1)
+    - Expect, in green: "You're staying on Knotty Yoga Gold Couple's Membership. The switch to Knotty Yoga Gold Membership is off."
+    - No "Changing to" line. **Next charge**: the 1st · \$300.00.
+    - **Past memberships** still lists only Silver. The called-off Gold never ran, so it isn't there.
+18. Click **Details** again. (4.3, 4.6)
+    - Expect: the sentence is gone. "1/2 seats assigned", a **Mason2 Bendixen** button under **People you share with**, and "Or invite someone new" with the email field are back.
+19. Your window: sign Mason2 out (**Sign Out**, then **Log Out**) and sign in as yourself, password `pass`.
+
+**Part H: you share with Kit by invitation, and the billing run (2.2, 3.5, 4.3, 4.6, 4.8, 4.10; OQ-55, OQ-57; P14).** Your window, then Kit, then the test helper.
+1. You: open your name's menu and click **My Membership**. On **Knotty Yoga Gold Couple's Membership**, click **Details**. (4.6)
+   - Expect, in **Seat Assignments**: "1/2 seats assigned", **You**, and "Invite someone by email" with the **Email address** field.
+2. Type Kit's address with some capitals in it (for example a capital at the start of each part). Don't press anything; stop typing for a moment. (4.8, 4.10; OQ-57)
+   - Expect, under the field: a **Kit Williams** button, and "Choose them to save them a seat. It's theirs once they accept."
+   - Type one more letter: the button goes, and the line under the field reads "No one has an account with that address yet. Invite emails them a link to join." Delete it: the button comes back.
+3. Click **Kit Williams**. (4.9, 4.10)
+   - Expect, in green: "We've saved Kit Williams a seat on your Knotty Yoga Gold Couple's Membership and emailed them. It's theirs once they accept." The field empties.
+   - "1/2 seats assigned · 1 saved". Under **You**, a row for Kit Williams, with Kit's address in lower case, an amber **Waiting for them** and a **✕** (pointing at it reads **Free this seat**).
+   - The email field is gone: one seat is yours and the other is saved for Kit.
+4. Click **See everyone you share with**. (4.6, 4.10)
+   - Expect the page titled **Sharing**. Under **People you share with**: Kit Williams, "A seat saved on your Knotty Yoga Gold Couple's Membership", an amber **Waiting for them**, and **Remove**.
+5. Kit: open the menu under your name, click **Sign Out**, and confirm with **Log Out**. Sign in again, typing Kit's address with capitals, password `kit`. (4.8, 4.6; OQ-57)
+   - Expect, at the top of the home page: "**Mason Bendixen** is sharing their **Knotty Yoga Gold Couple's Membership** with you. Accept to start using it.", with **Accept** and **Decline**.
+6. Open the menu under your name and click **Profile**. (4.6)
+   - Expect: the same request under **Welcome, Kit**.
+7. Click **Accept**. (4.3, 4.6, 5.4)
+   - Expect, in green: "You're on Mason's Knotty Yoga Gold Couple's Membership now.", with **See My Membership**. The request is gone.
+   - Under **Welcome, Kit**, below Kit's own membership, without a reload: **Knotty Yoga Gold Couple's Membership**, a green **Active**, and "Shared by Mason Bendixen", with no dates.
+8. Click **See My Membership**. (3.3, 4.6)
+   - Expect: Kit's own card, then under **Shared with you**, **Knotty Yoga Gold Couple's Membership** and "Shared by Mason Bendixen".
+9. Open the menu under your name, click **Profile**, then **Sharing**. (4.6)
+   - Expect: no **Waiting for you**. Under **Shared with you**: **Knotty Yoga Gold Couple's Membership**, "From Mason Bendixen", and "Through" this month's last day (in December, "Through Dec 31, 2026").
+   - Under **People who share with you**: Mason Bendixen, with **Remove**.
+10. You: reload **Details**. (4.6)
+    - Expect, in **Seat Assignments**: "2/2 seats assigned", **You** and Kit Williams, in either order. No invite field, since both seats are taken. **See everyone you share with** is still there.
+11. Run **knottyyoga_test_helper.exe**. Its launch settings pass nothing, so it opens on **Knotty Yoga Test Helper**'s menu. Press **:** for **Command mode**. (3.5, 3.9)
+12. Type `advance_subscription_billing --subscription_id=1` and press Enter. Do this **once**: each pass of this step and the next charges for one more month. (3.9)
+    - Expect: "Subscription 1 next_billing set to 1 hour ago. Its next charge is for January 1, 2027 to January 31, 2027."
+    - Then: "Run 'run_billing' to charge it. Each advance_subscription_billing and run_billing charges one more month."
+13. Type `run_billing` and press Enter. (3.5, 3.9)
+    - Expect: **Billing complete.**, **Total due: 1**, **Charged: 1**, and "Sub 1: charged \$300.00 for January 1, 2027 to January 31, 2027". Square's sandbox has charged VISA ••••1111.
+14. Type `quit` and press Enter. (3.9)
+15. You: open your name's menu and click **My Membership**. (2.2, 3.5; P14)
+    - Expect: **Knotty Yoga Gold Couple's Membership**, **Active**, **Gold member**.
+      - **This period**: Jan 1, 2027 – Jan 31, 2027
+      - **Next charge**: Feb 1, 2027 · \$300.00
+      - **Seats (2 of 2)**: your name and Kit Williams, in either order. Kit's seat carried over to January.
+    - If mail is set up locally: **exactly one** new email, "Knotty Yoga — Knotty Yoga Gold Couple's Membership Payment Confirmation", with **Billing Period:** January 1, 2027 – January 31, 2027 and **Next Billing Date:** February 1, 2027.
+16. Kit: reload **Sharing**. (2.2; P14)
+    - Expect: **Shared with you** still lists **Knotty Yoga Gold Couple's Membership**, "From Mason Bendixen", now "Through Jan 31, 2027".
+17. You: open your name's menu, click **Profile**, then **Sharing**. Beside Kit Williams, click **Remove**. (4.10; OQ-55)
+    - Expect a box, **Stop sharing?**: "Stop sharing with Kit Williams? They keep any seat they hold now. You can ask again later.", with **Remove** and **Cancel**.
+18. Click **Cancel**. (4.10)
+    - Expect: Kit Williams is still listed.
+19. Click **Remove** again, then **Remove** in the box. (4.10)
+    - Expect: Kit Williams is gone.
+
+**Part I: Services: a provider, two massages, a cart, and cancelling one (2.5, 2.6, 2.9, 10.6, 10.8, 10.13, 10.16, 10.17).** The private window, as Kit.
+
+*Pick every massage time at least two days from today, so a cancel is inside the 24-hour full refund.*
+1. Click **Services**, then **Caleb Ault** on the **Massage** card, then **Book with Caleb**. (10.6, 10.17)
+   - Expect: the **Massage** booking page: the week of days, and no **Provider** box, since Massage has only one provider.
+2. Click an open day (red border) at least two days from today. If this week has none, use the arrow to the right of the week first. (10.17)
+   - Expect: the day as a heading, and a **Caleb Ault** card with hours.
+3. Click the first hour, then **60-Minute Massage**. (10.13)
+   - Expect: **Booking Summary**, with **Total** **\$160.00**, and under it "Full refund up to 24 hours before. No refund after that." and a **Cancellation policy** link, its two words on one line.
+4. Under **Payment Details**, **Card on File** is already chosen, showing **Good**, "VISA •••• 1111": Kit's default card, so there's nothing to pick. Click **Book and Pay \$160.00**. (2.5)
+   - Expect: **Booking Confirmed!**
+5. Click **Services**. Under **Massage**, click **Book Now**. (10.17)
+   - Expect: the same **Massage** booking page as step 1: the week of days, and no **Provider** box.
+6. Pick another time with **60-Minute Massage \$160.00**, such as the next one after step 3's. **Card on File** shows **Good** again: click **Book and Pay \$160.00**. (2.5; OQ-39)
+   - Expect: no dialog, straight to **Booking Confirmed!**
+7. Open the menu under your name and click **My Bookings**. (2.5, 10.8)
+   - Expect: both massages under **Upcoming Bookings**, each **Confirmed**, each with **Cancel Booking**, and under them **Browse events →** and **Browse services →**.
+8. On one of them, click **Cancel Booking**. (10.13)
+   - Expect: "Cancel now and you get **\$160.00** back (full refund until 24 hours before). **Cancellation policy**", then **Yes, Cancel** and **No, Keep It**.
+9. Click **No, Keep It**. (10.13)
+   - Expect: the warning goes away, and the booking is still there.
+10. Click **Browse services →**. (10.8)
+    - Expect: **Services**, not Memberships.
+11. Click **Book Now** under **Massage**. Pick a time and click **60-Minute Massage \$160.00**. Under **Booking Summary**, click **Add to Cart**. (2.9)
+    - Expect: **Shopping Cart**, with the 60-minute massage.
+12. Click **Services**, then **Book Now** under **Massage** again. Pick another time, click **120-Minute Massage \$300.00**, and click **Add to Cart**. (2.9)
+    - Expect: both massages in **Shopping Cart**.
+13. Under **Payment Details**, choose **Credit Card**, enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP, and click **Pay \$460.00**. (2.5, 2.6)
+    - Expect: no dialog, since this order isn't the same as the earlier ones.
+    - Expect: **Payment Complete!** with both lines, and **Purchase Details**.
+14. Press the browser's **Back**, then **Forward**. (2.6)
+    - Expect: **Payment Complete!** again, with no **Pay** button.
+15. Open the menu under your name and click **My Bookings**. Under **Upcoming Bookings**, find step 11's 60-minute massage and click **Cancel Booking**. (2.9, 10.13)
+    - Expect: "Cancel now and you get **\$160.00** back (full refund until 24 hours before)": only this massage's share of the cart.
+16. Tick **Refund as store credit instead of card refund**, and click **Yes, Cancel**. (2.9)
+    - Expect: "Booking cancelled. **\$160.00** was added to your store credit."
+    - The 120-minute massage still reads **Confirmed**.
+17. Open the menu under your name, click **Profile**, then **Vouchers & Credits**. (2.9)
+    - Expect: one active credit of **\$160.00**.
+18. Open the menu under your name and click **My Purchases**. (2.9)
+    - Expect: the page headed **Purchase History**, where the cart's order reads **Partially Refunded**.
+    - Opened: **Total** \$460.00 and **Paid** \$300.00.
+19. Back on **My Bookings**, cancel the 120-minute massage, this time without ticking the box. (2.9)
+    - Expect: "Booking cancelled. **\$300.00** will be refunded to your card."
+    - **My Purchases**: the order reads **Refunded**.
+    - **Vouchers & Credits**: still only the \$160.00.
+
+**Part J: listings shared between sizes (7.1, 7.3, 7.5).** You, with Kit's window for the shop.
+1. You: open the **Admin** menu, click **Manage Products**, then **Products**. (7.5)
+   - Expect: **Listing** reads "Knotty Yoga Gold Membership (3)" on the three Gold sizes, "Knotty Yoga Silver Membership (2)" on the two Silver ones, and a dash on the rest.
+2. Click the **Listing** heading. (7.5)
+   - Expect: Gold's three rows first, then Silver's two, then the rest.
+   - Click it again. Expect: Silver's two, then Gold's three, then the rest.
+   - Click it a third time. Expect: the usual order back.
+3. Click **Knotty Yoga Gold Couple's Membership**. (7.5)
+   - Expect, in the **Listing** card: "Shared with Knotty Yoga Gold Family Membership, Knotty Yoga Gold Membership. A change shows on all of them." Each name is a link.
+   - **Title** "Knotty Yoga Gold Membership", Gold's **Description**, **Option Label** "Couple", and under **Picture** the plain laurel.
+   - The **Image** card below still shows this product's own two-person laurel, with "Beside this choice on the shared card. Square, with a transparent background."
+4. Click **Knotty Yoga Gold Family Membership** in the "Shared with" line. (7.5)
+   - Expect: that product's page, with **Option Label** "Family (3)". Go back.
+5. Change **Title** to `Gold` and **Option Label** to `Two of us`. At the end of **Description**, add ` For two who train together.` Click **Save Listing**. (7.5)
+   - Expect: "Saved" beside **Save Listing**.
+6. Kit: click **Memberships**. (7.3)
+   - Expect: Gold's card is headed **Gold**, its text ends "For two who train together.", and its sizes read **Just me**, **Two of us** and **Family (3)**. Under the cards, the second column is headed **Gold**.
+7. You: click **Give this product its own listing**. (7.1, 7.5)
+   - Expect: no question first, since nothing is lost. At the bottom of the window, "This product has its own listing now, a copy of the shared one."
+   - The **Listing** card has no "Shared with" line and no **Option Label**. **Title** "Gold", the **Description** and the laurel **Picture** are the copy's.
+8. Kit: reload **Memberships**. (7.3)
+   - Expect: three cards. Silver; **Gold** with **Just me** and **Family (3)**; and a second **Gold**, with the same text and picture and a single price, \$300.00/mo. That's the copy.
+9. You: click **Use another product's listing…**, choose **Knotty Yoga Gold Membership**, click **Use Its Listing**, then **Use Listing**. (7.1, 7.5)
+   - Expect: "Shared with Knotty Yoga Gold Family Membership, Knotty Yoga Gold Membership." again, and **Option Label** still "Two of us". The copy is gone: nothing else used it.
+10. You: put it back. **Title** `Knotty Yoga Gold Membership`, **Option Label** `Couple`, take the added sentence out of **Description**, and click **Save Listing**. Kit: reload **Memberships**. (7.3)
+    - Expect: the two cards from Part A.
+
+**Part K: Kit plans the week (8.1, 8.3, 8.6).** The private window, as Kit.
+
+*The Expects give the dates from a Friday run. The steps say "the next Monday", "the next Sunday" and so on. Early in the week, some of those fall in this week, not next, so look one week earlier.*
+1. Click **Classes**. (8.3, 8.6)
+   - Expect: **Classes I can take** chosen now. Each class has a check box right after its name: an empty box, "Not planned", "Tap to plan".
+2. Click **On my plan**. (8.3)
+   - Expect: "Nothing on your plan this week." with **Show full schedule**.
+3. Click **Plan your weekly schedule**. (8.1)
+   - Expect: **My Weekly Plan**, the paragraph at the top ending with the link **Add your plan to your calendar**. The grid has every class Kit can take, none ticked: Sunday's Beginner Knotty Yoga 10:00 AM and Beginner Partner Acro 11:00 AM; Monday's Beginner Knotty Yoga 5:00 PM and Knotty Yoga 6:00 PM; Tuesday's Beginner Knotty Yoga 6:00 PM; Wednesday's Beginner Knotty Yoga 5:00 PM and Knotty Yoga 6:00 PM; Thursday's Beginner Knotty Yoga 5:00 PM and Beginner Partner Acro 6:00 PM; Saturday's Knotty Yoga 10:00 AM. Each shows its length after the time, as in "10:00 AM · 60 min": Saturday's Knotty Yoga is 120 min, the rest 60 min.
+4. Quickly, one after another: tick Monday's **Knotty Yoga**, Wednesday's **Knotty Yoga** and Thursday's **Beginner Knotty Yoga**. (8.1)
+   - Expect: each ticks the moment you tap it. No spinner, and the grid doesn't reload. Reload the page: all three are still ticked.
+5. Click **Add your plan to your calendar**. (8.1)
+   - Expect: **Notification Preferences**, scrolled to **Subscribe to your calendar**, with **Generate link**. Go back.
+6. Click the **Upcoming** tab. (8.1, 8.6)
+   - Expect: the coming classes by day. The next Monday's and Wednesday's **Knotty Yoga** and Thursday's **Beginner Knotty Yoga** read **Going**, "On your weekly plan", with a ticked box. The rest read **Not planned**, "Tap to plan".
+7. Click the site's logo for the home page, and find **Upcoming classes**. On the next Monday's **Knotty Yoga** (Going), click its box. (8.6, 8.10)
+   - **Upcoming classes** covers today and the next three days. On a Friday, that's five classes: Saturday's Knotty Yoga, Sunday's two, and Monday's two. It shows five at a time, so there's no **Next**, and Monday's **Knotty Yoga** is last. "The next Monday" is the first one after today, so from Monday to Thursday it isn't in it yet. Use **Classes** then (click **Next week** if that Monday is in next week), and do this step and the next from there.
+   - Expect: **Can't make Knotty Yoga?** "Let the instructor know you won't be at **Knotty Yoga** (Mon, *that Monday's date*, 6:00 PM). They'll see your note before class.", for example "(Mon, Dec 14, 6:00 PM)". **Note for the instructor (optional)**, **Keep my spot**, and **I can't make it** in the studio's red.
+8. Type `Dentist` and click **I can't make it**. (8.6)
+   - Expect: **Knotty Yoga** struck through, the box crossed and orange, "Can't make it", and "Note: Dentist" under the class.
+9. Go back to the home page's **Upcoming classes**. On the next Sunday's **Beginner Partner Acro**, click "Not planned". (8.6)
+   - From Sunday to Wednesday the next Sunday isn't in **Upcoming classes** yet. Open the menu under your name, click **Profile**, then **My Weekly Plan**, click the **Upcoming** tab, and find it there (click **Next ›** under the list if it isn't on the first page).
+   - Expect: **Going**, "Planned": a one-off, not on the weekly plan.
+10. Click **Classes**. (8.3, 8.6)
+    - Expect: **On my plan** chosen, as you left it in step 2. The page remembers your last choice.
+    - Click **Next week**. Expect: Sunday's **Beginner Partner Acro**, "Going", "Planned"; Monday's **Knotty Yoga** struck through, "Can't make it", "Note: Dentist"; Wednesday's **Knotty Yoga** and Thursday's **Beginner Knotty Yoga**, "Going", "On your weekly plan". The other days read "No classes". (On a Sunday the next Monday is tomorrow, so it's in this week, before you click **Next week**; next week's Monday then reads "Going", "On your weekly plan".)
+    - The box sits right after each name, the name centred beside it.
+11. Click **Classes I can take**. (8.3)
+    - Expect: every class Kit can take, with the same boxes on the planned ones and "Not planned" on the rest.
+12. Click **Your Calendar**. (8.3)
+    - Expect: while "Loading the schedule…" shows, none of the three choices is ticked. Then **Classes I can take**, with **My weekly plan** and **Facility** beside it.
+13. Click **On my plan**. (8.3, 8.6)
+    - Expect: only the planned classes, and Kit's two **Massage** bookings from Part I. Each class chip has a small ticked box, except the next Monday's **Knotty Yoga**, whose box is crossed. The massages are green, with a round tick and no box.
+14. Click that Monday's date number. (8.6)
+    - Expect: **Day View** for that Monday, with **Knotty Yoga**: "Can't make it" and "Note: Dentist".
+15. Click its box. (8.6)
+    - Expect, at once: **Going**, "On your weekly plan".
+16. Click it again. (8.6)
+    - Expect: the same **Can't make Knotty Yoga?** box as on the home page. Type `Dentist` and click **I can't make it**.
+    - Expect: "Can't make it" and "Note: Dentist" again.
+
+**Part L: staff: classes, pictures and the late window (1.2, 1.3, 8.2, 8.4, 9.8).** Your window, with Kit's for what members see.
+
+*Do steps 12–19 between 3:00 AM and 10:00 PM, so both classes fall on today.*
+1. Open the **Admin** menu, click **Manage Products**, then **Class Schedules**. (1.2)
+2. Click **Add class**. In the **Add class** dialog, enter Name `Phase 1 test class` and Default capacity `10`, choose Kind **Recurring**, and click **Save**. (1.2)
+   - Expect: `Phase 1 test class` is selected in **Class**, with no red banner. The details card under it shows `Phase 1 test class` as its heading, beside the photo.
+3. Click **Edit class**. Change Name to `Phase 1 test class edited`, and click **Save**. (1.2)
+   - Expect: **Class** and the details card's heading both show the new name.
+4. In the **Requirements** card, type `Members` in **New group label** and click **Add group**. (1.2)
+   - Expect: a `Members` group appears.
+5. In that group's **Add a permission**, type `platinum` and pick **platinum_fitness — Knotty Yoga Platinum Fitness Membership.** (1.2)
+   - Expect: a `platinum_fitness` chip.
+6. Click the chip's **✕**, then the group's **Delete group** icon. (1.2, 1.3)
+   - Expect: the chip is gone, then the card says **Open to everyone — no requirements.**
+7. Click **Delete class**. (1.3)
+   - Expect: `Deleted class "Phase 1 test class edited".`, and the class is gone from **Class**.
+8. Under **Class**, choose **Knotty Yoga**, then click **Edit class**. (8.4, 9.8)
+   - Expect: **Edit class**, with the side-planks picture under **Photo**, and **Sort order** 30. Scroll down in the box: **Prepares you for** lists Beginner Partner Acro, Handstands, Aerial Rope, with "Shown as "Leads to" on this class's page, and as "Build up to it in" on theirs."
+9. Under the picture, click **choose file**. Pick `Handstand.jpg` from `server\knottyyoga_server\src\database_helper\img`. (9.8)
+   - Expect: "Processing...", then a picture of people in handstands, each with a partner holding their hips.
+10. Click **Save**. (9.8)
+    - Expect: the handstands picture on the class's card at once.
+11. Kit: click **Classes**, then **Browse all classes**, then **Knotty Yoga**. (9.8)
+    - Expect: the handstands picture. If this window loaded the page less than a minute ago, it still shows the side planks; wait until the minute is up and reload again.
+12. You: under **Class** (still **Knotty Yoga**), under **Class Instances**, click **Perpetual** to open it, then click **Default schedule** under it. (8.2)
+13. Click **Add class schedule slot**. (8.2)
+    - **Day**: today. **Start time**: the quarter hour 15 to 30 minutes ago. **Duration (min)** `60`. **Facility** **Knotty Yoga Studio**. **Room** **Main Gym**. Click **Save**.
+14. Click **Add class schedule slot** again, for a class that's already over. The form starts with **Day** on "Mon" each time it opens, so set every field again. (8.2, 8.10)
+    - **Day**: today. **Start time**: an hour and three quarters before the first. **Duration (min)** `60`. **Facility** **Knotty Yoga Studio**. **Room** **Main Gym**. Click **Save**.
+    - Expect: both under **Class Schedule Slots**, both on today, for example "Fri · 2:45 AM" and "Fri · 4:30 AM". If one says "Mon", click its pencil, set **Day** to today and click **Save**.
+15. Kit: open the menu under your name, click **Profile**, then **Today's Classes**. (8.2)
+    - Expect, under **Earlier today**: the earlier **Knotty Yoga**, "**Ended** *its end* · You can still mark attendance until" two hours after its end; the later one, "**Started** *N* **minutes ago**". Each has a "Not planned" box. (The run, at 4:55 AM: "**Ended 3:45 AM** · You can still mark attendance until 5:45 AM" and "**Started 26 minutes ago**".)
+    - The home page's **Upcoming classes** shows the same **Earlier today** group: first when nothing else is left today, otherwise after today's classes still to come.
+16. You: open the **Admin** menu, click **Manage Products**, then **Studio Settings**. Change 120 to `30` and click **Save**. (8.2)
+    - Expect: "Saved. The studio is using these now."
+17. Kit: reload **Today's Classes**. (8.2)
+    - Expect: only the later class. The one that ended is past its 30 minutes and gone.
+18. You: set it back to `120` and **Save**. (8.2)
+19. You: open **Class Schedules** again, choose **Knotty Yoga**, and open **Perpetual** ▸ **Default schedule**. Under **Class Schedule Slots**, on each of the two slots from steps 13 and 14 (go by the times; a seeded slot may share today's day), click the red bin at the end of its row; pointing at it reads **Delete slot**. (8.2)
+    - Expect: each slot goes at once, with no question first. The week is back to the seed's.
+
+**Part M: staff: a visiting teacher, pricing, plans, the overview and memberships (3.6, 11.1, 11.4, 11.5, 11.6, 11.9).** Your window.
+1. Open the **Admin** menu, click **Manage Products**, then **Instructors**, then **Add instructor**. (11.5)
+   - Expect **Add an instructor**, with **Someone new** chosen over **Someone with an account**, and under it: "A visiting teacher, say. If the email has no account, one is made and we email them a link to set a password."
+   - Then **First name**, **Last name**, **Email**, **Bio**, **Photo**, and **Create**.
+2. Type `Nadia` in **First name**, `Visitor` in **Last name**, and a made-up address at `example.com` in **Email**. Click **Create**. (11.5)
+   - Expect, in green: "Added Nadia Visitor. We've emailed *that address* a link to set a password." **Nadia Visitor** is in the list.
+3. Click **← Back to Manage Products**, then **New Workshop**. (11.5)
+   - Expect **New Workshop** and "A one-off class with its own price. Saving puts it on sale and opens its page."
+   - Under **Instructor**: "Visiting teacher? Add them under Instructors first."
+   - Under the buttons: "Still needed: a title, a date, a room, an instructor and a price." **Save** is greyed out.
+4. Fill it in: **Title** `Partner Acro Intensive`; **Description** `Two hours of partner acrobatics with a visiting teacher.`; **Date** a week from today; **Start time** `10:00 AM`; **Length** **2 hours**; **Room** **Main Gym**; **Instructor** **Nadia Visitor**; leave **Capacity** at 12; **Price** `45`. (11.5)
+   - Expect: Nadia in the **Instructor** list, with the five seeded instructors.
+   - Expect: the "Still needed" line is gone and **Save** can be clicked.
+5. Click **Save**. (11.5)
+   - Expect the workshop's own page, **Book Event**: **Partner Acro Intensive**, "Two hours of partner acrobatics with a visiting teacher.", the date with "10:00 AM - 12:00 PM", "Knotty Yoga Studio — Main Gym", "12 of 12 spots remaining" and **Total** \$45.00.
+6. Click **Events** in the header. (11.5)
+   - Expect **Partner Acro Intensive** with \$45.00 and **Book Now**.
+7. Open the **Admin** menu, click **Manage Products**, then **Pricing Overview**. (11.6)
+   - Expect **← Back to Manage Products** above the title, and under it: "Each column is a price for people holding that membership or role. **Standard** is what everyone else pays, and what a member pays when their column is blank."
+   - The price columns read **Standard (everyone)**, **Gold member**, **Platinum fitness**, **Silver member**. **Partner Acro Intensive** is listed at \$45.00 under **Standard (everyone)**.
+8. Click **By Schedule**. (11.6)
+   - Expect the same intro, and the same four columns under **2026 Standard Pricing**.
+9. Open the **Admin** menu, click **Manage Products**, then **Attendance Templates**. (11.4)
+   - Expect "Members' weekly class plans. Find anyone by name or email, with a plan or without, and open them to see or change it." and a **Search by name or email** box.
+10. Type `Kit Will` in **Search by name or email**. (11.4)
+    - Expect **Kit Williams**: the search matches a whole name.
+11. Clear the box and type `Nadia`. (11.4)
+    - Expect **Nadia Visitor**, their address, "No plan yet".
+12. Click **Nadia Visitor**. (11.4)
+    - Expect their plan, open and empty: **Back to the list**, **Weekly classes** with "No membership or role lets Nadia Visitor plan a weekly class.", and **Exceptions**, "One-off changes Nadia Visitor made to a single class date.", then "None."
+13. Click **Back to the list**. (11.4)
+    - Expect the search still showing **Nadia Visitor**.
+14. Open the **Admin** menu and click **Manage Products**. (11.1)
+    - Expect, under **Business Overview**, **Revenue by month** with one bar, over this month (in December, **Dec**).
+15. Click **Memberships**. (3.6)
+    - Expect: **Year** reads this year and **Month** this month, the studio's month.
+    - Kit's **Knotty Yoga Gold Couple's Membership** row: **Current Period** from the day Kit bought Silver to the month's last day, and **Next Billing** the 1st of next month.
+16. In that row, click **Knotty Yoga Gold Couple's Membership**, not Kit's name, which opens Kit's record in Manage Data. (11.9)
+    - Expect **Knotty Yoga Gold Couple's Membership**, **Active**, **Card on File** "VISA ••••1111", and a **Change membership** button.
+17. Click **Change membership**. (11.9)
+    - Expect **Change membership** with every other tier, and **Never mind**, as on Kit's own page in Part G step 7. Click **Never mind**.
+
+**Part N: Kit cancels (3.3).** The private window, as Kit. Do this after Parts K and L, since it ends the membership at the month's end.
+1. Open the menu under your name and click **My Membership**. On **Knotty Yoga Gold Couple's Membership**, click **Details**, then **Cancel Membership**, the grey button with red words beside **Change Payment Method**. (3.3)
+   - Expect: a **Cancel Membership** card, "Your membership will remain active until the end of the current billing period.", an optional **Reason for cancellation**, and the buttons **Confirm Cancellation** and **Keep Membership**.
+2. Click **Confirm Cancellation**, then **Back to My Membership**. (3.3)
+   - Expect: a grey badge with **Ends** and the last day Kit has paid for, the month's last day (in December, **Ends Dec 31, 2026**). **Next charge**: None. No **Change membership**; **Details** is still there.
+3. Open the menu under your name, click **Sign Out**, and confirm with **Log Out**.
+
+**Part O: Manage Data and the Developer role (1.3, 6.1, 7.5, 12.1).** Your window, and Caleb in the private window.
+1. You: open the **Admin** menu and click **Manage Data**. (12.1)
+   - Expect **Admin Portal**, and under it an orange banner: "⚠ **Developer tool:** this edits the raw data, with no undo. Day-to-day work belongs in Manage Products." **Manage Products** is underlined: it's a link.
+   - Under the banner, **Select Table**.
+2. Open **Select Table** and choose **Listings**. (6.1, 7.5)
+   - Expect: one row per listing, six in all, not one per product. The two shared listings have a **Title**: **Knotty Yoga Silver Membership** and **Knotty Yoga Gold Membership**. The other four have none; their **Description**s read "Introduction to partner acrobatics", "Relaxing therapeutic massage", "Per-session drop-in fee for recurring classes" and Part M's "Two hours of partner acrobatics with a visiting teacher." The last two columns are **Created** and **Updated**, not `created_us` and `updated_us`.
+3. Choose **Products** the same way. (6.1, 7.5)
+   - Expect: a **Listing** column and no **Description** column. **Provider Type** after **Booking Permission**. Under each product, a row of links to its tables, with **Product Booking Windows**.
+   - The table is wider than the page. Scroll it to the right. Expect: **Option Label**, **Created** and **Updated** as the last columns, and **Service Sessions** in each row of links.
+4. Choose **Roles**. Click **New Item**, enter Name `Throwaway` and Description `delete me`, and click **Create**. (1.3)
+5. On the `Throwaway` row, click the **Delete** icon. In **Confirm Delete**, click **Delete**. (1.3)
+   - Expect: the row is gone, and no **Failed to delete row**.
+6. Click **Manage Products** in the banner. (12.1)
+   - Expect **Manage Products**, with **Business Overview**.
+7. Scroll to **Staff** and click **Roles**. (12.1)
+   - Under **All roles**, expect **Developer**, "Develops the site: may open Manage Data, the raw table editor.", with **People** 1 and **What it allows** "Manage data".
+8. Click **Developer**. (12.1)
+   - Expect **Developer**, **What it allows:** **Manage data**, and **People with this role (1)**: you.
+9. Private window: click **Sign In**, and sign in as Caleb, password `caleb`. Open the **Admin** menu. (12.1)
+   - Expect **Manage Products** and **Blog Posts**, and no **Manage Data**.
+10. You: on **Developer**, type `Caleb` in **Search for a person** under **Add a person**, then click **Caleb Ault**. (12.1)
+    - Expect **People with this role (2)**, with **Caleb Ault** in it.
+11. Caleb's window: reload the page, then open the **Admin** menu. Click **Manage Data**. (12.1)
+    - Expect **Manage Data**, above **Manage Products**. The menu catches up when the site loads.
+    - Expect **Admin Portal** and the same banner as in step 1.
+12. You: on **Caleb Ault**'s row, click **Remove**, then **Confirm**. (12.1)
+    - Expect **People with this role (1)**.
+13. Caleb's window: reload the page, then open the **Admin** menu. (12.1)
+    - Expect **Manage Products** and **Blog Posts**, and no **Manage Data**.
+
+**Part P: Change Password (10.3, 10.15).** Your window. Last, since it changes your password.
+1. Open your name's menu, click **Profile**, then the **Change Password** tile. (10.3)
+   - Expect: **Change Password**, with **Current Password**, **New Password** and **Confirm New Password**.
+2. Type `wrong` in **Current Password**, `pass2` in **New Password** and `pass2` in **Confirm New Password**. Click **Update**. (10.3)
+   - Expect: after a second or two, "That current password isn't right." You stay on **Change Password**.
+3. Change **Current Password** to `pass` and **Confirm New Password** to `pass3`. (10.3)
+   - Expect: "The new passwords don't match." under **Confirm New Password**.
+4. Change **Confirm New Password** to `pass2` and click **Update**. (10.3, 10.15)
+   - Expect: for a few seconds, the button reads **Updating…** with a spinner.
+   - Expect: then **User Information**. Your password is now `pass2`; a blank database sets it back to `pass`.
+
+#### 14.3 as built (12/7/2026)
+- **Run in Playwright, word for word:** every step above drives two real browser windows against a real server on a blank scratch database. All 972 checks assert each Expect's words exactly; 37 more lines about pictures and colours were screenshotted and looked at. The final run went 05:06–05:20 on 12/7, after the doc's last edit: **972 of 972 passed.** Review packet: `Claude\Review\2026-12-07 Beta feedback Phase 14.md`.
+- **Found by the walkthrough and fixed, each with tests:**
+  1. **Event and booking times had a leading zero** ("06:00 PM - 07:00 PM"). Event cards, My Bookings, the event-create preview and `formatTimestamp` now write "6:00 PM", like the rest of the site.
+  2. **A card whose last four start with 0 lost the zeros** (Square's declining test card read "VISA ...2"). The JSON converter turns all-digit text into a number, so the card endpoints (`/api/cards` and the staff card endpoints) now send `last4` as text through `Payment::SavedCardInfoToJson`.
+  3. **A seat holder's "Through" didn't follow a renewal.** Once next month was charged and the seat carried over, the payer's My Membership showed January but Kit's **Sharing** still read "Through Dec 31". **Shared with you** now follows the seat into a next month that's already charged, from the same payer.
+  4. **Picking a permission in a class's requirements threw in the console** (the picked id landed in the search box). Nothing showed on the page; fixed anyway.
+- **Gates after the fixes:**
+
+  | Suite | Windows | Linux |
+  |---|---|---|
+  | knottyyoga, pinned `b4da168`; all four programs built | 6356 | 6356 |
+  | Angular `ui/` | 5350 | 5350 |
+
+  Lint and build are clean.
+- **Noticed, not changed:**
+  - Manage Data's links row under **Products** lists "Product Add-Ons" twice.
+  - One payment-confirmation subject arrived as raw UTF-8 rather than encoded (mailio). Mail clients show it fine; no check depends on it.
 
 ---
 
