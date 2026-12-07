@@ -5771,7 +5771,7 @@ Use one ordinary window. Each step says what the **tab** reads.
   3. 9.4's change, sending page addresses to the server, only once the server answers them
 
   To undo step 3, point the default behaviour back at S3 and restore the error-page fallback.
-- [ ] After step 3 (13.1): check that `/robots.txt` and `/sitemap.xml` come back through CloudFront, on the site's own domain. Optional: submit the sitemap in Google Search Console.
+- [ ] After step 3 (13.1): check that `/robots.txt` and `/sitemap.xml` come back through CloudFront. Their addresses come from `website_address_login`, the same setting email links use, so they say `dv1tgxa9ok30f.cloudfront.net` until go-live and `knottyyoga.com` after Deploying to AWS 5.1 step 9's `set_secret`. Submit the sitemap in Google Search Console only after that switch, so Google learns the real domain.
 - [ ] Afterwards: Claude probes production signed out, and the testers are asked to retry their journeys. A short list for Thomas, Gifford, Jennifer and Ashley of what changed against each of their points.
 
 ---
