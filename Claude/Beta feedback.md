@@ -6613,22 +6613,12 @@ Money amounts and dates depend on the day you run it. Each step says how they're
 
 Sign in to the AWS console (the link at the top of 15.1). Type **CloudFront** in the search box at the top and open it. Under **Distributions**, click the ID of the one whose **Domain name** is `dv1tgxa9ok30f.cloudfront.net` (ID `E23TY4IAUHGM6H`).
 
-The visitor's `X-Honuware-Site` header is deliberately left out of the cache key. This distribution serves one site, so its cache already belongs to that site. A key on a header that visitors control would let anyone split the cache: every made-up value would miss and reach the server.
-1. **Create the cache policy.**
-   1. Left sidebar → **Policies** → **Cache** tab → **Create cache policy**.
-   2. Fill in:
-      - **Name:** `knottyyoga-public-photos`
-      - **Minimum TTL:** `0`
-      - **Default TTL:** `60`
-      - **Maximum TTL:** `31536000`
-      - **Headers:** None
-      - **Cookies:** None
-      - **Query strings:** **Include specified query strings**, then add `v`
-      - **Compression support:** untick **Gzip** and **Brotli**, since pictures are already compressed.
-   3. Click **Create**.
+**The distribution is on CloudFront's flat-rate plan** (found 12/7/2026). On that plan, a custom cache policy needs the Business plan: the form says *Custom cache policies … upgrade your plan*. So nothing is created here; the behaviour uses AWS's ready-made policies. The console shows them without the `Managed-` prefix, so `UseOriginCacheControlHeaders-QueryStrings` is the same thing as `Managed-UseOriginCacheControlHeaders-QueryStrings`.
+
+1. *(No step 1. A custom policy isn't available on this plan.)*
 2. **Create the behaviour.**
    1. Left sidebar → **Distributions** → the distribution → **Behaviors** tab.
-   2. First, select **`api/*`** → **Edit**, and note its **Response headers policy**. It should be `Managed-SecurityHeadersPolicy`. Then click **Cancel**.
+   2. First, select **`api/*`** → **Edit**, and note its **Response headers policy**. It should be `SecurityHeadersPolicy`. Then click **Cancel**.
    3. **Create behavior**, and fill in:
       - **Path pattern:** `api/public_photo/*`
       - **Origin and origin groups:** the API origin, `ec2-34-215-204-200.us-west-2.compute.amazonaws.com`. It's the same one `api/*` uses, and it already adds the `X-Origin-Secret` header the server checks.
@@ -6637,10 +6627,16 @@ The visitor's `X-Honuware-Site` header is deliberately left out of the cache key
       - **Allowed HTTP methods:** GET, HEAD
       - **Restrict viewer access:** No
       - **Cache key and origin requests:** Cache policy and origin request policy
-      - **Cache policy:** `knottyyoga-public-photos`
-      - **Origin request policy:** `Managed-AllViewerExceptHostHeader`
-      - **Response headers policy:** the same one `api/*` has
+      - **Cache policy:** `UseOriginCacheControlHeaders-QueryStrings`. **Not** the one marked *Recommended for EC2* (`UseOriginCacheControlHeaders`, without `-QueryStrings`).
+      - **Origin request policy:** `AllViewerExceptHostHeader`
+      - **Response headers policy:** `SecurityHeadersPolicy`, the same one `api/*` has
    4. Click **Create behavior**.
+
+   **Why that cache policy:**
+   - **It keeps the query string in the key.** A replaced picture gets a new `?v=` address. If the key ignored the query string, the new address would get the old cached copy, and the unstamped address (which the server redirects to the stamped one) would share an entry with the stamped one.
+   - **It keeps a picture as long as the server says,** through the server's own `Cache-Control` header.
+   - **It also puts the visitor's cookies in the key.** Signed-in visitors each get their own cached copy, which is correct but saves less. Browsers still keep the pictures themselves.
+   - **It leaves `X-Honuware-Site` out of the key, as intended.** This distribution serves one site. A key on a header that visitors control would let anyone split the cache, since every made-up value would miss and reach the server.
 3. **Put it first.** On the **Behaviors** tab, select `api/public_photo/*` and click **Move up** until it sits above `api/*`. Click **Save** if the console asks. A request goes to the first pattern that matches, so below `api/*` it would never be used.
 4. **Wait.** On the distribution's **General** tab, **Last modified** says *Deploying* for a few minutes, then a date. The photo check itself is the last bullet of D7, once the new server and UI are out.
 
@@ -6921,27 +6917,18 @@ Do this only after C8 printed `(fetched)`. In the AWS console, go to **CloudFron
 
 Use **Move up** or **Move down** to fix it, then **Save** if asked.
 
-**D4. Create the page cache policy.**
-1. **Policies** → **Cache** → **Create cache policy**. Fill in:
-   - **Name:** `knottyyoga-pages`
-   - **Minimum TTL:** `0`
-   - **Default TTL:** `60`
-   - **Maximum TTL:** `86400`
-   - **Headers:** None
-   - **Cookies:** None
-   - **Query strings:** None
-   - **Compression support:** tick **Gzip** and **Brotli**
-2. Click **Create**.
-
-Query strings stay out of the key because the page is the same for any query; the app reads it in the browser. The origin request policy below still passes the query to the server.
+**D4. No page cache policy to create.** On the flat-rate plan, custom cache policies need the Business plan (see A2). D5 uses AWS's `CachingOptimized`, which suits pages:
+- **No cookies or query strings in the key,** so every visitor shares one copy of each page. The page is the same for any query; the app reads the query in the browser, and the origin request policy still passes it to the server.
+- **It keeps a page as long as the server says.** The server sends `s-maxage=60`, so CloudFront asks again after a minute.
+- **Gzip and Brotli are on.**
 
 **D5. Point Default at the server.**
 1. **Behaviors** → select **Default (`*`)** → **Edit**. Fill in:
-   - **Origin:** the API origin (the EC2)
+   - **Origin and origin groups:** the API origin, `ec2-34-215-204-200.us-west-2.compute.amazonaws.com`
    - **Allowed HTTP methods:** GET, HEAD
-   - **Cache policy:** `knottyyoga-pages`
-   - **Origin request policy:** `Managed-AllViewerExceptHostHeader`
-   - **Response headers policy:** unchanged (`Managed-SecurityHeadersPolicy`)
+   - **Cache policy:** `CachingOptimized`, unchanged from today
+   - **Origin request policy:** `AllViewerExceptHostHeader`
+   - **Response headers policy:** unchanged (`SecurityHeadersPolicy`)
 2. Click **Save changes**.
 
 The distribution's **Default root object** (`index.html`, on the **General** tab under **Settings**) can stay. CloudFront asks the server for `/index.html` when someone opens `/`, and the server treats `/index.html` as the home page.
