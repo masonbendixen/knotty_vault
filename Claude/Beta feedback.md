@@ -6576,7 +6576,7 @@ Money amounts and dates depend on the day you run it. Each step says how they're
    - The testers' beta-2 accounts go too, so tell them again.
    - Every step is under *Later* at the end of 15.1.
 
-- [x] Phase 1 and Phase 2 are already out (sandbox.14 and .15, both by `--migrate`).
+- **The tag is `v1.0.0-sandbox.14`** (Mason, 12/7/2026). The last release was `sandbox.13`. Phases 1 and 2 never went out on their own as `.14` and `.15`; they ship in this release with everything else. Earlier mentions of `sandbox.14`, `.15` and `.16` in this document mean this one release.
 
 ## 15.1 The second beta, step by step *(written 12/7/2026; rewritten the same day so every step is here)*
 
@@ -6654,7 +6654,7 @@ git tag --list "v1.0.0-sandbox.*" --sort=-v:refname | head -1
 ```
 - `git status --short` prints nothing.
 - `git push` either sends the commits or says `Everything up-to-date`. Both are fine.
-- The last line is the newest tag. It should be `v1.0.0-sandbox.15`, which makes the new one `.16`. If it shows something newer, add one to that number and use it everywhere below instead of `.16`.
+- The last line is the newest tag: `v1.0.0-sandbox.13`, which makes the new one `.14`. If it shows something newer, add one to that number and use it everywhere below instead of `.14`.
 
 **B2. Wait for master's pipeline to go green.**
 1. Open https://gitlab.com/knotty-yoga/knottyyoga/-/pipelines. You can also get there from the left sidebar: **Build** → **Pipelines**.
@@ -6667,21 +6667,21 @@ git tag --list "v1.0.0-sandbox.*" --sort=-v:refname | head -1
 **B3. Create the tag in GitLab.** Do this only once B2 is all green. The tag is what starts the release pipeline.
 1. Open https://gitlab.com/knotty-yoga/knottyyoga/-/tags/new. From the left sidebar, that's **Code** → **Tags** → **New tag** (top right).
 2. Fill in:
-   - **Tag name:** `v1.0.0-sandbox.16`
+   - **Tag name:** `v1.0.0-sandbox.14`
    - **Create from:** `master`. Pick it from the list; it's the commit B2 just checked.
-   - **Message:** `Beta feedback Phases 3-14: the second beta`. With a message, it's an annotated tag, like every earlier release.
+   - **Message:** `Beta feedback Phases 1-14: the second beta`. With a message, it's an annotated tag, like every earlier release.
    - **Release notes:** if the form has this box, leave it empty. The pipeline's `release:gitlab` job writes the release.
 3. Click **Create tag**. The tag page opens.
 
 *Or, from Git Bash instead of the web page (same result; don't do both):*
 ```bash
-git tag -a v1.0.0-sandbox.16 -m "Beta feedback Phases 3-14: the second beta"
-git push origin v1.0.0-sandbox.16
+git tag -a v1.0.0-sandbox.14 -m "Beta feedback Phases 1-14: the second beta"
+git push origin v1.0.0-sandbox.14
 ```
 
 **B4. Wait for the tag pipeline.**
 1. Open https://gitlab.com/knotty-yoga/knottyyoga/-/pipelines?scope=tags. From the pipelines page, that's the **Tags** tab.
-2. The top row is `v1.0.0-sandbox.16`. Click its status badge to open it. The jobs are laid out in columns, one per stage.
+2. The top row is `v1.0.0-sandbox.14`. Click its status badge to open it. The jobs are laid out in columns, one per stage.
 3. Wait for these to be green:
    - `verify:green-commit`, which checks that master's pipeline passed for this commit
    - `test:deploy-scripts`
@@ -6698,9 +6698,9 @@ git push origin v1.0.0-sandbox.16
   3. records the new version in `/etc/knottyyoga/version.env`
   4. restarts the server and the helper
   5. checks health
-- The log ends with `[knottyyoga-deploy] event=deploy_done tag=v1.0.0-sandbox.16`, and the job turns green. For a few minutes, the new code runs on the old data. That's fine, since Part C replaces the data.
+- The log ends with `[knottyyoga-deploy] event=deploy_done tag=v1.0.0-sandbox.14`, and the job turns green. For a few minutes, the new code runs on the old data. That's fine, since Part C replaces the data.
 - **If it fails with an error between `event=migrate_starting` and `migrate_done`:** the old database didn't take a new migration. Nothing is broken. The old version keeps running, and the new image is already on the EC2. In that case:
-  1. Do Part C, but in C1 type `TAG=v1.0.0-sandbox.16` instead of reading it from the file. Stop after C7, and don't start the site.
+  1. Do Part C, but in C1 type `TAG=v1.0.0-sandbox.14` instead of reading it from the file. Stop after C7, and don't start the site.
   2. Back in GitLab, open `deploy-manual:ec2` and click **Retry**. On the new database, its migrate finds nothing to do. It then records the version, starts the site and checks health.
   3. Then run C8's checks, followed by C9, C10 and B6.
 
@@ -6714,8 +6714,8 @@ curl -sS -m 10 https://dv1tgxa9ok30f.cloudfront.net/api/health; echo
 curl -sS -m 10 https://dv1tgxa9ok30f.cloudfront.net/VERSION; echo
 curl -sS -m 10 https://dv1tgxa9ok30f.cloudfront.net/shell/index.html | grep -oE '<!-- /?site-head -->'
 ```
-- The first command prints `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.16"}`.
-- The second prints `v1.0.0-sandbox.16`. If it still shows `.15`, wait a minute for the invalidation, then run it again.
+- The first command prints `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.14"}`.
+- The second prints `v1.0.0-sandbox.14`. If it still shows `.13`, wait a minute for the invalidation, then run it again.
 - The third prints two lines: `<!-- site-head -->` and `<!-- /site-head -->`.
 
 ### Part C — Replace the database with a new one *(EC2)*
@@ -6743,7 +6743,7 @@ Run each block on its own, and check its result before you go on to the next. If
 ```bash
 TAG=$(sudo sed -n 's/^KNOTTYYOGA_IMAGE_TAG=//p' /etc/knottyyoga/version.env); echo "$TAG"
 ```
-It prints `v1.0.0-sandbox.16`.
+It prints `v1.0.0-sandbox.14`.
 
 **C2. Stop the site.** The downtime starts here.
 ```bash
@@ -6818,7 +6818,7 @@ You get eight lines, each `Secret '…' set to '…'.`
 
 **C6. Back up `server.env`.**
 ```bash
-sudo cp /etc/knottyyoga/server.env /etc/knottyyoga/server.env.before-sandbox16
+sudo cp /etc/knottyyoga/server.env /etc/knottyyoga/server.env.before-sandbox14
 ```
 
 **C7. Give the server its page template.** It's new in this release. With this line set, the server answers page addresses itself, using the `shell/index.html` that B6 uploaded. Part D then sends page addresses to it.
@@ -6841,9 +6841,9 @@ sleep 20
 sudo journalctl -u knottyyoga-helper --since "2 minutes ago" --no-pager | grep -E 'login_(success|failure)|event_loop_starting'
 systemctl is-active knottyyoga-server knottyyoga-helper
 ```
-- Health prints `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.16"}`.
+- Health prints `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.14"}`.
 - `Page shell:` ends with **`(fetched)`**.
-  - If it ends with `(not yet reachable)`, the server can't reach CloudFront. **Don't do Part D**: switching pages to the server would take the site down. The site works without it, as it did before. Remove the line with `sudo cp /etc/knottyyoga/server.env.before-sandbox16 /etc/knottyyoga/server.env`, restart with `sudo systemctl restart knottyyoga-server`, and note it here.
+  - If it ends with `(not yet reachable)`, the server can't reach CloudFront. **Don't do Part D**: switching pages to the server would take the site down. The site works without it, as it did before. Remove the line with `sudo cp /etc/knottyyoga/server.env.before-sandbox14 /etc/knottyyoga/server.env`, restart with `sudo systemctl restart knottyyoga-server`, and note it here.
 - The helper prints `event=login_success` and `event=event_loop_starting`.
 - The last command prints `active` twice.
 
@@ -6862,7 +6862,7 @@ At its prompt, type `send_test_email --to=` followed by your own address, then `
 ```bash
 curl -sS -m 10 https://dv1tgxa9ok30f.cloudfront.net/api/health; echo
 ```
-- It prints the same `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.16"}` as C8.
+- It prints the same `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.14"}` as C8.
 - **A 403** means CloudFront's secret header no longer matches the server. On the EC2, `sudo grep ORIGIN_SECRET /etc/knottyyoga/server.env` shows the server's value. In CloudFront, go to the distribution → **Origins** tab → select the EC2 origin → **Edit** → **Add custom header**; `X-Origin-Secret` must have exactly that value. Fix CloudFront's value, save, and wait for *Deploying* to finish.
 
 ### Part D — CloudFront: pages from the server *(browser)*
