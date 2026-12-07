@@ -318,6 +318,12 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.25 (12/6/2026)**: **Phase 13, search engines and the first page, built and gated.** Not shipped.
+  - honuware **`a3fd7ef`** (CI green) is in both apps. Commit each app's `CMakeLists.txt` and the rest of its working tree; CommunityFinder's other change is its `app_public_routes_test.cpp`. No `@honuware/ui` release: the page-title service is the app's own.
+  - No migration. The next are still app `0023` and honuware `0007`.
+  - CommunityFinder serves `/robots.txt` and `/sitemap.xml` too, but registers no pages yet: its robots.txt allows everything and its sitemap is empty.
+  - Gates: honuware 2119, knottyyoga 6347, CommunityFinder 2874 (all four programs built for each app) and Angular 5344, each on Windows and Linux; lint and `ng build` clean.
+  - Review packet: `Claude\Review\2026-12-06 Beta feedback Phase 13.md`, a 1¾-minute recording, 51 checks passing on a blank database. Nothing found while recording.
 - **v0.24 (12/6/2026)**: **Phase 12, Manage Data becomes a developer's tool, built and gated.** Not shipped.
   - honuware **`6908d29`** (CI green) and `@honuware/ui` **0.7.0** (npm) are in knottyyoga. Commit `server\knottyyoga_server\CMakeLists.txt`, `ui\package.json`, `ui\package-lock.json` and the rest of the working tree.
   - Migrations taken: honuware **`0006`** (the `manage_data` permission and the Developer role) and app **`0022`** (Developer only on the site developer). The next are app `0023` and honuware `0007`.

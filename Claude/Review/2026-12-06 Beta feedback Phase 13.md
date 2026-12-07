@@ -106,6 +106,6 @@ The addresses say `localhost:4200` because that's the blank database's site addr
 All on 12/6, after the last change:
 - **honuware** `a3fd7ef`: 2119 on Windows and Linux; GitHub CI green.
 - **knottyyoga server**, pinned to `a3fd7ef`: 6347 on Windows and Linux. All four programs built on both, and the build cloned exactly `a3fd7ef`.
-- **CommunityFinder server**, pinned to `a3fd7ef`: GATE_CF.
-- **knottyyoga `ui\`**: GATE_UI.
+- **CommunityFinder server**, pinned to `a3fd7ef`: 2874 on Windows and Linux. All four programs built on both, and the build cloned exactly `a3fd7ef`.
+- **knottyyoga `ui\`**: 5344 on Windows and Linux; lint and `ng build` clean.
 - **The walkthrough**: 51 of 51 checks, on a blank database.
