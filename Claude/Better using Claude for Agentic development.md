@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/6/2026
-Version: 0.5
+Version: 0.6
 tags: 
 ---
 # Overview
@@ -349,14 +349,27 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 ## Phase 1 — The machine *(workstation_tools)*
 ### 1.1 Where the tools live
-- [ ] A new private repo, `workstation_tools`, on GitHub (OQ-9), with its own tests.
+- [ ] A new private repo, `workstation_tools`, on GitHub (OQ-9), with its own tests. **Written, 12/7:** `C:\Users\mason\source\repos\workstation_tools`, with a README and CLAUDE.md. **Your step:** put it under git and on GitHub (the commands are in my 12/7 message).
 ### 1.2 The build queue (D2)
-- [ ] The queue script: a system-wide lock, one job at a time, a log per job, a one-line result.
-- [ ] It refuses to start while an unqueued heavy job is running, and says which.
-- [ ] Wrappers for each heavy job in each repo (MSVC build, Windows tests, Linux gate pinned and co-dev, Karma Windows and Linux, honuware, CommunityFinder, `@honuware/ui`, obs_probe), reading the stream's `stream.json`.
-- [ ] Tests: two jobs queued run one after the other; a crashed job releases the lock; a job's result line is read correctly from a real log.
+- [x] The queue script: a system-wide lock, one job at a time, a log per job, a one-line result. **Built 12/7:** `gate.ps1`.
+  - Use: `gate.ps1 ky` (all four knottyyoga gates), `gate.ps1 ky-win -Filter 'ClassHelperTest.*'`, `gate.ps1 -Status`, `gate.ps1 -List`.
+  - The lock is a Windows named mutex, so a job that's killed (a low-memory stop) frees it at once. Waiting jobs go in arrival order.
+  - Logs and `results.log` go in `%LOCALAPPDATA%\workstation_tools\queue\`; logs are kept 30 days.
+  - A result line reads like `CommunityFinder Linux (pinned b4da168): 2877 passed`, or `… FAILED: 1 of 2732 failed (ListingTargetTest.OnlyAHealthServiceListingIsHealth)`. A log with no test count is a failure, whatever the exit code.
+- [x] It refuses to start while an unqueued heavy job is running, and says which. **Built as a wait instead:** it waits and says what for ("Waiting for the machine: cl.exe x12; only 9.8 GB free, needs 10"), up to three hours. `-NoWait` refuses at once, as written. Waiting suits unattended runs better: a stream that refuses at 2 AM has wasted the night. Heavy means a compiler, a C++ test program, an Angular test, lint or build (not `ng serve`), Playwright, or any container but Postgres and the GitLab runner.
+- [x] Wrappers for each heavy job in each repo (MSVC build, Windows tests, Linux gate pinned and co-dev, Karma Windows and Linux, honuware, CommunityFinder, `@honuware/ui`, obs_probe), reading the stream's `stream.json`.
+  - 14 gates in 7 groups. Without a `stream.json`, they use your checkouts and today's volumes. The `stream.json` fields they read (folders, volumes, `honuwareCoDev`, CPUs) are listed in `queue\GateJobs.psm1` for 2.2 to write.
+  - **Every step runs and reports on its own,** on both platforms: a failing test no longer hides a program that doesn't build (the `&&` trap from the gate notes).
+  - **Your running server is skipped, not a failure:** if a program is running from the build folder, it isn't linked, and the result says "knottyyoga_the_server not built (running from this build folder)". The Linux gate still builds it.
+  - **A Linux gate stopped mid-link relinks next time** (a marker on the build volume), the half-written-program trap found 12/7.
+  - Each result line names the honuware it built against: `pinned <commit>` or `local honuware`.
+- [x] Tests: two jobs queued run one after the other; a crashed job releases the lock; a job's result line is read correctly from a real log. **47 tests, all passing.**
+  - The queue tests start real PowerShell processes on a private lock: two jobs run strictly one after the other in arrival order; `-Status` shows the running and the waiting job; killing the running job lets the next one start at once.
+  - The result lines are read from excerpts of eight real logs: GoogleTest, Karma and Vitest, passing and failing, Windows and Linux, colour codes included.
+  - Also: what counts as heavy work, the memory wait, `-NoWait`, the three-hour limit, each gate's command for your checkouts and for a co-dev stream, and the `.cmd` step reporting run for real (including ninja's `-1` exit, which `if errorlevel 1` misses).
+- **Tried for real, 12/7:** `gate.ps1 cf,hw-linux`, through the queue: CommunityFinder Windows 2,877, Linux 2,877, ui Windows 846, ui Linux 846, honuware Linux 2,122, all passed, every program built on both platforms. honuware waited for memory once (9.8 GB free) and then ran.
 ### 1.3 Memory settings
-- [ ] `.wslconfig`: `autoMemoryReclaim=gradual`; decide `memory=` from 0.2's numbers. Applying it needs `wsl --shutdown`, which stops Docker (Postgres, the GitLab runner, any gate running) for a minute, so it's done when no session is mid-gate.
+- [x] `.wslconfig`: `autoMemoryReclaim=gradual`; decide `memory=` from 0.2's numbers. **Applied 12/7** at your go-ahead (the old file is kept as `.wslconfig.before-1.3`). Docker's VM now sees 16 GB, and fell from 9.1 to 3.5 GB on restart. Postgres came back by itself with your `knottyyoga` database. Applying it needs `wsl --shutdown`, which stops Docker (Postgres, the GitLab runner, any gate running) for a minute, so it's done when no session is mid-gate.
   - From 0.2: a finished Linux gate peaks at 5.8 GB in its container and 10.8 GB for the whole VM (Postgres, the GitLab runner and cached compiler output included), while the VM holds about 9 GB when idle. **Proposed:**
     ```
     [wsl2]
@@ -366,8 +379,10 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
     autoMemoryReclaim=gradual
     ```
     16 GB fits one Linux job at 12 CPUs with room to spare, instead of letting the VM grow toward 40. Reclaim gives the idle 9 GB back to Windows over a few minutes.
-- [ ] Parallelism caps per job from 0.2's numbers: **`-j 12` on Windows and 12 CPUs (`--cpuset-cpus=0-11`) on Linux** for every repo (0.2).
-- [ ] The queue starts a heavy job only when at least 10 GB is free, as well as nothing else heavy running (0.2).
+- [x] Parallelism caps per job from 0.2's numbers: **`-j 12` on Windows and 12 CPUs (`--cpuset-cpus=0-11`) on Linux** for every repo (0.2). In every gate; a stream can set `cpus`.
+- [x] The queue starts a heavy job only when at least 10 GB is free, as well as nothing else heavy running (0.2). `-MinFreeGB` changes it.
+
+**Not yet:** other sessions still run gates their own way until they know about `gate.ps1`. I've added it to my notes, so sessions that start from now on use it. Sessions already open don't read new notes, so they keep their old way until they're restarted.
 
 ## Phase 2 — Streams in the repos
 ### 2.1 The listening address *(server_components: foundation; knottyyoga; communityfinder; OQ-8)*
@@ -487,6 +502,7 @@ All answered 12/5/2026.
 - → Plan: **Decided: a new private repo, `workstation_tools`, on GitHub** (1.1).
 
 # Version history
+- **0.6 (12/7/2026):** Phase 1 built. `gate.ps1` in the new `workstation_tools` folder: one heavy job at a time for every session, 14 gates, one result line each, 47 tests, tried on CommunityFinder and honuware. The WSL memory settings applied. Waits on you: git and GitHub for the repo.
 - **0.5 (12/7/2026):** 0.2 finished. Every job measured: Linux jobs need up to 6 GB, and 12 CPUs suits Linux too; honuware and CommunityFinder are small. 1.3 now proposes `memory=16GB` with automatic reclaim, and 12-way caps on both platforms.
 - **0.4 (12/6/2026):** the first review packet, made by hand for Beta feedback Phase 11, with a recording, a screenshot per step and what I did and why. What it taught the runner is under 3.1. `Claude\Review\`, `media\` (ignored by git) and `Queue.md` exist now.
 - **0.3 (12/5/2026):** Phase 0 run.
