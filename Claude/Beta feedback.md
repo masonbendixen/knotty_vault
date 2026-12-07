@@ -4482,6 +4482,7 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
     - A HEAD for a page address gets 404, since Crow answers HEAD itself before the catch-all.
     - A POST to a page address gets 404.
 - [ ] **CloudFront** *(Mason, in the console, from steps written here when the item is built; Deploying to AWS records it)*:
+  - **Superseded 12/7/2026 by Phase 15.1 Part D.** That version adds `favicon.svg`, `apple-touch-icon.png`, `VERSION` and `MANIFEST.txt` to S3, and leaves `X-Honuware-Site` out of the cache key.
   - The default behaviour (page addresses) goes to the server.
   - New behaviours keep the built files on S3: `*.js`, `*.css`, `/media/*`, `/assets/*`, `/shell/*` and the favicon files.
   - The SPA error-page fallback goes, since the server now answers every page address.
@@ -4586,6 +4587,7 @@ T18, T43, T45, T46, G10, A9 (the slow calendar) and P11.
   - The size limit is shared with `get_scaled_photo`: `ImageHelper::ClampToMaxScaledSize`, with its own test.
 - [ ] **CloudFront:** a `/api/public_photo/*` behaviour, placed ahead of `/api/*`. It caches on the full URL (query included) and forwards no cookies. Nothing ever needs invalidating, because a new photo has a new URL.
   - Done by Mason in the console, from steps written here when the item is built. Deploying to AWS records the behaviour.
+  - **Superseded 12/7/2026 by Phase 15.1 Part A2,** which leaves `X-Honuware-Site` out of the cache key.
   - **Steps, for the next deploy, after 9.4's** (CloudFront → the distribution):
     1. **Policies → Cache → Create cache policy**, named `knottyyoga-public-photos`: minimum TTL 0, default 60, maximum 31536000. Cache key: header `X-Honuware-Site`, query string **Include specified query strings** with just `v`, no cookies. Gzip and Brotli off (the pictures are already compressed).
     2. **Behaviors → Create behavior:** path pattern `api/public_photo/*`, origin **the API origin**, **Redirect HTTP to HTTPS**, GET and HEAD, the cache policy from step 1, origin request policy `Managed-AllViewerExceptHostHeader`.
@@ -6581,6 +6583,333 @@ Money amounts and dates depend on the day you run it. Each step says how they're
   To undo step 3, point the default behaviour back at S3 and restore the error-page fallback.
 - [ ] After step 3 (13.1): check that `/robots.txt` and `/sitemap.xml` come back through CloudFront. Their addresses come from `website_address_login`, the same setting email links use, so they say `dv1tgxa9ok30f.cloudfront.net` until go-live and `knottyyoga.com` after Deploying to AWS 5.1 step 9's `set_secret`. Submit the sitemap in Google Search Console only after that switch, so Google learns the real domain.
 - [ ] Afterwards: Claude probes production signed out, and the testers are asked to retry their journeys. A short list for Thomas, Gifford, Jennifer and Ashley of what changed against each of their points.
+
+## 15.1 The second beta, step by step *(written 12/7/2026)*
+
+The release runs in **GitLab** (https://gitlab.com/knotty-yoga/knottyyoga), not GitHub. It's the same flow as Finishing website 19, plus the CloudFront changes and one new line in `server.env`. Do the parts in order: A, then B, C, D and E.
+
+**Two changes from the steps written in 9.4 and 9.8.** These are the steps to follow; 9.4 and 9.8 point here.
+- **More files stay on S3.** 9.4 step 3 listed `favicon.ico` alone. The build also has `favicon.svg` and `apple-touch-icon.png`, and `deploy_ui.sh` uploads `VERSION` and `MANIFEST.txt`. Without behaviours of their own, all four would go to the server after the switch and come back as the page. Browsers would get no icon, and `/VERSION` would stop naming the release.
+- **No `X-Honuware-Site` in either cache key.** One distribution serves one site, so its cache already belongs to that site. Today the header comes only from visitors, so a key on it lets anyone split the cache: every invented value is a miss that reaches the server. When there are several sites, each gets its own distribution, which sets the header itself.
+
+### Part A — Before the release day *(any time)*
+
+**A1. Tell the testers.** Tell them their accounts will be removed, and that they'll register again afterwards.
+
+**A2. CloudFront: the photo behaviour (9.8).** The old site never asks for these addresses, so this is safe any time before Part B. Sign in to the AWS console, open **CloudFront**, then the distribution whose domain is `dv1tgxa9ok30f.cloudfront.net`.
+1. **Create the cache policy.**
+   1. Left sidebar → **Policies** → **Cache** tab → **Create cache policy**.
+   2. Fill in:
+      - **Name:** `knottyyoga-public-photos`
+      - **Minimum TTL:** `0`
+      - **Default TTL:** `60`
+      - **Maximum TTL:** `31536000`
+      - **Headers:** None
+      - **Cookies:** None
+      - **Query strings:** **Include specified query strings**, then add `v`
+      - **Compression support:** untick **Gzip** and **Brotli**, since pictures are already compressed.
+   3. Click **Create**.
+2. **Create the behaviour.**
+   1. Left sidebar → **Distributions** → the distribution → **Behaviors** tab.
+   2. First, select **`api/*`** → **Edit**, and note its **Response headers policy**. Then click **Cancel**.
+   3. **Create behavior**, and fill in:
+      - **Path pattern:** `api/public_photo/*`
+      - **Origin and origin groups:** the API origin (the EC2, the same one `api/*` uses)
+      - **Compress objects automatically:** Yes
+      - **Viewer protocol policy:** Redirect HTTP to HTTPS
+      - **Allowed HTTP methods:** GET, HEAD
+      - **Restrict viewer access:** No
+      - **Cache key and origin requests:** Cache policy and origin request policy
+      - **Cache policy:** `knottyyoga-public-photos`
+      - **Origin request policy:** `Managed-AllViewerExceptHostHeader`
+      - **Response headers policy:** the same one `api/*` has
+   4. Click **Create behavior**.
+3. **Put it first.** On the **Behaviors** tab, select `api/public_photo/*` and click **Move up** until it sits above `api/*`. Click **Save** if the console asks. A request goes to the first pattern that matches, so below `api/*` it would never be used.
+4. **Wait.** On the distribution's **General** tab, **Last modified** says *Deploying* for a few minutes, then a date. The photo check itself is step D7, once the new server is out.
+
+### Part B — Release the server and the UI *(laptop, then browser)*
+
+**B1. Commit, push, and find the next tag.** Commit knottyyoga with the message from 14.3. Then, in Git Bash:
+```bash
+cd /c/Users/mason/source/repos/knottyyoga
+git status --short
+git push origin master
+git fetch origin --tags
+git tag --list "v1.0.0-sandbox.*" --sort=-v:refname | head -1
+```
+- `git status --short` prints nothing.
+- The last line should be `v1.0.0-sandbox.15`, which makes the new one `.16`. If it shows something newer, add one to that instead.
+
+**B2. Wait for master's pipeline.**
+- Open https://gitlab.com/knotty-yoga/knottyyoga/-/pipelines. The top pipeline is master's, for your commit.
+- Wait for every job to be green: `build:server`, `test:backend`, `test:deploy-scripts`, `test:frontend`, `lint:frontend` and `build:frontend`.
+- `image:builder` is a manual job that you can ignore.
+- The workstation is the runner, so keep it on with Docker Desktop running. "Stuck, no active runners" means Docker Desktop is off.
+
+**B3. Tag the release.**
+```bash
+TAG=v1.0.0-sandbox.16
+git tag -a "$TAG" -m "Beta feedback Phases 3-14: the second beta"
+git push origin "$TAG"
+```
+
+**B4. Wait for the tag pipeline.**
+- Open https://gitlab.com/knotty-yoga/knottyyoga/-/pipelines?scope=tags.
+- Wait for these to be green:
+  - `verify:green-commit`
+  - `test:deploy-scripts`
+  - `package:server`, the slow one; it can take an hour or more
+  - `package:ui`
+  - `release:gitlab`
+- If `verify:green-commit` fails, master's pipeline wasn't green yet. Wait for it, then click **Retry** on that job.
+
+**B5. Deploy the server.** In the tag pipeline, press ▶ on **`deploy-manual:ec2`**.
+- Its log ends with `[knottyyoga-deploy] event=deploy_done tag=v1.0.0-sandbox.16`. For a few minutes the new code runs on the old data. That's fine, since Part C replaces the data.
+- **If it fails with an error between `event=migrate_starting` and `migrate_done`,** the old database didn't take a new migration. Nothing is broken: the old version keeps running, and the new image is already on the EC2. In that case:
+  1. Do Part C, but in C1 type `TAG=v1.0.0-sandbox.16` instead of reading it from the file. Stop after C7; don't start the site.
+  2. Back in GitLab, click **Retry** on `deploy-manual:ec2`. On the fresh database its migrate finds nothing to do. It then pins the version, starts the site and checks health.
+  3. Then do C8's checks, then B6.
+
+**B6. Deploy the UI.** Press ▶ on **`deploy-manual:ui`** and wait for it to pass. It also uploads `shell/index.html`, the page template the server will use.
+
+**B7. Check both halves.** In Git Bash:
+```bash
+curl -sS -m 10 https://dv1tgxa9ok30f.cloudfront.net/api/health; echo
+curl -sS -m 10 https://dv1tgxa9ok30f.cloudfront.net/VERSION; echo
+curl -sS -m 10 https://dv1tgxa9ok30f.cloudfront.net/shell/index.html | grep -oE '<!-- /?site-head -->'
+```
+- The first command prints `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.16"}`.
+- The second prints `v1.0.0-sandbox.16`. If it still shows `.15`, wait a minute for the invalidation, then run it again.
+- The third prints two lines: `<!-- site-head -->` and `<!-- /site-head -->`.
+
+### Part C — Reinstall the database *(EC2)*
+
+The old data is thrown away, so there's no snapshot this time. Sign in as in Finishing website 19.1 step 8:
+```bash
+ssh -i ~/.ssh/knottyyoga-ec2.pem ubuntu@34.215.204.200
+```
+If that hangs, your home IP has changed. Either fix it as in `RUNBOOK.md` §8, or open a shell in the browser: **Systems Manager** → **Session Manager** → **Start session** → `knottyyoga-server` → **Start session**, then type `bash`.
+
+Run each block on its own, and check its result before the next. If the session drops, sign in again and rerun C1.
+
+**C1. Remember the tag.**
+```bash
+TAG=$(sudo sed -n 's/^KNOTTYYOGA_IMAGE_TAG=//p' /etc/knottyyoga/version.env); echo "$TAG"
+```
+It prints `v1.0.0-sandbox.16`.
+
+**C2. Stop the site.** The downtime starts here.
+```bash
+sudo systemctl stop knottyyoga-helper knottyyoga-server
+systemctl is-active knottyyoga-helper knottyyoga-server
+```
+It prints `inactive` twice.
+
+**C3. Wipe and reinstall.** `HONUWARE_ALLOW_DESTRUCTIVE=1` applies to this one command only.
+```bash
+sudo docker run --rm \
+    -v /etc/knottyyoga:/etc/knottyyoga:ro \
+    --env-file /etc/knottyyoga/server.env \
+    -e HONUWARE_ALLOW_DESTRUCTIVE=1 \
+    --entrypoint knottyyoga_database_helper \
+    "knottyyoga:$TAG" --install_schema --force 2>&1 | tee ~/install_schema.log
+grep -c 'event=install_schema_done' ~/install_schema.log
+grep -c 'event=seed_image_added' ~/install_schema.log
+grep -E 'seed_image_(missing|failed)|seed_lookup_missing|_skipped|refused|install_schema failed|SQL error' ~/install_schema.log
+```
+- The first count is `1`: it finished.
+- The second is `36`: every picture is attached.
+- The last command prints **nothing**.
+- If anything else shows, the site stays stopped. Read the error and run C3 again; it can be repeated.
+
+**C4. Record the migrations.**
+```bash
+sudo docker run --rm \
+    -v /etc/knottyyoga:/etc/knottyyoga:ro \
+    --env-file /etc/knottyyoga/server.env \
+    --entrypoint knottyyoga_database_helper \
+    "knottyyoga:$TAG" --migrate 2>&1 | grep -E '\[migrate\] event='
+```
+It prints `[migrate] event=success applied=28 skipped=0`. The rehearsal had 28; any number with `skipped=0` is fine.
+
+**C5. Put the secrets back.** These are the same eight as Finishing website 19.2 step 5, still the **sandbox** Square token. First paste these three lines one at a time, replacing each `PASTE_…` with the value from your password manager. Keep the quotes; the leading space keeps them out of the shell history.
+```bash
+ SES_USER='PASTE_SES_SMTP_USERNAME'
+ SES_PASS='PASTE_SES_SMTP_PASSWORD'
+ SQUARE_TOKEN='PASTE_SQUARE_SANDBOX_TOKEN'
+```
+Then paste this as one block:
+```bash
+set_secret() {
+  sudo docker run --rm \
+      -v /etc/knottyyoga:/etc/knottyyoga:ro \
+      --env-file /etc/knottyyoga/server.env \
+      --entrypoint knottyyoga_test_helper "knottyyoga:$TAG" \
+      --nosend_real_email --command=set_secret --key="$1" --value="$2"
+}
+set_secret mail_server_name      email-smtp.us-west-2.amazonaws.com
+set_secret mail_server_port      465
+set_secret mail_smtp_username    "$SES_USER"
+set_secret mail_app_password     "$SES_PASS"
+set_secret mail_sender_address   noreply@knottyyoga.com
+set_secret square_access_token   "$SQUARE_TOKEN"
+set_secret square_environment    sandbox
+set_secret website_address_login https://dv1tgxa9ok30f.cloudfront.net/
+unset SES_USER SES_PASS SQUARE_TOKEN
+```
+You get eight lines, each `Secret '…' set to '…'.`
+
+**C6. Back up `server.env`.**
+```bash
+sudo cp /etc/knottyyoga/server.env /etc/knottyyoga/server.env.before-sandbox16
+```
+
+**C7. Give the server its page template (9.4).** It's new in this release.
+```bash
+sudo grep -c '^HONUWARE_SHELL_URL=' /etc/knottyyoga/server.env
+```
+If that prints `0`, add the line:
+```bash
+echo 'HONUWARE_SHELL_URL=https://dv1tgxa9ok30f.cloudfront.net/shell/index.html' | sudo tee -a /etc/knottyyoga/server.env
+```
+If it printed `1`, the line is already there. Leave it.
+
+**C8. Start the site.** The downtime ends here.
+```bash
+sudo systemctl start knottyyoga-server
+for i in $(seq 1 15); do curl -fsS -m 5 http://localhost/api/health && break; sleep 2; done; echo
+sudo journalctl -u knottyyoga-server --since "3 minutes ago" --no-pager | grep 'Page shell'
+sudo systemctl start knottyyoga-helper
+sleep 20
+sudo journalctl -u knottyyoga-helper --since "2 minutes ago" --no-pager | grep -E 'login_(success|failure)|event_loop_starting'
+systemctl is-active knottyyoga-server knottyyoga-helper
+```
+- Health prints `{"db":"ok","status":"ok","version":"v1.0.0-sandbox.16"}`.
+- `Page shell:` ends with **`(fetched)`**.
+  - If it ends with `(not yet reachable)`, the server can't reach CloudFront. **Don't do Part D**: switching pages to the server would take the site down. The site works without it, as it did before. Remove the line with `sudo cp /etc/knottyyoga/server.env.before-sandbox16 /etc/knottyyoga/server.env`, restart with `sudo systemctl restart knottyyoga-server`, and note it here.
+- The helper prints `event=login_success` and `event=event_loop_starting`.
+- The last command prints `active` twice.
+
+**C9. Mail.** Send yourself a test email as in Finishing website 19.2 step 7b:
+```bash
+sudo docker exec -it knottyyoga-server knottyyoga_test_helper --repl
+```
+At its prompt, type `send_test_email --to=` followed by your own address, then `quit`. The email arrives within a minute.
+
+### Part D — CloudFront: pages from the server (9.4) *(browser)*
+
+Do this only after C8 printed `(fetched)`. Everything is on the distribution's pages in CloudFront.
+
+**D1. Note the current Default first.** It's how to undo the switch.
+- **Behaviors** tab → select **Default (`*`)** → **Edit**. Write down its **Origin**, **Cache policy**, **Origin request policy** and **Response headers policy**. Then click **Cancel**.
+- **Error pages** tab: two custom error responses, 403 and 404, each to `/index.html` with response code 200.
+
+**D2. Keep the built files on S3.**
+- **Behaviors** → **Create behavior**, nine times, once per path pattern:
+  - `*.js`
+  - `*.css`
+  - `media/*`
+  - `assets/*`
+  - `shell/*`
+  - `favicon.*`
+  - `apple-touch-icon.png`
+  - `VERSION`
+  - `MANIFEST.txt`
+- Each with:
+  - **Origin:** the S3 origin (the one Default uses now)
+  - **Compress objects automatically:** Yes
+  - **Viewer protocol policy:** Redirect HTTP to HTTPS
+  - **Allowed HTTP methods:** GET, HEAD
+  - **Cache policy**, **Origin request policy** and **Response headers policy:** the same as Default's, from D1. The plan expected `Managed-CachingOptimized` and `Managed-SecurityHeadersPolicy`.
+
+**D3. Check the order.** On the **Behaviors** tab, top to bottom:
+1. `api/public_photo/*`
+2. `api/*`
+3. the nine from D2, in any order
+4. Default (`*`) last
+
+Use **Move up** or **Move down** to fix it, then **Save** if asked.
+
+**D4. Create the page cache policy.**
+1. **Policies** → **Cache** → **Create cache policy**. Fill in:
+   - **Name:** `knottyyoga-pages`
+   - **Minimum TTL:** `0`
+   - **Default TTL:** `60`
+   - **Maximum TTL:** `86400`
+   - **Headers:** None
+   - **Cookies:** None
+   - **Query strings:** None
+   - **Compression support:** tick **Gzip** and **Brotli**
+2. Click **Create**.
+
+Query strings stay out of the key because the page is the same for any query; the app reads it in the browser. The origin request policy below still passes the query to the server.
+
+**D5. Point Default at the server.**
+1. **Behaviors** → select **Default (`*`)** → **Edit**. Fill in:
+   - **Origin:** the API origin (the EC2)
+   - **Allowed HTTP methods:** GET, HEAD
+   - **Cache policy:** `knottyyoga-pages`
+   - **Origin request policy:** `Managed-AllViewerExceptHostHeader`
+   - **Response headers policy:** unchanged
+2. Click **Save changes**.
+
+**D6. Remove the old fallback.**
+1. **Error pages** tab: delete the 403 and the 404 custom error responses. The server now answers every page address itself.
+2. **Invalidations** tab → **Create invalidation** → object path `/*` → **Create invalidation**.
+3. Wait until **Last modified** on the **General** tab shows a date rather than *Deploying*.
+
+**D7. Check it.** In Git Bash:
+```bash
+SITE=https://dv1tgxa9ok30f.cloudfront.net
+curl -sS -m 10 -D - -o /dev/null "$SITE/" | grep -iE '^(HTTP|content-type|cache-control)'
+curl -sS -m 10 "$SITE/" | grep -oE '<title>[^<]*</title>|fonts.googleapis.com/css2[^"]*' | head -3
+for f in favicon.ico favicon.svg apple-touch-icon.png VERSION; do curl -sS -m 10 -o /dev/null -w "$f %{http_code} %{content_type}\n" "$SITE/$f"; done
+curl -sS -m 10 "$SITE/robots.txt"
+curl -sS -m 10 "$SITE/sitemap.xml" | head -c 300; echo
+```
+- **The page:**
+  - `HTTP/2 200`
+  - `content-type: text/html…`
+  - `cache-control: public, s-maxage=60, stale-if-error=86400`
+- **The title and fonts:** a `<title>` with the studio's name, then the font address or addresses.
+- **The four files:** each `200`, as `image/x-icon` (or `image/vnd.microsoft.icon`), `image/svg+xml`, `image/png` and `text/plain` or `binary/octet-stream`. None of them is `text/html`.
+- **`robots.txt`:** ends with `Sitemap: https://dv1tgxa9ok30f.cloudfront.net/sitemap.xml`.
+- **The sitemap:** starts with `<?xml`, and its addresses start with `https://dv1tgxa9ok30f.cloudfront.net/`.
+
+Then in a browser:
+- **A class page:** open one from **Classes**, then view its source (Ctrl+U). The `<title>` is the class's name, then the studio's.
+- **A deep link:** in a private window, open `https://dv1tgxa9ok30f.cloudfront.net/memberships`. It loads the page, not an error.
+- **The photo route (A2's check):** on a class page, right-click its picture → **Open image in new tab**. The address contains `/api/public_photo/` and ends with `?v=` and a long number. Reload that tab with DevTools open (F12 → **Network**): the picture's response headers show `x-cache: Hit from cloudfront`.
+
+**To undo Part D:**
+1. Edit Default back to the origin and policies you noted in D1.
+2. Re-create the two error responses: 403 and 404 → `/index.html`, response code 200.
+3. Invalidate `/*`.
+
+The nine S3 behaviours can stay; they're harmless.
+
+### Part E — After *(browser)*
+
+**E1. Your own passwords.** The seeded passwords are in source control, so change them as in Finishing website 19.3 step 1, for both of your accounts. Give Caleb and Kit temporary passwords as in 19.3 step 2, and let the others in as in 19.3 step 3.
+
+**E2. Look at the site signed out.**
+- The home page.
+- **Classes**, then a class page.
+- **Memberships**.
+- **About** → **Gallery**.
+
+**E3. Tell the testers** to register again, then ask me to probe production signed out. I'll write each tester's short list of what changed against their points.
+
+**E4. Tick the boxes above.** Also record the CloudFront changes as done in `Deploying to AWS.md`.
+
+### Later — the real release on live Square
+The same steps, with these differences:
+- **The UI needs live Square IDs.** That's a code change before the tag: fill in `environment.prod-square-live.ts` and point `angular.json`'s production build at it (its header says how). Ask me when you're ready; it's a commit like any other.
+- **C5's secrets:** use the **production** Square token and `set_secret square_environment production`.
+- **Then Deploying to AWS 5.1 step 9**, the switch to `knottyyoga.com`, including `website_address_login`.
+  - `HONUWARE_SHELL_URL` can stay on the `cloudfront.net` address.
+  - Submit the sitemap in Google Search Console only after this switch.
+- **Accounts:** the testers' beta-2 accounts go too, so tell them again.
 
 ---
 
