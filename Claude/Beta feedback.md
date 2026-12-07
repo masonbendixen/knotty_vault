@@ -6557,6 +6557,9 @@ Money amounts and dates depend on the day you run it. Each step says how they're
   Lint and build are clean. The full mobile audit, rerun after the fixes (every route at all seven sizes, plus every layout spec): **1501 passed, 2 failed**, the same as 14.1. Both failures are 5.11's known staff-table bug on a phone. The harness self-test and typecheck passed.
 - **5.11's staff-table bug, fixed (12/7, Mason asked):** on a phone, a session card's staff table (Staff ▸ My Sessions, Manage ▸ Event Sessions) ran about 34 px past the card. The fix is the one proposed under 5.11. Both of the card's tables now scroll sideways in the shared `.data-table-scroll` box, which keeps the first column in place. So the staff table's **Edit** and **Remove** buttons moved from the first column to the last, and the name now leads. 2 new tests in `event-session-card.component.spec.ts`.
   - **Gates:** Angular **5352** on Windows and 5352 on Linux. Lint and build clean. Full mobile audit: **1503 passed, none failed** (681 skipped by design), with its self-test and typecheck passing. The phone screenshot shows the table inside the card, scrolling.
+- **GitLab's `test:backend` failed one test, and it's fixed (12/7).** `AppTenantResourcesTest.TheFixedTenantHasAPoolOfFour` (from 9.6) built the fixed tenant's full resources, which opens a real connection to the database named `knottyyoga`. Every local gate has that database, since it's Mason's; CI's empty Postgres doesn't. The test now checks the connection pool directly, without connecting.
+  - Verified against a fresh `postgres:13.1` with no `knottyyoga` database.
+  - Then knottyyoga C++ **6356** on Windows and 6356 on Linux, pinned `b4da168`.
 - **Noticed, not changed:**
   - Manage Data's links row under **Products** lists "Product Add-Ons" twice.
   - One payment-confirmation subject arrived as raw UTF-8 rather than encoded (mailio). Mail clients show it fine; no check depends on it.
