@@ -318,6 +318,14 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.26 (12/6/2026)**: **Phase 14, verification: 14.1 and 14.2 done; 14.3's walkthrough is being run.** Not shipped.
+  - **Decided (Mason): no migration work.** The second beta and the real release each start from a new database. The migrate check is dropped (Phases 14 and 15).
+  - **Three bugs found and fixed, each with tests:**
+    - A card Square declines with its general code (`GENERIC_DECLINE`) made paying an order answer "An unexpected error occurred". Every decline now answers as a decline (14.2).
+    - honuware's security headers threw away `Vary: X-Honuware-Site` on every live response. Fixed in honuware **`b4da168`**, and both apps are pinned to it (14.2).
+    - The mobile audit's stand-in admin couldn't open Manage Data after Phase 12 (14.1).
+  - **14.2:** 82 of 82 scripted checks pass end to end, and the production reinstall is rehearsed. It attaches 36 pictures, not 34, so Finishing website 19.2 is updated.
+  - **14.1:** honuware 2122, knottyyoga 6352, CommunityFinder 2877, Angular 5345 and `@honuware/ui` 631, each on Windows and Linux. The full mobile audit has only its 2 known failures.
 - **v0.25 (12/6/2026)**: **Phase 13, search engines and the first page, built and gated.** Not shipped.
   - honuware **`a3fd7ef`** (CI green) is in both apps. Commit each app's `CMakeLists.txt` and the rest of its working tree; CommunityFinder's other change is its `app_public_routes_test.cpp`. No `@honuware/ui` release: the page-title service is the app's own.
   - No migration. The next are still app `0023` and honuware `0007`.
@@ -5741,12 +5749,29 @@ Use one ordinary window. Each step says what the **tab** reads.
 - The migrations' own tests still run in every gate, and the reinstall's "record the migrations" step stays: it's part of a fresh install (Phase 15).
 
 ### 14.1 Build and test (Claude, both platforms, reported per platform)
-- [ ] server_components: Windows, Linux.
-- [ ] knottyyoga: Windows, Linux, pinned; same test names on both.
-- [ ] CommunityFinder at the new pin: Windows, Linux.
-- [ ] Angular: Windows, Linux (`ng test` as CI runs it); `ng build`; lint.
-- [ ] Playwright: layout specs at all sizes (including 8.6's attendance control), the mobile audit with the hand-started :4300 server, 2.6's double-pay spec, 10.11's Back/Forward spec.
-- [ ] `@honuware/ui`: specs, lint, build.
+- [x] server_components: Windows, Linux.
+- [x] knottyyoga: Windows, Linux, pinned; same test names on both.
+- [x] CommunityFinder at the new pin: Windows, Linux.
+- [x] Angular: Windows, Linux (`ng test` as CI runs it); `ng build`; lint.
+- [x] Playwright: layout specs at all sizes (including 8.6's attendance control), the mobile audit with the hand-started :4300 server, 2.6's double-pay spec, 10.11's Back/Forward spec.
+- [x] `@honuware/ui`: specs, lint, build.
+
+#### 14.1 as built (12/6/2026)
+Everything at honuware **`b4da168`** (14.2's `Vary` fix), pinned in both apps; neither app is committed.
+
+| Suite | Windows | Linux |
+|---|---|---|
+| honuware (server_components) | 2122 | 2122 |
+| knottyyoga, pinned; all four programs built | 6352 | 6352 |
+| CommunityFinder, pinned; all four programs built | 2877 | 2877 |
+| Angular `ui/` (`ng test`) | 5345 | 5345 |
+| `@honuware/ui` 0.7.0 specs | 631 | 631 |
+
+- `ng build` and `ng lint` are clean for `ui/`, and `@honuware/ui`'s lint and build are clean on both platforms.
+- knottyyoga went from 6347 to 6352: 14.2's decline fix added two tests and honuware's `Vary` fix three. Angular went from 5344 to 5345 (below).
+- **The mobile audit, everything:** every route at all 7 sizes plus every layout spec, including 8.6's attendance control, `pay-once` (2.6) and `navigation` (10.11's Back and Forward), against a hand-started :4300 server. **1501 passed, 2 failed, 681 skipped**; the self-test and the typecheck pass.
+  - The 2 failures are the staff tables at phone width in `pagination.spec` ("staff-sessions", "manage-events": a 358 px table in a 324 px card). They've been known since v0.17.6 and are in the committed code.
+  - **Found and fixed:** the first run failed 30 more: Manage Data's pages at every size, and the admin table view at phone sizes. Phase 12 put Manage Data behind `manage_data`, and the audit's stand-in admin never got it, so the guard sent it home. The stand-in admin now holds the Developer role and `manage_data`, as the blank database's admin does, with a spec. Rerun: those 30 pass.
 
 ### 14.2 End to end
 - [x] A throwaway database with `--install_schema`, then the scripted checks:
