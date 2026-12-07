@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/6/2026
-Version: 0.4
+Version: 0.5
 tags: 
 ---
 # Overview
@@ -282,7 +282,7 @@ The plan is mostly scripts and conventions, plus one small server change. The or
 ### 0.1 Open questions
 - [x] You answer OQ-1 to OQ-9. All answered 12/5/2026.
 ### 0.2 Measure today
-- [ ] Peak memory and time for each heavy job on its own: knottyyoga MSVC build and tests, Linux pinned gate, Karma, honuware, CommunityFinder, at today's parallelism and at the D2 caps. **Half done, 12/5; the rest waits on 1.3 (below).**
+- [x] Peak memory and time for each heavy job on its own: knottyyoga MSVC build and tests, Linux pinned gate, Karma, honuware, CommunityFinder, at today's parallelism and at the D2 caps. **Done 12/7.** Half on 12/5; the rest on 12/7, at your go-ahead, before 1.3. The 6-CPU Linux gate wasn't rerun: the 12-CPU one is the plan's cap.
 - [x] How long a phase spent waiting on builds in the last few phases (from the plan docs' notes), to compare the pilot with. **An estimate** (below): the docs record test counts, not times.
 
 **How it was measured.** Each job ran from a clean copy of the last commit under `C:\Users\mason\wt\` (made with `git archive`, so your checkouts and build trees weren't touched), from a cold build tree with Conan's packages already cached. That's what a new worktree costs. Every 2 seconds: the machine's free memory, Docker's VM, the compilers, and the job's own memory (its processes on Windows, its container on Linux), so another session's work doesn't count against it.
@@ -294,21 +294,31 @@ The plan is mostly scripts and conventions, plus one small server change. The or
 | knottyyoga Windows tests (6,194 passed) | 13.4 min | 0.4 GB | 6.2 GB | nothing |
 | knottyyoga Karma, Linux (5,320 passed) | 2.8 min | container 3.8 GB | 0.2 GB | another session's Linux Karma (at the end) |
 | knottyyoga Linux gate, cold, 6 CPUs | **stopped after 19 min** | container 2.9 GB | 2.2 GB | nothing |
-| knottyyoga Linux gate, 12 CPUs; Karma on Windows; honuware and CommunityFinder on both platforms | not run yet | | | |
+| knottyyoga Linux gate, cold, 12 CPUs (6,194 passed) | **18.5 min** | container 5.8 GB | 7.7 GB | nothing |
+| knottyyoga Karma, Windows (5,352 passed) | 1.0 min | 3.3 GB | 19 GB | nothing |
+| honuware, Windows: cold build + tests (2,061 passed) | 5.8 min | compilers 5.1 GB | 16.6 GB | nothing |
+| honuware, Linux gate, cold (2,061 passed) | 7.3 min | container 5.3 GB | 11.6 GB | nothing |
+| CommunityFinder, Windows: cold build + tests (2,665 passed) | 9.0 min | compilers 4.9 GB | 8.8 GB | nothing |
+| CommunityFinder, Linux gate, cold (2,665 passed) | 8.2 min | container 5.8 GB | 10.0 GB | nothing |
+
+The 12/7 runs started in this order, each waiting until no other session was building or testing and at least 10 GB was free; none had to wait. Karma on Windows ran from your own checkout (which already had your 12/7 change, hence 5,352 rather than 5,320), not a clean copy, since it builds nothing.
 
 Claude Code stopped two of my runs because the machine was critically low on memory: the first Linux Karma attempt (overlapping another session's Linux gate), and the 6-CPU Linux gate, which was **running alone**.
 
 **What the numbers say:**
 - **`-j 12` is worth it:** a cold Windows build is 23% faster than at `-j 6` (19.6 against 25.5 minutes), and the compilers stayed under 9 GB either way. D2's cap stands.
 - **The builds aren't what fills memory; the desktop is.** When the lone Linux gate was stopped, its container held under 3 GB. Edge held **14 GB** (48 processes, all of them the Facebook app from the Microsoft Store, which runs on Edge; not Playwright: no session had a browser open. It was 7 GB two hours earlier and 1.9 GB an hour later, so it was the app's own growth), Chrome 6 GB, Visual Studio 6 GB across 7 windows, Obsidian 2 GB, and Docker's VM **9 GB**, three times what its one container was using. Windows was compressing another 7.5 GB.
-- **Docker's VM keeps what it once used.** It sat at 8–9 GB with nothing running in it. That's the memory 1.3's automatic reclaim gives back to Windows.
+- **Docker's VM keeps what it once used.** It sat at 8–9 GB with nothing running in it, and again at 9.1 GB after the 12/7 runs ended. That's the memory 1.3's automatic reclaim gives back to Windows.
+- **A Linux job needs up to 6 GB, not 3–4.** The 12/5 figures were from a stopped gate and Karma. Finished, cold gates peaked at 5.3–5.8 GB in their containers, and the VM itself reached 10.8 GB (compiler output cached on top).
+- **12 CPUs is right for Linux too.** The cold knottyyoga gate finished in 18.5 minutes at 12 CPUs; at 6 it hadn't finished after 19.
+- **honuware and CommunityFinder are small:** a cold build and tests in 6–9 minutes on either platform, under 6 GB. Only knottyyoga's builds take 20 minutes.
 - **Claude Code stops a background run when free memory gets critically low**, around 2 GB here. It does that to protect the machine, but it means even one heavy job can be lost while the browsers are large. (You can turn the stopping off: start Claude Code with `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`. Then Windows pages memory to disk instead, which slows everything but lets the job finish. I wouldn't, while 1.3 can fix it properly.)
 - **A new worktree means a cold build:** about 20 minutes on Windows before anything else happens, and a cold Linux build too. D1 now keeps two long-lived worktrees per repo and reuses them, so most builds stay incremental.
 - **Sessions already collide.** In two hours, another of your sessions (`knottyyoga-58`, on Beta feedback Phase 10) overlapped my jobs three times. Its runs weren't affected, but one of mine was stopped. I sent it the names of my jobs, and added a wait-until-quiet check to my script: a hand-made version of D2's queue.
 
 **What a phase spends on gates, estimated.** One full round, run one after another: the Windows tests (13.4 min), an incremental Windows build (a few minutes), the Linux gate (about 7 minutes warm, from earlier runs), and Karma on both platforms (a few minutes each). About **30 minutes per round**. The phase notes show one to three rounds per phase: Phase 9 ran twice (against your local honuware checkout, then the pinned commit), Phase 10 once plus re-runs for 10.15–10.17. So **half an hour to an hour and a half of machine time per phase**, during which today nothing else can build. With two streams and one queue, a stream's gates often wait behind the other's: at most one round, about 30 minutes.
 
-**Next, to finish 0.2:** 1.3's memory settings first (they restart Docker, so they wait for a time when no session is mid-gate), then the remaining six jobs, with the queue's start condition being both "nothing else heavy running" and "at least 10 GB free".
+**Next:** 1.3's memory settings, from these numbers.
 ### 0.3 Try the Claude Code features this depends on
 Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch folder (not in any of your repos), with Haiku to keep it cheap.
 
@@ -347,8 +357,16 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] Tests: two jobs queued run one after the other; a crashed job releases the lock; a job's result line is read correctly from a real log.
 ### 1.3 Memory settings
 - [ ] `.wslconfig`: `autoMemoryReclaim=gradual`; decide `memory=` from 0.2's numbers. Applying it needs `wsl --shutdown`, which stops Docker (Postgres, the GitLab runner, any gate running) for a minute, so it's done when no session is mid-gate.
-  - From 0.2: a Linux job needs at most about 4 GB (Karma 3.8 GB, the gate under 3 GB at 6 CPUs), while the VM held 8–9 GB idle. A cap of 16 GB instead of 40 leaves room for one Linux job at 12 CPUs; to confirm with the 12-CPU gate.
-- [ ] Parallelism caps per job from 0.2's numbers: `-j 12` on Windows (0.2). Linux after the 12-CPU gate is measured.
+  - From 0.2: a finished Linux gate peaks at 5.8 GB in its container and 10.8 GB for the whole VM (Postgres, the GitLab runner and cached compiler output included), while the VM holds about 9 GB when idle. **Proposed:**
+    ```
+    [wsl2]
+    memory=16GB
+
+    [experimental]
+    autoMemoryReclaim=gradual
+    ```
+    16 GB fits one Linux job at 12 CPUs with room to spare, instead of letting the VM grow toward 40. Reclaim gives the idle 9 GB back to Windows over a few minutes.
+- [ ] Parallelism caps per job from 0.2's numbers: **`-j 12` on Windows and 12 CPUs (`--cpuset-cpus=0-11`) on Linux** for every repo (0.2).
 - [ ] The queue starts a heavy job only when at least 10 GB is free, as well as nothing else heavy running (0.2).
 
 ## Phase 2 — Streams in the repos
@@ -469,8 +487,8 @@ All answered 12/5/2026.
 - → Plan: **Decided: a new private repo, `workstation_tools`, on GitHub** (1.1).
 
 # Version history
+- **0.5 (12/7/2026):** 0.2 finished. Every job measured: Linux jobs need up to 6 GB, and 12 CPUs suits Linux too; honuware and CommunityFinder are small. 1.3 now proposes `memory=16GB` with automatic reclaim, and 12-way caps on both platforms.
 - **0.4 (12/6/2026):** the first review packet, made by hand for Beta feedback Phase 11, with a recording, a screenshot per step and what I did and why. What it taught the runner is under 3.1. `Claude\Review\`, `media\` (ignored by git) and `Queue.md` exist now.
-- **0.1 (12/5/2026):** first draft: current flow, what's shared, the machine's memory, designs D1–D9, phases 0–7, OQ-1 to OQ-9. Claude Code's features checked against its documentation the same day.
 - **0.3 (12/5/2026):** Phase 0 run.
   - 0.3 tried: background sessions, the worktree hook and headless runs all work on Windows. Deny rules need a guard hook beside them (D8). Phone notifications wait on your setup.
   - 0.2 half measured: `-j 12` is 23% faster; your browsers, not the builds, fill memory; Docker's VM holds memory it isn't using; two runs stopped for low memory. The rest waits on 1.3.
@@ -483,3 +501,4 @@ All answered 12/5/2026.
   - New D10: defaults, studio settings, and options built side by side for real decisions.
   - The firewall prompt explained, with a fix: `HONUWARE_BIND_ADDRESS` (D8, 2.1).
   - All OQs decided, each with a "→ Plan: Decided" note under your answer.
+- **0.1 (12/5/2026):** first draft: current flow, what's shared, the machine's memory, designs D1–D9, phases 0–7, OQ-1 to OQ-9. Claude Code's features checked against its documentation the same day.
