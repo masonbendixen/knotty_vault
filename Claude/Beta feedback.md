@@ -5732,6 +5732,14 @@ Use one ordinary window. Each step says what the **tab** reads.
 
 # Phase 14 — Verification
 
+**Decided 12/6/2026 (Mason): no migration work.**
+- Mason's words: "I deployed the first beta with the square sandbox and have no intention of migrating it's database to the new deployment… don't waste / spend time worrying about migration at this point."
+- Every release from here starts from a new database:
+  - the second beta, on the Square sandbox;
+  - then the real release, on live Square.
+- So 14.2's `--migrate` check of a sandbox.15-era copy is dropped.
+- The migrations' own tests still run in every gate, and the reinstall's "record the migrations" step stays: it's part of a fresh install (Phase 15).
+
 ### 14.1 Build and test (Claude, both platforms, reported per platform)
 - [ ] server_components: Windows, Linux.
 - [ ] knottyyoga: Windows, Linux, pinned; same test names on both.
@@ -5753,7 +5761,7 @@ Use one ordinary window. Each step says what the **tab** reads.
   - each start choice's charge and dates, with the billing run driven forward to the 1st (2.3)
   - one booking cancelled from a two-item cart refunds only its share, and matches the cancel preview (2.9, 10.13)
 - [ ] A throwaway database with `--install_schema --force` followed by the `set_secret` block, exactly as Phase 15 runs it.
-- [ ] A copy of a sandbox.15-era database with `--migrate`: app migrations 0014–0020 and honuware 0004–0005. A second run changes nothing. Production is reinstalled, but Mason's local databases and CommunityFinder migrate.
+- ~~A copy of a sandbox.15-era database with `--migrate`~~ Dropped 12/6: every release starts from a new database (Decided, above).
 
 ### 14.3 Hand-testing walkthrough
 - [ ] One walkthrough across all phases, from a blank database, with exact menu and field labels, no URLs. Each phase's own walkthrough is folded in.
@@ -5761,6 +5769,13 @@ Use one ordinary window. Each step says what the **tab** reads.
 ---
 
 # Phase 15 — Release to production
+
+**Decided 12/6/2026 (Mason): two releases, each on a new database.**
+1. **A second beta** on the Square sandbox: the steps below. The students give it a short run.
+2. **If nothing major is left, the real release** on live Square, with the database installed from scratch again: sandbox payments mean nothing to live Square.
+   - Same reinstall, but the `set_secret` block takes the **production** Square token and `square_environment production`.
+   - It ends with Deploying to AWS 5.1 step 9's switch to `knottyyoga.com`.
+   - The testers' beta-2 accounts go too, so tell them again.
 
 - [ ] Phase 1 and Phase 2 are already out (sandbox.14 and .15, both by `--migrate`).
 - [ ] Before: Mason tells the testers that their accounts will be removed and they'll need to register again.
