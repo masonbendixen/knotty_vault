@@ -5634,6 +5634,88 @@ These are bigger than a fix with a test. Each one changes what a page can do, or
   - robots.txt names the sitemap and keeps crawlers out of the signed-in areas (`/my/`, `/manage`, `/admin`, `/staff`, `/blog-admin`, the cart, checkout and booking pages). **It does not block `/api/`:** Google fetches the page's data from there when it runs the page, and link previews fetch photos from there.
   - CloudFront needs nothing new: after 9.4's change, the default behaviour sends both addresses to the server.
 
+**13.1 as built** *(12/6/2026, honuware `a3fd7ef`, both apps pinned to it)*:
+- **honuware:**
+  - `GET /api/page_head?path=` is public, reads no session cookie and sets none, and is revalidated each time with an ETag. It refuses an address that doesn't start with `/` or that is under `/api/` (400).
+  - `{site_name}` in a page's title or description is the studio's name. With no name, that text is dropped and the site's own is used.
+  - `/robots.txt` and `/sitemap.xml` are served for every site, from the list an app registers. An app that registers nothing gets "allow everything" and an empty sitemap. **CommunityFinder** is in that state until it registers its own pages.
+  - The three routes join the census's reviewed public list.
+- **knottyyoga:**
+  - the fixed pages' table;
+  - product pages (`/shop/<id>` and `/shop/subscribe/<id>`, active products only) and provider pages get their own tags;
+  - the sitemap list, and robots.txt's private areas;
+  - `ng serve` now also sends `/robots.txt` and `/sitemap.xml` to the server, as CloudFront does.
+- **The tab:**
+  - a new `PageHeadService`, started at boot, asks after every page change and sets the title, description and preview tags;
+  - Site Theme writes the site's title into the tab whenever the settings arrive; the service puts the page's title back after it;
+  - when the **Browser tab title** itself changes, it asks again, since every page's title carries it.
+- The memberships page reached from a member's renewal links (`/shop/subscriptions`) is titled **Memberships** too, but isn't in the sitemap: one listing of the same memberships is enough.
+
+#### Testing Phase 13 locally
+Phase 13 names each page in the browser tab. This walks through what you can see:
+- each public page's name in the tab, signed out (13.1);
+- signed in, the public pages keep their names and your own pages show the site's title (13.1);
+- changing the site's **Browser tab title**, which every page's name follows (13.1).
+
+Use one ordinary window. Each step says what the **tab** reads.
+
+**Covered by the automated tests, not here:**
+- What a link preview or a search engine reads: each page's title, description and picture in the page the server sends. Locally `ng serve` sends the pages, not the server, so you can't see it here. Part D shows it, run by Playwright against a server set up the way production is.
+- `/robots.txt` and `/sitemap.xml`'s contents. Part D shows those too.
+- The description and preview tags Angular writes as you move around. They aren't visible in a window.
+- A class that's been made inactive, or a product that's been turned off, getting the site's title.
+
+**Setting up**
+1. **Stop the server** and close the test helper, since a program that's running can't be rebuilt.
+2. **Server build.** In Visual Studio, choose the plain **x64-Debug** configuration and build. It's pinned to honuware **`a3fd7ef`**, which has 13.1.
+3. **A blank database.** Run **knottyyoga_database_helper.exe** from Visual Studio. Its launch settings pass `--recreate_database`.
+4. **Start the server.** Then stop `ng serve` in `ui\` with Ctrl+C and start it again. It needs the restart this time: its proxy settings changed.
+
+**Part A: page names, signed out (13.1).**
+1. Open the site.
+   - Expect the tab to read **Knotty Yoga Fitness Studio**: the home page has the site's title alone.
+2. Click **Get Started**.
+   - Expect **Get Started | Knotty Yoga Fitness Studio**.
+3. Open the **About** menu and click **About Knotty Yoga**.
+   - Expect **About Knotty Yoga | Knotty Yoga Fitness Studio**.
+4. Open the **About** menu and click **Instructors**.
+   - Expect **Instructors | Knotty Yoga Fitness Studio**.
+5. Click **Caleb Ault**.
+   - Expect **Caleb Ault | Knotty Yoga Fitness Studio**.
+6. Click **All Classes**.
+   - Expect **All Classes | Knotty Yoga Fitness Studio**.
+7. Click **Beginner Knotty Yoga**.
+   - Expect **Beginner Knotty Yoga | Knotty Yoga Fitness Studio**.
+8. Press the browser's **Back** button.
+   - Expect **All Classes | Knotty Yoga Fitness Studio** again.
+9. Click **Services**, then **Events**, then **Blog**, then **Memberships**.
+   - Expect **Services | …**, **Events | …**, **Blog | …** and **Memberships | Knotty Yoga Fitness Studio** in turn.
+10. Click **Sign In**.
+    - Expect **Sign In | Knotty Yoga Fitness Studio**.
+
+**Part B: signed in (13.1).**
+1. Sign in as yourself, password `pass`.
+   - Expect **Knotty Yoga Fitness Studio**: you're back on the home page.
+2. Click **Classes**.
+   - Expect **Classes | Knotty Yoga Fitness Studio**.
+3. Open your name's menu and click **Profile**.
+   - Expect **Knotty Yoga Fitness Studio**: your own pages keep the site's title.
+
+**Part C: the site's title (13.1).**
+1. Open the **Admin** menu, click **Manage Products**, then **Site Theme**.
+   - Expect **Knotty Yoga Fitness Studio**.
+2. On **Brand basics**, change **Browser tab title** to `Knotty Yoga Studio` and click **Save this section**.
+   - Expect "Saved. Your site is using these changes now.", and the tab to read **Knotty Yoga Studio** at once.
+3. Click **Events**.
+   - Expect **Events | Knotty Yoga Studio**.
+4. Open the **Admin** menu, click **Manage Products**, then **Site Theme**. Change **Browser tab title** back to `Knotty Yoga Fitness Studio` and click **Save this section**.
+   - Expect the tab to read **Knotty Yoga Fitness Studio** again.
+
+**Part D: what search engines and link previews read (13.1).** *Shown by Playwright; nothing for you to do.* It runs the server on a blank database with `HONUWARE_SHELL_URL` set, so the server sends the pages, as in production. Then it opens:
+- **a class page's source:** its `<title>` is "Beginner Knotty Yoga | Knotty Yoga Fitness Studio", with the class's description and `og:url`;
+- **`/robots.txt`:** "Disallow:" lines for `/my/`, `/admin`, `/manage`, `/staff`, `/blog-admin` and the cart, checkout and booking pages; no `/api/`; and the sitemap's address;
+- **`/sitemap.xml`:** the home page, the public pages, every class and every instructor, on the site's address.
+
 ### 13.2 Server rendering: later, in its own plan *(OQ-21, decided)*
 - A server-rendered signed-out home page means a Node runtime next to the C++ server, or a pre-render step. The page's content comes from the database at run time, so a build-time pre-render goes stale.
 - **Decided:** 13.1 now. A separate plan, **Server-rendered public pages.md**, gets written if Mason wants more after Phase 9's speed work and 11.1.
