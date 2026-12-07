@@ -59,6 +59,8 @@ The private window (a visitor who becomes Kit, and Caleb in Part O):
 
 The walkthrough runs at desktop size only, so after these fixes I reran the full mobile audit: every route at all seven sizes, from a 320 px phone to desktop. **1501 passed.** The only 2 failures are the known staff-table bug on a phone, the same as in 14.1. The staff table on a session card sticks out past the card: Staff ▸ My Sessions and Manage ▸ Event Sessions, open since 5.11.
 
+**Then that's fixed too (you asked).** Both of the card's tables now scroll sideways inside the card on a phone. In the staff table, the **Edit** and **Remove** buttons moved to the end of each row, so the name stays put while you scroll. The mobile audit is now **1503 passed, none failed**. Angular: 5352 on Windows and on Linux.
+
 **Choices I made without asking:**
 - **No migration work**, as you said: the second beta and the real release each start from a new database.
 - The walkthrough leaves out what the automated tests already cover (the list is at its top), so a hand run stays one sitting.

@@ -319,7 +319,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 # Revision notes and working agreement
 
 - **v0.26 (12/6/2026)**: **Phase 14, verification, done.** Not shipped.
-  - **12/7, 14.3:** the walkthrough across every phase is written and runs green in Playwright (972 of 972). The run found four more bugs, now fixed: leading-zero times, card last fours losing their zeros, a seat holder's "Through" not following a renewal, and a console error. Afterwards: knottyyoga 6356 and Angular 5350, each on Windows and Linux.
+  - **12/7, 14.3:** the walkthrough across every phase is written and runs green in Playwright (972 of 972). The run found four more bugs, now fixed: leading-zero times, card last fours losing their zeros, a seat holder's "Through" not following a renewal, and a console error. Afterwards: knottyyoga 6356 and Angular 5350, each on Windows and Linux. Then 5.11's staff table, the audit's last 2 failures, was fixed too: Angular 5352 on both platforms, and the mobile audit is fully green (1503 passed).
   - **Decided (Mason): no migration work.** The second beta and the real release each start from a new database. The migrate check is dropped (Phases 14 and 15).
   - **Three bugs found and fixed, each with tests:**
     - A card Square declines with its general code (`GENERIC_DECLINE`) made paying an order answer "An unexpected error occurred". Every decline now answers as a decline (14.2).
@@ -2966,6 +2966,7 @@ Lines that name the studio in code rather than reading it from the studio's sett
   - **The one honuware email**, `quick_account_welcome_mail.cpp`, is the box in 9.2.
   - **Found by the gates, and older than this phase: on a phone, the staff table on a session card runs past the card.** This is on Staff ▸ My Sessions and Manage ▸ Event Sessions. At 390 px the table needs 358 px and the card has 324 inside its padding, so it sticks out about 34 px past the card and 1 px past the screen. It failed the same way on two more runs.
     - Nothing in this batch touches the card, its styles, the mock's staff rows, the global styles or any dependency, so the bug is already in the committed code. The card was last changed 10/23 (Phase 17 of Finishing website), when this spec passed.
+    - **Fixed 12/7/2026 in 14.3**, as proposed below.
     - It's left out of Phase 5 because the usual cure doesn't fit as it stands. Wrapping the table in `.data-table-scroll` pins the table's first column and gives it at least 10rem, and on this card the first column is the **Edit** and **Remove** buttons. The fix I'd make: move the buttons to the last column, as the admin staff page has them, then wrap the table so it scrolls. The attendee table on the same card gets the same treatment.
 - [x] Gates *(12/3/2026)*, covering 5.17 too:
   - **C++:** 5,910 passed on Windows and 5,910 on Linux with honuware at its pinned commit (5,884 before). All four programs build on Linux.
@@ -6552,6 +6553,8 @@ Money amounts and dates depend on the day you run it. Each step says how they're
   | Angular `ui/` | 5350 | 5350 |
 
   Lint and build are clean. The full mobile audit, rerun after the fixes (every route at all seven sizes, plus every layout spec): **1501 passed, 2 failed**, the same as 14.1. Both failures are 5.11's known staff-table bug on a phone. The harness self-test and typecheck passed.
+- **5.11's staff-table bug, fixed (12/7, Mason asked):** on a phone, a session card's staff table (Staff ▸ My Sessions, Manage ▸ Event Sessions) ran about 34 px past the card. The fix is the one proposed under 5.11. Both of the card's tables now scroll sideways in the shared `.data-table-scroll` box, which keeps the first column in place. So the staff table's **Edit** and **Remove** buttons moved from the first column to the last, and the name now leads. 2 new tests in `event-session-card.component.spec.ts`.
+  - **Gates:** Angular **5352** on Windows and 5352 on Linux. Lint and build clean. Full mobile audit: **1503 passed, none failed** (681 skipped by design), with its self-test and typecheck passing. The phone screenshot shows the table inside the card, scrolling.
 - **Noticed, not changed:**
   - Manage Data's links row under **Products** lists "Product Add-Ons" twice.
   - One payment-confirmation subject arrived as raw UTF-8 rather than encoded (mailio). Mail clients show it fine; no check depends on it.
