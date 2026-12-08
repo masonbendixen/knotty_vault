@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.10
+Version: 0.11
 tags: 
 ---
 # Overview
@@ -336,6 +336,7 @@ So your suggestion is the way: a scheduled PowerShell script.
   - the item notes in their state folders;
   - `Queue.md`, the completed dashboard, and the media.
   - This plan doc could move there too, since it's about the flow.
+- **Who adds items** (OQ-14, decided): you, for now, or I add the ones you tell me to. After the pilot, once you've seen how it works, you can choose to have me add them from the Touches lines when we finish planning a phase.
 - **An item's properties:** `project`, `doc` (the plan doc's full path), `phase`, `repo`, `depends_on`, `base` (D15), `priority`, `status`, `stage`, `branch`, `slot`, `session`, `migration`.
 - **Links to plan docs in other vaults:** the full path is for me. For you, the note also carries an `obsidian://open?vault=…&file=…` link, which opens the plan doc in its own vault with one click.
 - **Streams still tick boxes and write *as built* notes in the plan docs** (D5), so every vault with plan docs in it needs Obsidian Git, as the Knotty Yoga vault has.
@@ -523,6 +524,18 @@ The order of merges (bottom up) and a rejected base sending items back to `Queue
   - Picking from it stores a link (`[[Knotty Yoga]]`), so the item's project is also one click away.
   - Adding a project means adding its note; the drop-down picks it up, and nothing else needs editing.
 - **The same for `repo` on a work item:** a drop-down of the repo notes, narrowed to the chosen project's repos where Metadata Menu's query allows it. Usually the item's plan phase names the repo anyway (its Touches line, D7).
+**How Metadata Menu fills a drop-down from notes** *(your 12/8 follow-up; checked in the plugin installed in your Knotty Yoga vault, version 0.8.9)*. When you define a field in a class file, you pick its type and where its choices come from. Three ways matter here:
+
+1. **A Select whose values come from a Dataview query** ("Values returned from a dataview query"). You write one short Dataview expression that returns a list of text; it runs each time you open the drop-down, so a new project note shows up at once. It can filter on anything in the notes' properties and return any property:
+   ```
+   dv.pages('"Projects"').where(p => p.fileClass == "Project Info").map(p => p.file.name)
+   ```
+   That lists only notes in `Projects\` whose class is the project class (so a repo note, or anything else in the folder, is left out), and shows each by its note name. `.map(p => p.short_name)` would list the short names instead. The query can also see the note being edited (`current`), so a `repo` drop-down can list only the repos whose `project` matches the project already chosen on that note. It stores plain text (`Knotty Yoga`). Needs only Dataview, which you have.
+2. **A File field limited by a query.** The same kind of query, but it returns notes rather than text, and the field stores a **link** (`[[Knotty Yoga]]`). It also has a "custom rendering" setting to label each choice from the note's properties (`page.short_name`), and a custom sort. A link is clickable, and if you rename a project note, Obsidian updates every link to it. A text value would keep the old name. **One catch:** this type runs its query as Dataview JavaScript, so it needs Dataview's two JavaScript settings turned on ("Enable JavaScript queries" and "Enable inline JavaScript queries"). They're off in your Knotty Yoga vault (the defaults), and could be turned on in the new work vault alone.
+3. **Values from a note** ("Values from a note"): each line of one note becomes a choice. Simple, but it's a hand-kept list; it doesn't read the project notes' properties.
+
+**My recommendation:** a File field for `project` (option 2), with JavaScript queries turned on in the work vault only: a link survives renames and opens the project in one click. If you'd rather not turn JavaScript queries on, option 1 does the same job, storing text. Either way the class file stays the one place the field is defined, as you're used to. The dispatcher reads either form.
+
 - **If you'd rather keep it simpler,** the typed list in the class file works too (OQ-20 B). It means editing the class file and adding a project note whenever a project is added, and the two lists can drift apart.
 
 # Implementation plan
@@ -725,12 +738,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-Waiting on you: OQ-14 and OQ-20. Both had questions from you, answered under them. The answered ones are under *Resolved questions*, below.
-
-**OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
-- Mason- What are "Touches lines"?
-- → Plan: a **Touches** line is a short line under each phase of a plan doc, written when the phase is planned (D7), saying what the phase will touch: which repos (and whether it changes honuware or `@honuware/ui`), which of the shared hot files (`create_database.cpp`, `main.cpp`, the migrations list, `ServerAccessNetwork`, `app.routes.ts`, …), whether it needs a migration, and what it depends on. For example: *Touches: knottyyoga only; `create_database.cpp` (one table registration), `app.routes.ts` (one route); migration 0023; depends on 11.3.* It's how the dispatcher tells which items can run side by side, and which repo an item works in. So "I add them from the Touches lines" means: when we finish planning a phase, I make its work item(s) from what that line says. **Still open:** is the default (both of us add items) right?
-- Mason- For now, I'd like to add items to the work queue or at least direct you which items to add to the work queue. I feel like I'd like to have some awareness of how this works and then choose later to have you do this automatically if things are going smoothly.
+Waiting on you: OQ-20, with your follow-up answered under it. The answered ones are under *Resolved questions*, below.
 
 **OQ-20. Projects.** *(D16)*
 - A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
@@ -738,11 +746,13 @@ Waiting on you: OQ-14 and OQ-20. Both had questions from you, answered under the
 - Also: anything to add to or remove from D16's fields?
 - Mason- So there are repo notes and project notes? Are these one to one? How are they linked? I've normally had a class file that the template note files reference and then various drop downs for each document (like project status, etc) reference fields defined in front matter in the class file. If we don't have a central file and just have separate project files, how will each note have a drop down to choose which project it applies to?
 - → Plan: answered in D16, *How project and repo notes relate*. In short: one project has one or more repos (only the video project has two); a repo note links to its project with `project: [[Knotty Yoga]]`. **The class file stays central:** it still defines the `project` field and every template still gets the drop-down from it. Only the source of the choices changes: a File field (or a Select filled by a Dataview query) listing the notes in `Projects\`, instead of a typed list. Your installed Metadata Menu supports both. **Still open:** A or B, now that that's clear?
-- Mason- So Metadata Menu can populate the choices 
+- Mason- So Metadata Menu can populate the choices in a class file based on the contents of a directory? I had no idea... can you explain how this works a bit more? Can it query for properties in the files in the directory (ie. just enumerating the project notes and not the repos)? Can it extract frontmatter fields from the files for building this list of options?
+- → Plan: **yes to all three**, checked in the plugin installed in your vault. A field in the class file can take its choices from a Dataview query instead of a typed list. The query can pick notes by folder, by class or by any property (so only the project notes, not the repos), and can build each choice from any property (the note's name, `short_name`, anything). It runs each time you open the drop-down, so a new project note appears at once. Two field types do this: a **Select** that stores text, and a **File** field that stores a link (rename-safe and clickable, but it needs Dataview's JavaScript queries turned on, which I'd do in the work vault only). Examples and details are in D16, *How Metadata Menu fills a drop-down from notes*. **Still open:** A (my lean, with a File field for `project`) or B?
+- Mason- Okay, if that's a possibility then that seems a lot more 
 
 # Resolved questions
 
-OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-15 to OQ-19 answered 12/8.
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-19 answered 12/8.
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -816,6 +826,12 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - Mason- I feel like this vault will be just for the agentic flow stuff and the work items will link to notes in other vaults by fully qualified file path with a note about the repo for the source.
 - → Plan: **Decided: a vault just for the flow,** with work items linking to plan docs in other vaults by full path, plus the repo. I read "this vault" as a new one, not the Knotty Yoga vault, which keeps its plan docs. Default name `Agent Work`, in `Documents\Obsidian\`, with its own private GitHub repo and Obsidian Git. Each item note also gets an `obsidian://` link that opens its plan doc in the right vault. Your step, when we build it: create the GitHub repo. Every vault whose plan docs streams edit needs Obsidian Git (D11).
 
+**OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
+- Mason- What are "Touches lines"?
+- → Plan: a **Touches** line is a short line under each phase of a plan doc, written when the phase is planned (D7), saying what the phase will touch: which repos (and whether it changes honuware or `@honuware/ui`), which of the shared hot files (`create_database.cpp`, `main.cpp`, the migrations list, `ServerAccessNetwork`, `app.routes.ts`, …), whether it needs a migration, and what it depends on. For example: *Touches: knottyyoga only; `create_database.cpp` (one table registration), `app.routes.ts` (one route); migration 0023; depends on 11.3.* It's how the dispatcher tells which items can run side by side, and which repo an item works in. So "I add them from the Touches lines" means: when we finish planning a phase, I make its work item(s) from what that line says.
+- Mason- For now, I'd like to add items to the work queue or at least direct you which items to add to the work queue. I feel like I'd like to have some awareness of how this works and then choose later to have you do this automatically if things are going smoothly.
+- → Plan: **Decided: you add items, or tell me which to add, for now.** I still write the Touches line when we plan a phase, since the dispatcher needs it whoever adds the item. Adding them myself is something you can switch on after the pilot (D11, *Work items*).
+
 **OQ-15. Models and effort.** *(D12)*
 - A (default): D12's table. Opus for design, decisions and code review; Sonnet for code, tests, tweaks, walkthroughs and conflicted merges; Haiku for bookkeeping; scripts for clean merges.
 - B: your split as stated, with Haiku doing merges.
@@ -850,6 +866,7 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A, plus a completion summary.** When an item merges, the merge stage writes into the plan doc under its phase: what was built and why, the choices made without asking and their settings, the review's findings and fixes, your tweaks, the gate counts on the merged tree and the merge commit, and a link to the item note for the media. After that you never need the item note (D11, *Report text*).
 
 # Version history
+- **0.11 (12/8/2026):** OQ-14 decided (you add work items, or tell me which, until after the pilot) and moved to *Resolved questions*. OQ-20: how Metadata Menu builds a drop-down from notes, checked in your installed plugin (D16); still open.
 - **0.10 (12/8/2026):** your comments on OQ-14 to OQ-20 answered. Decided and moved to *Resolved questions*: OQ-15 (D12's table), OQ-16 (automatic log-on, power on after a power cut), OQ-17 (your priority design: per project, overridable per item, project rank for ties), OQ-18 (stack freely, small items, cheaper restacks and staleness flags), OQ-19 (a completion summary in the plan doc at merge). Explained: Touches lines (OQ-14), and how project and repo notes and the drop-down work (OQ-20, D16); both still open.
 - **0.9 (12/8/2026):** answered questions moved to a new *Resolved questions* section after the open ones. New D16 from your idea: projects in the vault, a note per project and per repo, `Project Info.md` as the table of them, and the fields each needs. Replaces `projects.json`. OQ-20.
 - **0.8 (12/8/2026):** your comments in D11 moved to OQ-10 to OQ-13, each with a decided note. Decided: always running, through a scheduled dispatcher script (Anthropic has nothing that restarts work after a reboot, checked 12/8); a vault just for the flow; a note per item for its whole life; folders, with completed items by year and month. New: D1's ports, databases and volumes per slot; D14, priority across projects and filling slots in parallel; D15, work items built on other work items, and what that adds to the requirements; build-queue priority (1.4); 2.2 reworked for slots; 2.6 to 2.8. New questions OQ-16 to OQ-19.
