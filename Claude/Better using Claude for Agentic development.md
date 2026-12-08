@@ -704,17 +704,19 @@ Waiting on you: OQ-14 to OQ-20. The answered ones are under *Resolved questions*
 **OQ-16. Getting back to your desktop after a restart.** *(D11)* The dispatcher, Docker Desktop and Claude Code all need you logged on.
 - A (default): keep Windows Update from restarting overnight (active hours, "notify me to restart"). A power cut or crash still waits for you to log on.
 - B: automatic log-on after any restart (Sysinternals Autologon, password stored encrypted). Work resumes by itself, but anyone at the machine gets your desktop after a restart.
-- Mason- My machine is in my office at home so I think autologin on restart is fine. The last thing I want is for
+- Mason- My machine is in my office at home so I think autologin on restart is fine. The last thing I want is to be needing work to get done and then have a power outage or other reboot to cause me to lose a night's worth of work.
 
 **OQ-17. Priority.** *(D14)*
 - The project order, default: Knotty Yoga, then the video platform, then CommunityFinder. honuware and `@honuware/ui` items take the priority of the app item that needs them.
 - A (default): priority is the order in `Work items.md` (a heading per project, items in order), plus `urgent` to jump the line. At a stage boundary, a lower-priority item gives up its slot to a ready higher-priority one.
 - B: the same order, but an item keeps its slot until it reaches you, once started.
+- Mason- See the note about projects. I think each project should have a priority that work items built from it default to. But we should have an override on each work item so that I can elevate important items to higher priority. Then if two things have the same priority, the one from the project with higher priority wins. What do you think?
 
 **OQ-18. Work items built on other work items.** *(D15)*
 - A: stack freely, any depth.
 - B (default): stack up to two levels above a signed-off base. Items above an unsigned base go through build, code review and fix, then wait for the base's sign-off before their walkthrough and packet, so you review from the bottom up.
 - C: no stacking; an item waits for what it depends on to be signed off.
+- Mason- I'm reluctant to go with the two item thing. When I was at Google, they heavily encouraged small work items. It's easier to go look at a diff for a smaller change. I feel like you can handle the complexity of the merges pretty easily. I'm thinking I prefer A but feel free to comment.
 
 **OQ-19. Report text: plan doc or item note?** *(D11, Report text)*
 - A (default): the lasting text (what was built and why, choices made without asking, gate counts, the outcome) goes in the plan doc under the phase. The working text (hand-overs, review findings, your tweak list, sign-off) and the media stay in the item note.
