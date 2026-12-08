@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.12
+Version: 0.13
 tags: 
 ---
 # Overview
@@ -613,11 +613,11 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 ## Phase 1 — The machine *(workstation_tools)*
 ### 1.1 Where the tools live
-- [ ] A new private repo, `workstation_tools`, on GitHub (OQ-9), with its own tests. **Written, 12/7:** `C:\Users\mason\source\repos\workstation_tools`, with a README and CLAUDE.md. **Your step:** put it under git and on GitHub (the commands are in my 12/7 message).
+- [x] A new private repo, `workstation_tools`, on GitHub (OQ-9), with its own tests. **Written, 12/7:** `C:\Users\mason\source\repos\workstation_tools`, with a README and CLAUDE.md. **On GitHub (you, 12/8):** `github.com/honuware/workstation_tools`, branch `master`.
 ### 1.2 The build queue (D2)
 - [x] The queue script: a system-wide lock, one job at a time, a log per job, a one-line result. **Built 12/7:** `gate.ps1`.
   - Use: `gate.ps1 ky` (all four knottyyoga gates), `gate.ps1 ky-win -Filter 'ClassHelperTest.*'`, `gate.ps1 -Status`, `gate.ps1 -List`.
-  - The lock is a Windows named mutex, so a job that's killed (a low-memory stop) frees it at once. Waiting jobs go in arrival order.
+  - The lock is a Windows named mutex, so a job that's killed (a low-memory stop) frees it at once. Waiting jobs went in arrival order; since 1.4, by priority, then arrival.
   - Logs and `results.log` go in `%LOCALAPPDATA%\workstation_tools\queue\`; logs are kept 30 days.
   - A result line reads like `CommunityFinder Linux (pinned b4da168): 2877 passed`, or `… FAILED: 1 of 2732 failed (ListingTargetTest.OnlyAHealthServiceListingIsHealth)`. A log with no test count is a failure, whatever the exit code.
 - [x] It refuses to start while an unqueued heavy job is running, and says which. **Built as a wait instead:** it waits and says what for ("Waiting for the machine: cl.exe x12; only 9.8 GB free, needs 10"), up to three hours. `-NoWait` refuses at once, as written. Waiting suits unattended runs better: a stream that refuses at 2 AM has wasted the night. Heavy means a compiler, a C++ test program, an Angular test, lint or build (not `ng serve`), Playwright, or any container but Postgres and the GitLab runner.
@@ -647,8 +647,16 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [x] The queue starts a heavy job only when at least 10 GB is free, as well as nothing else heavy running (0.2). `-MinFreeGB` changes it.
 
 ### 1.4 Priority in the build queue (D14; after OQ-17)
-- [ ] Each job carries a priority; the queue runs the highest-priority waiting job, oldest first among equals, and never stops a running one. A job waiting more than two hours moves up a level. `-Status` shows each waiting job's priority.
-- [ ] Tests: a later high-priority job runs before an earlier low-priority one; equal priorities keep arrival order; a job waiting two hours moves up; a running job is never stopped.
+- [x] Each job carries a priority; the queue runs the highest-priority waiting job, oldest first among equals, and never stops a running one. A job waiting more than two hours moves up a level. `-Status` shows each waiting job's priority. **Built 12/8.**
+  - The levels are D14's: `1` Urgent, `2` High, `3` Normal, `4` Low, `5` Someday. A job's priority comes from `-Priority`, else the slot's `stream.json` (`priority`, which `checkout_item` will set from the work item, 2.2), else Normal. So your own hand-run gates are Normal.
+  - A job moves up **one level for every two hours** it waits, never above Urgent.
+  - If a higher-priority job arrives just as the lock frees, the job that grabbed it checks the order again and hands the lock on, so the order holds even in that race.
+  - `-Status` lists the waiting jobs in the order they'll run, each with its priority, and says when waiting has raised one ("priority 4 Low (raised from 5 Someday after waiting)"). Each gate's "queued" line now names its priority.
+- [x] Tests: a later high-priority job runs before an earlier low-priority one; equal priorities keep arrival order; a job waiting two hours moves up; a running job is never stopped. **18 new tests; 65 in all, all passing.**
+  - Two run real queued jobs: a Someday job runs while a Low and then an Urgent job queue behind it; the Urgent one runs next, and the Someday one finishes untouched. Three equal-priority jobs run in arrival order.
+  - The order itself: priority beats arrival; ties go by arrival, then ticket; moving up at two hours but not at 1 h 59 min; never above Urgent; a ticket without a priority counts as Normal.
+  - `stream.json`'s `priority` is read, defaults to Normal, and a value outside 1 to 5 is refused with a clear message.
+- **Tried for real, 12/8:** `gate.ps1 hw-win -Filter 'CsrfGuard*' -Priority 2`: queued at "priority 2 High", `honuware Windows: 29 passed`.
 
 **Not yet:** other sessions still run gates their own way until they know about `gate.ps1`. I've added it to my notes, so sessions that start from now on use it. Sessions already open don't read new notes, so they keep their old way until they're restarted.
 
@@ -660,7 +668,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 ### 2.2 Slots, and putting work items in them (D1)
 - [ ] The project and repo notes (D16, after OQ-20), and a reader for them: each repo's folder, remote, branch, base ports, database and volume prefixes, slot count (D1's table). Each run checks them against the repos themselves. Tests: a missing folder or a wrong remote is reported, not acted on; two repos with overlapping ports are refused.
 - [ ] `new_slot`: makes a slot's worktree(s), its databases and volumes, `npm ci`, and writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`). Once per slot.
-- [ ] `checkout_item`: puts a work item's branch in a free slot (from `master` or its base, D15) and records the slot in the item. `release_item` takes it out, leaving the branch. Refuses to remove a branch that isn't merged.
+- [ ] `checkout_item`: puts a work item's branch in a free slot (from `master` or its base, D15), records the slot in the item, and writes the item's priority into the slot's `stream.json` (`priority`, which `gate.ps1` reads since 1.4). `release_item` takes it out, leaving the branch. Refuses to remove a branch that isn't merged.
 - [ ] Migration numbers reserved per work item, under a lock (`reservations.json`); freed if the item is dropped.
 - [ ] Per repo: knottyyoga first (server, `ui/` with its own `node_modules`), then honuware and `@honuware/ui`; CommunityFinder, `creator_studio` and video_library after the pilot.
 - [ ] Tests: every slot of every project gets unique ports, databases and volumes; two items never get the same migration number; a honuware slot's app preset points at its honuware worktree; releasing an item leaves its branch and frees the slot.
@@ -867,6 +875,7 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
 # Version history
+- **0.13 (12/8/2026):** **Phase 1 complete.** 1.1: `workstation_tools` is on GitHub (`honuware/workstation_tools`). 1.4 built: the build queue runs by priority (D14), oldest first among equals, a level higher for every two hours waited, never stopping a running job; priority from `-Priority` or the slot's `stream.json`. 65 tests passing; tried for real. 2.2's `checkout_item` now also writes the item's priority into `stream.json`.
 - **0.12 (12/8/2026):** OQ-20 decided (A: project and repo notes, the drop-downs filled from them) and moved to *Resolved questions*. Every open question is now answered.
 - **0.11 (12/8/2026):** OQ-14 decided (you add work items, or tell me which, until after the pilot) and moved to *Resolved questions*. OQ-20: how Metadata Menu builds a drop-down from notes, checked in your installed plugin (D16); still open.
 - **0.10 (12/8/2026):** your comments on OQ-14 to OQ-20 answered. Decided and moved to *Resolved questions*: OQ-15 (D12's table), OQ-16 (automatic log-on, power on after a power cut), OQ-17 (your priority design: per project, overridable per item, project rank for ties), OQ-18 (stack freely, small items, cheaper restacks and staleness flags), OQ-19 (a completion summary in the plan doc at merge). Explained: Touches lines (OQ-14), and how project and repo notes and the drop-down work (OQ-20, D16); both still open.
