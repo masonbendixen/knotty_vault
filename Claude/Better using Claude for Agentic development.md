@@ -299,17 +299,20 @@ What's lost in a restart is small either way: a stream commits on its branch as 
 - Your form, "execute phase XXXX in document YYY with source tree ZZZ", is close to D1's stream: one phase (or part) of one plan doc. The source tree can come from the phase's Touches line, so an item names it only to override.
 - **A, one note per work item, for its whole life** *(my lean)*. Made when the item is queued (by you from a template, or by me from the Touches lines), with properties: `doc`, `phase`, `repos`, `depends_on`, `status`, `branch`, `slot`. While it runs, the stream writes its progress there. When it finishes, the same note gets the report, screenshots, recording, gates and sign-off: it **becomes** D3's review note. Good: one place per task from start to finish, and you see what's queued. Weak: one more note per phase.
 - **B, D3 as written:** no note until the phase finishes; `Queue.md` lists what's waiting.
-- Mason- I want the note to exist the whole life time. However, I think the folder might get a bit crazy so I think it might be nice to move them to a completed folder after they finish (and maybe even archived folders by year)
+- Mason- I want the note to exist the whole life time. However, I think the folder might get a bit crazy so I think it might be nice to move them to a completed folder after they finish (and maybe even archived folders by year / month). What do you think?
 
 **Options: states as folders** (OQ-12)
 - **A, a folder per state** *(my lean, as you described)*: `Claude\Work\Queued\`, `Active\`, `For you\` (a finished phase to review, options to pick from, or a question), `Completed\`. You see the state in Obsidian's file list with no plugin. Weak: when I move a note, Obsidian doesn't update links to it (it does only for moves made in Obsidian), so I update the plan doc's link and `Queue.md` myself.
 - **B, one folder and a `status` property,** shown as a board or table by Obsidian's built-in Bases. Good: links never break. Weak: you need the Bases view open to see states.
+- Mason- I understand that tags and a dashboard can do this in a single folder. I feel like the only links to these notes though will be the master document to list planned work items and then the completed dashboard so I don't think maintaining links will be that hard and I feel like this folder would get massive.
 
 **Report and video in the plan doc, or beside it?** (part of OQ-11)
 - My lean: beside it, as D3 has it. The plan doc gets the ticks, the *as built* notes and a link to the work-item note under its phase. Plan docs like Beta feedback are already long, and media embedded in them would be deleted after a month (4.3), leaving holes in the plan.
+- Mason- The video and screen shots should be next to it but I feel like any text should go in the document. Any reason not to do that?
 
 **Other vaults** (OQ-13)
 - Obsidian links don't cross vaults, but a work item can name a note in another vault by its folder path, and I can read and edit any folder on disk. Each vault needs its own Obsidian Git sync for D5's in-place editing to be safe. My default: this vault only for the pilot, others after.
+- Mason- I feel like this vault will be just for the agentic flow stuff and the work items will link to notes in other vaults by fully qualified file path with a note about the repo for the source.
 
 ## D12 Models and effort per task *(open, 12/7; OQ-15)*
 **Verdict: yes, with two changes to your split.** Claude Code supports it fully (see *Claude Code features this uses*): a model and effort per session, and per subagent. Using Sonnet for most of the code also saves your usage limits, which matters once streams run all night.
