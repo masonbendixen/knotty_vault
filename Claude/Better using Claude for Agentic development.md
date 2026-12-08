@@ -293,11 +293,13 @@ What's lost in a restart is small either way: a stream commits on its branch as 
 - **B, a coordinating Claude session**, pinned so it isn't stopped, watching the streams and starting the next. Good: it can make judgment calls the script can't. Weak: doesn't survive a restart either, so it needs A's log-on task anyway, and it uses your usage limits while it waits.
 - **C, by hand** (today's plan). Good: nothing to build. Weak: the overnight queue stops after the first pair.
 - **The Agent SDK** would be the way to write our own agent program. Nothing here needs one: the dispatcher only starts and checks Claude Code sessions, which the command line already does. I'd reconsider only if the dispatcher needs to read a session's state in detail.
+- Mason- The small powershell script sounds fine. Maybe even just a scheduled task to run Claude? Anthropic doesn't have any support for automatically running on reboot?
 
 **Options: what a work item is** (OQ-11, OQ-14)
 - Your form, "execute phase XXXX in document YYY with source tree ZZZ", is close to D1's stream: one phase (or part) of one plan doc. The source tree can come from the phase's Touches line, so an item names it only to override.
 - **A, one note per work item, for its whole life** *(my lean)*. Made when the item is queued (by you from a template, or by me from the Touches lines), with properties: `doc`, `phase`, `repos`, `depends_on`, `status`, `branch`, `slot`. While it runs, the stream writes its progress there. When it finishes, the same note gets the report, screenshots, recording, gates and sign-off: it **becomes** D3's review note. Good: one place per task from start to finish, and you see what's queued. Weak: one more note per phase.
 - **B, D3 as written:** no note until the phase finishes; `Queue.md` lists what's waiting.
+- Mason- I want the note to exist the whole life time. However, I think the folder might get a bit crazy so I think it might be nice to move them to a completed folder after they finish (and maybe even archived folders by year)
 
 **Options: states as folders** (OQ-12)
 - **A, a folder per state** *(my lean, as you described)*: `Claude\Work\Queued\`, `Active\`, `For you\` (a finished phase to review, options to pick from, or a question), `Completed\`. You see the state in Obsidian's file list with no plugin. Weak: when I move a note, Obsidian doesn't update links to it (it does only for moves made in Obsidian), so I update the plan doc's link and `Queue.md` myself.
