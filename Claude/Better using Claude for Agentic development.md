@@ -721,6 +721,7 @@ Waiting on you: OQ-14 to OQ-20. The answered ones are under *Resolved questions*
 **OQ-19. Report text: plan doc or item note?** *(D11, Report text)*
 - A (default): the lasting text (what was built and why, choices made without asking, gate counts, the outcome) goes in the plan doc under the phase. The working text (hand-overs, review findings, your tweak list, sign-off) and the media stay in the item note.
 - B: all text in the plan doc; only the media in the item note. Then the review stage would see the hand-over (D13), and sign-off would be watched across every plan doc in every vault.
+- Mason- I see the advantages of A and agree it is a good choice but I would like the important info summarized / replicated into the plan document after the item note completes. I really don't want to need to go looking through item notes after the work has been completed for an item.
 
 **OQ-20. Projects.** *(D16)*
 - A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
