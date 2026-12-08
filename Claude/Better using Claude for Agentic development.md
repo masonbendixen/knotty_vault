@@ -118,6 +118,11 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
   - An Ubuntu machine run by Anthropic, with Docker. Containers have to be started in each session.
   - GitHub is the main route in and out: the session pushes a branch and can open a pull request. *GitLab handling is unconfirmed*, and knottyyoga is on GitLab.
   - It can't reach this machine, so no local Postgres or Windows build. It shares your account's usage limits.
+- **Model and effort per task** (checked 12/7/2026):
+  - A session's model: `--model` (`opus`, `sonnet`, `haiku`, `fable` or a full model ID), for headless `-p` runs and `--bg` sessions alike.
+  - A session's effort: `--effort` (`low`, `medium`, `high`, `xhigh`, `max`). Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable support all five. Also the `effortLevel` setting (no `max`) and the `/effort` command. The environment variable `CLAUDE_CODE_EFFORT_LEVEL` overrides everything else, subagents included, so it must not be set globally.
+  - A subagent's model and effort: `model:` and `effort:` in its `.claude/agents/<name>.md` file. Skills can set them the same way.
+  - The built-in `opusplan` (Opus while planning, Sonnet while building) works only through plan mode, which your rule forbids.
 - **Scheduled tasks:** `/loop` and local cron tasks run only while a session is open. Desktop scheduled tasks need the machine on but no open session. Cloud routines run on a fresh clone.
 
 # Design
@@ -304,6 +309,34 @@ What's lost in a restart is small either way: a stream commits on its branch as 
 **Other vaults** (OQ-13)
 - Obsidian links don't cross vaults, but a work item can name a note in another vault by its folder path, and I can read and edit any folder on disk. Each vault needs its own Obsidian Git sync for D5's in-place editing to be safe. My default: this vault only for the pilot, others after.
 
+## D12 Models and effort per task *(open, 12/7; OQ-15)*
+**Verdict: yes, with two changes to your split.** Claude Code supports it fully (see *Claude Code features this uses*): a model and effort per session, and per subagent. Using Sonnet for most of the code also saves your usage limits, which matters once streams run all night.
+
+**How it fits together:**
+- Each work item gets a `kind`, and the dispatcher (D11) starts its session with that kind's `--model` and `--effort`.
+- Inside a session, the steps that suit another model go to a subagent with its own model and effort: the code review, for example.
+- The subagent definitions live in `workstation_tools\agents\`, are tested there, and are installed into your user folder (`~/.claude/agents/`) so every repo sees them. Nothing new is committed to the app repos.
+
+**The table** *(my proposal)*:
+
+| Task | Model | Effort | Why |
+|---|---|---|---|
+| Design and plan docs, Touches lines, splitting phases (D7) | Opus | high | Mistakes here cost a whole phase. |
+| D10 decisions: picking which options to build, the comparison note | Opus | high | Same. |
+| Code review of a phase's changes, before the walkthrough | Opus | high | A fresh subagent that reads the code, not my summary of it. |
+| Writing the code and tests for a phase | Sonnet | high | This code has many rules (layering, CLAUDE.md, the gotcha notes); high effort is cheap insurance on Sonnet. |
+| Your tweaks from a review note (wording, layout) | Sonnet | medium | Small and visible; the new screenshots verify them. |
+| The walkthrough run and the review packet | Sonnet | medium | Following a script, then **looking** at every screenshot. |
+| A merge or rebase with conflicts | Sonnet | high | See below. |
+| `Queue.md`, the 9 AM summary, reading a failed gate's log | Haiku | low | Short, well-defined, and wrong answers are obvious. |
+| A merge or rebase with no conflicts, moving notes, media clean-up | none | | A script does it; no model needed. |
+
+**The two changes from your split:**
+- **Merges aren't Haiku work here.** A clean merge needs no model at all, since the script merges and reruns the gates. A conflicted one is in a hot file (`create_database.cpp`'s registration lists, migrations, `ServerAccessNetwork`), where a wrong resolution compiles and passes until an admin page or a migration breaks. That needs Sonnet, and Opus reviews the result if a hot file was touched. Haiku gets the bookkeeping instead.
+- **Opus reviews; it doesn't wait.** The review is a step inside the phase (Sonnet writes, Opus reviews, Sonnet fixes), not a separate work item, so it never queues behind the other stream.
+
+**Measured in the pilot** (Phase 6): which model did each task, what Opus's review found that Sonnet's tests didn't, and how many of your tweaks traced back to each. If Sonnet's code keeps drawing the same review findings, those become notes or CLAUDE.md rules first, and Opus for the code second. Fable is also available; I'd try it on one design item in the pilot rather than guess where it fits.
+
 # Implementation plan
 
 The plan is mostly scripts and conventions, plus one small server change. The order follows the layers: the machine first, then the repos, then the review packet, then the pilot.
@@ -469,6 +502,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] Phases that can be split for two streams, split (D7).
 - [ ] The section-ownership rule for streams, and D10's order for decisions, recorded in my notes.
 - [ ] Unattended permission settings (D8), with a dry run that tries each forbidden action and checks it's refused.
+- [ ] Models and effort (D12, once OQ-15 is decided): the subagent definitions in `workstation_tools\agents\`, installed to `~/.claude/agents/`; the dispatcher's model and effort per work-item kind. Tests: each kind starts with the right `--model` and `--effort`, and each definition's `model:` and `effort:` are what the table says.
 
 ## Phase 6 — Pilot
 - [ ] Two Knotty Yoga streams: the rest of Phase 11 and Phase 13.1 (D7).
@@ -548,8 +582,13 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your quest
 
 **OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
 
+**OQ-15. Models and effort.** *(D12)*
+- A (default): D12's table. Opus for design, decisions and code review; Sonnet for code, tests, tweaks, walkthroughs and conflicted merges; Haiku for bookkeeping; scripts for clean merges.
+- B: your split as stated, with Haiku doing merges.
+- C: Opus for everything; simplest, but uses your limits fastest.
+
 # Version history
-- **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. Options and OQ-10 to OQ-14; nothing decided yet.
+- **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. New D12 from your request: a model and effort per task (checked against Claude Code's documentation). Options and OQ-10 to OQ-15; nothing decided yet.
 - **0.6 (12/7/2026):** Phase 1 built. `gate.ps1` in the new `workstation_tools` folder: one heavy job at a time for every session, 14 gates, one result line each, 47 tests, tried on CommunityFinder and honuware. The WSL memory settings applied. Waits on you: git and GitHub for the repo.
 - **0.5 (12/7/2026):** 0.2 finished. Every job measured: Linux jobs need up to 6 GB, and 12 CPUs suits Linux too; honuware and CommunityFinder are small. 1.3 now proposes `memory=16GB` with automatic reclaim, and 12-way caps on both platforms.
 - **0.4 (12/6/2026):** the first review packet, made by hand for Beta feedback Phase 11, with a recording, a screenshot per step and what I did and why. What it taught the runner is under 3.1. `Claude\Review\`, `media\` (ignored by git) and `Queue.md` exist now.
