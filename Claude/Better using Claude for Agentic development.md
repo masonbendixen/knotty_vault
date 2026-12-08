@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.13
+Version: 0.14
 tags: 
 ---
 # Overview
@@ -661,39 +661,89 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 **Not yet:** other sessions still run gates their own way until they know about `gate.ps1`. I've added it to my notes, so sessions that start from now on use it. Sessions already open don't read new notes, so they keep their old way until they're restarted.
 
 ## Phase 2 — Streams in the repos
+**Built 12/8**, in `workstation_tools` (scripts and 237 tests), `server_components` (pushed, CI green), and knottyyoga and CommunityFinder (uncommitted; commit messages in my report). What's left is yours: the vault's GitHub repo (2.6), the `creator_studio` repo (2.4), and registering the dispatcher with the restart settings (2.7), plus one thing to watch for in the pilot: the usage limit (2.7).
+
 ### 2.1 The listening address *(server_components: foundation; knottyyoga; communityfinder; OQ-8)*
-- [ ] honuware: read `HONUWARE_BIND_ADDRESS` (default `0.0.0.0`) through the existing environment helpers, and refuse a value that isn't an IP address. Tests: unset, set, set but empty, and invalid.
-- [ ] Both apps' `main.cpp` pass it to Crow's `bindaddr`.
-- [ ] The environment-variable table in both apps' CLAUDE.md.
+- [x] honuware: read `HONUWARE_BIND_ADDRESS` (default `0.0.0.0`) through the existing environment helpers, and refuse a value that isn't an IP address. Tests: unset, set, set but empty, and invalid.
+  - *As built:* `Util::ReadBindAddress()` in `foundation/util/bind_address.h`. Unset or empty gives `0.0.0.0`; anything that isn't an IPv4 or IPv6 address (`localhost`, `127.0.0.1:18080`, `1.2.3`, `10.0.0`) stops the server at startup with a message saying so. IPv4 is checked by hand, because Boost on Windows accepted `1.2.3` and `10.0.0`. Committed and pushed as `727986b`; CI green.
+- [x] Both apps' `main.cpp` pass it to Crow's `bindaddr`, and log it. Both apps pinned to `727986b`.
+- [x] The environment-variable table in both apps' CLAUDE.md (CommunityFinder's also gained `PORT`).
+  - Gates on the pinned `727986b`: knottyyoga Windows 6363 passed, Linux 6363 passed; CommunityFinder Windows 2884, Linux 2884; honuware Windows 2129, Linux 2129.
 ### 2.2 Slots, and putting work items in them (D1)
-- [ ] The project and repo notes (D16, after OQ-20), and a reader for them: each repo's folder, remote, branch, base ports, database and volume prefixes, slot count (D1's table). Each run checks them against the repos themselves. Tests: a missing folder or a wrong remote is reported, not acted on; two repos with overlapping ports are refused.
-- [ ] `new_slot`: makes a slot's worktree(s), its databases and volumes, `npm ci`, and writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`). Once per slot.
-- [ ] `checkout_item`: puts a work item's branch in a free slot (from `master` or its base, D15), records the slot in the item, and writes the item's priority into the slot's `stream.json` (`priority`, which `gate.ps1` reads since 1.4). `release_item` takes it out, leaving the branch. Refuses to remove a branch that isn't merged.
-- [ ] Migration numbers reserved per work item, under a lock (`reservations.json`); freed if the item is dropped.
+- [x] The project and repo notes (D16, after OQ-20), and a reader for them: each repo's folder, remote, branch, base ports, database and volume prefixes, slot count (D1's table). Each run checks them against the repos themselves. Tests: a missing folder or a wrong remote is reported, not acted on; two repos with overlapping ports are refused.
+  - *As built:* `streams\WorkVault.psm1` reads `Projects\` and `Repos\` in the work vault. `new_slot.ps1 -Check` (and every dispatcher run) reports a missing folder, a folder that isn't a git repository, a remote or main branch that doesn't match, a server without a `stream_*` database prefix, and any port, database or volume shared by two slots of any repos (your own checkouts count as slot 0). Today it reports one thing: `creator_studio` has no commits yet (2.4).
+- [x] `new_slot`: makes a slot's worktree(s), its databases and volumes, `npm ci`, and writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`). Once per slot.
+  - *As built:* `new_slot.ps1 <repo> <slot>`: the worktree detached at `master` under `C:\Users\mason\wt\<short>\<slot>`, `stream.json` kept out of git (`info/exclude`), `CREATE DATABASE stream_<short>_<slot>` if missing, the gates' volumes ending `-<slot>`, `npm ci`, and an idle `stream.json`. Safe to run again. `checkout_item` runs it when a slot's worktree doesn't exist yet.
+- [x] `checkout_item`: puts a work item's branch in a free slot (from `master` or its base, D15), records the slot in the item, and writes the item's priority into the slot's `stream.json` (`priority`, which `gate.ps1` reads since 1.4). `release_item` takes it out, leaving the branch. Refuses to remove a branch that isn't merged.
+  - *As built:* the branch is `claude/<project short>/<item>`. It starts from `master`, or from the branch of the unmerged item it depends on in the same repo, refusing two such bases. An app item that depends on an unmerged honuware item gets that branch checked out in the same slot's `wt\hw\<slot>` (co-dev), and its `stream.json` says so. It refuses a slot whose worktree has uncommitted changes, and gives the slot back if anything fails. `release_item.ps1` detaches the worktrees and idles `stream.json`; `-DeleteBranch` only once merged.
+- [x] Migration numbers reserved per work item, under a lock (`reservations.json`); freed if the item is dropped.
+  - *As built:* `needs_migration: true` on an item reserves the lowest number at or above the next free one on `master` (knottyyoga: 0023) that no other item holds. The same item asking again gets the same number, so a stack reserves in order (A 0023, B 0024). A dropped item's number is freed by the dispatcher; at the merge it's marked permanent.
 - [ ] Per repo: knottyyoga first (server, `ui/` with its own `node_modules`), then honuware and `@honuware/ui`; CommunityFinder, `creator_studio` and video_library after the pilot.
-- [ ] Tests: every slot of every project gets unique ports, databases and volumes; two items never get the same migration number; a honuware slot's app preset points at its honuware worktree; releasing an item leaves its branch and frees the slot.
+  - *So far:* every repo has its note, and slots are made on first use. Slot `a` is made for real for knottyyoga (`wt\ky\a`: worktree, `stream_ky_a`, both Linux volumes, `npm ci`) and honuware (`wt\hw\a`). Slot `b` and `@honuware/ui` are made by `checkout_item` the first time an item needs them. The first build in a slot is a cold one (about 40 minutes through the queue), so the first item there is slower.
+- [x] Tests: every slot of every project gets unique ports, databases and volumes; two items never get the same migration number; a honuware slot's app preset points at its honuware worktree; releasing an item leaves its branch and frees the slot.
+  - *As built:* 30 tests on scratch repos, including four concurrent reservations. The co-dev case is done by the gate, not a preset: in a stream with `honuwareCoDev`, the Windows gate reconfigures with `FETCHCONTENT_SOURCE_DIR_HONUWARE` set to the slot's honuware worktree, and back to the pin otherwise, only when the cache differs (4 tests in `GateJobs.Tests.ps1`).
 ### 2.3 The repos read `stream.json`
-- [ ] knottyyoga: the server port and listening address, `ng serve` port and proxy target, the Playwright base URL, the database name, all from `stream.json` when it exists, defaults otherwise. CommunityFinder the same, after the pilot.
-- [ ] The walkthrough setup uses `CREATE DATABASE` plus `--install_schema` on the stream's database.
-- [ ] Tests in each repo for the settings it reads.
+- [x] knottyyoga: the server port and listening address, `ng serve` port and proxy target, the Playwright base URL, the database name, all from `stream.json` when it exists, defaults otherwise. CommunityFinder the same, after the pilot.
+  - *As built:* `ui/tools/stream-settings.cjs` finds the nearest `stream.json` above the folder. `src/proxy.conf.cjs` (replacing `proxy.conf.json`) points `/api` at the slot's server. `npm run serve:stream` serves on the slot's port. The mobile-audit Playwright config takes its port from it. The server reads `PORT`, `HONUWARE_BIND_ADDRESS` and `HONUWARE_DB_NAME`, which `walkthrough.ps1` sets from `stream.json`'s `env`. The scheduler program takes its server from `--server_url`, so `walkthrough.ps1 -Scheduler` passes the slot's.
+  - **The test databases stay shared** (D1's "checked in 2.3"): their names are fixed when the tests are compiled, with no setting to change them, so every slot's suites use `test_knottyyoga_windows` and `_linux`. The build queue runs one suite at a time, so they never collide.
+- [x] The walkthrough setup uses `CREATE DATABASE` plus `--install_schema` on the stream's database.
+  - *As built:* `walkthrough.ps1 -Slot <worktree> -Database -Server [-Scheduler]`, and `-Stop`. It drops and recreates only the slot's own `stream_*` database (any other name is refused), installs the schema with scratch mail and scheduler passwords (the server won't start without the mail one), and starts the server hidden on `127.0.0.1` and the slot's port. It never uses `--recreate_database`.
+- [x] Tests in each repo for the settings it reads.
+  - knottyyoga: `npm run test:tools` (9 tests), now a step of both UI gates. `workstation_tools`: 8 for the walkthrough setup.
 ### 2.4 `creator_studio` under git
 - [ ] You create `honuware/creator_studio` on GitHub; I add `git init`, a `.gitignore` for `out/`, and the remote (OQ-5).
+  - *Done on my side:* `git init` on `master`, and `origin` set to `https://github.com/honuware/creator_studio.git`. Its `.gitignore` already covers `out/` and `build/`. **Your steps:** create the repo on GitHub (it doesn't exist yet), then make the first commit (four things: `.gitattributes`, `.gitignore`, `CLAUDE.md`, `tools/`) and push.
 ### 2.5 Git permissions (D6)
-- [ ] Update the CLAUDE.md files and my notes: what I may do in git, the `claude/...` branch rule, and that I merge after sign-off.
+- [x] Update the CLAUDE.md files and my notes: what I may do in git, the `claude/...` branch rule, and that I merge after sign-off.
+  - *As built:* a *Git in a stream* section in knottyyoga's, CommunityFinder's, `creator_studio`'s and video_library's CLAUDE.md, and a *Git* section in server_components' (pushed as `b437f76`). Your own checkouts keep today's rule. In a slot's worktree, I commit on `claude/...` branches, rebase them, merge only after sign-off, and never push. One reading of D6 to confirm: I don't push honuware from a stream either, though I do from your checkout today; you push, and the pin bump follows. My notes say the same.
 ### 2.6 The work vault and work items (D11)
 - [ ] You: create the vault's private GitHub repo. I set up the vault (`Agent Work`), Obsidian Git, the folders, `Work items.md`, `Queue.md`, the completed dashboard, and the item template.
-- [ ] Reading and writing an item's properties, and moving a note between folders (updating its line in `Work items.md`). Tests: a move keeps the note's text and media links unchanged and updates the master list's link.
+  - *Done on my side:* `C:\Users\mason\Documents\Obsidian\Agent Work`, made by `vault\setup_work_vault.ps1`, which never overwrites a note. It has:
+    - the four state folders and `media\` (ignored by git);
+    - `Work items.md`, `Queue.md`, `Project Info.md` (Dataview tables of the projects and repos) and `Completed.base`;
+    - the Metadata Menu classes (`Work item`, `Project`, `Repo`), where `project` and `repo` are File fields filled from `Projects\` and `Repos\`;
+    - `Templates\Work item.md`;
+    - project notes for Knotty Yoga (`ky`, 2 High, rank 1), Video platform (2), CommunityFinder (3), honuware (4), honuware ui (5) and workstation_tools (6);
+    - repo notes with the real remotes and ports;
+    - Dataview (JavaScript queries on, here only), Metadata Menu and Obsidian Git with your Knotty Yoga settings;
+    - `git init` on `main`.
+  - **Your steps:**
+    1. Create the private GitHub repo.
+    2. Run `.\vault\setup_work_vault.ps1 -Remote <its URL>`.
+    3. Open the folder as a vault in Obsidian and trust its plugins. Obsidian Git then commits and pushes.
+- [x] Reading and writing an item's properties, and moving a note between folders (updating its line in `Work items.md`). Tests: a move keeps the note's text and media links unchanged and updates the master list's link.
+  - *As built:* `streams\Notes.psm1` reads and writes frontmatter in place, keeping everything else (15 tests). `Move-WorkItem` moves notes between folders and files completed ones by year and month. It keeps the line `- [[Active/Beta 13.2|Beta 13.2]] · Active` under the item's project in `Work items.md`, keeping a checkbox if you've added one (14 tests).
 ### 2.7 The dispatcher (D11, D14)
 - [ ] First, try what isn't documented: what a background session does at the usage limit, and how a script can tell; resuming a session with `--resume … --bg` after a restart.
-- [ ] `dispatch.ps1`, run by Task Scheduler at log-on and every 5 minutes: resume, restack, fill slots by priority, move notes, notify.
-- [ ] A session per stage with the stage's prompt, model and effort (D12, D13).
-- [ ] Keep the machine awake while work is active; the "back after a restart" notification.
-- [ ] Tests: the highest-priority ready item gets a free slot; an item with no priority of its own gets its project's; equal item priorities go to the higher-priority project, then the higher rank; a library item takes the priority of what needs it; a Knotty Yoga item that clashes with a running one is skipped for the next project's item; a lower-priority item gives up its slot at a stage boundary; an item waiting on you holds no slot; an interrupted stage is resumed, an old one restarted; nothing new starts while at the usage limit.
+  - **Resuming: tried 12/8 and works.** `claude --resume <full id> --bg` continues in the same worktree with the same settings, model and effort.
+  - **The usage limit: can't be reached on demand, so it's handled from what's documented.** A `StopFailure` hook gets `error: rate_limit`, and the reset time is only in the message's text. The hook records it, and nothing starts or resumes until the reset (an hour, if the message has no time).
+  - Left for the pilot: confirming what a background session shows in `claude agents` when it stops at the limit. The planner treats any stop as interrupted and resumes it after the reset.
+- [x] `dispatch.ps1`, run by Task Scheduler at log-on and every 5 minutes: resume, restack, fill slots by priority, move notes, notify.
+  - *As built:* `dispatch\Plan.psm1` decides; it's a pure function of the items, slots, sessions, moved bases and the time, so every rule is tested on plain objects. `Dispatcher.psm1` carries the decisions out and rewrites `Queue.md` (what's waiting for you oldest first, decisions, blocked items, a limit hold, repo-note problems, and why everything else waits). Each run holds a lock, logs to `%LOCALAPPDATA%\workstation_tools\dispatch\logs\`, and marks an item it couldn't start as blocked with the reason. `-DryRun` and `-Pause` are there for you. `install_dispatcher.ps1` registers it (hidden through `run_hidden.vbs`, one run at a time). **Your step,** when you're ready for streams to start on their own: run it, plus Autologon and the BIOS setting (the README's *For after a restart*). Notifications are desktop ones for now; your phone comes with Remote Control in Phase 4.
+- [x] A session per stage with the stage's prompt, model and effort (D12, D13).
+  - *As built:* each stage is `claude --bg --model --effort --settings <slot's> --worktree slot-<short>-<slot> -n "<item> · <stage>"`, started from the repo's own (trusted) folder. The WorktreeCreate hook puts the session in the slot's worktree. The prompt is a file per item and stage (`dispatch\prompts\`, plus rules for every stage), because PowerShell 5.1 mangles quotes in long arguments. A stage ends by setting `stage_state: done`. The review is told to read only the plan's phase and the diff against the base. The merge stage gets high effort only if the merge conflicted. Each session's settings deny `git push`, with the 0.3 guard hook extended to `--recreate_database`, dropping a non-`stream_*` database, deleting `master`, and AWS (Phase 5's dry run is still to come).
+- [x] Keep the machine awake while work is active; the "back after a restart" notification.
+  - *As built:* while any stage runs, `keep_awake.ps1` holds the system (not the screen) awake until 15 minutes after the last run that asked. It's one notification after a restart, or after a 30-minute gap with work waiting: "Back after a restart: resumed 2 stages."
+- [x] Tests: the highest-priority ready item gets a free slot; an item with no priority of its own gets its project's; equal item priorities go to the higher-priority project, then the higher rank; a library item takes the priority of what needs it; a Knotty Yoga item that clashes with a running one is skipped for the next project's item; a lower-priority item gives up its slot at a stage boundary; an item waiting on you holds no slot; an interrupted stage is resumed, an old one restarted; nothing new starts while at the usage limit.
+  - *As built:* every one, in `Plan.Tests.ps1` (28 tests). `Sessions.Tests.ps1` (36) covers the settings, starting and resuming, `claude agents`, the limit and the guard. `Dispatcher.Tests.ps1` (20) takes one item through build, resume, review, hand-over and tweaks on a scratch world, with Claude Code replaced by a recorder.
+  - **Two choices made without asking:**
+    - An item something depends on inherits the priority of what needs it whatever its project, not only honuware and `@honuware/ui`.
+    - At a stage boundary, an item keeps its slot against equal-priority work, and gives it up only to higher-priority work.
 ### 2.8 Stacked work items (D15; after OQ-18)
-- [ ] `depends_on` and `base`; spotting a moved base; restacks from the bottom up; merge order; a rejected base sends the items above it back to `Queued\`.
-- [ ] Tests, on a scratch repo: A changes, so B and then C are restacked in order; B can't merge before A; B's review compares against A; a restack that changes code sends B back to review; a mid-stack restack runs only the affected tests; a packet recorded before its base changed is flagged as such.
-- [ ] The completion summary written into the plan doc at merge (OQ-19). Tests: the summary has every part D11 lists, and only the phase's own section of the plan doc changes.
+- [x] `depends_on` and `base`; spotting a moved base; restacks from the bottom up; merge order; a rejected base sends the items above it back to `Queued\`.
+  - *As built:* `streams\Stacks.psm1`.
+    - **Moved bases:** a stacked item's base branch has moved past its `base_commit`, or the base merged and its branch is gone, in which case the item restacks onto `master`.
+    - **Bottom up:** nothing above a restack that's due moves first.
+    - **Merge order:** a signed-off item waits for what it's built on.
+    - **A rejected base** (`status: rejected`): the items above go back to `Queued\` once their stage ends, with their branches kept as `<branch>-on-rejected-base-<date>`.
+    - **A restack that changes the item's code** sends it back to review and clears your sign-off.
+    - **`merge_item.ps1`:** merges in the slot (a detached HEAD, since your checkout holds `master`) and runs the merged tree's gates. It then fast-forwards your checkout, and only fast-forwards, never over your uncommitted changes to the same files. If that can't happen, the merge is kept on `<branch>-merged` and the item waits for you in `Queue.md`. It never pushes.
+- [x] Tests, on a scratch repo: A changes, so B and then C are restacked in order; B can't merge before A; B's review compares against A; a restack that changes code sends B back to review; a mid-stack restack runs only the affected tests; a packet recorded before its base changed is flagged as such.
+  - *As built:* all of them (`Stacks.Tests.ps1`, `Plan.Tests.ps1`, `Dispatcher.Tests.ps1`). The flag is a callout under the note's title: "Built on `claude/ky/a` at `a2a2a2a`", then "changed after this packet was recorded; restacked, code unchanged" or "…code changed".
+- [x] The completion summary written into the plan doc at merge (OQ-19). Tests: the summary has every part D11 lists, and only the phase's own section of the plan doc changes.
+  - *As built:* `merge_item.ps1 -Summary <json>` adds the summary at the end of the phase's section of the plan doc. It covers what was built, the choices made without asking, the code review, your tweaks, the gates on the merged tree, the merge commit, and an `obsidian://` link to the item's note. It refuses a summary with a part missing. The test removes the summary again and gets back the plan doc byte for byte.
 
+**Found while building, and fixed:** PowerShell 5.1 read the scripts that contain `·` as ANSI, so `Work items.md` would have got `Â·`. Those scripts now have a byte-order mark, and a test checks every script for it. `Invoke-Git` lost git's `-D` and `-f` flags to PowerShell's own parameters, so releasing with `-DeleteBranch` had never worked; it's fixed and tested now.
 ## Phase 3 — The review packet *(D3)*
 ### 3.1 Recording
 - [ ] The walkthrough runner records video and a screenshot per step, and names them by step.
@@ -875,6 +925,7 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
 # Version history
+- **0.14 (12/8/2026):** **Phase 2 built.** The listening address in honuware and both apps (pushed, pinned). The work vault `Agent Work` with project and repo notes. Slots and `checkout_item`/`release_item`/`new_slot`/`walkthrough`/`merge_item`. knottyyoga's UI reads `stream.json`. The dispatcher: priority, clashes, preemption at stage boundaries, resume or restart, the usage limit, stacks and restacks, the completion summary. `creator_studio` under git locally. Your steps: two GitHub repos (the vault, `creator_studio`), then registering the dispatcher with Autologon and the BIOS setting. Slot `a` made for knottyyoga and honuware.
 - **0.13 (12/8/2026):** **Phase 1 complete.** 1.1: `workstation_tools` is on GitHub (`honuware/workstation_tools`). 1.4 built: the build queue runs by priority (D14), oldest first among equals, a level higher for every two hours waited, never stopping a running job; priority from `-Priority` or the slot's `stream.json`. 65 tests passing; tried for real. 2.2's `checkout_item` now also writes the item's priority into `stream.json`.
 - **0.12 (12/8/2026):** OQ-20 decided (A: project and repo notes, the drop-downs filled from them) and moved to *Resolved questions*. Every open question is now answered.
 - **0.11 (12/8/2026):** OQ-14 decided (you add work items, or tell me which, until after the pilot) and moved to *Resolved questions*. OQ-20: how Metadata Menu builds a drop-down from notes, checked in your installed plugin (D16); still open.
