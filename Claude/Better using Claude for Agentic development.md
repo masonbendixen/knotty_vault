@@ -689,7 +689,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [x] The walkthrough setup uses `CREATE DATABASE` plus `--install_schema` on the stream's database.
   - *As built:* `walkthrough.ps1 -Slot <worktree> -Database -Server [-Scheduler]`, and `-Stop`. It drops and recreates only the slot's own `stream_*` database (any other name is refused), installs the schema with scratch mail and scheduler passwords (the server won't start without the mail one), and starts the server hidden on `127.0.0.1` and the slot's port. It never uses `--recreate_database`.
 - [x] Tests in each repo for the settings it reads.
-  - knottyyoga: `npm run test:tools` (9 tests), now a step of both UI gates. `workstation_tools`: 8 for the walkthrough setup.
+  - knottyyoga: `npm run test:tools` (9 tests), now a step of both UI gates. UI gate on Windows: 5352 passed. The Linux UI gate was stopped for low memory partway through; it still has to be run. `workstation_tools`: 8 for the walkthrough setup.
 ### 2.4 `creator_studio` under git
 - [ ] You create `honuware/creator_studio` on GitHub; I add `git init`, a `.gitignore` for `out/`, and the remote (OQ-5).
   - *Done on my side:* `git init` on `master`, and `origin` set to `https://github.com/honuware/creator_studio.git`. Its `.gitignore` already covers `out/` and `build/`. **Your steps:** create the repo on GitHub (it doesn't exist yet), then make the first commit (four things: `.gitattributes`, `.gitignore`, `CLAUDE.md`, `tools/`) and push.
