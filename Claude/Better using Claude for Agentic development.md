@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.11
+Version: 0.12
 tags: 
 ---
 # Overview
@@ -480,7 +480,7 @@ It's written at the merge, not before, because your tweaks can change things up 
 
 The order of merges (bottom up) and a rejected base sending items back to `Queued\` stay as above.
 
-## D16 Projects *(your 12/8 idea; OQ-20)*
+## D16 Projects *(your 12/8 idea; decided: OQ-20 A, with a File field for `project`)*
 **Your idea:** a `Project` choice on every work item, set from a fixed list in the class file (Metadata Menu), and a `Project Info.md` note giving each project's vault (folder and GitHub), its code repo (folder and remote) and a description.
 
 **Verdict: yes, it's the right idea.** The dispatcher needs exactly this, and it should be in the vault, where you can see and change it, not hidden in a script. It replaces D1's `projects.json`, so there's one place for it, not two. Three changes:
@@ -738,21 +738,11 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-Waiting on you: OQ-20, with your follow-up answered under it. The answered ones are under *Resolved questions*, below.
-
-**OQ-20. Projects.** *(D16)*
-- A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
-- B: as you described: one `Project Info.md` holding every project, and a fixed list of choices in the class file.
-- Also: anything to add to or remove from D16's fields?
-- Mason- So there are repo notes and project notes? Are these one to one? How are they linked? I've normally had a class file that the template note files reference and then various drop downs for each document (like project status, etc) reference fields defined in front matter in the class file. If we don't have a central file and just have separate project files, how will each note have a drop down to choose which project it applies to?
-- → Plan: answered in D16, *How project and repo notes relate*. In short: one project has one or more repos (only the video project has two); a repo note links to its project with `project: [[Knotty Yoga]]`. **The class file stays central:** it still defines the `project` field and every template still gets the drop-down from it. Only the source of the choices changes: a File field (or a Select filled by a Dataview query) listing the notes in `Projects\`, instead of a typed list. Your installed Metadata Menu supports both. **Still open:** A or B, now that that's clear?
-- Mason- So Metadata Menu can populate the choices in a class file based on the contents of a directory? I had no idea... can you explain how this works a bit more? Can it query for properties in the files in the directory (ie. just enumerating the project notes and not the repos)? Can it extract frontmatter fields from the files for building this list of options?
-- → Plan: **yes to all three**, checked in the plugin installed in your vault. A field in the class file can take its choices from a Dataview query instead of a typed list. The query can pick notes by folder, by class or by any property (so only the project notes, not the repos), and can build each choice from any property (the note's name, `short_name`, anything). It runs each time you open the drop-down, so a new project note appears at once. Two field types do this: a **Select** that stores text, and a **File** field that stores a link (rename-safe and clickable, but it needs Dataview's JavaScript queries turned on, which I'd do in the work vault only). Examples and details are in D16, *How Metadata Menu fills a drop-down from notes*. **Still open:** A (my lean, with a File field for `project`) or B?
-- Mason- Okay, if that's a possibility then that seems a lot more 
+None waiting on you: all twenty are answered, under *Resolved questions*, below.
 
 # Resolved questions
 
-OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-19 answered 12/8.
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8.
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -865,7 +855,19 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - Mason- I see the advantages of A and agree it is a good choice but I would like the important info summarized / replicated into the plan document after the item note completes. I really don't want to need to go looking through item notes after the work has been completed for an item.
 - → Plan: **Decided: A, plus a completion summary.** When an item merges, the merge stage writes into the plan doc under its phase: what was built and why, the choices made without asking and their settings, the review's findings and fixes, your tweaks, the gate counts on the merged tree and the merge commit, and a link to the item note for the media. After that you never need the item note (D11, *Report text*).
 
+**OQ-20. Projects.** *(D16)*
+- A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
+- B: as you described: one `Project Info.md` holding every project, and a fixed list of choices in the class file.
+- Also: anything to add to or remove from D16's fields?
+- Mason- So there are repo notes and project notes? Are these one to one? How are they linked? I've normally had a class file that the template note files reference and then various drop downs for each document (like project status, etc) reference fields defined in front matter in the class file. If we don't have a central file and just have separate project files, how will each note have a drop down to choose which project it applies to?
+- → Plan: answered in D16, *How project and repo notes relate*. In short: one project has one or more repos (only the video project has two); a repo note links to its project with `project: [[Knotty Yoga]]`. **The class file stays central:** it still defines the `project` field and every template still gets the drop-down from it. Only the source of the choices changes: a File field (or a Select filled by a Dataview query) listing the notes in `Projects\`, instead of a typed list. Your installed Metadata Menu supports both.
+- Mason- So Metadata Menu can populate the choices in a class file based on the contents of a directory? I had no idea... can you explain how this works a bit more? Can it query for properties in the files in the directory (ie. just enumerating the project notes and not the repos)? Can it extract frontmatter fields from the files for building this list of options?
+- → Plan: **yes to all three**, checked in the plugin installed in your vault. A field in the class file can take its choices from a Dataview query instead of a typed list. The query can pick notes by folder, by class or by any property (so only the project notes, not the repos), and can build each choice from any property (the note's name, `short_name`, anything). It runs each time you open the drop-down, so a new project note appears at once. Two field types do this: a **Select** that stores text, and a **File** field that stores a link (rename-safe and clickable, but it needs Dataview's JavaScript queries turned on, which I'd do in the work vault only). Examples and details are in D16, *How Metadata Menu fills a drop-down from notes*.
+- Mason- Okay, if that's a possibility then that seems a lot more extensible than needing to coordinate access to a single file. Let's go with your default option A
+- → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
+
 # Version history
+- **0.12 (12/8/2026):** OQ-20 decided (A: project and repo notes, the drop-downs filled from them) and moved to *Resolved questions*. Every open question is now answered.
 - **0.11 (12/8/2026):** OQ-14 decided (you add work items, or tell me which, until after the pilot) and moved to *Resolved questions*. OQ-20: how Metadata Menu builds a drop-down from notes, checked in your installed plugin (D16); still open.
 - **0.10 (12/8/2026):** your comments on OQ-14 to OQ-20 answered. Decided and moved to *Resolved questions*: OQ-15 (D12's table), OQ-16 (automatic log-on, power on after a power cut), OQ-17 (your priority design: per project, overridable per item, project rank for ties), OQ-18 (stack freely, small items, cheaper restacks and staleness flags), OQ-19 (a completion summary in the plan doc at merge). Explained: Touches lines (OQ-14), and how project and repo notes and the drop-down work (OQ-20, D16); both still open.
 - **0.9 (12/8/2026):** answered questions moved to a new *Resolved questions* section after the open ones. New D16 from your idea: projects in the vault, a note per project and per repo, `Project Info.md` as the table of them, and the fields each needs. Replaces `projects.json`. OQ-20.
