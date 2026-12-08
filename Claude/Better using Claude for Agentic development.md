@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/6/2026
-Version: 0.6
+Last Updated: 12/7/2026
+Version: 0.7
 tags: 
 ---
 # Overview
@@ -274,6 +274,36 @@ How I handle a choice while building, in order:
 
 **Open questions in plan docs** then hold only what your answer would change, with a default. Most of what used to be questions becomes the "what I did and why" list in the review note.
 
+## D11 Starting, resuming and tracking streams *(open, 12/7; OQ-10 to OQ-14)*
+Your 12/7 questions found a gap: the plan says what a stream does, but not what starts it, what happens after a restart, or where you see what's queued and running. As written today:
+- **Nothing runs all the time.** A stream is a `claude --bg` session started by hand, by you or by me when you ask. Background sessions survive sleep but not a restart, and one that finishes or waits with nobody attached is stopped after about an hour unless pinned (0.3). So the overnight queue would drain and stop, and a restart would leave streams dead until someone noticed.
+- **Work isn't listed anywhere.** D7 picks pairs from the plan docs' Touches lines, in my head.
+- **The plan doc gets the ticks and *as built* notes; the report, screenshots and recording go in a separate review note** (D3), which appears only when the phase finishes.
+- **No Agent SDK, and no Claude coordinator.** It's Claude Code itself (`claude --bg`, `claude -p`, hooks, Remote Control) plus scripts. The scripts coordinate the mechanical parts (the build queue, worktrees, clean-up); each stream is a Claude session doing one phase. Picking what runs together is my judgment, made when we plan (D7).
+
+What's lost in a restart is small either way: a stream commits on its branch as each step lands (D6) and ticks its boxes as it goes (D5), so a new session on the same branch can read where it got to and carry on. Only the conversation in progress is lost.
+
+**Options: what starts streams** (OQ-10)
+- **A, a dispatcher script** *(my lean)*. A small PowerShell script in `workstation_tools`, started by Windows Task Scheduler when you log on and every 15 minutes after. When a stream slot is free, it takes the oldest work item that can run (D7's rules, from the items' Touches lines) and starts `claude --bg` with "do this work item". After a restart, it finds items marked active with no session running and restarts them with "resume this work item". Good: costs nothing while idle, survives restarts, and is testable like `gate.ps1`. Weak: runs only while you're logged on (a Windows Update restart overnight waits for your log-on; Windows' active hours can keep updates out of the night). Size: about the size of `gate.ps1`'s queue part.
+- **B, a coordinating Claude session**, pinned so it isn't stopped, watching the streams and starting the next. Good: it can make judgment calls the script can't. Weak: doesn't survive a restart either, so it needs A's log-on task anyway, and it uses your usage limits while it waits.
+- **C, by hand** (today's plan). Good: nothing to build. Weak: the overnight queue stops after the first pair.
+- **The Agent SDK** would be the way to write our own agent program. Nothing here needs one: the dispatcher only starts and checks Claude Code sessions, which the command line already does. I'd reconsider only if the dispatcher needs to read a session's state in detail.
+
+**Options: what a work item is** (OQ-11, OQ-14)
+- Your form, "execute phase XXXX in document YYY with source tree ZZZ", is close to D1's stream: one phase (or part) of one plan doc. The source tree can come from the phase's Touches line, so an item names it only to override.
+- **A, one note per work item, for its whole life** *(my lean)*. Made when the item is queued (by you from a template, or by me from the Touches lines), with properties: `doc`, `phase`, `repos`, `depends_on`, `status`, `branch`, `slot`. While it runs, the stream writes its progress there. When it finishes, the same note gets the report, screenshots, recording, gates and sign-off: it **becomes** D3's review note. Good: one place per task from start to finish, and you see what's queued. Weak: one more note per phase.
+- **B, D3 as written:** no note until the phase finishes; `Queue.md` lists what's waiting.
+
+**Options: states as folders** (OQ-12)
+- **A, a folder per state** *(my lean, as you described)*: `Claude\Work\Queued\`, `Active\`, `For you\` (a finished phase to review, options to pick from, or a question), `Completed\`. You see the state in Obsidian's file list with no plugin. Weak: when I move a note, Obsidian doesn't update links to it (it does only for moves made in Obsidian), so I update the plan doc's link and `Queue.md` myself.
+- **B, one folder and a `status` property,** shown as a board or table by Obsidian's built-in Bases. Good: links never break. Weak: you need the Bases view open to see states.
+
+**Report and video in the plan doc, or beside it?** (part of OQ-11)
+- My lean: beside it, as D3 has it. The plan doc gets the ticks, the *as built* notes and a link to the work-item note under its phase. Plan docs like Beta feedback are already long, and media embedded in them would be deleted after a month (4.3), leaving holes in the plan.
+
+**Other vaults** (OQ-13)
+- Obsidian links don't cross vaults, but a work item can name a note in another vault by its folder path, and I can read and edit any folder on disk. Each vault needs its own Obsidian Git sync for D5's in-place editing to be safe. My default: this vault only for the pilot, others after.
+
 # Implementation plan
 
 The plan is mostly scripts and conventions, plus one small server change. The order follows the layers: the machine first, then the repos, then the review packet, then the pilot.
@@ -453,7 +483,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-All answered 12/5/2026.
+OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your questions about starting and tracking streams (D11).
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -501,7 +531,25 @@ All answered 12/5/2026.
 - Mason- This sounds fine to me.
 - → Plan: **Decided: a new private repo, `workstation_tools`, on GitHub** (1.1).
 
+**OQ-10. What starts streams, and restarts them after a reboot?** *(D11)*
+- A (default): a dispatcher script, started by Task Scheduler at log-on and every 15 minutes, fills free slots from the work items and resumes interrupted ones.
+- B: a pinned coordinating Claude session (still needs A's log-on task).
+- C: by hand.
+
+**OQ-11. A note per work item for its whole life?** *(D11, D3)*
+- A (default): yes. Made when queued, progress while active, and it becomes the review note when the phase finishes. The plan doc keeps the ticks and *as built* notes, and links to it; the report and recording stay out of the plan doc.
+- B: D3 as written, a review note only at the end.
+
+**OQ-12. States as folders or as a property?** *(D11)*
+- A (default): folders, `Claude\Work\Queued\`, `Active\`, `For you\`, `Completed\`.
+- B: one folder, a `status` property, and an Obsidian Bases board.
+
+**OQ-13. Other vaults.** Which ones, and does each have Obsidian Git syncing? Default: this vault only for the pilot.
+
+**OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
+
 # Version history
+- **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. Options and OQ-10 to OQ-14; nothing decided yet.
 - **0.6 (12/7/2026):** Phase 1 built. `gate.ps1` in the new `workstation_tools` folder: one heavy job at a time for every session, 14 gates, one result line each, 47 tests, tried on CommunityFinder and honuware. The WSL memory settings applied. Waits on you: git and GitHub for the repo.
 - **0.5 (12/7/2026):** 0.2 finished. Every job measured: Linux jobs need up to 6 GB, and 12 CPUs suits Linux too; honuware and CommunityFinder are small. 1.3 now proposes `memory=16GB` with automatic reclaim, and 12-way caps on both platforms.
 - **0.4 (12/6/2026):** the first review packet, made by hand for Beta feedback Phase 11, with a recording, a screenshot per step and what I did and why. What it taught the runner is under 3.1. `Claude\Review\`, `media\` (ignored by git) and `Queue.md` exist now.
