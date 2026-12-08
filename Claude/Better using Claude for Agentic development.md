@@ -236,7 +236,7 @@ Rules:
 - Same repo, no shared hot files, no honuware change in both: run together.
 - A shared hot file where both only add an entry to a list (a route, a table registration, a seed row): run together. The merge is mechanical, and I resolve it when rebasing and rerun the gates.
 - Both change the same honuware or `@honuware/ui` code: one at a time. The pin bump makes them depend on each other. Changes to different honuware files can run together; the second to merge is rebased and the pin bumped once for both.
-- One depends on the other: start the second from the first's branch only if the first is already signed off; otherwise wait. Stacking on an unsigned branch means redoing work when your tweaks land. **Under discussion (12/8):** D15 proposes allowing it, with restacks and bottom-up review (OQ-18).
+- One depends on the other: start the second from the first's branch only if the first is already signed off; otherwise wait. Stacking on an unsigned branch means redoing work when your tweaks land. **Changed 12/8 (OQ-18):** stacking is allowed at any depth, with restacks (D15).
 - **Plan phases to be parallel.** When we plan, I split a phase where it helps: a server half and a UI half once the endpoint is agreed, or independent sub-items as separate streams. That's how there's nearly always a second Knotty Yoga stream ready.
 
 **Other ways to keep two Knotty Yoga streams busy:**
@@ -321,9 +321,11 @@ So your suggestion is the way: a scheduled PowerShell script.
   2. **Restack** items whose base has moved (D15).
   3. **Fill free slots** from the master list by priority (D14).
   4. **Move notes** between folders, update `Queue.md`, send notifications (D4).
-- **Why at log-on, not at start-up:** Docker Desktop (Postgres, the Linux gates) starts only when you log on, and Claude Code signs in as you. A task that ran before log-on would start sessions that can't build. So after a restart the machine has to get back to your desktop (OQ-16):
-  - Windows Update can be kept from restarting overnight (active hours, or "notify me to restart").
-  - Or automatic log-on after a restart (Sysinternals Autologon keeps the password encrypted). Then anyone at the machine gets your desktop after a restart.
+- **Why at log-on, not at start-up:** Docker Desktop (Postgres, the Linux gates) starts only when you log on, and Claude Code signs in as you. A task that ran before log-on would start sessions that can't build. So after a restart the machine has to get back to your desktop. **Decided (OQ-16): automatic log-on**, so a power cut or a restart costs minutes, not the night:
+  - **Automatic log-on** after any restart (Sysinternals Autologon keeps the password encrypted). The machine is in your home office, so its main weakness, anyone at the machine getting your desktop, doesn't apply.
+  - **Power back on after a power cut:** the BIOS setting usually called "Restore on AC power loss" set to "Power on". Without it, the machine stays off until someone presses the button, and log-on never happens.
+  - **Windows Update still kept out of the night** (active hours), because a restart mid-gate loses that gate's run, even though the work resumes.
+  - Your steps: Autologon and the BIOS setting. I'll give you the exact steps when we build 2.7.
 - **Sleep** only pauses sessions; they carry on when it wakes. The dispatcher keeps the machine awake while work is active, and lets it sleep when everything is waiting on you.
 - **Usage limits:** since the behaviour isn't documented, it's tried first, the way 0.3 tried the other features. The plan: when a stage ends at the limit, the dispatcher starts nothing new until the reset time, says so in `Queue.md`, and resumes afterwards.
 - **After a gap** (a restart, or no run for 30 minutes while work was queued), the first run sends one notification: "Back after a restart: resumed 2 stages."
@@ -352,9 +354,19 @@ You'd like the text in the plan doc and the media beside it. **I agree for the l
   3. **Obsidian can't embed a file from another vault,** so the screenshots and recording can't appear in a plan doc anyway, only be linked from it.
   4. The working text is long and dated, and plan docs like Beta feedback are already long.
 
+**Decided (OQ-19): A, plus a completion summary in the plan doc,** so you never need to open an item note once the work is done. When the item merges (stage 6), the merge stage writes under the phase in the plan doc:
+- what was built and why, in a few lines per change;
+- the choices made without asking, with the setting for each (D10);
+- what the code review found and what was fixed, one line each;
+- your tweaks and what was done for each;
+- the gate counts on the merged tree, and the merge commit;
+- a link to the item note, for the screenshots and recording while they last (a month, 4.3).
+
+It's written at the merge, not before, because your tweaks can change things up to the end. Until then, the plan doc has the ticks, the *as built* notes and the item link (D5).
+
 **No Agent SDK, and no Claude coordinator** (12/7): it's Claude Code itself (`claude --bg`, `claude -p`, hooks, Remote Control) plus scripts. The scripts do the mechanical coordination (the dispatcher, the build queue, worktrees, clean-up); each stage of each item is a Claude session. A coordinating Claude session wouldn't survive a restart either, and would use your limits while it waits. The Agent SDK is for writing our own agent program, and nothing here needs one.
 
-## D12 Models and effort per task *(open, 12/7; OQ-15)*
+## D12 Models and effort per task *(decided 12/8: OQ-15 A, the table below)*
 **Verdict: yes, with two changes to your split.** Claude Code supports it fully (see *Claude Code features this uses*): a model and effort per session, and per subagent. Using Sonnet for most of the code also saves your usage limits, which matters once streams run all night.
 
 **How it fits together:** each stage of a work item (D13) is its own session, which the dispatcher (D11) starts with that stage's `--model` and `--effort`. Subagents, defined in `workstation_tools\agents\` and installed into `~/.claude/agents/` so every repo sees them, remain for help inside a stage (a search across many files, say), not for the review. Nothing new is committed to the app repos.
@@ -407,12 +419,19 @@ You'd like the text in the plan doc and the media beside it. **I agree for the l
 
 **Where the hand-overs live:** the work-item note (D11, decided). This is also why they stay out of the plan doc: the review stage reads the plan doc (OQ-19).
 
-## D14 Priority across projects, and work in parallel *(new 12/8; OQ-17)*
+## D14 Priority across projects, and work in parallel *(decided 12/8: OQ-17, your version)*
 **What you asked for:** keep both slots busy, highest priority first. Knotty Yoga features are hard to run side by side (the hot files, D7), so a lower-priority project's item fills the second slot when no second Knotty Yoga item can run beside the first.
 
-**Priority:**
-- `Work items.md` has a heading per project, in priority order (Knotty Yoga first), with that project's items listed in order under it. You reprioritise by moving a line. An item marked `urgent` goes ahead of everything.
-- honuware and `@honuware/ui` items take the priority of the app item that needs them.
+**Priority** (your 12/8 design):
+- **Each project has a priority** (its project note, D16), and **each work item's priority defaults to its project's.** You can raise or lower any item's priority by changing it on the item.
+- **The scale:** a drop-down of five levels, `1 Urgent`, `2 High`, `3 Normal`, `4 Low`, `5 Someday`.
+- **The order work is picked in:**
+  1. the item's priority;
+  2. on a tie, the project's priority;
+  3. on a tie there too, the project's **rank**, a number unique to each project (Knotty Yoga 1, and so on), so two projects at the same level never tie;
+  4. then the item's place in `Work items.md`, then the date it was queued.
+- **A library item inherits upwards:** a honuware or `@honuware/ui` item takes the highest priority of the items that depend on it, so a Knotty Yoga `High` item is never held up by a `Normal` honuware item it needs.
+- `Work items.md` stays the master list, grouped by project, but the order within a project only breaks ties; the priority field decides.
 
 **What can run:** an item is ready when its dependencies allow it (D15), it isn't waiting on a decision, and what it touches doesn't clash with anything running (D7's rules, from its Touches line).
 
@@ -423,7 +442,7 @@ You'd like the text in the plan doc and the media beside it. **I agree for the l
 
 **The build queue needs priority too.** `gate.ps1` runs jobs in arrival order today. With several projects, a CommunityFinder gate queued first would hold up Knotty Yoga's. Change: each job carries its item's priority; the queue runs the highest-priority waiting job, oldest first among equals. A running job is never stopped. A job waiting more than two hours moves up one level, so low-priority work still finishes.
 
-## D15 Work items that build on other work items *(new 12/8; OQ-18)*
+## D15 Work items that build on other work items *(decided 12/8: OQ-18 A, stack freely, with the safeguards below)*
 **The case:** C needs B's code, and B needs A's. Reviewing A may change it (the code review, your tweaks), and then B and C were built on an A that no longer exists. That change has to flow up through B, then C.
 
 **How it works:**
@@ -431,7 +450,7 @@ You'd like the text in the plan doc and the media beside it. **I agree for the l
 - **Reviews show only the item's own changes:** B's code review and review packet compare against A, not `master`.
 - **When A changes,** the dispatcher sees A's branch has moved past B's recorded base commit and gives B a **restack** stage (Sonnet, high): rebase B onto the new A, fix what no longer fits, and rerun B's gates. Then C on the new B, the same way.
   - If a restack has to change B's code (not just resolve a conflict), B goes back through code review. If B's walkthrough had already run, the screenshots and recording are taken again.
-  - Each restack costs a round of gates for every item above, about 30 minutes each for Knotty Yoga. A change to A at the bottom of a three-item stack can cost an hour of machine time.
+  - With full gates, each restack would cost a round for every item above, about 30 minutes each for Knotty Yoga. The decision below makes mid-stack restacks run only the affected tests.
 - **Merges go in order:** A, then B, then C. You may sign off B before A, but B's sign-off covers only B's changes, and it merges after A.
 - **If you reject A's approach outright,** B and C are built on something that won't merge. They go back to `Queued\`, and their branches are kept for reference.
 - **Across repos:** A in honuware, B in knottyyoga. B builds against A's honuware worktree (co-dev, as today). Once A is merged and pushed, B's pin moves to the pushed commit, which is another restack.
@@ -445,7 +464,7 @@ You'd like the text in the plan doc and the media beside it. **I agree for the l
 6. An item's note says what it's built on ("built on A at `abc1234`"), and says so when that's out of date ("A has changed; restacking"), so you never review stale work without knowing.
 7. Migration numbers are reserved in stack order (A takes 0023, B 0024).
 8. A rejected base sends everything above it back to `Queued\`.
-9. A limit on how deep stacks go, and a rule for when to stack and when to wait (OQ-18).
+9. No depth limit (OQ-18 A). Instead, cheaper restacks and a staleness flag, below.
 
 **Options** (OQ-18):
 - **A, stack freely, any depth.** Good: the most work in flight. Weak: the most rework, and the most machine time, when something at the bottom changes. You could review B while A is still changing under it.
@@ -453,6 +472,12 @@ You'd like the text in the plan doc and the media beside it. **I agree for the l
   - Good: keeps Knotty Yoga busy when its features line up one after another, which is the common case given the hot files.
   - Weak: an item can sit built but unreviewable while you review its base.
 - **C, no stacking** (D7 as written): B waits for A's sign-off. Good: simple, no restacks. Weak: Knotty Yoga's second slot sits idle more often, and lower-priority projects get it (D14).
+
+**Decided (OQ-18): A, stack freely, and small items** (your 12/8 comment). I agree: small items make small diffs, for my review and for yours, and the merges are mine to handle. The cost of A isn't merge difficulty; it's **machine time and stale reviews**, and small items make stacks deeper, so both grow. Two safeguards instead of a depth limit:
+- **Cheaper restacks.** A restack in the middle of a stack rebuilds and runs only the tests for the code that changed (a `--gtest_filter` and the affected specs), not the full gates. Full gates run when an item reaches you (stage 4) and on the merged tree (stage 6), as now. So a tweak to A at the bottom of a five-item stack costs minutes per item above it, not 30.
+- **Nothing stale without a flag.** You can review any item in a stack at any time. If what it's built on changed after its packet was made, the note says so at the top ("A changed after this was recorded; restacked, code unchanged" or "…code changed; new recording below"). The walkthrough and packet are redone only if the restack changed the item's code or what the walkthrough shows.
+
+The order of merges (bottom up) and a rejected base sending items back to `Queued\` stay as above.
 
 ## D16 Projects *(your 12/8 idea; OQ-20)*
 **Your idea:** a `Project` choice on every work item, set from a fixed list in the class file (Metadata Menu), and a `Project Info.md` note giving each project's vault (folder and GitHub), its code repo (folder and remote) and a description.
@@ -727,6 +752,7 @@ Waiting on you: OQ-14 to OQ-20. The answered ones are under *Resolved questions*
 - A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
 - B: as you described: one `Project Info.md` holding every project, and a fixed list of choices in the class file.
 - Also: anything to add to or remove from D16's fields?
+- Mason- So there are repo notes and project notes? Are these one to one? How are they linked? I've normally had a class file that the template note files reference and then various drop downs for each document (like project status, etc) reference fields defined in front matter in the class file. If we don't have a central file and just have separate project files, how will each note have a drop down to choose which project it applies to?
 
 # Resolved questions
 
