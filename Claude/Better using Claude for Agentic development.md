@@ -690,7 +690,44 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8). **Open:** OQ-14, OQ-15, and the new OQ-16 to OQ-20.
+Waiting on you: OQ-14 to OQ-20. The answered ones are under *Resolved questions*, below.
+
+**OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
+- Mason- What are "Touches lines"?
+
+**OQ-15. Models and effort.** *(D12)*
+- A (default): D12's table. Opus for design, decisions and code review; Sonnet for code, tests, tweaks, walkthroughs and conflicted merges; Haiku for bookkeeping; scripts for clean merges.
+- B: your split as stated, with Haiku doing merges.
+- C: Opus for everything; simplest, but uses your limits fastest.
+- Mason- I like your default plan. My initial suggestions were just a starting point.
+
+**OQ-16. Getting back to your desktop after a restart.** *(D11)* The dispatcher, Docker Desktop and Claude Code all need you logged on.
+- A (default): keep Windows Update from restarting overnight (active hours, "notify me to restart"). A power cut or crash still waits for you to log on.
+- B: automatic log-on after any restart (Sysinternals Autologon, password stored encrypted). Work resumes by itself, but anyone at the machine gets your desktop after a restart.
+- Mason- My machine is in my office at home so I think autologin on restart is fine. The last thing I want is for
+
+**OQ-17. Priority.** *(D14)*
+- The project order, default: Knotty Yoga, then the video platform, then CommunityFinder. honuware and `@honuware/ui` items take the priority of the app item that needs them.
+- A (default): priority is the order in `Work items.md` (a heading per project, items in order), plus `urgent` to jump the line. At a stage boundary, a lower-priority item gives up its slot to a ready higher-priority one.
+- B: the same order, but an item keeps its slot until it reaches you, once started.
+
+**OQ-18. Work items built on other work items.** *(D15)*
+- A: stack freely, any depth.
+- B (default): stack up to two levels above a signed-off base. Items above an unsigned base go through build, code review and fix, then wait for the base's sign-off before their walkthrough and packet, so you review from the bottom up.
+- C: no stacking; an item waits for what it depends on to be signed off.
+
+**OQ-19. Report text: plan doc or item note?** *(D11, Report text)*
+- A (default): the lasting text (what was built and why, choices made without asking, gate counts, the outcome) goes in the plan doc under the phase. The working text (hand-overs, review findings, your tweak list, sign-off) and the media stay in the item note.
+- B: all text in the plan doc; only the media in the item note. Then the review stage would see the hand-over (D13), and sign-off would be watched across every plan doc in every vault.
+
+**OQ-20. Projects.** *(D16)*
+- A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
+- B: as you described: one `Project Info.md` holding every project, and a fixed list of choices in the class file.
+- Also: anything to add to or remove from D16's fields?
+
+# Resolved questions
+
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8).
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -752,7 +789,7 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - Mason- I want the note to exist the whole life time. However, I think the folder might get a bit crazy so I think it might be nice to move them to a completed folder after they finish (and maybe even archived folders by year / month). What do you think?
 - → Plan: **Decided: A,** with completed notes archived by year and month (`Completed\2026\12\`). I agree: the other folders stay small by nature, so only `Completed\` is split. Media stays in one place so moves don't break embeds (D11, *Folders*).
 - Mason- The video and screen shots should be next to it but I feel like any text should go in the document. Any reason not to do that?
-- → Plan: answered in D11, *Report text*: yes to the lasting text in the plan doc, but the working text (hand-overs, review findings, your tweak list, sign-off) has reasons to stay in the item note. Your call in OQ-19.
+- → Plan: answered in D11, *Report text*: yes to the lasting text in the plan doc, but the working text (hand-overs, review findings, your tweak list, sign-off) has reasons to stay in the item note. **Still open as OQ-19.**
 
 **OQ-12. States as folders or as a property?** *(D11)*
 - A (default): folders, `Claude\Work\Queued\`, `Active\`, `For you\`, `Completed\`.
@@ -764,39 +801,8 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - Mason- I feel like this vault will be just for the agentic flow stuff and the work items will link to notes in other vaults by fully qualified file path with a note about the repo for the source.
 - → Plan: **Decided: a vault just for the flow,** with work items linking to plan docs in other vaults by full path, plus the repo. I read "this vault" as a new one, not the Knotty Yoga vault, which keeps its plan docs. Default name `Agent Work`, in `Documents\Obsidian\`, with its own private GitHub repo and Obsidian Git. Each item note also gets an `obsidian://` link that opens its plan doc in the right vault. Your step, when we build it: create the GitHub repo. Every vault whose plan docs streams edit needs Obsidian Git (D11).
 
-**OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
-- What is the 
-
-**OQ-15. Models and effort.** *(D12)*
-- A (default): D12's table. Opus for design, decisions and code review; Sonnet for code, tests, tweaks, walkthroughs and conflicted merges; Haiku for bookkeeping; scripts for clean merges.
-- B: your split as stated, with Haiku doing merges.
-- C: Opus for everything; simplest, but uses your limits fastest.
-
-**OQ-16. Getting back to your desktop after a restart.** *(D11)* The dispatcher, Docker Desktop and Claude Code all need you logged on.
-- A (default): keep Windows Update from restarting overnight (active hours, "notify me to restart"). A power cut or crash still waits for you to log on.
-- B: automatic log-on after any restart (Sysinternals Autologon, password stored encrypted). Work resumes by itself, but anyone at the machine gets your desktop after a restart.
-
-**OQ-17. Priority.** *(D14)*
-- The project order, default: Knotty Yoga, then the video platform, then CommunityFinder. honuware and `@honuware/ui` items take the priority of the app item that needs them.
-- A (default): priority is the order in `Work items.md` (a heading per project, items in order), plus `urgent` to jump the line. At a stage boundary, a lower-priority item gives up its slot to a ready higher-priority one.
-- B: the same order, but an item keeps its slot until it reaches you, once started.
-
-**OQ-18. Work items built on other work items.** *(D15)*
-- A: stack freely, any depth.
-- B (default): stack up to two levels above a signed-off base. Items above an unsigned base go through build, code review and fix, then wait for the base's sign-off before their walkthrough and packet, so you review from the bottom up.
-- C: no stacking; an item waits for what it depends on to be signed off.
-
-**OQ-19. Report text: plan doc or item note?** *(D11, Report text)*
-- A (default): the lasting text (what was built and why, choices made without asking, gate counts, the outcome) goes in the plan doc under the phase. The working text (hand-overs, review findings, your tweak list, sign-off) and the media stay in the item note.
-- B: all text in the plan doc; only the media in the item note. Then the review stage would see the hand-over (D13), and sign-off would be watched across every plan doc in every vault.
-
-**OQ-20. Projects.** *(D16)*
-- A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
-- B: as you described: one `Project Info.md` holding every project, and a fixed list of choices in the class file.
-- Also: anything to add to or remove from D16's fields?
-
 # Version history
-- **0.9 (12/8/2026):** new D16 from your idea: projects in the vault, a note per project and per repo, `Project Info.md` as the table of them, and the fields each needs. Replaces `projects.json`. OQ-20.
+- **0.9 (12/8/2026):** answered questions moved to a new *Resolved questions* section after the open ones. New D16 from your idea: projects in the vault, a note per project and per repo, `Project Info.md` as the table of them, and the fields each needs. Replaces `projects.json`. OQ-20.
 - **0.8 (12/8/2026):** your comments in D11 moved to OQ-10 to OQ-13, each with a decided note. Decided: always running, through a scheduled dispatcher script (Anthropic has nothing that restarts work after a reboot, checked 12/8); a vault just for the flow; a note per item for its whole life; folders, with completed items by year and month. New: D1's ports, databases and volumes per slot; D14, priority across projects and filling slots in parallel; D15, work items built on other work items, and what that adds to the requirements; build-queue priority (1.4); 2.2 reworked for slots; 2.6 to 2.8. New questions OQ-16 to OQ-19.
 - **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. New D12 from your request: a model and effort per task (checked against Claude Code's documentation). New D13, decided at your request: every phase and every stage (build, review, fix, walkthrough, tweaks, merge) in a new session, handing over through the work-item note; the review reads only the plan and the code. Options and OQ-10 to OQ-15 are still open.
 - **0.6 (12/7/2026):** Phase 1 built. `gate.ps1` in the new `workstation_tools` folder: one heavy job at a time for every session, 14 gates, one result line each, 47 tests, tried on CommunityFinder and honuware. The WSL memory settings applied. Waits on you: git and GitHub for the repo.
