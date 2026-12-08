@@ -730,6 +730,7 @@ Waiting on you: OQ-14 and OQ-20. Both had questions from you, answered under the
 **OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
 - Mason- What are "Touches lines"?
 - → Plan: a **Touches** line is a short line under each phase of a plan doc, written when the phase is planned (D7), saying what the phase will touch: which repos (and whether it changes honuware or `@honuware/ui`), which of the shared hot files (`create_database.cpp`, `main.cpp`, the migrations list, `ServerAccessNetwork`, `app.routes.ts`, …), whether it needs a migration, and what it depends on. For example: *Touches: knottyyoga only; `create_database.cpp` (one table registration), `app.routes.ts` (one route); migration 0023; depends on 11.3.* It's how the dispatcher tells which items can run side by side, and which repo an item works in. So "I add them from the Touches lines" means: when we finish planning a phase, I make its work item(s) from what that line says. **Still open:** is the default (both of us add items) right?
+- Mason- For now, I'd like to add items to the work queue or at least direct you which items to add to the work queue. I feel like I'd like to have some awareness of how this works and then choose later to have you do this automatically if things are going smoothly.
 
 **OQ-20. Projects.** *(D16)*
 - A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
@@ -737,6 +738,7 @@ Waiting on you: OQ-14 and OQ-20. Both had questions from you, answered under the
 - Also: anything to add to or remove from D16's fields?
 - Mason- So there are repo notes and project notes? Are these one to one? How are they linked? I've normally had a class file that the template note files reference and then various drop downs for each document (like project status, etc) reference fields defined in front matter in the class file. If we don't have a central file and just have separate project files, how will each note have a drop down to choose which project it applies to?
 - → Plan: answered in D16, *How project and repo notes relate*. In short: one project has one or more repos (only the video project has two); a repo note links to its project with `project: [[Knotty Yoga]]`. **The class file stays central:** it still defines the `project` field and every template still gets the drop-down from it. Only the source of the choices changes: a File field (or a Select filled by a Dataview query) listing the notes in `Projects\`, instead of a typed list. Your installed Metadata Menu supports both. **Still open:** A or B, now that that's clear?
+- Mason- So Metadata Menu can populate the choices 
 
 # Resolved questions
 
