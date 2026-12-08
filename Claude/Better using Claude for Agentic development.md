@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.8
+Version: 0.9
 tags: 
 ---
 # Overview
@@ -151,7 +151,7 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
 | Linux build volumes | `knottyyoga-linux-build`, `-pinned` | the same names ending `-a` | ending `-b` |
 | honuware worktree it builds against | `source\repos\server_components` | `wt\hw\a` | `wt\hw\b` |
 
-- **Where it's defined:** `workstation_tools\streams\projects.json` gives each project its base ports and prefixes. A slot's values are the base plus 100 times the slot number for servers and plus 10 times it for `ng serve`. A new project or a third slot is one line, and two projects' slots can never collide. The tests check that every slot of every project gets unique values.
+- **Where it's defined:** each repo's note in the work vault gives its base ports and prefixes (D16; this was `projects.json` until 12/8). A slot's values are the base plus 100 times the slot number for servers and plus 10 times it for `ng serve`. A new project or a third slot is one line, and two projects' slots can never collide. The tests check that every slot of every project gets unique values.
 - **One Postgres container for everyone.** Each slot gets its own databases, all named `stream_…` so that D8 lets streams drop only those.
 - **The test databases** (`test_knottyyoga_windows` / `_linux`) can stay shared, because the build queue runs one suite at a time and waits for a test run you start by hand. If the test code accepts a database name, each slot gets its own anyway (checked in 2.3), so a gate never depends on the queue for that.
 - **Everything that starts a server reads `stream.json`** (2.3): the server's port and listening address (`127.0.0.1`, so no firewall prompt), `ng serve`'s port and its proxy target, Playwright's base address, and the scheduler program's server address (it signs in to the server through `/api/login`).
@@ -454,6 +454,43 @@ You'd like the text in the plan doc and the media beside it. **I agree for the l
   - Weak: an item can sit built but unreviewable while you review its base.
 - **C, no stacking** (D7 as written): B waits for A's sign-off. Good: simple, no restacks. Weak: Knotty Yoga's second slot sits idle more often, and lower-priority projects get it (D14).
 
+## D16 Projects *(your 12/8 idea; OQ-20)*
+**Your idea:** a `Project` choice on every work item, set from a fixed list in the class file (Metadata Menu), and a `Project Info.md` note giving each project's vault (folder and GitHub), its code repo (folder and remote) and a description.
+
+**Verdict: yes, it's the right idea.** The dispatcher needs exactly this, and it should be in the vault, where you can see and change it, not hidden in a script. It replaces D1's `projects.json`, so there's one place for it, not two. Three changes:
+
+1. **One note per project, plus `Project Info.md` as the table of them**, rather than one note holding everything.
+   - Each project note's properties are fields that Metadata Menu can edit and a script can read without guessing at a table's layout. `Project Info.md` becomes a Bases (or Dataview) table over the project notes, so you still have the one page you described.
+   - **The choice list comes from the project notes.** Metadata Menu can fill a field's choices from a folder of notes instead of a typed list in the class file. Adding a project is then making its note; no class file to edit, and no list that drifts from the notes. The item's `project` then links to its project note, so it's clickable too.
+2. **Repos get their own notes.** Some projects have more than one (the video project: `creator_studio` and `video_library`), and most of what a stream needs is about the repo, not the project: its folder, its branch, its gates, its slots' ports. A project note lists its repos. Obsidian's properties don't handle nested lists well, and flat properties per note keep the reading script simple.
+3. **"Remote", not "GitHub link":** knottyyoga is on GitLab.
+
+**What else each needs** *(my proposal)*:
+
+| Project note | Why |
+|---|---|
+| Name and **short name** (`ky`, `cf`, `hw`, `hwui`, `video`, `tools`) | The short name is the key: in branch names (`claude/ky/…`), worktree folders (`wt\ky\a`), database names (`stream_ky_a`). |
+| Description | Your wording; also read by planning sessions. |
+| **Priority** (its place in D14's order) and **state** (active, paused) | Pausing a project stops new work starting, without deleting anything. |
+| Vault: folder, name (for `obsidian://` links), remote, and the folder its plan docs live in (`Claude\`) | Several projects can share a vault: the Knotty Yoga vault holds the honuware and video plans today. |
+| **Uses** (other projects): knottyyoga uses `hw` by commit pin and `hwui` by npm version | How a change in one reaches another: the pin bump and package release. A library project takes the priority of the app that needs it (D14), and cross-repo stacks follow these lines (D15). |
+| Never unattended, for this project | D8's list per project: knottyyoga adds AWS and the production hosts; CommunityFinder its own. |
+| Model or effort overrides (optional) | If one project needs Opus for its code, say (D12). |
+
+| Repo note | Why |
+|---|---|
+| Project, folder, remote, host (GitHub or GitLab), main branch (`master` or `main`) | Worktrees and merges. The dispatcher checks these against the repo itself each run, so a typo shows up in `Queue.md` instead of a stream starting in the wrong place. |
+| **What Claude may do in git:** commit only (the apps), or commit and push (honuware, `@honuware/ui`) | Today's rule, written where the scripts can enforce it. |
+| CI: where it runs and how it's checked | GitLab's self-hosted runner, GitHub Actions. |
+| Gates: the `gate.ps1` groups (`ky`, `cf`, `hw`, …) and platforms (Windows, Linux) | What "the gates" means for this repo. |
+| Slots: how many, base ports (server, `ng serve`, walkthrough), database and volume prefixes | D1's table, now here. |
+| Migrations: where the list is and the next free number | For D1's reservations. |
+| Its walkthrough command, and its `CLAUDE.md` | So every stage starts from the same facts. |
+
+**Two more projects to list:** `workstation_tools` itself (its work goes through the same flow), and `video_library` as a repo of the video project.
+
+**Kept out on purpose:** passwords, keys and anything secret. The vault is on GitHub.
+
 # Implementation plan
 
 The plan is mostly scripts and conventions, plus one small server change. The order follows the layers: the machine first, then the repos, then the review packet, then the pilot.
@@ -574,7 +611,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] Both apps' `main.cpp` pass it to Crow's `bindaddr`.
 - [ ] The environment-variable table in both apps' CLAUDE.md.
 ### 2.2 Slots, and putting work items in them (D1)
-- [ ] `projects.json`: each project's repos, base ports, database and volume prefixes, slot count (D1's table).
+- [ ] The project and repo notes (D16, after OQ-20), and a reader for them: each repo's folder, remote, branch, base ports, database and volume prefixes, slot count (D1's table). Each run checks them against the repos themselves. Tests: a missing folder or a wrong remote is reported, not acted on; two repos with overlapping ports are refused.
 - [ ] `new_slot`: makes a slot's worktree(s), its databases and volumes, `npm ci`, and writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`). Once per slot.
 - [ ] `checkout_item`: puts a work item's branch in a free slot (from `master` or its base, D15) and records the slot in the item. `release_item` takes it out, leaving the branch. Refuses to remove a branch that isn't merged.
 - [ ] Migration numbers reserved per work item, under a lock (`reservations.json`); freed if the item is dropped.
@@ -653,7 +690,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8). **Open:** OQ-14, OQ-15, and the new OQ-16 to OQ-19.
+OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8). **Open:** OQ-14, OQ-15, and the new OQ-16 to OQ-20.
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -728,6 +765,7 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: a vault just for the flow,** with work items linking to plan docs in other vaults by full path, plus the repo. I read "this vault" as a new one, not the Knotty Yoga vault, which keeps its plan docs. Default name `Agent Work`, in `Documents\Obsidian\`, with its own private GitHub repo and Obsidian Git. Each item note also gets an `obsidian://` link that opens its plan doc in the right vault. Your step, when we build it: create the GitHub repo. Every vault whose plan docs streams edit needs Obsidian Git (D11).
 
 **OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
+- What is the 
 
 **OQ-15. Models and effort.** *(D12)*
 - A (default): D12's table. Opus for design, decisions and code review; Sonnet for code, tests, tweaks, walkthroughs and conflicted merges; Haiku for bookkeeping; scripts for clean merges.
@@ -752,7 +790,13 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - A (default): the lasting text (what was built and why, choices made without asking, gate counts, the outcome) goes in the plan doc under the phase. The working text (hand-overs, review findings, your tweak list, sign-off) and the media stay in the item note.
 - B: all text in the plan doc; only the media in the item note. Then the review stage would see the hand-over (D13), and sign-off would be watched across every plan doc in every vault.
 
+**OQ-20. Projects.** *(D16)*
+- A (default): a note per project and a note per repo, with `Project Info.md` as a table of them, and the work item's `project` choices filled from the project notes. Replaces `projects.json`.
+- B: as you described: one `Project Info.md` holding every project, and a fixed list of choices in the class file.
+- Also: anything to add to or remove from D16's fields?
+
 # Version history
+- **0.9 (12/8/2026):** new D16 from your idea: projects in the vault, a note per project and per repo, `Project Info.md` as the table of them, and the fields each needs. Replaces `projects.json`. OQ-20.
 - **0.8 (12/8/2026):** your comments in D11 moved to OQ-10 to OQ-13, each with a decided note. Decided: always running, through a scheduled dispatcher script (Anthropic has nothing that restarts work after a reboot, checked 12/8); a vault just for the flow; a note per item for its whole life; folders, with completed items by year and month. New: D1's ports, databases and volumes per slot; D14, priority across projects and filling slots in parallel; D15, work items built on other work items, and what that adds to the requirements; build-queue priority (1.4); 2.2 reworked for slots; 2.6 to 2.8. New questions OQ-16 to OQ-19.
 - **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. New D12 from your request: a model and effort per task (checked against Claude Code's documentation). New D13, decided at your request: every phase and every stage (build, review, fix, walkthrough, tweaks, merge) in a new session, handing over through the work-item note; the review reads only the plan and the code. Options and OQ-10 to OQ-15 are still open.
 - **0.6 (12/7/2026):** Phase 1 built. `gate.ps1` in the new `workstation_tools` folder: one heavy job at a time for every session, 14 gates, one result line each, 47 tests, tried on CommunityFinder and honuware. The WSL memory settings applied. Waits on you: git and GitHub for the repo.
