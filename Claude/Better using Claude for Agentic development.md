@@ -604,6 +604,7 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your quest
 - A (default): a dispatcher script, started by Task Scheduler at log-on and every 15 minutes, fills free slots from the work items and resumes interrupted ones.
 - B: a pinned coordinating Claude session (still needs A's log-on task).
 - C: by hand.
+- Mason- See note in document above but I suppose we could do a powershell script that is scheduled to run on startup and maybe also as a scheduled task. Anthropic doesn't offer anything in this realm to resume work after restart?
 
 **OQ-11. A note per work item for its whole life?** *(D11, D3)*
 - A (default): yes. Made when queued, progress while active, and it becomes the review note when the phase finishes. D13's stages hand over through it, so B would need another place for that. The plan doc keeps the ticks and *as built* notes, and links to it; the report and recording stay out of the plan doc.
