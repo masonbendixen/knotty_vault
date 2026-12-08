@@ -323,7 +323,7 @@ What's lost in a restart is small either way: a stream commits on its branch as 
 |---|---|---|---|
 | Design and plan docs, Touches lines, splitting phases (D7) | Opus | high | Mistakes here cost a whole phase. |
 | D10 decisions: picking which options to build, the comparison note | Opus | high | Same. |
-| Code review of a phase's changes, before the walkthrough | Opus | high | A fresh subagent that reads the code, not my summary of it. |
+| Code review of a phase's changes, before the walkthrough | Opus | high | Its own session, which reads the code, not the coder's summary of it (D13). |
 | Writing the code and tests for a phase | Sonnet | high | This code has many rules (layering, CLAUDE.md, the gotcha notes); high effort is cheap insurance on Sonnet. |
 | Your tweaks from a review note (wording, layout) | Sonnet | medium | Small and visible; the new screenshots verify them. |
 | The walkthrough run and the review packet | Sonnet | medium | Following a script, then **looking** at every screenshot. |
@@ -333,9 +333,38 @@ What's lost in a restart is small either way: a stream commits on its branch as 
 
 **The two changes from your split:**
 - **Merges aren't Haiku work here.** A clean merge needs no model at all, since the script merges and reruns the gates. A conflicted one is in a hot file (`create_database.cpp`'s registration lists, migrations, `ServerAccessNetwork`), where a wrong resolution compiles and passes until an admin page or a migration breaks. That needs Sonnet, and Opus reviews the result if a hot file was touched. Haiku gets the bookkeeping instead.
-- **Opus reviews; it doesn't wait.** The review is a step inside the phase (Sonnet writes, Opus reviews, Sonnet fixes), not a separate work item, so it never queues behind the other stream.
+- **Opus reviews; it doesn't wait.** The review is a stage of the same work item (Sonnet writes, Opus reviews, Sonnet fixes; D13), not a separate work item, so it keeps the stream's slot and never waits for the other stream. It reads code rather than building it, so it doesn't use the build queue either.
+
+**How it fits together**, updated by D13: each stage is its own session, started with its own `--model` and `--effort`. Subagents remain for help inside a stage (a search across many files, say), not for the review.
 
 **Measured in the pilot** (Phase 6): which model did each task, what Opus's review found that Sonnet's tests didn't, and how many of your tweaks traced back to each. If Sonnet's code keeps drawing the same review findings, those become notes or CLAUDE.md rules first, and Opus for the code second. Fable is also available; I'd try it on one design item in the pilot rather than guess where it fits.
+
+## D13 A clean context for every phase and every stage *(decided: your 12/7 request)*
+**Every phase starts in a new session, and so does every stage within it.** Nothing is carried over in memory: each session starts from files, and writes what the next one needs back to files.
+
+**The stages of a work item**, each a new session started by the dispatcher (D11), with D12's model and effort:
+
+| Stage | Model, effort | Reads | Writes |
+|---|---|---|---|
+| 1. Build | Sonnet, high | the plan doc's phase, CLAUDE.md, my notes | commits on the branch; ticks and *as built* notes; a hand-over in the work-item note: what was built, which items, the gate results |
+| 2. Review | Opus, high | the phase's plan text and **the branch's changes against `master`, nothing else** | findings in the work-item note, each with file, line and what goes wrong |
+| 3. Fix | Sonnet, high | the findings and the branch | fixes on the branch; under each finding, what was done or why not; the gates rerun |
+| 4. Walkthrough and packet | Sonnet, medium | the phase's walkthrough and the branch | screenshots, recording, "what I did and why", gates; the note moves to `For you\` |
+| 5. Your tweaks | Sonnet, medium | your tweak list and the branch | as 3.3 says; back to `For you\` |
+| 6. Merge | script; Sonnet, high if it conflicts | the signed-off branch | the merge, the gates on the merged tree, the note to `Completed\` |
+
+**Why the review sees only the code:**
+- The review stage does **not** read the build stage's hand-over. A reviewer told "I did X because Y" tends to agree with Y. Reading the plan and the diff, it checks what the code does against what the phase asked for.
+- The hand-over is for stages 3 and 4, and for you.
+- If the review finds nothing, it says so, and stage 3 is skipped.
+- A second review after the fixes only if stage 3 changed more than the findings asked for, or you ask for one.
+
+**What this costs and buys:**
+- Each new session re-reads the plan doc, CLAUDE.md and the code it needs. That's a few minutes and some usage per stage, which is small next to a phase's gates.
+- It buys a review with no stake in the code, and no session that runs long enough to be compacted mid-phase and lose detail (as long sessions are today).
+- The hand-overs are in the work-item note, so you can read the same trail the sessions do.
+
+**What it needs:** the work-item note per phase (D11, OQ-11 A). This section depends on it. If you choose B there, the hand-overs need another home, such as a file on the branch.
 
 # Implementation plan
 
@@ -502,6 +531,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] Phases that can be split for two streams, split (D7).
 - [ ] The section-ownership rule for streams, and D10's order for decisions, recorded in my notes.
 - [ ] Unattended permission settings (D8), with a dry run that tries each forbidden action and checks it's refused.
+- [ ] Stages in new sessions (D13): a prompt per stage saying what it reads and writes; the hand-over and findings sections of the work-item note; the review stage given only the phase's plan text and the branch's changes. Tests: each stage starts a new session with its prompt, and the review's prompt contains no hand-over text.
 - [ ] Models and effort (D12, once OQ-15 is decided): the subagent definitions in `workstation_tools\agents\`, installed to `~/.claude/agents/`; the dispatcher's model and effort per work-item kind. Tests: each kind starts with the right `--model` and `--effort`, and each definition's `model:` and `effort:` are what the table says.
 
 ## Phase 6 — Pilot
@@ -571,7 +601,7 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your quest
 - C: by hand.
 
 **OQ-11. A note per work item for its whole life?** *(D11, D3)*
-- A (default): yes. Made when queued, progress while active, and it becomes the review note when the phase finishes. The plan doc keeps the ticks and *as built* notes, and links to it; the report and recording stay out of the plan doc.
+- A (default): yes. Made when queued, progress while active, and it becomes the review note when the phase finishes. D13's stages hand over through it, so B would need another place for that. The plan doc keeps the ticks and *as built* notes, and links to it; the report and recording stay out of the plan doc.
 - B: D3 as written, a review note only at the end.
 
 **OQ-12. States as folders or as a property?** *(D11)*
@@ -588,7 +618,7 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your quest
 - C: Opus for everything; simplest, but uses your limits fastest.
 
 # Version history
-- **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. New D12 from your request: a model and effort per task (checked against Claude Code's documentation). Options and OQ-10 to OQ-15; nothing decided yet.
+- **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. New D12 from your request: a model and effort per task (checked against Claude Code's documentation). New D13, decided at your request: every phase and every stage (build, review, fix, walkthrough, tweaks, merge) in a new session, handing over through the work-item note; the review reads only the plan and the code. Options and OQ-10 to OQ-15 are still open.
 - **0.6 (12/7/2026):** Phase 1 built. `gate.ps1` in the new `workstation_tools` folder: one heavy job at a time for every session, 14 gates, one result line each, 47 tests, tried on CommunityFinder and honuware. The WSL memory settings applied. Waits on you: git and GitHub for the repo.
 - **0.5 (12/7/2026):** 0.2 finished. Every job measured: Linux jobs need up to 6 GB, and 12 CPUs suits Linux too; honuware and CommunityFinder are small. 1.3 now proposes `memory=16GB` with automatic reclaim, and 12-way caps on both platforms.
 - **0.4 (12/6/2026):** the first review packet, made by hand for Beta feedback Phase 11, with a recording, a screenshot per step and what I did and why. What it taught the runner is under 3.1. `Claude\Review\`, `media\` (ignored by git) and `Queue.md` exist now.
