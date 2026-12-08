@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/7/2026
-Version: 0.7
+Last Updated: 12/8/2026
+Version: 0.8
 tags: 
 ---
 # Overview
@@ -135,8 +135,28 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
   - Background sessions start in the trusted repo, and the hook moves them into their worktree, since `--bg` refuses a folder you haven't trusted (0.3). Your own checkout (`source\repos\<repo>`) stays yours: your VS, your server, your `ng serve`. I don't build in it while streams run.
 - **Two long-lived worktrees per repo, reused** (`C:\Users\mason\wt\ky\a` and `\b`), not a fresh one per stream. A new worktree means a cold build, about 20 minutes on Windows before anything else happens (0.2). A stream checks out its branch in a free slot, so its build only recompiles what differs. Each slot keeps its own build tree, Linux volume, ports and scratch database.
 - A stream that changes honuware also gets a honuware worktree on the same branch name, and the app worktree's `CMakeUserPresets.json` points `FETCHCONTENT_SOURCE_DIR_HONUWARE` at it.
-- Each stream has a small setup file, `stream.json` in the worktree root (not committed), holding its ports, database names, Docker volume names and migration number. A setup script writes it. Everything that starts a server or a gate reads it.
+- Each slot has a small setup file, `stream.json` in the worktree root (not committed), holding its ports, database names and Docker volume names. A setup script writes it once, when the slot is made. Everything that starts a server or a gate reads it. A work item's migration number is reserved for the item, not the slot (see below).
 - **Two streams at once** (OQ-7, decided). More would slow both down: they'd wait on the one build queue, and on your review.
+
+**Ports, databases and volumes per slot** *(your 12/8 question)*. Each slot is fixed, so it gets fixed allocations, worked out from a table rather than handed out at random. Your own checkout keeps today's values, so nothing changes for you.
+
+| | Your checkout | Slot `a` | Slot `b` |
+|---|---|---|---|
+| knottyyoga server | 18080 | 18180 | 18280 |
+| knottyyoga `ng serve` | 4200 | 4210 | 4220 |
+| knottyyoga walkthrough `ng serve` | 4300 | 4310 | 4320 |
+| CommunityFinder server | 18081 | 18181 | 18281 |
+| CommunityFinder `ng serve` | 4201 | 4211 | 4221 |
+| Walkthrough database | `knottyyoga` (yours) | `stream_ky_a` | `stream_ky_b` |
+| Linux build volumes | `knottyyoga-linux-build`, `-pinned` | the same names ending `-a` | ending `-b` |
+| honuware worktree it builds against | `source\repos\server_components` | `wt\hw\a` | `wt\hw\b` |
+
+- **Where it's defined:** `workstation_tools\streams\projects.json` gives each project its base ports and prefixes. A slot's values are the base plus 100 times the slot number for servers and plus 10 times it for `ng serve`. A new project or a third slot is one line, and two projects' slots can never collide. The tests check that every slot of every project gets unique values.
+- **One Postgres container for everyone.** Each slot gets its own databases, all named `stream_…` so that D8 lets streams drop only those.
+- **The test databases** (`test_knottyyoga_windows` / `_linux`) can stay shared, because the build queue runs one suite at a time and waits for a test run you start by hand. If the test code accepts a database name, each slot gets its own anyway (checked in 2.3), so a gate never depends on the queue for that.
+- **Everything that starts a server reads `stream.json`** (2.3): the server's port and listening address (`127.0.0.1`, so no firewall prompt), `ng serve`'s port and its proxy target, Playwright's base address, and the scheduler program's server address (it signs in to the server through `/api/login`).
+- **Migration numbers are reserved per work item,** because a branch outlives its slot. Reservations go in `workstation_tools\streams\reservations.json`, under the same kind of lock as the build queue. The number is freed if the item is dropped, and becomes permanent when it merges.
+- **Per-slot `node_modules`:** each worktree has its own `ui\node_modules`, installed by `npm ci` when the slot is made and again when `package-lock.json` changes.
 
 ## D2 One build queue
 - A single queue for heavy jobs on this machine: MSVC builds, the Windows test suites, the Linux Docker gates, Karma, Playwright audits.
@@ -160,7 +180,7 @@ The walkthrough script already exists for every phase (it's how I verify before 
 
 What this changes for you: you watch a two-minute recording and flip through the screenshots instead of rebuilding, recreating the database and clicking through. You still try the risky flows by hand.
 
-**Folders and clean-up** (OQ-4, decided: A):
+**Folders and clean-up** (OQ-4, decided: A). *12/8: the folders move to the new work vault, with the item note as the review note (D11). The clean-up rules below still hold.*
 - `Claude\Review\` holds the notes waiting for you, and `Queue.md`.
 - `Claude\Review\Completed\` holds notes you've signed off, once the branch has merged. I move them there.
 - `Claude\Review\media\` holds the screenshots and recordings. It's ignored by git, so `knotty_vault` doesn't grow.
@@ -216,7 +236,7 @@ Rules:
 - Same repo, no shared hot files, no honuware change in both: run together.
 - A shared hot file where both only add an entry to a list (a route, a table registration, a seed row): run together. The merge is mechanical, and I resolve it when rebasing and rerun the gates.
 - Both change the same honuware or `@honuware/ui` code: one at a time. The pin bump makes them depend on each other. Changes to different honuware files can run together; the second to merge is rebased and the pin bumped once for both.
-- One depends on the other: start the second from the first's branch only if the first is already signed off; otherwise wait. Stacking on an unsigned branch means redoing work when your tweaks land.
+- One depends on the other: start the second from the first's branch only if the first is already signed off; otherwise wait. Stacking on an unsigned branch means redoing work when your tweaks land. **Under discussion (12/8):** D15 proposes allowing it, with restacks and bottom-up review (OQ-18).
 - **Plan phases to be parallel.** When we plan, I split a phase where it helps: a server half and a UI half once the endpoint is agreed, or independent sub-items as separate streams. That's how there's nearly always a second Knotty Yoga stream ready.
 
 **Other ways to keep two Knotty Yoga streams busy:**
@@ -279,48 +299,65 @@ How I handle a choice while building, in order:
 
 **Open questions in plan docs** then hold only what your answer would change, with a default. Most of what used to be questions becomes the "what I did and why" list in the review note.
 
-## D11 Starting, resuming and tracking streams *(open, 12/7; OQ-10 to OQ-14)*
-Your 12/7 questions found a gap: the plan says what a stream does, but not what starts it, what happens after a restart, or where you see what's queued and running. As written today:
-- **Nothing runs all the time.** A stream is a `claude --bg` session started by hand, by you or by me when you ask. Background sessions survive sleep but not a restart, and one that finishes or waits with nobody attached is stopped after about an hour unless pinned (0.3). So the overnight queue would drain and stop, and a restart would leave streams dead until someone noticed.
-- **Work isn't listed anywhere.** D7 picks pairs from the plan docs' Touches lines, in my head.
-- **The plan doc gets the ticks and *as built* notes; the report, screenshots and recording go in a separate review note** (D3), which appears only when the phase finishes.
-- **No Agent SDK, and no Claude coordinator.** It's Claude Code itself (`claude --bg`, `claude -p`, hooks, Remote Control) plus scripts. The scripts coordinate the mechanical parts (the build queue, worktrees, clean-up); each stream is a Claude session doing one phase. Picking what runs together is my judgment, made when we plan (D7).
+## D11 Always running: the dispatcher, work items and the work vault *(12/8: mostly decided; OQ-16 and OQ-19 open)*
+**Decided from your 12/7 comments** (now under OQ-10 to OQ-13):
+- **It runs all the time,** started by a scheduled PowerShell script: the dispatcher.
+- **A vault of its own** for the flow: work items, the master list, dashboards and media. The plan docs stay in their own vaults, linked by full path, with a note of the repo each works in.
+- **One note per work item for its whole life,** in a folder per state, with completed items archived by year and month.
 
-What's lost in a restart is small either way: a stream commits on its branch as each step lands (D6) and ticks its boxes as it goes (D5), so a new session on the same branch can read where it got to and carry on. Only the conversation in progress is lost.
+### What Anthropic offers for restarts *(checked 12/8 against Claude Code's documentation)*
+Nothing starts Claude Code work by itself after a reboot:
+- **No service or start-up option.** Remote Control has no service mode and doesn't restart itself; it has to be started again. The Claude desktop app's scheduled tasks run only while the app is open and the computer is awake (one catch-up run for a missed time), and starting the app at log-on isn't documented.
+- **Background sessions stop on a restart, but their conversations are kept on disk.** One active in the last 48 hours shows as failed in `claude agents`, and restarts from its saved conversation when attached or answered. A script can do the same with `claude --resume <session> --bg`.
+- **Cloud routines** run with this machine off, but on a fresh copy of a repo in Anthropic's cloud: no Postgres here, no Windows build, no knottyyoga (GitLab). Not for this.
+- **Usage limits:** background sessions use your subscription like any other. What a session does when it reaches the limit, and any signal a script could detect, isn't documented.
 
-**Options: what starts streams** (OQ-10)
-- **A, a dispatcher script** *(my lean)*. A small PowerShell script in `workstation_tools`, started by Windows Task Scheduler when you log on and every 15 minutes after. When a stream slot is free, it takes the oldest work item that can run (D7's rules, from the items' Touches lines) and starts `claude --bg` with "do this work item". After a restart, it finds items marked active with no session running and restarts them with "resume this work item". Good: costs nothing while idle, survives restarts, and is testable like `gate.ps1`. Weak: runs only while you're logged on (a Windows Update restart overnight waits for your log-on; Windows' active hours can keep updates out of the night). Size: about the size of `gate.ps1`'s queue part.
-- **B, a coordinating Claude session**, pinned so it isn't stopped, watching the streams and starting the next. Good: it can make judgment calls the script can't. Weak: doesn't survive a restart either, so it needs A's log-on task anyway, and it uses your usage limits while it waits.
-- **C, by hand** (today's plan). Good: nothing to build. Weak: the overnight queue stops after the first pair.
-- **The Agent SDK** would be the way to write our own agent program. Nothing here needs one: the dispatcher only starts and checks Claude Code sessions, which the command line already does. I'd reconsider only if the dispatcher needs to read a session's state in detail.
-- Mason- The small powershell script sounds fine. Maybe even just a scheduled task to run Claude? Anthropic doesn't have any support for automatically running on reboot?
+So your suggestion is the way: a scheduled PowerShell script.
 
-**Options: what a work item is** (OQ-11, OQ-14)
-- Your form, "execute phase XXXX in document YYY with source tree ZZZ", is close to D1's stream: one phase (or part) of one plan doc. The source tree can come from the phase's Touches line, so an item names it only to override.
-- **A, one note per work item, for its whole life** *(my lean)*. Made when the item is queued (by you from a template, or by me from the Touches lines), with properties: `doc`, `phase`, `repos`, `depends_on`, `status`, `branch`, `slot`. While it runs, the stream writes its progress there. When it finishes, the same note gets the report, screenshots, recording, gates and sign-off: it **becomes** D3's review note. Good: one place per task from start to finish, and you see what's queued. Weak: one more note per phase.
-- **B, D3 as written:** no note until the phase finishes; `Queue.md` lists what's waiting.
-- Mason- I want the note to exist the whole life time. However, I think the folder might get a bit crazy so I think it might be nice to move them to a completed folder after they finish (and maybe even archived folders by year / month). What do you think?
+### The dispatcher
+- `workstation_tools\dispatch\dispatch.ps1`, run by Task Scheduler **when you log on and every 5 minutes**. Each run is short (look, decide, start sessions, exit), so there's no long-running process to crash or restart.
+- Each run:
+  1. **Resume:** an item mid-stage with no live session (a restart, a low-memory stop) is resumed with `claude --resume <session> --bg` if its session ran in the last 48 hours, or its stage is started again if not. Each stage commits as it goes, so a restarted stage loses little. Resuming continues **that stage's** conversation; nothing carries into the next stage (D13).
+  2. **Restack** items whose base has moved (D15).
+  3. **Fill free slots** from the master list by priority (D14).
+  4. **Move notes** between folders, update `Queue.md`, send notifications (D4).
+- **Why at log-on, not at start-up:** Docker Desktop (Postgres, the Linux gates) starts only when you log on, and Claude Code signs in as you. A task that ran before log-on would start sessions that can't build. So after a restart the machine has to get back to your desktop (OQ-16):
+  - Windows Update can be kept from restarting overnight (active hours, or "notify me to restart").
+  - Or automatic log-on after a restart (Sysinternals Autologon keeps the password encrypted). Then anyone at the machine gets your desktop after a restart.
+- **Sleep** only pauses sessions; they carry on when it wakes. The dispatcher keeps the machine awake while work is active, and lets it sleep when everything is waiting on you.
+- **Usage limits:** since the behaviour isn't documented, it's tried first, the way 0.3 tried the other features. The plan: when a stage ends at the limit, the dispatcher starts nothing new until the reset time, says so in `Queue.md`, and resumes afterwards.
+- **After a gap** (a restart, or no run for 30 minutes while work was queued), the first run sends one notification: "Back after a restart: resumed 2 stages."
 
-**Options: states as folders** (OQ-12)
-- **A, a folder per state** *(my lean, as you described)*: `Claude\Work\Queued\`, `Active\`, `For you\` (a finished phase to review, options to pick from, or a question), `Completed\`. You see the state in Obsidian's file list with no plugin. Weak: when I move a note, Obsidian doesn't update links to it (it does only for moves made in Obsidian), so I update the plan doc's link and `Queue.md` myself.
-- **B, one folder and a `status` property,** shown as a board or table by Obsidian's built-in Bases. Good: links never break. Weak: you need the Bases view open to see states.
-- Mason- I understand that tags and a dashboard can do this in a single folder. I feel like the only links to these notes though will be the master document to list planned work items and then the completed dashboard so I don't think maintaining links will be that hard and I feel like this folder would get massive.
+### Work items and the work vault
+- **A new vault,** say `Documents\Obsidian\Agent Work`, in its own private GitHub repo with Obsidian Git, as `knotty_vault` is. In it:
+  - `Work items.md`, the master list, in priority order (D14);
+  - the item notes in their state folders;
+  - `Queue.md`, the completed dashboard, and the media.
+  - This plan doc could move there too, since it's about the flow.
+- **An item's properties:** `project`, `doc` (the plan doc's full path), `phase`, `repo`, `depends_on`, `base` (D15), `priority`, `status`, `stage`, `branch`, `slot`, `session`, `migration`.
+- **Links to plan docs in other vaults:** the full path is for me. For you, the note also carries an `obsidian://open?vault=…&file=…` link, which opens the plan doc in its own vault with one click.
+- **Streams still tick boxes and write *as built* notes in the plan docs** (D5), so every vault with plan docs in it needs Obsidian Git, as the Knotty Yoga vault has.
 
-**Report and video in the plan doc, or beside it?** (part of OQ-11)
-- My lean: beside it, as D3 has it. The plan doc gets the ticks, the *as built* notes and a link to the work-item note under its phase. Plan docs like Beta feedback are already long, and media embedded in them would be deleted after a month (4.3), leaving holes in the plan.
-- Mason- The video and screen shots should be next to it but I feel like any text should go in the document. Any reason not to do that?
+### Folders
+- `Queued\`, `Active\`, `For you\`, `Completed\2026\12\`. I agree with archiving by year and month, for `Completed\` only: the other three stay small by their nature (two active, a few dozen queued).
+- A note moves to the month it completed in. The completed dashboard (a Bases view) finds notes by their properties, not by links, so moves never break it. When I move a note, I update its line in `Work items.md`.
+- **Media doesn't move:** `media\<item>\`, embedded by its path from the vault's top, so a note's screenshots keep working wherever the note goes.
 
-**Other vaults** (OQ-13)
-- Obsidian links don't cross vaults, but a work item can name a note in another vault by its folder path, and I can read and edit any folder on disk. Each vault needs its own Obsidian Git sync for D5's in-place editing to be safe. My default: this vault only for the pilot, others after.
-- Mason- I feel like this vault will be just for the agentic flow stuff and the work items will link to notes in other vaults by fully qualified file path with a note about the repo for the source.
+### Report text: plan doc or work-item note? *(your 12/7 comment; OQ-19)*
+You'd like the text in the plan doc and the media beside it. **I agree for the lasting text, but not for the working text:**
+- **Into the plan doc**, under the phase: what was built and why, the choices made without asking (and the settings for them), the gate counts, the outcome of the review and your tweaks, and a link to the item note. That's the *as built* record you'd want when reading the plan later, and most of what the report says.
+- **Stays in the item note:** the hand-overs between stages, the review's findings and their fixes, your tweak list and its results, the sign-off checkbox, and the screenshots and recording. Why:
+  1. **The review mustn't see the hand-over** (D13), and the review stage reads the plan doc. A hand-over in the plan doc would undo that.
+  2. **The sign-off box and tweak list are what the dispatcher watches.** In one place in one vault, that's simple; spread across every plan doc in every vault, it isn't.
+  3. **Obsidian can't embed a file from another vault,** so the screenshots and recording can't appear in a plan doc anyway, only be linked from it.
+  4. The working text is long and dated, and plan docs like Beta feedback are already long.
+
+**No Agent SDK, and no Claude coordinator** (12/7): it's Claude Code itself (`claude --bg`, `claude -p`, hooks, Remote Control) plus scripts. The scripts do the mechanical coordination (the dispatcher, the build queue, worktrees, clean-up); each stage of each item is a Claude session. A coordinating Claude session wouldn't survive a restart either, and would use your limits while it waits. The Agent SDK is for writing our own agent program, and nothing here needs one.
 
 ## D12 Models and effort per task *(open, 12/7; OQ-15)*
 **Verdict: yes, with two changes to your split.** Claude Code supports it fully (see *Claude Code features this uses*): a model and effort per session, and per subagent. Using Sonnet for most of the code also saves your usage limits, which matters once streams run all night.
 
-**How it fits together:**
-- Each work item gets a `kind`, and the dispatcher (D11) starts its session with that kind's `--model` and `--effort`.
-- Inside a session, the steps that suit another model go to a subagent with its own model and effort: the code review, for example.
-- The subagent definitions live in `workstation_tools\agents\`, are tested there, and are installed into your user folder (`~/.claude/agents/`) so every repo sees them. Nothing new is committed to the app repos.
+**How it fits together:** each stage of a work item (D13) is its own session, which the dispatcher (D11) starts with that stage's `--model` and `--effort`. Subagents, defined in `workstation_tools\agents\` and installed into `~/.claude/agents/` so every repo sees them, remain for help inside a stage (a search across many files, say), not for the review. Nothing new is committed to the app repos.
 
 **The table** *(my proposal)*:
 
@@ -332,31 +369,30 @@ What's lost in a restart is small either way: a stream commits on its branch as 
 | Writing the code and tests for a phase | Sonnet | high | This code has many rules (layering, CLAUDE.md, the gotcha notes); high effort is cheap insurance on Sonnet. |
 | Your tweaks from a review note (wording, layout) | Sonnet | medium | Small and visible; the new screenshots verify them. |
 | The walkthrough run and the review packet | Sonnet | medium | Following a script, then **looking** at every screenshot. |
-| A merge or rebase with conflicts | Sonnet | high | See below. |
+| A merge, rebase or restack (D15) with conflicts | Sonnet | high | See below. |
 | `Queue.md`, the 9 AM summary, reading a failed gate's log | Haiku | low | Short, well-defined, and wrong answers are obvious. |
 | A merge or rebase with no conflicts, moving notes, media clean-up | none | | A script does it; no model needed. |
 
 **The two changes from your split:**
 - **Merges aren't Haiku work here.** A clean merge needs no model at all, since the script merges and reruns the gates. A conflicted one is in a hot file (`create_database.cpp`'s registration lists, migrations, `ServerAccessNetwork`), where a wrong resolution compiles and passes until an admin page or a migration breaks. That needs Sonnet, and Opus reviews the result if a hot file was touched. Haiku gets the bookkeeping instead.
-- **Opus reviews; it doesn't wait.** The review is a stage of the same work item (Sonnet writes, Opus reviews, Sonnet fixes; D13), not a separate work item, so it keeps the stream's slot and never waits for the other stream. It reads code rather than building it, so it doesn't use the build queue either.
-
-**How it fits together**, updated by D13: each stage is its own session, started with its own `--model` and `--effort`. Subagents remain for help inside a stage (a search across many files, say), not for the review.
+- **Opus reviews; it doesn't wait.** The review is a stage of the same work item (Sonnet writes, Opus reviews, Sonnet fixes; D13), not a separate work item, so it keeps the item's slot. It reads code rather than building it, so it doesn't use the build queue either.
 
 **Measured in the pilot** (Phase 6): which model did each task, what Opus's review found that Sonnet's tests didn't, and how many of your tweaks traced back to each. If Sonnet's code keeps drawing the same review findings, those become notes or CLAUDE.md rules first, and Opus for the code second. Fable is also available; I'd try it on one design item in the pilot rather than guess where it fits.
 
 ## D13 A clean context for every phase and every stage *(decided: your 12/7 request)*
-**Every phase starts in a new session, and so does every stage within it.** Nothing is carried over in memory: each session starts from files, and writes what the next one needs back to files.
+**Every phase starts in a new session, and so does every stage within it.** Nothing is carried over in memory: each session starts from files, and writes what the next one needs back to files. (A stage interrupted by a restart resumes its own conversation, D11; that's still the same stage.)
 
 **The stages of a work item**, each a new session started by the dispatcher (D11), with D12's model and effort:
 
 | Stage | Model, effort | Reads | Writes |
 |---|---|---|---|
 | 1. Build | Sonnet, high | the plan doc's phase, CLAUDE.md, my notes | commits on the branch; ticks and *as built* notes; a hand-over in the work-item note: what was built, which items, the gate results |
-| 2. Review | Opus, high | the phase's plan text and **the branch's changes against `master`, nothing else** | findings in the work-item note, each with file, line and what goes wrong |
+| 2. Review | Opus, high | the phase's plan text and **the branch's changes against its base (`master`, or the item it's built on, D15), nothing else** | findings in the work-item note, each with file, line and what goes wrong |
 | 3. Fix | Sonnet, high | the findings and the branch | fixes on the branch; under each finding, what was done or why not; the gates rerun |
 | 4. Walkthrough and packet | Sonnet, medium | the phase's walkthrough and the branch | screenshots, recording, "what I did and why", gates; the note moves to `For you\` |
 | 5. Your tweaks | Sonnet, medium | your tweak list and the branch | as 3.3 says; back to `For you\` |
 | 6. Merge | script; Sonnet, high if it conflicts | the signed-off branch | the merge, the gates on the merged tree, the note to `Completed\` |
+| Restack, when needed | Sonnet, high | the new base and the branch | the rebased branch, its gates; back to stage 2 if code changed (D15) |
 
 **Why the review sees only the code:**
 - The review stage does **not** read the build stage's hand-over. A reviewer told "I did X because Y" tends to agree with Y. Reading the plan and the diff, it checks what the code does against what the phase asked for.
@@ -369,7 +405,54 @@ What's lost in a restart is small either way: a stream commits on its branch as 
 - It buys a review with no stake in the code, and no session that runs long enough to be compacted mid-phase and lose detail (as long sessions are today).
 - The hand-overs are in the work-item note, so you can read the same trail the sessions do.
 
-**What it needs:** the work-item note per phase (D11, OQ-11 A). This section depends on it. If you choose B there, the hand-overs need another home, such as a file on the branch.
+**Where the hand-overs live:** the work-item note (D11, decided). This is also why they stay out of the plan doc: the review stage reads the plan doc (OQ-19).
+
+## D14 Priority across projects, and work in parallel *(new 12/8; OQ-17)*
+**What you asked for:** keep both slots busy, highest priority first. Knotty Yoga features are hard to run side by side (the hot files, D7), so a lower-priority project's item fills the second slot when no second Knotty Yoga item can run beside the first.
+
+**Priority:**
+- `Work items.md` has a heading per project, in priority order (Knotty Yoga first), with that project's items listed in order under it. You reprioritise by moving a line. An item marked `urgent` goes ahead of everything.
+- honuware and `@honuware/ui` items take the priority of the app item that needs them.
+
+**What can run:** an item is ready when its dependencies allow it (D15), it isn't waiting on a decision, and what it touches doesn't clash with anything running (D7's rules, from its Touches line).
+
+**Picking:** when a slot is free, the highest-priority ready item gets it. So two Knotty Yoga items run together when D7 allows; otherwise the first Knotty Yoga item plus the top ready item of the next project.
+- **Nothing is stopped mid-stage.** At a stage boundary, if a higher-priority item has become ready and no slot is free, the lower-priority item's next stage waits and gives up its slot. Its branch and note stay as they are, and since every stage starts fresh (D13), nothing is lost.
+- **An item waiting for you doesn't hold a slot.** When your tweaks arrive, it gets the next free slot at its priority.
+- **Two at once stays** (OQ-7). The pilot will show whether a third slot, for stages that don't build (review, planning), would help.
+
+**The build queue needs priority too.** `gate.ps1` runs jobs in arrival order today. With several projects, a CommunityFinder gate queued first would hold up Knotty Yoga's. Change: each job carries its item's priority; the queue runs the highest-priority waiting job, oldest first among equals. A running job is never stopped. A job waiting more than two hours moves up one level, so low-priority work still finishes.
+
+## D15 Work items that build on other work items *(new 12/8; OQ-18)*
+**The case:** C needs B's code, and B needs A's. Reviewing A may change it (the code review, your tweaks), and then B and C were built on an A that no longer exists. That change has to flow up through B, then C.
+
+**How it works:**
+- B's branch starts from A's branch, not `master`, and C's from B's. Each item's `base` property names the branch it's built on and the commit it was built from.
+- **Reviews show only the item's own changes:** B's code review and review packet compare against A, not `master`.
+- **When A changes,** the dispatcher sees A's branch has moved past B's recorded base commit and gives B a **restack** stage (Sonnet, high): rebase B onto the new A, fix what no longer fits, and rerun B's gates. Then C on the new B, the same way.
+  - If a restack has to change B's code (not just resolve a conflict), B goes back through code review. If B's walkthrough had already run, the screenshots and recording are taken again.
+  - Each restack costs a round of gates for every item above, about 30 minutes each for Knotty Yoga. A change to A at the bottom of a three-item stack can cost an hour of machine time.
+- **Merges go in order:** A, then B, then C. You may sign off B before A, but B's sign-off covers only B's changes, and it merges after A.
+- **If you reject A's approach outright,** B and C are built on something that won't merge. They go back to `Queued\`, and their branches are kept for reference.
+- **Across repos:** A in honuware, B in knottyyoga. B builds against A's honuware worktree (co-dev, as today). Once A is merged and pushed, B's pin moves to the pushed commit, which is another restack.
+
+**What this adds to the requirements:**
+1. Items carry `depends_on`, and `base` (a branch and a commit).
+2. The dispatcher notices a moved base and schedules restacks from the bottom up, ahead of any other stage of the items above.
+3. Restack is a stage with its own model and effort, and may send the item back to code review.
+4. Code reviews, packets and walkthrough comparisons are against the base, not `master`.
+5. Merge order is enforced: a signed-off item waits for its base to merge.
+6. An item's note says what it's built on ("built on A at `abc1234`"), and says so when that's out of date ("A has changed; restacking"), so you never review stale work without knowing.
+7. Migration numbers are reserved in stack order (A takes 0023, B 0024).
+8. A rejected base sends everything above it back to `Queued\`.
+9. A limit on how deep stacks go, and a rule for when to stack and when to wait (OQ-18).
+
+**Options** (OQ-18):
+- **A, stack freely, any depth.** Good: the most work in flight. Weak: the most rework, and the most machine time, when something at the bottom changes. You could review B while A is still changing under it.
+- **B, stack, but review from the bottom up** *(my lean)*. Items above a base that isn't signed off go only as far as build, code review and fix (stages 1–3). Their walkthrough and packet (stage 4) wait until the base is signed off. So every packet you see shows what will actually merge, and the restacks before sign-off cost machine time but not your time. At most two levels above a signed-off base (A, B, C); beyond that, wait.
+  - Good: keeps Knotty Yoga busy when its features line up one after another, which is the common case given the hot files.
+  - Weak: an item can sit built but unreviewable while you review its base.
+- **C, no stacking** (D7 as written): B waits for A's sign-off. Good: simple, no restacks. Weak: Knotty Yoga's second slot sits idle more often, and lower-priority projects get it (D14).
 
 # Implementation plan
 
@@ -479,6 +562,10 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [x] Parallelism caps per job from 0.2's numbers: **`-j 12` on Windows and 12 CPUs (`--cpuset-cpus=0-11`) on Linux** for every repo (0.2). In every gate; a stream can set `cpus`.
 - [x] The queue starts a heavy job only when at least 10 GB is free, as well as nothing else heavy running (0.2). `-MinFreeGB` changes it.
 
+### 1.4 Priority in the build queue (D14; after OQ-17)
+- [ ] Each job carries a priority; the queue runs the highest-priority waiting job, oldest first among equals, and never stops a running one. A job waiting more than two hours moves up a level. `-Status` shows each waiting job's priority.
+- [ ] Tests: a later high-priority job runs before an earlier low-priority one; equal priorities keep arrival order; a job waiting two hours moves up; a running job is never stopped.
+
 **Not yet:** other sessions still run gates their own way until they know about `gate.ps1`. I've added it to my notes, so sessions that start from now on use it. Sessions already open don't read new notes, so they keep their old way until they're restarted.
 
 ## Phase 2 — Streams in the repos
@@ -486,11 +573,13 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] honuware: read `HONUWARE_BIND_ADDRESS` (default `0.0.0.0`) through the existing environment helpers, and refuse a value that isn't an IP address. Tests: unset, set, set but empty, and invalid.
 - [ ] Both apps' `main.cpp` pass it to Crow's `bindaddr`.
 - [ ] The environment-variable table in both apps' CLAUDE.md.
-### 2.2 Stream setup and teardown (D1)
-- [ ] `new_stream`: creates the worktree(s) and branch, allocates ports, database names, Docker volumes and a migration number, writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`).
-- [ ] `end_stream`: removes the worktree(s), drops its scratch databases and volumes, frees its allocations. Refuses if the branch isn't merged.
+### 2.2 Slots, and putting work items in them (D1)
+- [ ] `projects.json`: each project's repos, base ports, database and volume prefixes, slot count (D1's table).
+- [ ] `new_slot`: makes a slot's worktree(s), its databases and volumes, `npm ci`, and writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`). Once per slot.
+- [ ] `checkout_item`: puts a work item's branch in a free slot (from `master` or its base, D15) and records the slot in the item. `release_item` takes it out, leaving the branch. Refuses to remove a branch that isn't merged.
+- [ ] Migration numbers reserved per work item, under a lock (`reservations.json`); freed if the item is dropped.
 - [ ] Per repo: knottyyoga first (server, `ui/` with its own `node_modules`), then honuware and `@honuware/ui`; CommunityFinder, `creator_studio` and video_library after the pilot.
-- [ ] Tests: two streams get different ports, databases, volumes and migration numbers; teardown leaves nothing behind; a honuware stream's app preset points at its honuware worktree.
+- [ ] Tests: every slot of every project gets unique ports, databases and volumes; two items never get the same migration number; a honuware slot's app preset points at its honuware worktree; releasing an item leaves its branch and frees the slot.
 ### 2.3 The repos read `stream.json`
 - [ ] knottyyoga: the server port and listening address, `ng serve` port and proxy target, the Playwright base URL, the database name, all from `stream.json` when it exists, defaults otherwise. CommunityFinder the same, after the pilot.
 - [ ] The walkthrough setup uses `CREATE DATABASE` plus `--install_schema` on the stream's database.
@@ -499,6 +588,18 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] You create `honuware/creator_studio` on GitHub; I add `git init`, a `.gitignore` for `out/`, and the remote (OQ-5).
 ### 2.5 Git permissions (D6)
 - [ ] Update the CLAUDE.md files and my notes: what I may do in git, the `claude/...` branch rule, and that I merge after sign-off.
+### 2.6 The work vault and work items (D11)
+- [ ] You: create the vault's private GitHub repo. I set up the vault (`Agent Work`), Obsidian Git, the folders, `Work items.md`, `Queue.md`, the completed dashboard, and the item template.
+- [ ] Reading and writing an item's properties, and moving a note between folders (updating its line in `Work items.md`). Tests: a move keeps the note's text and media links unchanged and updates the master list's link.
+### 2.7 The dispatcher (D11, D14)
+- [ ] First, try what isn't documented: what a background session does at the usage limit, and how a script can tell; resuming a session with `--resume … --bg` after a restart.
+- [ ] `dispatch.ps1`, run by Task Scheduler at log-on and every 5 minutes: resume, restack, fill slots by priority, move notes, notify.
+- [ ] A session per stage with the stage's prompt, model and effort (D12, D13).
+- [ ] Keep the machine awake while work is active; the "back after a restart" notification.
+- [ ] Tests: the highest-priority ready item gets a free slot; a Knotty Yoga item that clashes with a running one is skipped for the next project's item; a lower-priority item gives up its slot at a stage boundary; an item waiting on you holds no slot; an interrupted stage is resumed, an old one restarted; nothing new starts while at the usage limit.
+### 2.8 Stacked work items (D15; after OQ-18)
+- [ ] `depends_on` and `base`; spotting a moved base; restacks from the bottom up; merge order; a rejected base sends the items above it back to `Queued\`.
+- [ ] Tests, on a scratch repo: A changes, so B and then C are restacked in order; B can't merge before A; B's review compares against A; a restack that changes code sends B back to review; under OQ-18 B, B's walkthrough waits for A's sign-off.
 
 ## Phase 3 — The review packet *(D3)*
 ### 3.1 Recording
@@ -552,7 +653,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your questions about starting and tracking streams (D11).
+OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8). **Open:** OQ-14, OQ-15, and the new OQ-16 to OQ-19.
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -604,17 +705,27 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your quest
 - A (default): a dispatcher script, started by Task Scheduler at log-on and every 15 minutes, fills free slots from the work items and resumes interrupted ones.
 - B: a pinned coordinating Claude session (still needs A's log-on task).
 - C: by hand.
+- Mason- The small powershell script sounds fine. Maybe even just a scheduled task to run Claude? Anthropic doesn't have any support for automatically running on reboot?
 - Mason- See note in document above but I suppose we could do a powershell script that is scheduled to run on startup and maybe also as a scheduled task. Anthropic doesn't offer anything in this realm to resume work after restart?
+- → Plan: **Decided: A, a scheduled PowerShell script, and it runs all the time** (your 12/8 message). Anthropic has nothing that starts work after a reboot (checked 12/8): background sessions stop on a restart, though their conversations are kept and can be resumed, which the dispatcher does. It runs at log-on rather than start-up, because Docker Desktop and Claude Code's sign-in need you logged on; OQ-16 covers getting back to your desktop after a restart. D11 has the details.
 
 **OQ-11. A note per work item for its whole life?** *(D11, D3)*
 - A (default): yes. Made when queued, progress while active, and it becomes the review note when the phase finishes. D13's stages hand over through it, so B would need another place for that. The plan doc keeps the ticks and *as built* notes, and links to it; the report and recording stay out of the plan doc.
 - B: D3 as written, a review note only at the end.
+- Mason- I want the note to exist the whole life time. However, I think the folder might get a bit crazy so I think it might be nice to move them to a completed folder after they finish (and maybe even archived folders by year / month). What do you think?
+- → Plan: **Decided: A,** with completed notes archived by year and month (`Completed\2026\12\`). I agree: the other folders stay small by nature, so only `Completed\` is split. Media stays in one place so moves don't break embeds (D11, *Folders*).
+- Mason- The video and screen shots should be next to it but I feel like any text should go in the document. Any reason not to do that?
+- → Plan: answered in D11, *Report text*: yes to the lasting text in the plan doc, but the working text (hand-overs, review findings, your tweak list, sign-off) has reasons to stay in the item note. Your call in OQ-19.
 
 **OQ-12. States as folders or as a property?** *(D11)*
 - A (default): folders, `Claude\Work\Queued\`, `Active\`, `For you\`, `Completed\`.
 - B: one folder, a `status` property, and an Obsidian Bases board.
+- Mason- I understand that tags and a dashboard can do this in a single folder. I feel like the only links to these notes though will be the master document to list planned work items and then the completed dashboard so I don't think maintaining links will be that hard and I feel like this folder would get massive.
+- → Plan: **Decided: A, folders:** `Queued\`, `Active\`, `For you\`, `Completed\<year>\<month>\`, in the new work vault. The completed dashboard finds notes by property, so it never needs a link fixed; the master list's link is updated when a note moves.
 
 **OQ-13. Other vaults.** Which ones, and does each have Obsidian Git syncing? Default: this vault only for the pilot.
+- Mason- I feel like this vault will be just for the agentic flow stuff and the work items will link to notes in other vaults by fully qualified file path with a note about the repo for the source.
+- → Plan: **Decided: a vault just for the flow,** with work items linking to plan docs in other vaults by full path, plus the repo. I read "this vault" as a new one, not the Knotty Yoga vault, which keeps its plan docs. Default name `Agent Work`, in `Documents\Obsidian\`, with its own private GitHub repo and Obsidian Git. Each item note also gets an `obsidian://` link that opens its plan doc in the right vault. Your step, when we build it: create the GitHub repo. Every vault whose plan docs streams edit needs Obsidian Git (D11).
 
 **OQ-14. Who adds work items?** Default: both. You add one from a template whenever you like; I add them from the Touches lines when we finish planning a phase (Phase 5).
 
@@ -623,7 +734,26 @@ OQ-1 to OQ-9 answered 12/5/2026. OQ-10 to OQ-14 are new on 12/7, from your quest
 - B: your split as stated, with Haiku doing merges.
 - C: Opus for everything; simplest, but uses your limits fastest.
 
+**OQ-16. Getting back to your desktop after a restart.** *(D11)* The dispatcher, Docker Desktop and Claude Code all need you logged on.
+- A (default): keep Windows Update from restarting overnight (active hours, "notify me to restart"). A power cut or crash still waits for you to log on.
+- B: automatic log-on after any restart (Sysinternals Autologon, password stored encrypted). Work resumes by itself, but anyone at the machine gets your desktop after a restart.
+
+**OQ-17. Priority.** *(D14)*
+- The project order, default: Knotty Yoga, then the video platform, then CommunityFinder. honuware and `@honuware/ui` items take the priority of the app item that needs them.
+- A (default): priority is the order in `Work items.md` (a heading per project, items in order), plus `urgent` to jump the line. At a stage boundary, a lower-priority item gives up its slot to a ready higher-priority one.
+- B: the same order, but an item keeps its slot until it reaches you, once started.
+
+**OQ-18. Work items built on other work items.** *(D15)*
+- A: stack freely, any depth.
+- B (default): stack up to two levels above a signed-off base. Items above an unsigned base go through build, code review and fix, then wait for the base's sign-off before their walkthrough and packet, so you review from the bottom up.
+- C: no stacking; an item waits for what it depends on to be signed off.
+
+**OQ-19. Report text: plan doc or item note?** *(D11, Report text)*
+- A (default): the lasting text (what was built and why, choices made without asking, gate counts, the outcome) goes in the plan doc under the phase. The working text (hand-overs, review findings, your tweak list, sign-off) and the media stay in the item note.
+- B: all text in the plan doc; only the media in the item note. Then the review stage would see the hand-over (D13), and sign-off would be watched across every plan doc in every vault.
+
 # Version history
+- **0.8 (12/8/2026):** your comments in D11 moved to OQ-10 to OQ-13, each with a decided note. Decided: always running, through a scheduled dispatcher script (Anthropic has nothing that restarts work after a reboot, checked 12/8); a vault just for the flow; a note per item for its whole life; folders, with completed items by year and month. New: D1's ports, databases and volumes per slot; D14, priority across projects and filling slots in parallel; D15, work items built on other work items, and what that adds to the requirements; build-queue priority (1.4); 2.2 reworked for slots; 2.6 to 2.8. New questions OQ-16 to OQ-19.
 - **0.7 (12/7/2026):** new D11 from your questions: what starts streams and restarts them after a reboot, a note per work item, states as folders, other vaults. New D12 from your request: a model and effort per task (checked against Claude Code's documentation). New D13, decided at your request: every phase and every stage (build, review, fix, walkthrough, tweaks, merge) in a new session, handing over through the work-item note; the review reads only the plan and the code. Options and OQ-10 to OQ-15 are still open.
 - **0.6 (12/7/2026):** Phase 1 built. `gate.ps1` in the new `workstation_tools` folder: one heavy job at a time for every session, 14 gates, one result line each, 47 tests, tried on CommunityFinder and honuware. The WSL memory settings applied. Waits on you: git and GitHub for the repo.
 - **0.5 (12/7/2026):** 0.2 finished. Every job measured: Linux jobs need up to 6 GB, and 12 CPUs suits Linux too; honuware and CommunityFinder are small. 1.3 now proposes `memory=16GB` with automatic reclaim, and 12-way caps on both platforms.
