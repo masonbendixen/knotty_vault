@@ -325,6 +325,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
     - **One input, many layouts:** one input in two scenes with two transforms works. That's the layout model (I-2) in miniature.
 
 ### 0.2 Multi-source capture probe
+
+**Touches:** repos: creator_studio · hot files: none · migration: none · depends on: nothing
+
 - [ ] [Caleb] Make the recording and write up its findings: [[Video Streaming Platform#0.2 Multi-source capture probe]]. The camera and microphone recommendations are there too.
 - [ ] [app] Check the record clock for drift (D-5): run `obs_probe watch` during Caleb's 10-minute recording, then compare its stamps for a few scene switches with the file, using ffprobe and a frame check like 0.1's.
 - **What the code needs from 0.2:**
@@ -341,6 +344,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - the Phase 5 route for a phone as a live camera (OQ-13)
 
 ### 0.4 YouTube probe
+
+**Touches:** repos: creator_studio · hot files: none · migration: none · depends on: nothing
+
 - [ ] [Caleb] Set up the accounts and the Google Cloud project, then check R-5 and R-6 with a short Python upload script, which replaces a Qt `youtube_probe`: [[Video Streaming Platform#0.4 YouTube accounts and upload checks]].
 - [ ] [web] Run the embed checks on a throwaway test page. Serve it over http: an embed on a page with no referrer, such as a `file://` page, can fail.
   - an unlisted video in a youtube-nocookie iframe
@@ -348,6 +354,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - whether chapters show in the embedded player
 
 ### 0.5 Editing hand-off probe
+
+**Touches:** repos: creator_studio · hot files: none · migration: none · depends on: 0.2
+
 - [ ] [app] Write `otio_probe`. It writes an `.otio` timeline from 0.2's two ISO files plus a hand-written switch log containing:
   - cuts between angles
   - one PIP segment
@@ -356,6 +365,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
 - The findings feed OQ-15 (Resolve Studio) and 7.2.
 
 ### 0.6 Intro/outro probe
+
+**Touches:** repos: creator_studio · hot files: none · migration: none · depends on: nothing
+
 - [ ] [Caleb] Expanded into the pipeline lab: [[Video Streaming Platform#Pipeline lab]].
 - [ ] [web] For the lab's E-8 (the HTML/CSS card, I-3): build a throwaway card page that reads `?title=` and plays a short animation on a transparent background, plus a Lottie variant. This is the only lab item that needs code.
 - **What the code needs:** PD-1, the intro and outro pipeline. It settles OQ-14 and the shape of Phase 2.
@@ -367,6 +379,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - whether YouTube stays the broadcast layer (OQ-17)
 
 ### 0.8 Variable-speed probe
+
+**Touches:** repos: creator_studio · hot files: none · migration: none · depends on: nothing
+
 - [ ] [Caleb] The OBS side (media source speeds, Replay Source, freeze frames, narration) and a listening test of mpv at different speeds: [[Video Streaming Platform#0.8 Variable-speed checks]].
 - [ ] [app] **Editor preview player:** compare QMediaPlayer (FFmpeg backend) with libmpv, both from 0.25× to 2× with audio. Keep video_library's swresample crash in mind.
 - [ ] Findings: the Phase 4 approach.
@@ -383,6 +398,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
 **A fallback that works on day one, with no app:** record on the phone, upload as unlisted from the YouTube app, and paste the link into the demo site.
 
 ### 1.1 Repository scaffold
+
+**Touches:** repos: creator_studio · hot files: everything · migration: none · depends on: nothing
+
 - [ ] [Mason] Create `honuware/creator_studio` on GitHub (private), per OQ-1.
   - *The local folder `C:\Users\mason\source\repos\creator_studio` exists since 0.1, holding `tools/obs_probe` plus the top-level `CLAUDE.md`, `.gitignore` and `.gitattributes`. It isn't a git repository yet; `git init` there, or clone the new repo and move the files in.*
 - [ ] [app] Create the `creator_app/` skeleton, copied from video_library's working toolchain:
@@ -405,6 +423,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - *Started in 0.1: `CLAUDE.md` (with the planning-document rule, who does what, and the conventions), `.gitignore` and `.gitattributes` exist. The top-level `README.md` and `shared/fixtures/` are still to do.*
 
 ### 1.2 [hw] Schema
+
+**Touches:** repos: server_components · hot files: CMakeLists.txt (adds), honuware_layering.cmake (adds), honuware migrations (adds), create_framework_tables.cpp (adds) · migration: honuware · depends on: nothing
+
 - [ ] Create `videos`, `video_sources`, `video_access_permissions` and `video_share_links` in a new `components/video/db_schema/`, with a header and a cpp for each.
   - Apps opt in through a `MakeVideoTables` function.
 - [ ] Seed a `manage_videos` permission alongside the framework permissions.
@@ -418,10 +439,16 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - running the migrations twice changes nothing
 
 ### 1.3 [hw] Table helpers
+
+**Touches:** repos: server_components · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.2
+
 - [ ] Create `TableHelpers::Videos`, `VideoSources`, `VideoAccessPermissions` and `VideoShareLinks` on the DbCrud helpers.
 - [ ] Tests: create/read/update/delete round trips, with no assumed order.
 
 ### 1.4 [hw] Business logic, in `business_logic/video/`
+
+**Touches:** repos: server_components · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.3
+
 - [ ] `VideoAccessPolicy::CanView(viewer, video)` decides from visibility and permissions.
   - It has a **seam for effective permissions**, so an app can add permissions granted by memberships.
   - knottyyoga's `CatalogHelper::GetEffectivePermissionIds` plugs in later.
@@ -438,6 +465,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - descriptor validation, including hostile URLs
 
 ### 1.5 [hw] Endpoints
+
+**Touches:** repos: server_components · hot files: CMakeLists.txt (adds), register_framework_endpoints.cpp (adds), honuware public routes (adds) · migration: none · depends on: 1.4
+
 - [ ] Reading:
   - `GET /api/videos`: videos the caller can see, paged like the existing paged lists
   - `GET /api/video/{id}`: metadata, plus the playback descriptor only when the caller is allowed. A private video returns 404 rather than 403, so ids can't be probed.
@@ -448,6 +478,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - CSRF, and GETs while signed out
 
 ### 1.6 [hw-ui] The `@honuware/ui/video` entry point
+
+**Touches:** repos: honuware-web-components · hot files: eslint.config.mjs (adds), tsconfig.json (adds), public-api.ts (adds), package.json · migration: none · depends on: nothing
+
 - [ ] Add a `VideoAccess` seam with an `HONUWARE_VIDEO_ACCESS` token, an HTTP implementation, and a `MockVideoAccess` in `testing`.
 - [ ] Move `parseVideoUrl` and `youtubeEmbedUrl` from knottyyoga into the library, with their spec.
 - [ ] `hw-video-player` puts a YouTube adapter and an HTML5 adapter behind one interface.
@@ -461,6 +494,9 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
 - [ ] When the phase lands, release a new minor version of `@honuware/ui` (tag).
 
 ### 1.7 [srv] and [web] Demo wiring
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt, make_database_info.cpp (adds), create_app_tables.cpp (adds), all_migrations.cpp (adds), app.routes.ts (adds), package.json · migration: none · depends on: 1.1, 1.5, 1.6
+
 - [ ] [srv] Compose `MakeVideoTables`, and seed a demo creator and a demo permission.
 - [ ] [web] Add routes for the library, watching, watching by share link, and Manage (add from a YouTube link, edit, share).
 
@@ -481,7 +517,24 @@ Since 11/16/2026 the hands-on probes are Caleb's, in [[Video Streaming Platform]
   - the import and publish state machines
   - a session file round trip
 
+Split for two streams (D7):
+
+#### 1.8a Services: ProcessRunner, YouTubeClient, ServerClient
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.1
+
+#### 1.8b Data: session folder and SQLite index
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.1
+
+#### 1.8c Business logic and UI: ImportService, PublishService, Sessions, Import and Publish queue
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.8a, 1.8b
+
 ### 1.9 Verification
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt, package.json · migration: none · depends on: 1.7, 1.8c
+
 - [ ] [Caleb] Hand test, starting from a blank database:
   1. Sign in to the demo site as the seeded creator.
   2. Use Manage › Add video to add one from a YouTube link.
@@ -501,6 +554,9 @@ Goal: every published video gets the studio's intro and outro, with transitions,
 **The approach waits on Caleb's pipeline lab (PD-1, OQ-14).** 2.1–2.4 below describe the previous default, HTML/CSS cards (I-3). The end of 2.4 sketches how the alternatives change it.
 
 ### 2.1 [hw] Templates
+
+**Touches:** repos: server_components · hot files: CMakeLists.txt (adds), make_video_tables.cpp (adds), honuware migrations (adds), register_framework_endpoints.cpp (adds), honuware public routes (adds) · migration: honuware · depends on: 0.6, 1.5
+
 - [ ] Add `video_templates` with these fields:
   - kind: intro, outro or lower third
   - component name
