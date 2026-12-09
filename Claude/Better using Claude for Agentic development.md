@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.16
+Version: 0.17
 tags: 
 ---
 # Overview
@@ -777,15 +777,36 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - **Found by the trial, and fixed:** `walkthrough.ps1` used the note reader without importing it (a module another imports isn't visible to the script), so it had never run. A new test reads every script and checks it imports, itself, each module whose functions it calls; it found only that one.
 
 ## Phase 4 — Notifications and clean-up *(D3, D4)*
+**Built 12/8**, in `workstation_tools` (`dispatch\Notify.psm1`, `clean_media.ps1`; 32 new tests, 289 in all). Tried with a real dispatcher run on a scratch vault: an open comparison note was noticed, sent to the desktop, logged and listed in `Queue.md`, and not sent again on the next run. That run found a bug the unit tests had missed (an empty list read as one empty entry, which stopped the run), fixed and now tested.
+
+**One change from the plan:** phone notifications go through ntfy, not the Claude app. The Claude app only pushes from a Remote Control session, and the dispatcher is a script (D4 has why, and what was tried).
+
 ### 4.1 Notifications
-- [ ] A notification when a stream finishes, needs a decision, or is blocked, with the review note's name.
-- [ ] Nothing sent from midnight to 9 AM; overnight events go to `Queue.md`. Tests: an event at 11:59 PM sends, at 12:00 AM queues, at 9:00 AM sends.
+- [x] A notification when a stream finishes, needs a decision, or is blocked, with the review note's name.
+  - *As built:* each notification names its work item: "Beta 13.2 is ready for you.", "Beta 13.2 merged.", "Beta 13.2 is blocked: …", "Beta 11.4 needs a decision only you can make (its note's Decision needed).", "Beta 11.4 - where Book goes: choose between 2 options.", and "Back after a restart: resumed 2 stages."
+  - A decision is noticed once: when a work item starts waiting on you, or a comparison note appears. Once it's decided, it's forgotten, so a decision raised again later notifies again.
+  - Sent to the desktop always, and to your phone once `notify.json` names your ntfy topic. Every one is logged in `notifications.log`, with where it went. A phone that can't be reached is logged, and never stops the run.
+  - The stage sessions are told not to notify you themselves, so the quiet hours can't be broken by a session.
+- [x] Nothing sent from midnight to 9 AM; overnight events go to `Queue.md`. Tests: an event at 11:59 PM sends, at 12:00 AM queues, at 9:00 AM sends.
+  - *As built:* held events wait in the dispatcher's `held_notifications.json`. `Queue.md` lists them under **Overnight, for the 9 AM summary**, with the time of each. All three tests are there, plus 8:59:59 AM (quiet).
 ### 4.2 The 9 AM summary
-- [ ] One notification at 9 AM with the night's count, if anything happened overnight.
-- [ ] You: schedule Do Not Disturb or Focus for the Claude app, midnight to 9 AM, on your phone.
+- [x] One notification at 9 AM with the night's count, if anything happened overnight.
+  - *As built:* the first dispatcher run from 9 AM (it runs every five minutes) sends "Overnight: 2 ready to review, 1 decision waiting. Queue.md has them.", then anything new, and forgets the night. If the machine slept through 9 AM, the summary comes at its first run after. A quiet night sends nothing.
+- [ ] You: schedule Do Not Disturb or Focus for the ntfy app, midnight to 9 AM, on your phone. This is after setting up ntfy (below).
+- [ ] You: set up phone notifications.
+  1. Install the ntfy app on your phone.
+  2. Subscribe to a topic with a long random name: anyone who knows the name can read it.
+  3. Put the topic's address in `%LOCALAPPDATA%\workstation_tools\dispatch\notify.json`: `{ "phone_url": "https://ntfy.sh/<your topic>" }`.
+  4. Tell me, and I'll send a test.
+  - What gets sent there is the notification text: a work item's name and what happened to it. Nothing else.
 ### 4.3 Media clean-up
-- [ ] A daily scheduled script deletes a signed-off stream's screenshots and recordings a month after sign-off, and replaces the note's embeds with the "removed on" line. Notes waiting for you are never touched.
-- [ ] Tests: a note signed off 31 days ago is cleaned, 29 days ago isn't, an unsigned note of any age isn't, and the note's text other than the embeds is unchanged.
+- [x] A daily scheduled script deletes a signed-off stream's screenshots and recordings a month after sign-off, and replaces the note's embeds with the "removed on" line. Notes waiting for you are never touched.
+  - *As built:* `clean_media.ps1` (`-DryRun` says what it would remove). The dispatcher runs it at its first run each day, so there's no second scheduled task to register.
+  - "A month" is 30 days from the merge, which the dispatcher now records as `completed_on`. The merge follows your sign-off within a run or two.
+  - It deletes the item's `run-*` folders and keeps its walkthrough script. In the note, the first embed becomes "*Screenshots and recording removed on 1/8/2027.*", the other embeds go, and so does any line they leave empty. It records `media_removed_on`, so a note is cleaned once.
+  - Only notes in `Completed\` that are signed off are touched.
+- [x] Tests: a note signed off 31 days ago is cleaned, 29 days ago isn't, an unsigned note of any age isn't, and the note's text other than the embeds is unchanged.
+  - *As built:* also exactly 30 days (cleaned), signed off but not yet merged (not), an embed of another item's media on the same line (kept), Windows line endings, and a name with regex characters.
 
 ## Phase 5 — Planning and decisions *(D5, D7, D10)*
 - [ ] A **Touches** line for each Knotty Yoga phase not yet built in Beta feedback, first; then the video platform API doc and CommunityFinder's plans.
@@ -940,6 +961,12 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
 # Version history
+- **0.17 (12/8/2026):** **Phase 4 built.**
+  - Notifications that name the work item: ready, merged, blocked, decisions (once each), and back after a restart.
+  - Quiet hours from midnight to 9 AM, with held events listed in `Queue.md`, then one 9 AM summary.
+  - The month-after-merge media clean-up, run daily by the dispatcher.
+  - **Phone delivery changed to ntfy** (D4): the Claude app pushes only from Remote Control sessions, which a script and a headless run can't be (tried).
+  - Your steps: the ntfy app and `notify.json`, then its quiet-hours schedule.
 - **0.16 (12/8/2026):** **Phase 3 built.** The walkthrough kit (a recording per window cut and joined per Part, captions, a screenshot per step tied to its Expects, no runs across midnight), `packet.ps1` (run, write the note's Walkthrough and Gates, a tweak's before and after, the comparison note for D10), the work-item template in D3's order, gate results per item. Tried on the real site in slot `a`: 17 of 17 Expects, a one-minute recording. Slot `a`'s first build: 6363 passed.
 - **0.15 (12/8/2026):** You'd like Phases 3 to 5 finished before the dispatcher is turned on. What Phase 2 already built there is marked: `Queue.md` (3.2), sign-off and merge (3.3) and stages in new sessions (5) ticked; tweaks (3.3), D8's settings and D12's models (5) partly built, with what's left. 2.4 and 2.6 done: `creator_studio` and the work vault on GitHub.
 - **0.14 (12/8/2026):** **Phase 2 built.** The listening address in honuware and both apps (pushed, pinned). The work vault `Agent Work` with project and repo notes. Slots and `checkout_item`/`release_item`/`new_slot`/`walkthrough`/`merge_item`. knottyyoga's UI reads `stream.json`. The dispatcher: priority, clashes, preemption at stage boundaries, resume or restart, the usage limit, stacks and restacks, the completion summary. `creator_studio` under git locally. Your steps: two GitHub repos (the vault, `creator_studio`), then registering the dispatcher with Autologon and the BIOS setting. Slot `a` made for knottyyoga and honuware.
