@@ -1351,6 +1351,11 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - **Good:** one writer by construction.
   - **Weak:** a server and a watchdog, about 300 more lines, and a process that can crash.
   - Mason- I like the idea of having ticks instead of a long running process. A long running process keep context which lets things bleed over and is inefficient. In general, I would like new agents as much as possible and reseting context to just what was passed in. This is one case where typescript is probably better though since these ticks could use a lot of tokens if there is nothing for them to do and they run often. It would be nice if the typescript just checks if there is anything to do and then delegates to markdown and just exits without using a token otherwise. This would also let the ticks run pretty often without much expense.
+  - → Plan: **Decided: A, the tick, with your refinement.**
+    - The tick is code, and it decides whether there's anything to do before it starts any session. "Something to do" means: a slot is free and an item is ready, a session has ended, or a property you write (sign-off, tweaks, your option choice, a priority) has changed since the last tick.
+    - With nothing to do, it exits without starting a session, so an idle tick costs no tokens. That makes it cheap enough to run every minute.
+    - When there is something, it starts a fresh dispatcher session given only what that choice needs. The session ends as soon as it has started the work (D13's clean context, as you want).
+    - D17's `tick` row and 8.2 say so.
 
 **OQ-23. Markdown for state, or a database?** *(you asked to discuss it; D17's State section is the discussion)*
 - **A, Markdown** *(my recommendation)*:
@@ -1361,6 +1366,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - **Good:** queries, and real transactions for free.
   - **Weak:** two copies of the truth. You can't change a priority or tick a sign-off in Obsidian without the kernel copying it in. A database also means more code, not less.
   - Mason- Let's got with markdown.
+  - → Plan: **Decided: A, Markdown.** The notes hold all the state, with no database. SQLite comes in only if the pilot shows we need to search the run records, and then only as an index rebuilt from them (D17, *State*).
 
 **OQ-24. When does the pilot run?** *(Phase 11)*
 - **A, after the switch-over (Phase 10)** *(my recommendation)*. Nothing written for the pilot is thrown away. The pilot also tests the validator, the budgets and the run record, which are what make a strange failure diagnosable.
@@ -1370,6 +1376,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **C, wire Phase 6's Markdown into the PowerShell, run the pilot, then port.**
   - **Weak:** we'd write PowerShell only to throw it away.
   - Mason- Pilot after the conversion.
+  - → Plan: **Decided: A.** The pilot is Phase 11, after the switch-over (Phase 10). The PowerShell isn't rewired meanwhile.
 
 **OQ-25. How much of your usage may the workflow tests take?** *(D17, Phase 9)*
 - A full run is 13 scenarios, 3 times each, on small scratch projects. I'll measure the cost in Phase 9.
@@ -1378,6 +1385,22 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **B, A plus a weekly full run,** to catch a change in a model behind the same ID.
 - **And a daily cap for the streams themselves?** My default is none beyond your plan's own limits, which D11 already handles. Give me a number if you want one.
 - Mason- I'm on the $100/mo plan. I read that the $200/mo plan doesn't have the five hour token window and is a lot harder to exceed. Should I switch?
+- → Plan: **What you read is right** (checked 12/9 on Anthropic's support pages and pricing page):
+  - **Your $100 Max plan** has a five-hour limit and a weekly limit, each at five times Pro's usage.
+  - **The $200 plan is now called Ultra** (it was Max 20x; renamed 10/30). It gives ten times Pro's usage per week, and **no five-hour limit** once your account is verified, which happens automatically from your account and payment history.
+  - **Both still have weekly limits.** Ultra's is twice Max's, and there's also a separate weekly limit for Fable.
+  - **The monthly API credit** that comes with each plan can't be spent in Claude Code, so it doesn't help here.
+- → Plan: **My advice: don't switch yet; let the pilot decide.**
+  - Phases 6 to 10 are mostly you and me in ordinary sessions, as now.
+  - The pilot (Phase 11) is the first time two streams run overnight. The tick records every usage-limit hit in `Status.md`, and holds new work until the limit resets, whichever limit it is.
+  - If the pilot shows the streams waiting on the five-hour limit more than now and then, switch then. It's month to month.
+  - If you already hit the five-hour limit in our ordinary sessions, that's a reason to switch sooner.
+- → Plan: **Decided: A, and no daily cap.** You didn't pick, so my defaults stand:
+  - the workflow tests run only when something they test changes;
+  - the safety scenarios also run when Claude Code updates itself;
+  - there's no daily spend cap beyond your plan's own limits.
+
+  Say if you'd rather have B or a cap.
 
 **OQ-26. What did your friend suggest?** He was going to review this today. If his system does any of these differently, it's cheapest to change course before Phase 6 starts:
 - how he records runs;
@@ -1398,11 +1421,25 @@ Add his points here and I'll fold them in.
 - **B, the code merges and moves branches itself; agents only resolve conflicts.**
   - **Good:** closer to your rule as you wrote it.
   - **Weak:** about 150 more lines.
-  - Mason- Yes, code can automatically do local git operations. These can be undone and nothing is committed to github / gitlab. I'm also 
+  - Mason- Yes, code can automatically do local git operations. These can be undone and nothing is committed to github / gitlab. I am also okay with you pushing to master on github / gitlab for me AFTER I have signed off on something in the review queue. I've always done this myself but recently had it switch to you doing server components and web components. I think that this will only work if I have you handle the pushes as well once I have signed off on things through the review queue.
+  - → Plan: **Decided: A, plus pushing after your sign-off.**
+    - **Agents do the local git and `stream_*` database work** under the guard, as proposed.
+    - **New from your answer:** after you sign off, `master` is pushed to GitHub or GitLab in every repo, not just honuware.
+    - **The push is the one operation the code carries out itself,** because it's the one that leaves the machine (D6):
+      - `submitMerge` pushes the exact merge commit the gates passed on;
+      - never with force, and never a tag;
+      - it holds and asks you if `master` carries anything that isn't the item's, such as your own unpushed commits.
+    - **The guard still refuses `git push` from every session.**
+    - **After the push,** a short `ci` stage watches the pipeline on the pushed commit. A red pipeline goes to you, and holds that repo's next merge until it's fixed.
+    - **About 60 more lines,** so the kernel is about 1,400.
+    - **Release tags stay yours.** Checked 12/9: a push to knottyyoga's `master` only runs CI. Packaging and deploying need a tag and a press of the manual deploy button, so a push never deploys. Phase 6 writes down what a push starts in each repo's note.
+    - **Outside streams, nothing changes.** In our ordinary sessions you still commit and push knottyyoga and CommunityFinder yourself.
 
 **OQ-28. Keeping the machine awake while work runs?** *(D11)*
 - **A, set Windows never to sleep while plugged in** *(my recommendation)*. It's a desktop in your home office, so there's no code at all. Your step, one setting.
 - **B, keep the keep-awake helper:** about 30 lines, and Windows only.
+- Mason- I'm pretty sure I've already done this but I am fine with not having the machine sleep.
+- → Plan: **Decided: A.** There's no keep-awake helper, so `keep_awake.ps1` is dropped in Phase 10. Phase 10.3 checks the setting with `powercfg` rather than taking it on trust.
 
 # Resolved questions
 
