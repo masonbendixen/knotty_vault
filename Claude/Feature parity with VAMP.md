@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/9/2026
-Version: 0.1
+Version: 0.2
 tags: 
 ---
 # Overview
