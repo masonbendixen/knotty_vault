@@ -5613,6 +5613,56 @@ These are bigger than a fix with a test. Each one changes what a page can do, or
   - **The activation-token attempt count** is written outside the transaction that fails.
   - **`get_scaled_photo`** stores only the sizes the site asks for.
 
+Split for two streams (D7), 12/8 (agentic development plan, Phase 5). Each part below is a work item (`new_item.ps1` makes it from its Touches line); a part in honuware and an app becomes one item per repo, honuware's first. Parts with no hot file in common run side by side.
+
+#### 12.4a Manage Products writes money and access rows through its own endpoints *(finding 3, first half)*
+
+**Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
+
+Each Manage Products page that writes `subscriptions`, `subscription_charges`, `entitlements`, `entitlement_assignments` or `bookings` gets its own endpoint (business logic, a thin endpoint, its test), and the page uses it in place of `add_item` / `update_item` / `delete_item`. The pages look and behave the same; the walkthrough shows each one still saving.
+
+#### 12.4b The grant loses those tables *(finding 3, second half)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp, app migrations (adds) · migration: app · depends on: 12.4a
+
+`manage_products` no longer grants the five tables in the seed, and an app migration takes the grants from existing databases. Test: a `manage_products` holder who isn't an admin gets 403 from the generic writes on each, and every Manage Products page still saves (12.4a's endpoints).
+
+#### 12.4c Changing your email *(finding 5)*
+
+**Touches:** repos: server_components, honuware-web-components, knottyyoga · hot files: register_framework_endpoints.cpp (adds), honuware migrations (adds), honuware public routes (adds), ServerAccessNetwork (adds) · migration: honuware · depends on: nothing
+
+honuware: `set_user_info` asks for the current password before an email change, a pending change waits for the new address's link (a new framework table and migration), the old address is told, and the link's route is public. `@honuware/ui`: the access calls for it. knottyyoga: **Your Account**'s fields for it, and the pin and package bumps. CommunityFinder's account page needs the same once it moves to this pin.
+
+#### 12.4d Register's rate limit, and plain errors from the generic writes *(finding 6)*
+
+**Touches:** repos: server_components · hot files: none · migration: none · depends on: nothing
+
+Register goes through the sign-in gate per address. The three generic writes answer "couldn't be saved" and log the database's own message.
+
+#### 12.4e A wrong JSON type answers 400 *(the Phase 2 carry-over)*
+
+**Touches:** repos: server_components, knottyyoga · hot files: everything · migration: none · depends on: nothing
+
+The shared endpoint handler turns `Json::TypeError` into a 400, and the endpoints' own catch blocks stop turning it into a 500: about 70 files. A sweep, so it runs alone in each repo; best started when nothing else is waiting there.
+
+#### 12.4f A refused signup gets a code *(the Phase 2 carry-over)*
+
+**Touches:** repos: knottyyoga · hot files: none · migration: none · depends on: nothing
+
+A declined card or an unknown product answers 400 with a `code` as well as the message, and the checkout pages use the code. Test per refusal; the walkthrough shows a declined card (the sandbox's declining card).
+
+#### 12.4g Ownership tests
+
+**Touches:** repos: knottyyoga · hot files: none · migration: none · depends on: nothing
+
+For each route that takes another person's id or a row id, a second member gets 404. Tests only; nothing to walk through.
+
+#### 12.4h The Phase 1 carry-overs
+
+**Touches:** repos: server_components · hot files: none · migration: none · depends on: nothing
+
+The activation-token attempt count is written in its own transaction, so it survives the failure it counts. `get_scaled_photo` stores only the sizes the site asks for.
+
 ### 12.3 Deferred (OQ-20)
 - Help text: a description under each table and field, written for every table and column.
 - Found by Phase 7's browser run: eleven tables show their raw table name, because they have no `admin_table_friendly_names` row. They are `admin_alerts`, `favorite_instructor_notifications`, `provider_availability`, `provider_buffer_overrides`, `schedule_template_entries`, `schedule_templates`, `scheduling_exceptions`, `shift_change_requests`, `signup_open_reminders`, `time_off_requests` and `user_favorite_instructors`. Most of their columns have no name either. 7.5 named the two under a product.
