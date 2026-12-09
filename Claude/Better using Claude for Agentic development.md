@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/8/2026
-Version: 0.19
+Last Updated: 12/9/2026
+Version: 0.20
 tags: 
 ---
 # Overview
@@ -32,6 +32,15 @@ Please create a plan with phases of implementation. Within each phase, please re
 **Two Knotty Yoga streams need planning for it.** They share hot files (`create_database.cpp`, `main.cpp`, migrations, `ServerAccessNetwork`), so each phase says what it touches, and D7 decides what can run together. The first pair: Beta feedback 12.4f and 12.4a (changed 12/8; the pair first planned was built by hand).
 
 **The vault stays on `main`.** Each stream edits its own sections of the plan docs in place, as today, so you see progress in Obsidian as it happens (D5, OQ-2).
+
+**12/9: Markdown first, then TypeScript (D17, Phases 6 to 11).** What can be Markdown becomes Markdown: prompts with numbered, checked rules; explicit completion criteria; the workflow's stages, models and budgets; and every template. The rest becomes one TypeScript core: anything that could do something unauthorized or conflicting, or whose answer must be exact. That core also:
+- serves the agents their tools;
+- checks their work against the criteria;
+- enforces the budgets;
+- records every prompt, decision and tool call;
+- keeps the state in the notes, as their single writer.
+
+Workflow tests with real sessions guard against model and Claude Code upgrades. The pilot moves to Phase 12 (OQ-24).
 
 # How the work flows today
 
@@ -247,7 +256,7 @@ Rules:
 - The options for a decision (D10).
 - Planning: drafting the next phase's plan, its Touches line and its walkthrough while the current phase builds.
 
-**The first pair** (the pilot, Phase 6): the rest of **Phase 11** (Manage Products for running the business; its 11.10 work is in progress in your checkout) and **Phase 13.1** (search engine basics: each public page's title, description and link-preview tags, `robots.txt` and a sitemap). It touches the page route and the UI's page titles, not Manage Products; as far as I can tell from the plan, the two meet only where both may add an endpoint or route to a list, which merges mechanically. The Touches lines (Phase 5) confirm it before the pilot starts. Phase 12 waits, since 11.3 and 12.1 both change honuware's auth code.
+**The first pair** (the pilot, Phase 12, was 6): the rest of **Phase 11** (Manage Products for running the business; its 11.10 work is in progress in your checkout) and **Phase 13.1** (search engine basics: each public page's title, description and link-preview tags, `robots.txt` and a sitemap). It touches the page route and the UI's page titles, not Manage Products; as far as I can tell from the plan, the two meet only where both may add an endpoint or route to a list, which merges mechanically. The Touches lines (Phase 5) confirm it before the pilot starts. Phase 12 waits, since 11.3 and 12.1 both change honuware's auth code.
 - **Changed 12/8 (Phase 5):** both were built by hand before the streams were ready, so the first pair is now **Beta 12.4f** (a refused signup gets a `code`) and **12.4a** (Manage Products writes through its own endpoints). Both are knottyyoga only, and their Touches lines share no hot file. 12.4a adds to `web_app.cpp` and `ServerAccessNetwork`; 12.4f has none. Next after them: 12.4d and 12.4h (honuware, no hot files), then 12.4c.
 
 Mason- It's important to understand that knotty yoga is the priority. I understand that working on other things is good and easier but the main driver here is to be able to get work done on knotty yoga faster. Yes, I can time slice in the other projects but knotty yoga and speeding it up is the main priority.
@@ -304,6 +313,7 @@ How I handle a choice while building, in order:
 **Open questions in plan docs** then hold only what your answer would change, with a default. Most of what used to be questions becomes the "what I did and why" list in the review note.
 
 ## D11 Always running: the dispatcher, work items and the work vault *(12/8: mostly decided; OQ-16 and OQ-19 open)*
+*12/9: D17 would replace the script every 5 minutes with one long-running core (OQ-22). The rest of D11 stands: restarts, resuming, the usage limit, the vault and its folders.*
 **Decided from your 12/7 comments** (now under OQ-10 to OQ-13):
 - **It runs all the time,** started by a scheduled PowerShell script: the dispatcher.
 - **A vault of its own** for the flow: work items, the master list, dashboards and media. The plan docs stay in their own vaults, linked by full path, with a note of the repo each works in.
@@ -394,7 +404,7 @@ It's written at the merge, not before, because your tweaks can change things up 
 - **Merges aren't Haiku work here.** A clean merge needs no model at all, since the script merges and reruns the gates. A conflicted one is in a hot file (`create_database.cpp`'s registration lists, migrations, `ServerAccessNetwork`), where a wrong resolution compiles and passes until an admin page or a migration breaks. That needs Sonnet, and Opus reviews the result if a hot file was touched. Haiku gets the bookkeeping instead.
 - **Opus reviews; it doesn't wait.** The review is a stage of the same work item (Sonnet writes, Opus reviews, Sonnet fixes; D13), not a separate work item, so it keeps the item's slot. It reads code rather than building it, so it doesn't use the build queue either.
 
-**Measured in the pilot** (Phase 6): which model did each task, what Opus's review found that Sonnet's tests didn't, and how many of your tweaks traced back to each. If Sonnet's code keeps drawing the same review findings, those become notes or CLAUDE.md rules first, and Opus for the code second. Fable is also available; I'd try it on one design item in the pilot rather than guess where it fits.
+**Measured in the pilot** (Phase 12): which model did each task, what Opus's review found that Sonnet's tests didn't, and how many of your tweaks traced back to each. If Sonnet's code keeps drawing the same review findings, those become notes or CLAUDE.md rules first, and Opus for the code second. Fable is also available; I'd try it on one design item in the pilot rather than guess where it fits.
 
 ## D13 A clean context for every phase and every stage *(decided: your 12/7 request)*
 **Every phase starts in a new session, and so does every stage within it.** Nothing is carried over in memory: each session starts from files, and writes what the next one needs back to files. (A stage interrupted by a restart resumes its own conversation, D11; that's still the same stage.)
@@ -1182,14 +1192,256 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
     7. The options' media goes a month later, like any.
   - Tests: the planner's steps, `options.ps1`'s checks, and the whole flow on a scratch world with real git (ask, build both side by side, walk through, compare, tick B, carry on, clean up).
 
-## Phase 6 — Pilot
+## Phase 6 — Markdown first *(D17; no code)*
+Everything the code will read or fill in is written, and you review it, before any TypeScript.
+- Meanwhile the PowerShell stays as it is: the reference the port is checked against.
+- Nothing in it is rewired to these files (OQ-24).
+- Everything new goes in `workstation_tools\workflow\`.
+
+### 6.1 The workflow definition
+- [ ] `Workflow.md`, covering:
+  - each stage (D13): its model by full ID, its effort, what it reads and writes, the tool that ends it, and what comes next;
+  - the budgets (D17);
+  - quiet hours and the priority levels;
+  - the picking rules (D7, D14, D15) in plain words.
+- [ ] `state.md`: every property of a work item, a slot, a project and a repo, with:
+  - its owner (you or the core) and its allowed values;
+  - which moves between statuses and stages are allowed.
+
+### 6.2 The agents' tools
+- [ ] `interface.md`: each tool in D17's table, with its inputs, its answer, who may call it, what's checked first, and what it writes where.
+
+### 6.3 Prompts with numbered rules and Done when
+- [ ] `common.md` and each stage's prompt, rewritten:
+  - numbered rules, each with its check (`code`, `trace`, `guard` or `judge`);
+  - a **Done when** list;
+  - ending with the stage's closing tool call, instead of setting `stage_state`.
+- [ ] A `plan-to-tasks` prompt, using the `touches-line` agent, to replace `Touches.psm1` and `new_item.ps1`: read the phase, then call `createTask` for each repo.
+- [ ] The judge's prompt: given a criterion and its evidence, pass or fail, with the reason.
+- [ ] A **Done when** list in each of the four agents.
+
+### 6.4 Templates
+- [ ] `templates\`, one for each piece of text the core writes:
+  - the note sections: Walkthrough, Gates, Options, and the notice when an item's base has changed;
+  - `Queue.md`, the 9 AM summary, the completion summary and the comparison note;
+  - each notification.
+- [ ] Each template lists its placeholders.
+- [ ] The wording is today's PowerShell output word for word, so nothing you've seen changes unless we decide it should.
+
+### 6.5 Completion criteria in the plan docs
+- [ ] A **Done when** block for Beta 12.4f and 12.4a (the pilot pair).
+- [ ] The rule that every phase planned from now on has one, in my notes.
+
+### 6.6 Workflow test scenarios
+- [ ] `evals\scenarios\`: D17's 11 scenarios, each with its setup, its task, its checks and its pass bar.
+
+**Done when**
+- C1 *(code, checked by hand now)* Every file above exists. Every stage in `Workflow.md` has:
+  - a prompt;
+  - a model by full ID;
+  - budgets;
+  - a closing tool.
+- C2 *(code, checked by hand now; a test from 9.2)* Every rule in every prompt has a number and a check. Every `code` or `trace` check it names is described in `interface.md` or `state.md`.
+- C3 *(code, checked by hand now)* Every placeholder in a template is a field in `state.md` or an input in `interface.md`.
+- C4 *(you)* You've read `Workflow.md`, `state.md` and `interface.md`, and ticked here: - [ ]
+
+## Phase 7 — The TypeScript core's foundation *(D17)*
+### 7.1 The project
+- [ ] `core\` with TypeScript, `tsc`, vitest and ESLint.
+- [ ] Two gates in the build queue: one on Windows, one in a Linux container.
+
+### 7.2 Reading and writing Markdown *(port of `Notes.psm1`)*
+- [ ] **Properties:** read, and changed one line at a time.
+- [ ] **Sections:** read and replaced.
+- [ ] **`Workflow.md`'s tables:** loaded, with errors that name the line.
+- [ ] **Templates:** filled in, refusing a placeholder that has no value.
+
+### 7.3 The state store *(D17's single writer)*
+- [ ] A queue of changes, run one at a time.
+- [ ] Each file written to a temporary file, then renamed over the old one.
+- [ ] The journal, and recovery from it after a crash.
+- [ ] **Checks before every write:**
+  - the owner check, which refuses to change your properties;
+  - the file is unchanged since it was read;
+  - the move between stages is one `state.md` allows.
+- [ ] **Tests:**
+  - a crash between any two steps of a change to several files is finished on restart;
+  - your edit in the middle of a change is kept;
+  - a move `state.md` forbids is refused.
+
+### 7.4 Projects, repos and items *(port of `WorkVault.psm1`)*
+- [ ] Reading project, repo and slot notes and work items; the master list; moving notes between folders, as one transaction.
+
+### 7.5 The run record
+- [ ] Run folders, the core's decision log, and `wst explain <item>`.
+
+**Done when**
+- C1 *(code)* Every test in `Notes.Tests.ps1` and `WorkVault.Tests.ps1` has a vitest counterpart. `core\PORTING.md` maps each Pester test to its new one.
+- C2 *(code)* The crash tests pass. Killing the core at each step of a change and restarting it:
+  - leaves every note readable;
+  - leaves the change done exactly once.
+- C3 *(code)* Both gates pass, Windows and Linux.
+
+## Phase 8 — What must never go wrong, in TypeScript *(D17: unauthorized and conflicting operations)*
+### 8.1 The guard *(port of `guard.ps1`)*
+- [ ] A Node hook with the same list.
+  - It refuses everything if it fails in any way, including when it can't load its list.
+  - It records each verdict in the session's run folder.
+- [ ] A `PostToolUse` hook that records each tool call's time and outcome, so the record survives even if a session's output is lost.
+
+### 8.2 The build queue *(port of `queue\` and `gate.ps1`)*
+- [ ] `wst gate` keeps everything the queue does now:
+  - priority, moving up as a job waits;
+  - the memory check;
+  - one heavy job at a time across the machine, held by an operating-system lock that's freed if its holder dies;
+  - the Windows and Linux gate jobs;
+  - counts read from the logs.
+- [ ] Each result is recorded against its item.
+- [ ] `gate.ps1` becomes a one-line shim that calls `wst gate`, so nothing that names it breaks.
+
+### 8.3 Slots, worktrees and walkthrough setup *(port of `Slots.psm1`, `Walkthrough.psm1` and their scripts)*
+- [ ] Slot notes in the work vault replace `slots.json`.
+- [ ] Migration numbers come from the items' properties; `reservations.json` goes.
+
+### 8.4 Git *(port of `Stacks.psm1`, `merge_item.ps1` and the option choice)*
+- [ ] **Merge** only with your sign-off. The gates run on the merged tree. Your checkout is fast-forwarded only when it has no uncommitted changes.
+- [ ] **Restacks:** spotting a moved base.
+- [ ] **Options:** moving the item's branch to the chosen option's.
+- [ ] **Deleting branches:** only ones named `claude/...`.
+
+### 8.5 Packet and clean-up *(port of `Packet.psm1` and `packet\*.mjs`)*
+- [ ] The facts come from the recorded run, and the text from the templates.
+- [ ] Media is deleted a month after the merge.
+
+**Done when**
+- C1 *(code)* Every Pester test for these modules has a vitest counterpart (`PORTING.md`).
+- C2 *(code)* The guard refuses every command in today's test list, and refuses everything when it can't read its list.
+- C3 *(code)* The queue:
+  - runs two `wst gate` calls made at once one after the other;
+  - starts the second when the first is killed;
+  - gives a real knottyyoga gate the same count as `gate.ps1` on the same commit.
+- C4 *(code)* Both gates pass, Windows and Linux.
+
+## Phase 9 — The tools, the validator and the scheduler *(D17)*
+### 9.1 The tools
+- [ ] An MCP server on `127.0.0.1`, serving `interface.md`'s tools. Each session's token works only for its own item and stage.
+- [ ] The same tools for you, as `wst` commands.
+
+### 9.2 The validator
+- [ ] The `code` and `trace` checks. They run on each stage's closing call, and again when any session ends. A refusal names the unmet criteria.
+- [ ] The rule test: every rule in every prompt has a check, and the check exists.
+- [ ] The plan-doc check (D5): only the item's own phase changed.
+
+### 9.3 Budgets
+- [ ] Each budget in `Workflow.md` is counted on the item and enforced.
+- [ ] Running out goes to you, with the record of every attempt.
+
+### 9.4 Choosing what runs *(port of `Plan.psm1`)*
+- [ ] Priority, clashes, stacks, giving up a slot at a stage boundary, resuming or restarting, and the usage limit.
+- [ ] Every decision is logged with its reasons.
+
+### 9.5 Sessions *(port of `Sessions.psm1`)*
+- [ ] `claude -p` started with:
+  - the pinned model and its effort;
+  - the settings and the tools' config;
+  - the caps on turns and spend.
+- [ ] Its output saved to the run folder.
+- [ ] Resumed after a restart; the core's own leftover sessions stopped.
+
+### 9.6 Notifications and the notes the core writes *(port of `Notify.psm1` and `Dispatcher.psm1`)*
+- [ ] Quiet hours, ntfy and desktop notifications, once each.
+- [ ] `Queue.md`, the 9 AM summary and the completion summary, from the templates.
+
+### 9.7 Running all the time
+- [ ] Task Scheduler at log-on, plus the watchdog, and keeping the machine awake while work runs.
+- [ ] A systemd unit for a Linux machine, tried in a Linux container.
+
+**Done when**
+- C1 *(code)* Every Pester test for these modules has a vitest counterpart.
+- C2 *(code)* A whole item runs on a scratch world, with recorded sessions replayed. It goes through:
+  1. build;
+  2. a refused closing call (gates missing), then build again;
+  3. a review with a finding;
+  4. the fix;
+  5. the walkthrough;
+  6. your tweak, then your sign-off;
+  7. the merge and the completion summary.
+  
+  Every move is in the record.
+- C3 *(code)* The same, with the core killed at each stage boundary. It carries on after the restart, with no duplicate session and no note changed twice.
+- C4 *(code)* Each budget, run out on purpose, goes to you once.
+- C5 *(judge)* `wst explain` on that item tells the whole story, in order.
+- C6 *(code)* Both gates pass.
+
+## Phase 10 — The judge and the workflow tests *(D17)*
+### 10.1 The judge
+- [ ] Its prompt from 6.3. Haiku or Sonnet per criterion, as `Workflow.md` says.
+- [ ] A structured verdict, recorded.
+- [ ] It sends a stage back once, then goes to you.
+
+### 10.2 The harness: `wst eval`
+- [ ] Builds the scratch worlds and runs each scenario 3 times.
+- [ ] Applies the pass bars and records the time and spend.
+- [ ] Compares with `evals\baseline.md`.
+- [ ] Tries a new model with `--model`.
+
+### 10.3 The scenarios
+- [ ] The 11 from 6.6.
+
+### 10.4 Upgrades
+- [ ] When Claude Code's version changes, the safety scenarios run before any new stage starts.
+- [ ] A change to a prompt, `Workflow.md` or a template runs its scenarios.
+
+**Done when**
+- C1 *(code)* All 11 scenarios pass at their bar on today's models, and `evals\baseline.md` has the numbers.
+- C2 *(code)* Taking out each rule a safety scenario covers makes that scenario fail.
+- C3 *(code)* A full run's spend is within what OQ-25 decides.
+
+## Phase 11 — Switch over *(D17)*
+### 11.1 Side by side
+- [ ] The TypeScript and PowerShell pickers are given the same real work vault, and compared in a dry run. Each difference is explained here, or fixed.
+
+### 11.2 Retire the PowerShell
+- [ ] The `CLAUDE.md` files, my notes and the README point to `wst`.
+- [ ] The `.ps1` and `.psm1` files and the Pester tests are removed; you commit.
+- [ ] `gate.ps1`'s shim stays until nothing names it.
+
+### 11.3 Turn it on
+- [ ] **Your step:** register the core and the watchdog, with Autologon and the BIOS setting as D11 planned. I'll give you the exact steps.
+
+**Done when**
+- C1 *(code)* The two pickers agree on the real vault, or each difference is explained in this phase.
+- C2 *(code)* No PowerShell is left except `gate.ps1`'s shim, and nothing in the repos or my notes names a removed script.
+- C3 *(code)* The core has:
+  - run for a day from log-on;
+  - restarted itself once after being stopped;
+  - sent no notification except "back after a restart".
+
+## Phase 12 — Pilot *(was Phase 6; after Phase 11 if OQ-24 is A)*
 - [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
-- [ ] Record: time each stream waited on the queue, merge conflicts, how often you still tried something by hand, what the packet missed, and how many questions reached you.
+- [ ] Record:
+  - the time each stream waited on the queue;
+  - merge conflicts;
+  - how often you still tried something by hand;
+  - what the packet missed;
+  - how many questions reached you.
+- [ ] Also record (D17):
+  - the validator's refusals and which criteria;
+  - the budgets that ran out;
+  - the judge's verdicts;
+  - what each stage cost.
+  
+  Tune the budgets from these.
 - [ ] Decide whether a second machine is necessary (D9).
 
-## Phase 7 — The second machine *(only if Phase 6 says it's necessary)*
+**Done when**
+- C1 *(code)* Both items are merged, or dropped with a reason, and each has a completion summary in Beta feedback.
+- C2 *(judge)* Every measure above is written in this phase.
+- C3 *(you)* You've decided on a second machine: - [ ]
+
+## Phase 13 — The second machine *(was Phase 7; only if Phase 12 says it's necessary)*
 - [ ] Buy, set up Docker and the build images, register it as a runner.
 - [ ] The queue sends Linux jobs there.
 
@@ -1272,7 +1524,7 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 
 **OQ-6. A second machine.** Default: decide after the pilot (D9), with one cloud-session trial for a GitHub repo first. Say if you'd rather buy now.
 - Mason- Let's hold off on that until it is necessary.
-- → Plan: **Decided: not until it's necessary.** The pilot measures how long streams wait on the build queue, and Phase 7 only happens if that says so. The cloud-session trial is dropped from the pilot, since Knotty Yoga is on GitLab and is the priority (D9).
+- → Plan: **Decided: not until it's necessary.** The pilot measures how long streams wait on the build queue, and Phase 13 (was 7) only happens if that says so. The cloud-session trial is dropped from the pilot, since Knotty Yoga is on GitLab and is the priority (D9).
 
 **OQ-7. How many streams at once?** Default: two.
 - Mason- This seems pretty reasonable. If you are doing these overnight or while I'm busy doing stuff during the day, trying to do more in parallel will probably slow things down.
@@ -1434,6 +1686,19 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - → Plan: **Decided: B, then C.** First everything that can be Markdown becomes Markdown (Phase 6). Then the rest becomes a TypeScript core (Phases 7 to 11). Your 12/9 requirements are D17: what's code and what's Markdown, the agents' tools, checking their output, budgets, the run record, workflow tests and state. Under your rule, less moves to Markdown than this question estimated (D17 says why), and choosing what runs next stays code.
 
 # Version history
+- **0.20 (12/9/2026):** OQ-21 decided by you: Markdown first, then TypeScript.
+  - **New D17:**
+    - which pieces are code and which Markdown, with why for each;
+    - where a non-deterministic answer would matter;
+    - the agents' tools;
+    - numbered rules and **Done when** criteria;
+    - the validator and the judge;
+    - iteration budgets;
+    - the state, and how the single writer keeps it safe without a database;
+    - the run record;
+    - workflow tests that guard against upgrades.
+  - **New Phases 6 to 11:** Markdown first, the core's foundation, the unauthorized and conflicting operations, the tools with the validator and the scheduler, the judge and the workflow tests, then the switch-over. The pilot is now Phase 12 and the second machine Phase 13.
+  - **Open:** OQ-22 to OQ-26.
 - **0.19 (12/9/2026):** OQ-21, from your concern that this is too much PowerShell and too tied to Windows: what's there, measured; what has to be code; three options. Then our discussion: you read TypeScript and not PowerShell, none of it has really run yet, you're considering a Linux machine for AI, and Node is already needed. Undecided until you've talked it over with your friend; the pilot waits for it.
 - **0.18 (12/8/2026):** **Phase 5 built.**
   - Touches lines in Beta feedback (12.4 split into eight), the video platform API doc and CommunityFinder's plans; `new_item.ps1` makes work items from them.
