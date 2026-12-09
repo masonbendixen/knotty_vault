@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.15
+Version: 0.16
 tags: 
 ---
 # Overview
@@ -742,8 +742,11 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 **Found while building, and fixed:** PowerShell 5.1 read the scripts that contain `·` as ANSI, so `Work items.md` would have got `Â·`. Those scripts now have a byte-order mark, and a test checks every script for it. `Invoke-Git` lost git's `-D` and `-f` flags to PowerShell's own parameters, so releasing with `-DeleteBranch` had never worked; it's fixed and tested now.
 ## Phase 3 — The review packet *(D3)*
+**Built 12/8**, in `workstation_tools` (`packet\`, `packet.ps1`, `streams\Packet.psm1`; 21 new tests, 257 in all), and **tried for real**: the Phase 13 walkthrough's Parts A to C, rewritten on the kit, run in slot `a` against its own server and blank `stream_ky_a`. 17 of 17 Expects held, a recording of about a minute, and the note's sections written as below.
 ### 3.1 Recording
-- [ ] The walkthrough runner records video and a screenshot per step, and names them by step.
+- [x] The walkthrough runner records video and a screenshot per step, and names them by step.
+  - *As built:* `packet\walkthrough-kit.mjs`, what every phase's walkthrough script is written with: `walk.newWindow('you')` (a window per person, each recorded), `walk.part`, `walk.step` (shown in the caption), `walk.expect` (the doc's words, what was seen), `walk.shot`. It keeps everything 12/6 taught: a video per window, cut per Part and joined in order by ffmpeg (`packet\record.mjs`, H.264); the caption box and mouse dot; a pause after each screenshot; Parts *shown by Playwright*; it refuses to start after 11:45 PM and fails a run that crosses midnight. It also makes a contact sheet, 24 frames across the recording, for the stage to look at.
+  - Screenshots are named by order, step and subject (`06-c2-saved.png`). Each run gets its own folder, `media\<item>\run-<n>`, so a tweak can show before and after.
 - [x] Media goes to `Claude\Review\media\`; the vault's `.gitignore` keeps it out of git. (12/6)
 - **Tried by hand, 12/6, for Beta feedback Phase 11** (`Claude\Review\2026-12-06 Beta feedback Phase 11`). What it taught the runner:
   - **Playwright records one video per window**, and a walkthrough moves between windows (yours, Kit's). The script marks where each Part starts and ends in its window's video; ffmpeg cuts a clip per Part and joins them in the walkthrough's order. Four minutes, 8 MB as MP4, which Obsidian plays inline.
@@ -753,16 +756,21 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
   - **The run must start and end on the same day**, or the day's money figures change mid-run (it crossed midnight once). The runner should refuse to start within 15 minutes of midnight.
   - `ng serve` needs `-c development` and the stream's proxy; plain `ng serve` serves the mock data.
 ### 3.2 The review note
-- [ ] A template: what I did and why, anything you'd like different, steps with screenshots and Expects, the recording, gates, try-it-yourself, sign-off.
-- [ ] A comparison template for D10's options: one column of screenshots per option, step by step, and the recordings.
-- [ ] Generated from the walkthrough run and the gate results, then finished by hand.
+- [x] A template: what I did and why, anything you'd like different, steps with screenshots and Expects, the recording, gates, try-it-yourself, sign-off.
+  - *As built:* the work-item template, in D3's order: what's for you first (*What I did and why*, *Anything you'd like different?*, *Walkthrough*, *Gates*, *Try it yourself*, *Sign-off*), then the stages' own sections (*Hand-over*, *Review findings*).
+- [x] A comparison template for D10's options: one column of screenshots per option, step by step, and the recordings.
+  - *As built:* generated, not copied: `packet.ps1 -Compare -Options 'A=<item>','B=<item>' -Title …` writes a note in `For you\` from each option's latest run: what the decision is, *Which one?* (tick one), each option's recording, then a table per Part, a row per step and a column per option (a dash where an option has no such step). `Queue.md` lists it until you tick one. What happens after you tick is Phase 5 (D10's flow).
+- [x] Generated from the walkthrough run and the gate results, then finished by hand.
+  - *As built:* `packet.ps1 -Item <item> -Run -Write`. `-Run` runs `media\<item>\walkthrough.mjs` against the item's slot (its `ng serve`, server and database come in through the environment) and makes the recording; `-Write` fills *Walkthrough* (the recording, then each Part's steps, screenshots and Expects; an Expect that didn't hold says what was seen, and a callout counts them) and *Gates*. The stage writes *What I did and why* and *Try it yourself* by hand.
+  - The gate results now carry the item, branch and commit, so *Gates* shows the item's own counts and says when one ran on an older commit than the branch's latest.
 - [x] `Queue.md`: what's waiting, oldest first.
   - *Built in 2.7:* the dispatcher rewrites it every run: what's waiting for you oldest first, decisions, blocked items, a usage-limit hold, repo-note problems, and why everything else waits.
 ### 3.3 Your tweaks and sign-off
-- [ ] When you add tweaks under a review note, the stream picks them up, applies them on the branch, and records the result under each one, with new screenshots where they changed something visible.
-  - *Built in 2.7:* unticked lines under *Anything you'd like different?* bring the item back into a slot for a tweaks stage (Sonnet), which applies them and records the result under each. **Left:** the new screenshots, which need 3.1's runner.
+- [x] When you add tweaks under a review note, the stream picks them up, applies them on the branch, and records the result under each one, with new screenshots where they changed something visible.
+  - *Built in 2.7:* unticked lines under *Anything you'd like different?* bring the item back into a slot for a tweaks stage (Sonnet), which applies them and records the result under each. *Built in Phase 3:* the tweaks stage reruns the walkthrough when a tweak changed something visible, and puts `packet.ps1 -Item <item> -Tweak -Steps A2,B1`'s lines under the tweak: those steps' screenshots from the run before and the new one, side by side. Not yet tried on a real tweak; the pilot will.
 - [x] When you tick sign-off: merge (D6), move the note to `Completed\`, update `Queue.md`.
   - *Built in 2.7 and 2.8:* `signed_off` starts the merge stage (`merge_item.ps1`: merge, gates on the merged tree, completion summary in the plan doc, fast-forward your checkout); the dispatcher then moves the note to `Completed\<year>\<month>\` and rewrites `Queue.md`.
+- **Found by the trial, and fixed:** `walkthrough.ps1` used the note reader without importing it (a module another imports isn't visible to the script), so it had never run. A new test reads every script and checks it imports, itself, each module whose functions it calls; it found only that one.
 
 ## Phase 4 — Notifications and clean-up *(D3, D4)*
 ### 4.1 Notifications
@@ -928,6 +936,7 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
 # Version history
+- **0.16 (12/8/2026):** **Phase 3 built.** The walkthrough kit (a recording per window cut and joined per Part, captions, a screenshot per step tied to its Expects, no runs across midnight), `packet.ps1` (run, write the note's Walkthrough and Gates, a tweak's before and after, the comparison note for D10), the work-item template in D3's order, gate results per item. Tried on the real site in slot `a`: 17 of 17 Expects, a one-minute recording. Slot `a`'s first build: 6363 passed.
 - **0.15 (12/8/2026):** You'd like Phases 3 to 5 finished before the dispatcher is turned on. What Phase 2 already built there is marked: `Queue.md` (3.2), sign-off and merge (3.3) and stages in new sessions (5) ticked; tweaks (3.3), D8's settings and D12's models (5) partly built, with what's left. 2.4 and 2.6 done: `creator_studio` and the work vault on GitHub.
 - **0.14 (12/8/2026):** **Phase 2 built.** The listening address in honuware and both apps (pushed, pinned). The work vault `Agent Work` with project and repo notes. Slots and `checkout_item`/`release_item`/`new_slot`/`walkthrough`/`merge_item`. knottyyoga's UI reads `stream.json`. The dispatcher: priority, clashes, preemption at stage boundaries, resume or restart, the usage limit, stacks and restacks, the completion summary. `creator_studio` under git locally. Your steps: two GitHub repos (the vault, `creator_studio`), then registering the dispatcher with Autologon and the BIOS setting. Slot `a` made for knottyyoga and honuware.
 - **0.13 (12/8/2026):** **Phase 1 complete.** 1.1: `workstation_tools` is on GitHub (`honuware/workstation_tools`). 1.4 built: the build queue runs by priority (D14), oldest first among equals, a level higher for every two hours waited, never stopping a running job; priority from `-Priority` or the slot's `stream.json`. 65 tests passing; tried for real. 2.2's `checkout_item` now also writes the item's priority into `stream.json`.
