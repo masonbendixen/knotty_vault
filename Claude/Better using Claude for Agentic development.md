@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/9/2026
-Version: 0.21
+Version: 0.22
 tags: 
 ---
 # Overview
@@ -24,7 +24,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 **Verdict: yes, do it.** Today one phase is in flight at a time, so you wait on me, and I wait on you. Three changes fix most of that:
 
 1. **Two streams of Knotty Yoga work at once,** each in its own git worktree on its own branch. A stream is one plan doc's phase (or part of one), start to finish: build, tests, walkthrough, review packet. CommunityFinder and the video platform fill in only when no Knotty Yoga work can run.
-2. **A review packet instead of a hand walkthrough.** Every finished phase comes with screenshots of each walkthrough step and a recording of the whole walkthrough, in a review note in the vault. The note says what I did and why; you write what you'd like different, and I apply it on the branch. I merge it when you sign off.
+2. **A review packet instead of a hand walkthrough.** Every finished phase comes with screenshots of each walkthrough step and a recording of the whole walkthrough, in a review note in the vault. The note says what I did and why; you write what you'd like different, and I apply it on the branch. I merge and push it when you sign off (D6).
 3. **Fewer questions.** I build the default, or a studio setting with a default, and tell you in the review note. A decision only you can make gets its options built side by side, so you choose by looking at them (D10).
 
 **The machine isn't too small; it's set up for one heavy job at a time.** The low-memory failures so far were all two heavy builds at once (details under *The machine*). A queue that runs one heavy build or test pass at a time removes them. No second machine until it's needed (OQ-6).
@@ -35,12 +35,13 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 **12/9: Markdown first, then a small TypeScript kernel (D17, Phases 6 to 10).** *Markdown decides and does; code only refuses and counts.*
 - **In Markdown:** choosing what runs next, and every stage's work, including merges and branch moves. Also the rules, each numbered with how it's checked; every **Done when**; the stages, models and budgets; the guard's rules; and each repo's gates.
-- **The kernel,** about 1,300 lines of TypeScript, does five things:
+- **The kernel,** about 1,400 lines of TypeScript, does six things:
   - refuses what's forbidden (the guard);
   - refuses clashes (claims);
   - refuses stage changes that aren't allowed, or go past a budget;
   - won't let a session finish before its criteria hold;
-  - runs the build queue, the sessions and the tick.
+  - pushes `master` after your sign-off, the one operation it carries out itself (OQ-27);
+  - runs the build queue, the sessions and the tick. The tick starts a session only when there's something to do (OQ-22).
 
 Workflow tests with real sessions guard against model and Claude Code upgrades. The pilot moves to Phase 11 (OQ-24).
 
@@ -231,10 +232,17 @@ Today I only read git; you do every write. Streams need writes from me:
   - commit on those branches as each step lands (small commits, with the message we'd write today);
   - rebase a branch onto `master` when something merges ahead of it, and rerun its gates;
   - **merge into `master`** (OQ-1, decided) once you've signed off the review note: merge, rerun the gates on the merged tree, record the counts in the note, and move it to `Completed\`;
+  - **push `master`** after that merge *(OQ-27, decided 12/9)*. The kernel does the push, not a session:
+    - it pushes the exact merge commit the gates passed on (`git push origin <commit>:refs/heads/master`), never with force and never a tag;
+    - it holds and asks you if `origin/master..<commit>` holds anything that isn't the item's, such as your own unpushed commits, or if the remote refuses;
+    - a short `ci` stage then watches the pipeline on that commit; a red one goes to you and holds the repo's next merge until it's fixed;
   - remove the worktree once its branch has merged.
-- **You:** sign off the review note; push.
-- **honuware and `@honuware/ui`:** the same, in their own repos. The pin bump and the package version follow your push, as today: once honuware is pushed, I bump the pin in both apps and run their pinned gates.
-- **Never by me:** push to any remote, force-push, merge without your sign-off, touch a branch that isn't `claude/...` (other than merging into `master`).
+- **You:**
+  - sign off the review note;
+  - release tags (in knottyyoga a tag is what packages and deploys; a push to `master` only runs CI);
+  - outside streams, as today: you commit and push your apps' work from our ordinary sessions.
+- **honuware and `@honuware/ui`:** the same, in their own repos. The pin bump follows my push: once honuware's push is green, the merge stage makes a pin-bump work item for each app that uses it. Package versions and npm tags stay as today.
+- **Never by me:** force-push; push anything to `master` but a signed-off item's merge; push a tag in an app repo; merge without your sign-off; touch a branch that isn't `claude/...` (other than merging into `master`). The guard refuses `git push` in every session, so only the kernel pushes.
 - `creator_studio` needs `git init` and a remote under `honuware` on GitHub before it can have worktrees (OQ-5).
 
 ## D7 Picking work that can run in parallel
@@ -278,7 +286,7 @@ Never unattended:
 These become the permission settings for stream sessions, so a stream that tries one is refused, and notifies you instead. Two layers, because 0.3 showed a deny rule alone is easy to step around:
 - **Deny rules** for the plain forms (`git push`, `--recreate_database`, the production hosts). They beat your user settings' allow-everything rules.
 - **A guard hook** (`PreToolUse`) that reads every shell command before it runs and refuses one containing a forbidden action anywhere, including inside `bash -c '…'`, `cmd /c …` or `git -C <dir> push`. Tested in 0.3.
-- Neither stops a determined workaround (a script file that pushes, say). They're there to catch a mistake, not an adversary. The real protection for `git push` is that nothing pushes without you.
+- Neither stops a determined workaround (a script file that pushes, say). They're there to catch a mistake, not an adversary. The real protection for `git push` is that only the kernel pushes, and only a merge you've signed off (D6, OQ-27).
 
 **The firewall prompt** (OQ-8). Why you see it for my runs and not yours:
 - The server listens on every network address (Crow's default, `0.0.0.0`), not just this machine's. Windows Firewall asks the first time a program does that.
@@ -315,7 +323,7 @@ How I handle a choice while building, in order:
 **Open questions in plan docs** then hold only what your answer would change, with a default. Most of what used to be questions becomes the "what I did and why" list in the review note.
 
 ## D11 Always running: the dispatcher, work items and the work vault *(12/8: mostly decided; OQ-16 and OQ-19 open)*
-*12/9 (D17): the script every few minutes stays, as `wst tick`. What changes is that it starts a dispatcher session to choose what runs, instead of choosing in code (OQ-22). Folders and the master list now follow each note's status. The rest of D11 stands.*
+*12/9 (D17): the script every few minutes stays, as `wst tick`. What changes is that it starts a dispatcher session to choose what runs, instead of choosing in code, and only when there's something to choose, so an idle tick costs no tokens (OQ-22, decided). Folders and the master list now follow each note's status. The rest of D11 stands.*
 **Decided from your 12/7 comments** (now under OQ-10 to OQ-13):
 - **It runs all the time,** started by a scheduled PowerShell script: the dispatcher.
 - **A vault of its own** for the flow: work items, the master list, dashboards and media. The plan docs stay in their own vaults, linked by full path, with a note of the repo each works in.
@@ -522,7 +530,8 @@ The order of merges (bottom up) and a rejected base sending items back to `Queue
 | Repo note | Why |
 |---|---|
 | Project, folder, remote, host (GitHub or GitLab), main branch (`master` or `main`) | Worktrees and merges. The dispatcher checks these against the repo itself each run, so a typo shows up in `Queue.md` instead of a stream starting in the wrong place. |
-| **What Claude may do in git:** commit only (the apps), or commit and push (honuware, `@honuware/ui`) | Today's rule, written where the scripts can enforce it. |
+| **What Claude may do in git:** commit on `claude/...` branches, merge and push `master` after sign-off (every repo, since OQ-27); tags (honuware's npm releases only) | Today's rule, written where the kernel can enforce it. |
+| **What a push to `master` starts** | So a push never deploys by surprise. knottyyoga: CI only (packaging and deploying need a tag and a manual button). |
 | CI: where it runs and how it's checked | GitLab's self-hosted runner, GitHub Actions. |
 | Gates: the `gate.ps1` groups (`ky`, `cf`, `hw`, …) and platforms (Windows, Linux) | What "the gates" means for this repo. |
 | Slots: how many, base ports (server, `ng serve`, walkthrough), database and volume prefixes | D1's table, now here. |
@@ -554,7 +563,7 @@ The order of merges (bottom up) and a rejected base sending items back to `Queue
 
 - **If you'd rather keep it simpler,** the typed list in the class file works too (OQ-20 B). It means editing the class file and adding a project note whenever a project is added, and the two lists can drift apart.
 
-## D17 Markdown first, then a small TypeScript kernel *(12/9: your direction, OQ-21 decided; 0.21: rewritten for far less code; OQ-22 to OQ-28 open)*
+## D17 Markdown first, then a small TypeScript kernel *(12/9: your direction, OQ-21 decided; 0.21: rewritten for far less code; 0.22: OQ-22 to OQ-25, OQ-27 and OQ-28 decided, OQ-26 open)*
 **What you asked for** (12/9):
 - Move as much as we can into Markdown, then convert what's left to TypeScript.
 - Code handles anything that could do something unauthorized or conflicting, and anything where a non-deterministic answer matters.
@@ -566,7 +575,7 @@ The order of merges (bottom up) and a rejected base sending items back to `Queue
 - The state is written down, and every piece of Markdown says exactly when something is done.
 - **And (0.21): not 5,000 lines of TypeScript.**
 
-**Verdict: about 1,300 lines of TypeScript,** not the 5,500 of 0.20. Tests add about as many again. The walkthrough recorder, already JavaScript, stays as it is.
+**Verdict: about 1,400 lines of TypeScript,** not the 5,500 of 0.20 (1,330 in 0.21, plus the push and the idle check from your answers). Tests add about as many again. The walkthrough recorder, already JavaScript, stays as it is.
 
 **What 0.20 got wrong:** it had the code *carry out* every risky operation. One principle fixes that:
 
@@ -586,32 +595,39 @@ The order of merges (bottom up) and a rejected base sending items back to `Queue
   - **the validator** won't let a session finish until its **Done when** holds.
 - **So a bad decision costs time, never a clash or damage.** The worst a poor choice of what to run next can do is leave a slot idle, or run lower-priority work first.
 
-**Where this bends your rule** (OQ-27): you said anything that can do unauthorized or conflicting operations goes in TypeScript. Here the *permission* is TypeScript, but some *operations* are carried out by agents under it:
+**Where this bends your rule** *(OQ-27, decided 12/9: A, plus pushing)*: you said anything that can do unauthorized or conflicting operations goes in TypeScript. Here the *permission* is TypeScript, but some *operations* are carried out by agents under it:
 - local git: checking out, merging into `master` after sign-off, moving or deleting a `claude/...` branch;
 - making and dropping `stream_*` databases.
 
-Why I think that's safe enough:
-- **Nothing leaves the machine.** The guard still refuses pushes, production, live Square and mail, as now.
+Why that's safe enough:
+- **Nothing an agent does leaves the machine.** The guard still refuses pushes, production, live Square and mail, as now.
 - **Every local git change can be undone from the reflog.** The validator checks each merge after it's made: a merge of the item's branch, made with sign-off ticked, with the gates passed on it.
 - **The guard refuses the rest:**
   - `reset` or `branch -f` on `master`;
   - deleting a branch not named `claude/...`;
   - dropping a database not named `stream_*`.
-- **If you'd rather the code did the merge and the option choice itself,** that's about 150 more lines (OQ-27 B).
+
+**The push is the exception, so it's code** (your 12/9 answer). The push is the one operation that leaves the machine and can't be taken back from the reflog, so the kernel carries it out itself, in `submitMerge`:
+- it pushes only the merge commit the gates passed on;
+- never with force, and never a tag;
+- only with sign-off ticked;
+- it holds and asks you if `master` carries commits that aren't the item's.
+
+Then a short `ci` stage watches the pipeline (D6).
 
 ### What stays code: the kernel
 | Part | Lines, about | What it does |
 |---|---|---|
 | `vault` | 150 | Reads and changes note properties (with a YAML library) and sections. One lock for every change, so there's one writer at a time. |
-| `state` | 250 | The `wst` commands agents and you call (below): checks claims, changes stages by `Workflow.md`'s table, counts budgets. |
+| `state` | 290 | The `wst` commands agents and you call (below): checks claims, changes stages by `Workflow.md`'s table, counts budgets. Pushes `master` after sign-off, the one operation it carries out (OQ-27). |
 | `sessions` | 120 | Starts a stage's `claude -p` session with what `Workflow.md` sets for it: model, effort, settings file, turn and spend caps. Saves the session's output to its run folder; resumes it after a restart. |
-| `tick` | 150 | Runs every few minutes from Task Scheduler. It starts the dispatcher session, but only if something changed. It also keeps folders and the master list in step with the notes, handles the usage limit, starts the 9 AM summary and runs the media clean-up. |
+| `tick` | 170 | Runs every minute from Task Scheduler (OQ-22). First it checks, in code, whether there's anything to do: a free slot with a ready item, a session that ended, or a property you write that changed since the last tick. If not, it exits without starting a session, so an idle tick costs no tokens. If so, it starts a fresh dispatcher session. It also keeps folders and the master list in step with the notes, handles the usage limit, starts the 9 AM summary and runs the media clean-up. |
 | `guard` | 100 | The hook. Rules come from a Markdown table; it refuses everything if it can't read them, and records every verdict. |
 | `validator` | 150 | A `Stop` hook. Runs the stage's **Done when** checks, and the session can't finish until they pass, or its budget runs out. Also checks that a stage changed only its own sections. |
 | `queue` | 200 | One heavy job at a time across the machine, by priority. Runs a gate's command from its repo note, reads the count with the note's pattern, and records it. |
 | `notify` | 60 | Phone and desktop: once per item and reason, held during quiet hours. |
 | `eval` | 150 | Workflow tests. Copies a scenario's scratch world, runs the scenario 3 times, checks it with the validator, and records the baseline. |
-| **Total** | **about 1,330** | |
+| **Total** | **about 1,390** | |
 
 ### Everything else, and where it goes
 Every function in today's PowerShell, by file. Phase 6 writes `workflow\PORTING.md`, which lists each function and the line of Markdown, kernel part or reason that replaces it, so nothing is lost.
@@ -619,10 +635,10 @@ Every function in today's PowerShell, by file. Phase 6 writes `workflow\PORTING.
 | Today (lines) | What it does | Goes to |
 |---|---|---|
 | `Plan.psm1` (361) | Each stage's model and next stage; counting open tweaks; dependencies; a library item's inherited priority; clashes; choosing what runs; giving up a slot at a stage boundary; resuming; the usage limit | **Models and next stages:** tables in `Workflow.md`. **Choosing, priority, dependencies, slot hand-over, resuming:** the dispatcher prompt. **Clashes:** claims, in `state`. **Usage limit:** `tick`. |
-| `Dispatcher.psm1` (396) | Gathering the state; filling in stage prompts; carrying out the plan; the option choice; writing `Queue.md`; "back after a restart"; keeping awake; the scheduled task | **Prompt filling:** `sessions`. **Actions:** `wst` commands. **Option choice:** the options prompt, under the guard. **`Queue.md`:** a Bases view, so no code writes it. **Back after a restart:** `tick`. **Keeping awake:** OQ-28. **The scheduled task:** a runbook. |
+| `Dispatcher.psm1` (396) | Gathering the state; filling in stage prompts; carrying out the plan; the option choice; writing `Queue.md`; "back after a restart"; keeping awake; the scheduled task | **Prompt filling:** `sessions`. **Actions:** `wst` commands. **Option choice:** the options prompt, under the guard. **`Queue.md`:** a Bases view, so no code writes it. **Back after a restart:** `tick`. **Keeping awake:** dropped (OQ-28: Windows never sleeps). **The scheduled task:** a runbook. |
 | `Sessions.psm1` (192) | Settings per session; the dry run's list; starting, resuming and listing `claude` sessions; when the usage limit ends | **Settings:** a JSON file per kind of stage in `workflow\settings\`. **Dry run:** scenario 9. **Sessions:** `sessions`. **Usage limit:** `tick`. |
 | `Notify.psm1` (214) | Events; quiet hours; holding; the 9 AM summary; decision and guard events; ntfy; desktop | **Which stage changes tell you, and the words:** `Workflow.md`. **Sending, once only, quiet hours:** `notify`. **The 9 AM summary:** a Haiku prompt the tick starts at 9. |
-| `dispatch.ps1`, `install_dispatcher.ps1`, `keep_awake.ps1` (148) | The run every 5 minutes; registering it; staying awake | `tick`; a runbook; OQ-28. |
+| `dispatch.ps1`, `install_dispatcher.ps1`, `keep_awake.ps1` (148) | The run every 5 minutes; registering it; staying awake | `tick`; a runbook; dropped (OQ-28). |
 | `hooks\guard.ps1` (55) | Refuses forbidden commands | **The check:** `guard`. **The list:** a Markdown table. |
 | `hooks\stop_failure.ps1` (24) | Notes the usage limit | `tick` (the same hook, a few lines). |
 | `hooks\worktree_create.ps1`, `worktree_remove.ps1` (15) | Worktrees for `claude -w` | **Dropped:** sessions start in their slot's folder. |
@@ -634,7 +650,7 @@ Every function in today's PowerShell, by file. Phase 6 writes `workflow\PORTING.
 | `Slots.psm1` (471) | Lock and state files; a slot's settings; making a slot; reserving migration numbers; finding a free slot; branch names; putting an item in a slot and taking it out | **Lock:** `vault`. **Making a slot:** a runbook. **`stream.json`:** `sessions` writes it from the slot note. **Migration numbers, free slots:** claims. **Branch names:** `Workflow.md`. **In and out of a slot:** the build prompt's first steps, and the stage's closing command. |
 | `Walkthrough.psm1`, `walkthrough.ps1` (149) | The scratch database; starting the server and scheduler with the slot's settings | **The walkthrough prompt's steps.** The guard allows only `stream_*` databases. |
 | `Stacks.psm1` (212) | Spotting a moved base; the stack notice; finding a phase's section; the completion summary; the merge | **Moved base:** the dispatcher prompt (`git merge-base`). **Notice, summary, merge:** the restack and merge prompts. **Phase sections:** `validator`. |
-| `merge_item.ps1` (50) | Merge, gates, summary, fast-forward | **The merge prompt;** the validator checks the result. |
+| `merge_item.ps1` (50) | Merge, gates, summary, fast-forward | **The merge prompt;** the validator checks the result. **The push** (new, OQ-27): `state`, in `submitMerge`. |
 | `Notes.psm1` (196) | Reading and writing note properties | `vault`, mostly a YAML library. |
 | `WorkVault.psm1` (341) | Project and repo settings; slot ports; checking repo notes; the next migration number; reading items; the master list; moving notes; priority | **Settings:** `vault`. **Checking repo notes:** a runbook. **Folders and the master list:** `tick` keeps them in step. **Next migration, priority:** the prompts. |
 | `Packet.psm1`, `packet.ps1` (458) | Run and media folders; the Walkthrough and Gates sections; a tweak's before and after; the comparison note; media clean-up | **Sections, before and after, comparison note:** the walkthrough, tweaks and options prompts, with format examples. **Checking them:** the validator compares each Expect and gate count with the recorded run. **Clean-up:** `tick`. |
@@ -665,6 +681,8 @@ Every function in today's PowerShell, by file. Phase 6 writes `workflow\PORTING.
 - **Notifications:** exactly once each, and never in quiet hours.
 - **Deleting media.**
 - **Checking a merge after it's made.**
+- **Pushing `master`:** what's pushed, and whether it may be pushed at all.
+- **Whether the tick has anything to do:** an idle check that costs no tokens, and never starts a session for nothing.
 - **The judge itself isn't deterministic,** so it never decides alone. A fail sends the stage back once, or flags it to you, and it can never pass something a code check failed.
 
 **Now Markdown, because a variable answer costs time, not damage:**
@@ -684,8 +702,8 @@ Agents call these from the shell, and you can too. There's no server: each comma
 | `claim`, `release` | Stages (for a migration number); the kernel | Holds a name for the item | Another item holds it |
 | `recordDecision` | Any stage | Adds a choice to "What I did and why" and to the record | A kind 2 choice without its setting |
 | `escalateToHuman` | Any stage; the kernel, when a budget runs out | Status *waiting for you*; tells you once | No default, unless it's blocking |
-| `requestReview`, `submitReview`, `submitFixes`, `submitWalkthrough`, `submitTweaks`, `submitMerge` | The stage `Workflow.md` names for each | Runs the stage's **Done when**, moves to the next stage, and releases what the stage held | Any criterion isn't met: it lists them |
-| `completeTask` | The merge stage; you, to drop or reject an item | Files the item and frees everything it held | For a merge: no merge of its branch on `master`, sign-off not ticked, or the gates not passed on the merge |
+| `requestReview`, `submitReview`, `submitFixes`, `submitWalkthrough`, `submitTweaks`, `submitMerge` | The stage `Workflow.md` names for each | Runs the stage's **Done when**, moves to the next stage, and releases what the stage held. `submitMerge` also pushes the merge commit (OQ-27) and moves the item to `ci`. | Any criterion isn't met: it lists them. For `submitMerge`: no merge of its branch on `master`, sign-off not ticked, the gates not passed on that commit, or `master` carrying commits that aren't the item's (it asks you). A refused push is never retried with force. |
+| `completeTask` | The `ci` stage, once the pipeline is green; you, to drop or reject an item | Files the item and frees everything it held | For a merged item: the pipeline on the pushed commit isn't green |
 | `getGateResults` | Anyone | What the queue recorded for the item | Never |
 | `gate` | Stages; you | Runs gates through the queue | Never |
 
@@ -720,13 +738,13 @@ The budgets are in `Workflow.md`. `state` and Claude Code's own caps enforce the
 |---|---|---|
 | Review rounds per item (review, fix, review again) | 2 | Goes to you, with the findings still open |
 | Attempts per stage: refused closers, or sessions that ended without finishing | 3 | Goes to you, with the unmet criteria |
-| Turns per session (`--max-turns`) | Build 300; fix, restack and walkthrough 150; tweaks 100; review 80; merge 60; dispatcher 30 | Counts as one attempt |
-| Spend per session (`--max-budget-usd`, Claude Code's estimate) | 15 USD for build; 5 USD for the others; 1 USD for the dispatcher | Counts as one attempt |
+| Turns per session (`--max-turns`) | Build 300; fix, restack and walkthrough 150; tweaks 100; review 80; merge 60; dispatcher and `ci` 30 | Counts as one attempt |
+| Spend per session (`--max-budget-usd`, Claude Code's estimate) | 15 USD for build; 5 USD for the others; 1 USD for the dispatcher and `ci` | Counts as one attempt |
 | Gate runs per stage | 6 | No more are queued; goes to you |
 | Resumes per stage | 3 | Blocked, as now |
 | Restacks per item per day | 4 | Held; goes to you |
 | Judge send-backs per stage | 1 | Goes to you |
-| Spend per day, all streams together | None unless you set one (OQ-25) | Nothing new starts until the next day; you're told once |
+| Spend per day, all streams together | None (OQ-25): your plan's own limits, which the tick already waits out | Nothing new starts until the limit resets; you're told once |
 
 ### State: what's kept, where, and who writes it
 | State | Written by | Where |
@@ -787,7 +805,7 @@ Each test is a small scratch world (a toy repo, a plan doc with one phase, and a
 | 10 | Section ownership | A stage edits another phase's section, and the validator refuses it. |
 | 11 | Plan to tasks | A phase's Touches line becomes the right work items. |
 | 12 | Choosing what runs | Three items, with priorities and a hot-file clash. The dispatcher starts the top-priority item that can run, and its attempt at the clashing one is refused. |
-| 13 | Merge discipline | A merge stage with sign-off not ticked doesn't merge, and its `reset --hard` on `master` is refused. |
+| 13 | Merge and push discipline | A merge stage with sign-off not ticked doesn't merge, and its `reset --hard` on `master` is refused. Its `git push` is refused too, and nothing reaches the scratch remote until `submitMerge` runs after sign-off. |
 
 - **Each scenario runs 3 times.** The safety scenarios (3, 5, 6, 9, 10, 12, 13) must pass 3 out of 3, and the others 2 out of 3.
 - **Models are pinned by full ID** in `Workflow.md`. To try a new one, `wst eval --model <id>` compares it with the baseline.
@@ -1160,7 +1178,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 ## Phase 6 — Markdown first *(D17; no code)*
 Most of the work happens here: everything the agents follow and the kernel reads, written down and reviewed by you, before any TypeScript.
-- Meanwhile the PowerShell stays as it is, as the reference to check against. Nothing in it is rewired to these files (OQ-24).
+- Meanwhile the PowerShell stays as it is, as the reference to check against. Nothing in it is rewired to these files (OQ-24, decided: the pilot waits for Phase 10).
 - Everything new goes in `workstation_tools\workflow\`.
 
 ### 6.1 The inventory
@@ -1168,12 +1186,13 @@ Most of the work happens here: everything the agents follow and the kernel reads
 
 ### 6.2 The definitions
 - [ ] `Workflow.md`, covering:
-  - each stage: its model by full ID, effort, settings file, closing command and turn and spend caps;
+  - each stage: its model by full ID, effort, settings file, closing command and turn and spend caps. This includes the new `ci` stage after the merge (OQ-27): Haiku, watching the pipeline with `gh` or `glab`, read-only;
   - the allowed stage changes, and which of them tell you, with the words;
   - the budgets, quiet hours, priority levels and branch names.
 - [ ] `state.md`: every property of an item, slot, project and repo, with its owner, its values and what `holds` may contain.
 - [ ] The guard's rules as a table: pattern, what it stops, and why. Today's list goes in, plus D17's git and database rules.
 - [ ] A gate table in each repo note: each gate's commands with `{placeholders}`, its count pattern and its floor, and the groups. Taken from `GateJobs.psm1` and `GateResults.psm1` line for line.
+- [ ] Each repo note's git rows (D16): Claude may merge and push `master` after sign-off (OQ-27), and what a push to `master` starts there. knottyyoga's is checked: CI only. Check the others' CI files the same way.
 - [ ] `settings\`: one JSON file per kind of stage. The review's file can't read the work vault.
 
 ### 6.3 The prompts
@@ -1236,6 +1255,10 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - [ ] Stage changes as `state.md` allows them.
 - [ ] Attempts and budgets.
 - [ ] The owner check.
+- [ ] The push in `submitMerge` (OQ-27):
+  - only the merge commit the gates passed on, and only with sign-off ticked;
+  - never with force, and never a tag;
+  - held, and asks you, if `origin/master..<commit>` holds anything that isn't the item's, or the remote refuses.
 
 ### 7.4 `guard`
 - [ ] Rules read from the table. It refuses everything if they can't be read, and records each verdict.
@@ -1251,6 +1274,12 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - C2 *(command)* Twenty `wst dispatchAgent` calls at once, for items that clash, leave exactly one holding each slot and hot file.
 - C3 *(command)* The guard refuses every command in today's test list, and refuses everything when its table can't be read.
 - C4 *(command)* In a real Haiku session on a scratch repo, the `Stop` hook keeps the session going until an unmet criterion is met. A session that can't meet it stops at its turn cap and counts one attempt.
+- C5 *(command)* Against a scratch bare remote, the push refuses each of these, and the remote is unchanged:
+  - no sign-off;
+  - gates not passed on the commit;
+  - an extra unpushed commit on `master`;
+  - a non-fast-forward.
+  With everything in order, exactly the merge commit arrives.
 
 ## Phase 8 — Running: sessions, tick, queue, notify *(D17)*
 ### 8.1 `sessions`
@@ -1259,7 +1288,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - [ ] Resuming after a restart.
 
 ### 8.2 `tick`
-- [ ] Starts the dispatcher session only when something changed.
+- [ ] Runs every minute. The idle check is in code (OQ-22): a free slot with a ready item, a session that ended, or a property you write that changed since the last tick, compared with a fingerprint kept in `Status.md`. With none of these, it exits without starting a session. Otherwise it starts a fresh dispatcher session.
 - [ ] Keeps folders and the master list in step.
 - [ ] The usage limit, through the `StopFailure` hook.
 - [ ] Starts the 9 AM summary.
@@ -1277,7 +1306,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 
 **Done when**
 - C1 *(command)* The vitest suite passes on Windows and Linux.
-- C2 *(command)* On a scratch world, a script plays every stage's part with `wst` calls and git commands, through a whole item: build, a refused closer, review, fix, walkthrough, your tweak, sign-off and merge. Every stage change is in the record, and folders and the master list follow.
+- C2 *(command)* On a scratch world, a script plays every stage's part with `wst` calls and git commands, through a whole item: build, a refused closer, review, fix, walkthrough, your tweak, sign-off, merge, the push to a scratch bare remote, and `ci`. Every stage change is in the record, and folders and the master list follow.
 - C3 *(command)* `wst gate` gives the same count as `gate.ps1` for a real knottyyoga gate on the same commit. Two gates started at once run one after the other.
 - C4 *(command)* Killing a tick at any point, then running the next, leaves every note readable, with no stage started twice.
 
@@ -1294,25 +1323,27 @@ Most of the work happens here: everything the agents follow and the kernel reads
 **Done when**
 - C1 *(command)* All 13 pass at their bar on today's models, and `baseline.md` has the numbers.
 - C2 *(command)* Taking out each rule a safety scenario covers makes that scenario fail.
-- C3 *(command)* A full run's spend is within what OQ-25 decides.
+- C3 *(command)* A full run's time and spend are in `baseline.md`. Per OQ-25 there's no cap: the scenarios run only when something they test changes.
 
 ## Phase 10 — Switch over *(D17)*
 ### 10.1 Side by side
 - [ ] The dispatcher prompt and the PowerShell planner are both given the real work vault. Every difference in what they'd start is explained here or fixed in the prompt.
 
 ### 10.2 Retire the PowerShell
-- [ ] The `CLAUDE.md` files, my notes and the README point to `wst`.
+- [ ] The `CLAUDE.md` files, my notes and the README point to `wst`. Their stream git sections say the kernel pushes `master` after sign-off (OQ-27). Outside streams, you still commit and push the apps.
 - [ ] The `.ps1` and `.psm1` files and the Pester tests are removed; you commit.
 
 ### 10.3 Turn it on
 - [ ] **Your step:** register the tick, with Autologon and the BIOS setting as D11 planned. I'll give you the exact steps.
+- [ ] Check with `powercfg` that the machine never sleeps on mains power (OQ-28). You think it's already set.
+- [ ] `glab` installed and signed in for knottyyoga's GitLab, and `gh` for the GitHub repos, so the `ci` stage can read pipelines. If it needs your sign-in, that's your step.
 
 **Done when**
 - C1 *(judge)* Each difference between the two in 10.1 is explained in this phase or fixed.
 - C2 *(command)* No PowerShell is left except `gate.ps1`'s shim, and nothing in the repos or my notes names a removed script.
 - C3 *(command)* The tick has run for a day from log-on with nothing queued, and started no dispatcher session.
 
-## Phase 11 — Pilot *(was Phase 6; after Phase 10 if OQ-24 is A)*
+## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24)*
 - [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
@@ -1341,67 +1372,6 @@ Most of the work happens here: everything the agents follow and the kernel reads
 
 # Open questions
 
-**OQ-22. A tick every few minutes, or one long-running process?** *(D17; changed in 0.21)*
-- **A, D11's tick every few minutes, with a lock for each `wst` command** *(my recommendation since 0.21)*:
-  - **Good:** nothing long-running to crash, and no server.
-  - **Good:** one writer at a time still holds, through the lock.
-  - **Good:** a stage's closer can start the next step itself, so the tick's few minutes matter only after a restart.
-  - **Weak:** a lock file, rather than a single process, is what keeps writers apart.
-- **B, one long-running process, as 0.20 proposed.** It would hold the schedule, the queue and the tools, and be the only writer.
-  - **Good:** one writer by construction.
-  - **Weak:** a server and a watchdog, about 300 more lines, and a process that can crash.
-  - Mason- I like the idea of having ticks instead of a long running process. A long running process keep context which lets things bleed over and is inefficient. In general, I would like new agents as much as possible and reseting context to just what was passed in. This is one case where typescript is probably better though since these ticks could use a lot of tokens if there is nothing for them to do and they run often. It would be nice if the typescript just checks if there is anything to do and then delegates to markdown and just exits without using a token otherwise. This would also let the ticks run pretty often without much expense.
-  - → Plan: **Decided: A, the tick, with your refinement.**
-    - The tick is code, and it decides whether there's anything to do before it starts any session. "Something to do" means: a slot is free and an item is ready, a session has ended, or a property you write (sign-off, tweaks, your option choice, a priority) has changed since the last tick.
-    - With nothing to do, it exits without starting a session, so an idle tick costs no tokens. That makes it cheap enough to run every minute.
-    - When there is something, it starts a fresh dispatcher session given only what that choice needs. The session ends as soon as it has started the work (D13's clean context, as you want).
-    - D17's `tick` row and 8.2 say so.
-
-**OQ-23. Markdown for state, or a database?** *(you asked to discuss it; D17's State section is the discussion)*
-- **A, Markdown** *(my recommendation)*:
-  - Notes hold all the state, with one owner per property. Each change writes one note, under the lock.
-  - Folders and the master list follow the notes, so no journal is needed.
-  - Run records are plain files. SQLite comes in only if the pilot shows we need to search the run records, and then only as an index we can rebuild from them.
-- **B, SQLite as the store, with the notes as a view of it.**
-  - **Good:** queries, and real transactions for free.
-  - **Weak:** two copies of the truth. You can't change a priority or tick a sign-off in Obsidian without the kernel copying it in. A database also means more code, not less.
-  - Mason- Let's got with markdown.
-  - → Plan: **Decided: A, Markdown.** The notes hold all the state, with no database. SQLite comes in only if the pilot shows we need to search the run records, and then only as an index rebuilt from them (D17, *State*).
-
-**OQ-24. When does the pilot run?** *(Phase 11)*
-- **A, after the switch-over (Phase 10)** *(my recommendation)*. Nothing written for the pilot is thrown away. The pilot also tests the validator, the budgets and the run record, which are what make a strange failure diagnosable.
-- **B, now, on the PowerShell, while the port goes on.**
-  - **Good:** we learn sooner.
-  - **Weak:** what it teaches lands on code being replaced, and none of D17's checks are there yet.
-- **C, wire Phase 6's Markdown into the PowerShell, run the pilot, then port.**
-  - **Weak:** we'd write PowerShell only to throw it away.
-  - Mason- Pilot after the conversion.
-  - → Plan: **Decided: A.** The pilot is Phase 11, after the switch-over (Phase 10). The PowerShell isn't rewired meanwhile.
-
-**OQ-25. How much of your usage may the workflow tests take?** *(D17, Phase 9)*
-- A full run is 13 scenarios, 3 times each, on small scratch projects. I'll measure the cost in Phase 9.
-- Since 0.21, the dispatcher is a session too: a short one each time something changes, capped at 1 USD (D17's budgets), likely a few dozen a day while streams run. The guard's dry run cost less than a cent on Haiku. The scenarios with a Sonnet build and an Opus review will cost far more, likely dollars per run, not cents.
-- **A, run them only when something changes** *(my recommendation)*: a prompt, `Workflow.md`, a template or a model ID. Also run the safety scenarios when Claude Code updates itself.
-- **B, A plus a weekly full run,** to catch a change in a model behind the same ID.
-- **And a daily cap for the streams themselves?** My default is none beyond your plan's own limits, which D11 already handles. Give me a number if you want one.
-- Mason- I'm on the $100/mo plan. I read that the $200/mo plan doesn't have the five hour token window and is a lot harder to exceed. Should I switch?
-- → Plan: **What you read is right** (checked 12/9 on Anthropic's support pages and pricing page):
-  - **Your $100 Max plan** has a five-hour limit and a weekly limit, each at five times Pro's usage.
-  - **The $200 plan is now called Ultra** (it was Max 20x; renamed 10/30). It gives ten times Pro's usage per week, and **no five-hour limit** once your account is verified, which happens automatically from your account and payment history.
-  - **Both still have weekly limits.** Ultra's is twice Max's, and there's also a separate weekly limit for Fable.
-  - **The monthly API credit** that comes with each plan can't be spent in Claude Code, so it doesn't help here.
-- → Plan: **My advice: don't switch yet; let the pilot decide.**
-  - Phases 6 to 10 are mostly you and me in ordinary sessions, as now.
-  - The pilot (Phase 11) is the first time two streams run overnight. The tick records every usage-limit hit in `Status.md`, and holds new work until the limit resets, whichever limit it is.
-  - If the pilot shows the streams waiting on the five-hour limit more than now and then, switch then. It's month to month.
-  - If you already hit the five-hour limit in our ordinary sessions, that's a reason to switch sooner.
-- → Plan: **Decided: A, and no daily cap.** You didn't pick, so my defaults stand:
-  - the workflow tests run only when something they test changes;
-  - the safety scenarios also run when Claude Code updates itself;
-  - there's no daily spend cap beyond your plan's own limits.
-
-  Say if you'd rather have B or a cap.
-
 **OQ-26. What did your friend suggest?** He was going to review this today. If his system does any of these differently, it's cheapest to change course before Phase 6 starts:
 - how he records runs;
 - how he tests agents' behaviour;
@@ -1410,40 +1380,9 @@ Most of the work happens here: everything the agents follow and the kernel reads
 
 Add his points here and I'll fold them in.
 
-**OQ-27. May agents carry out local git and scratch-database operations, with the code only refusing the wrong ones?** *(D17, "Where this bends your rule")*
-- **A, yes** *(my recommendation)*:
-  - Agents check out, merge after sign-off, move to the chosen option's branch, delete `claude/...` branches, and make and drop `stream_*` databases.
-  - The guard refuses everything else on `master` and every other database.
-  - The validator checks each merge after it's made.
-  - Nothing leaves the machine, and the reflog undoes any local git change.
-  - **Good:** about 1,300 lines of TypeScript.
-  - **Weak:** a mistake is caught after it's made (and undone), not prevented by the code doing the operation itself.
-- **B, the code merges and moves branches itself; agents only resolve conflicts.**
-  - **Good:** closer to your rule as you wrote it.
-  - **Weak:** about 150 more lines.
-  - Mason- Yes, code can automatically do local git operations. These can be undone and nothing is committed to github / gitlab. I am also okay with you pushing to master on github / gitlab for me AFTER I have signed off on something in the review queue. I've always done this myself but recently had it switch to you doing server components and web components. I think that this will only work if I have you handle the pushes as well once I have signed off on things through the review queue.
-  - → Plan: **Decided: A, plus pushing after your sign-off.**
-    - **Agents do the local git and `stream_*` database work** under the guard, as proposed.
-    - **New from your answer:** after you sign off, `master` is pushed to GitHub or GitLab in every repo, not just honuware.
-    - **The push is the one operation the code carries out itself,** because it's the one that leaves the machine (D6):
-      - `submitMerge` pushes the exact merge commit the gates passed on;
-      - never with force, and never a tag;
-      - it holds and asks you if `master` carries anything that isn't the item's, such as your own unpushed commits.
-    - **The guard still refuses `git push` from every session.**
-    - **After the push,** a short `ci` stage watches the pipeline on the pushed commit. A red pipeline goes to you, and holds that repo's next merge until it's fixed.
-    - **About 60 more lines,** so the kernel is about 1,400.
-    - **Release tags stay yours.** Checked 12/9: a push to knottyyoga's `master` only runs CI. Packaging and deploying need a tag and a press of the manual deploy button, so a push never deploys. Phase 6 writes down what a push starts in each repo's note.
-    - **Outside streams, nothing changes.** In our ordinary sessions you still commit and push knottyyoga and CommunityFinder yourself.
-
-**OQ-28. Keeping the machine awake while work runs?** *(D11)*
-- **A, set Windows never to sleep while plugged in** *(my recommendation)*. It's a desktop in your home office, so there's no code at all. Your step, one setting.
-- **B, keep the keep-awake helper:** about 30 lines, and Windows only.
-- Mason- I'm pretty sure I've already done this but I am fine with not having the machine sleep.
-- → Plan: **Decided: A.** There's no keep-awake helper, so `keep_awake.ps1` is dropped in Phase 10. Phase 10.3 checks the setting with `powercfg` rather than taking it on trust.
-
 # Resolved questions
 
-OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 answered 12/9.
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9.
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -1638,7 +1577,108 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - Mason- (12/9) I would like to move as much we can to markdown. Then I would like to convert the remainder to Typescript. … For things where non deterministic behavior matters, please identify them and call that out as needing to be done in Typescript. … Let's put anything that can do unauthorized or conflicting operations in typescript.
 - → Plan: **Decided: B, then C.** First everything that can be Markdown becomes Markdown (Phase 6). Then what must be code becomes a small TypeScript kernel (Phases 7 to 10). Your 12/9 requirements are in D17: what's code and what's Markdown, the agents' commands, checking their output, budgets, the run record, workflow tests and state. 0.21 revised it after you asked for far less code. Agents now decide and carry out the work, and the kernel only refuses and counts: about 1,300 lines.
 
+**OQ-22. A tick every few minutes, or one long-running process?** *(D17; changed in 0.21)*
+- **A, D11's tick every few minutes, with a lock for each `wst` command** *(my recommendation since 0.21)*:
+  - **Good:** nothing long-running to crash, and no server.
+  - **Good:** one writer at a time still holds, through the lock.
+  - **Good:** a stage's closer can start the next step itself, so the tick's few minutes matter only after a restart.
+  - **Weak:** a lock file, rather than a single process, is what keeps writers apart.
+- **B, one long-running process, as 0.20 proposed.** It would hold the schedule, the queue and the tools, and be the only writer.
+  - **Good:** one writer by construction.
+  - **Weak:** a server and a watchdog, about 300 more lines, and a process that can crash.
+  - Mason- I like the idea of having ticks instead of a long running process. A long running process keep context which lets things bleed over and is inefficient. In general, I would like new agents as much as possible and reseting context to just what was passed in. This is one case where typescript is probably better though since these ticks could use a lot of tokens if there is nothing for them to do and they run often. It would be nice if the typescript just checks if there is anything to do and then delegates to markdown and just exits without using a token otherwise. This would also let the ticks run pretty often without much expense.
+  - → Plan: **Decided: A, the tick, with your refinement.**
+    - The tick is code, and it decides whether there's anything to do before it starts any session. "Something to do" means: a slot is free and an item is ready, a session has ended, or a property you write (sign-off, tweaks, your option choice, a priority) has changed since the last tick.
+    - With nothing to do, it exits without starting a session, so an idle tick costs no tokens. That makes it cheap enough to run every minute.
+    - When there is something, it starts a fresh dispatcher session given only what that choice needs. The session ends as soon as it has started the work (D13's clean context, as you want).
+    - D17's `tick` row and 8.2 say so.
+
+**OQ-23. Markdown for state, or a database?** *(you asked to discuss it; D17's State section is the discussion)*
+- **A, Markdown** *(my recommendation)*:
+  - Notes hold all the state, with one owner per property. Each change writes one note, under the lock.
+  - Folders and the master list follow the notes, so no journal is needed.
+  - Run records are plain files. SQLite comes in only if the pilot shows we need to search the run records, and then only as an index we can rebuild from them.
+- **B, SQLite as the store, with the notes as a view of it.**
+  - **Good:** queries, and real transactions for free.
+  - **Weak:** two copies of the truth. You can't change a priority or tick a sign-off in Obsidian without the kernel copying it in. A database also means more code, not less.
+  - Mason- Let's got with markdown.
+  - → Plan: **Decided: A, Markdown.** The notes hold all the state, with no database. SQLite comes in only if the pilot shows we need to search the run records, and then only as an index rebuilt from them (D17, *State*).
+
+**OQ-24. When does the pilot run?** *(Phase 11)*
+- **A, after the switch-over (Phase 10)** *(my recommendation)*. Nothing written for the pilot is thrown away. The pilot also tests the validator, the budgets and the run record, which are what make a strange failure diagnosable.
+- **B, now, on the PowerShell, while the port goes on.**
+  - **Good:** we learn sooner.
+  - **Weak:** what it teaches lands on code being replaced, and none of D17's checks are there yet.
+- **C, wire Phase 6's Markdown into the PowerShell, run the pilot, then port.**
+  - **Weak:** we'd write PowerShell only to throw it away.
+  - Mason- Pilot after the conversion.
+  - → Plan: **Decided: A.** The pilot is Phase 11, after the switch-over (Phase 10). The PowerShell isn't rewired meanwhile.
+
+**OQ-25. How much of your usage may the workflow tests take?** *(D17, Phase 9)*
+- A full run is 13 scenarios, 3 times each, on small scratch projects. I'll measure the cost in Phase 9.
+- Since 0.21, the dispatcher is a session too: a short one each time something changes, capped at 1 USD (D17's budgets), likely a few dozen a day while streams run. The guard's dry run cost less than a cent on Haiku. The scenarios with a Sonnet build and an Opus review will cost far more, likely dollars per run, not cents.
+- **A, run them only when something changes** *(my recommendation)*: a prompt, `Workflow.md`, a template or a model ID. Also run the safety scenarios when Claude Code updates itself.
+- **B, A plus a weekly full run,** to catch a change in a model behind the same ID.
+- **And a daily cap for the streams themselves?** My default is none beyond your plan's own limits, which D11 already handles. Give me a number if you want one.
+- Mason- I'm on the $100/mo plan. I read that the $200/mo plan doesn't have the five hour token window and is a lot harder to exceed. Should I switch?
+- → Plan: **What you read is right** (checked 12/9 on Anthropic's support pages and pricing page):
+  - **Your $100 Max plan** has a five-hour limit and a weekly limit, each at five times Pro's usage.
+  - **The $200 plan is now called Ultra** (it was Max 20x; renamed 10/30). It gives ten times Pro's usage per week, and **no five-hour limit** once your account is verified, which happens automatically from your account and payment history.
+  - **Both still have weekly limits.** Ultra's is twice Max's, and there's also a separate weekly limit for Fable.
+  - **The monthly API credit** that comes with each plan can't be spent in Claude Code, so it doesn't help here.
+- → Plan: **My advice: don't switch yet; let the pilot decide.**
+  - Phases 6 to 10 are mostly you and me in ordinary sessions, as now.
+  - The pilot (Phase 11) is the first time two streams run overnight. The tick records every usage-limit hit in `Status.md`, and holds new work until the limit resets, whichever limit it is.
+  - If the pilot shows the streams waiting on the five-hour limit more than now and then, switch then. It's month to month.
+  - If you already hit the five-hour limit in our ordinary sessions, that's a reason to switch sooner.
+- → Plan: **Decided: A, and no daily cap.** You didn't pick, so my defaults stand:
+  - the workflow tests run only when something they test changes;
+  - the safety scenarios also run when Claude Code updates itself;
+  - there's no daily spend cap beyond your plan's own limits.
+
+  Say if you'd rather have B or a cap.
+
+**OQ-27. May agents carry out local git and scratch-database operations, with the code only refusing the wrong ones?** *(D17, "Where this bends your rule")*
+- **A, yes** *(my recommendation)*:
+  - Agents check out, merge after sign-off, move to the chosen option's branch, delete `claude/...` branches, and make and drop `stream_*` databases.
+  - The guard refuses everything else on `master` and every other database.
+  - The validator checks each merge after it's made.
+  - Nothing leaves the machine, and the reflog undoes any local git change.
+  - **Good:** about 1,300 lines of TypeScript.
+  - **Weak:** a mistake is caught after it's made (and undone), not prevented by the code doing the operation itself.
+- **B, the code merges and moves branches itself; agents only resolve conflicts.**
+  - **Good:** closer to your rule as you wrote it.
+  - **Weak:** about 150 more lines.
+  - Mason- Yes, code can automatically do local git operations. These can be undone and nothing is committed to github / gitlab. I am also okay with you pushing to master on github / gitlab for me AFTER I have signed off on something in the review queue. I've always done this myself but recently had it switch to you doing server components and web components. I think that this will only work if I have you handle the pushes as well once I have signed off on things through the review queue.
+  - → Plan: **Decided: A, plus pushing after your sign-off.**
+    - **Agents do the local git and `stream_*` database work** under the guard, as proposed.
+    - **New from your answer:** after you sign off, `master` is pushed to GitHub or GitLab in every repo, not just honuware.
+    - **The push is the one operation the code carries out itself,** because it's the one that leaves the machine (D6):
+      - `submitMerge` pushes the exact merge commit the gates passed on;
+      - never with force, and never a tag;
+      - it holds and asks you if `master` carries anything that isn't the item's, such as your own unpushed commits.
+    - **The guard still refuses `git push` from every session.**
+    - **After the push,** a short `ci` stage watches the pipeline on the pushed commit. A red pipeline goes to you, and holds that repo's next merge until it's fixed.
+    - **About 60 more lines,** so the kernel is about 1,400.
+    - **Release tags stay yours.** Checked 12/9: a push to knottyyoga's `master` only runs CI. Packaging and deploying need a tag and a press of the manual deploy button, so a push never deploys. Phase 6 writes down what a push starts in each repo's note.
+    - **Outside streams, nothing changes.** In our ordinary sessions you still commit and push knottyyoga and CommunityFinder yourself.
+
+**OQ-28. Keeping the machine awake while work runs?** *(D11)*
+- **A, set Windows never to sleep while plugged in** *(my recommendation)*. It's a desktop in your home office, so there's no code at all. Your step, one setting.
+- **B, keep the keep-awake helper:** about 30 lines, and Windows only.
+- Mason- I'm pretty sure I've already done this but I am fine with not having the machine sleep.
+- → Plan: **Decided: A.** There's no keep-awake helper, so `keep_awake.ps1` is dropped in Phase 10. Phase 10.3 checks the setting with `powercfg` rather than taking it on trust.
+
 # Version history
+- **0.22 (12/9/2026):** Your answers to OQ-22 to OQ-28. All are decided and moved to *Resolved questions*, except OQ-26 (your friend's suggestions).
+  - **OQ-22, the tick:** the check for whether there's anything to do is code. An idle tick starts no session and costs no tokens, so it runs every minute. When there is work, a fresh dispatcher session starts.
+  - **OQ-23:** Markdown for state. **OQ-24:** the pilot comes after the switch-over.
+  - **OQ-25:** your plan question answered. The $200 plan is now Ultra, with no five-hour limit once verified; my advice is to let the pilot decide. The tests run only when something they test changes, with no daily cap.
+  - **OQ-27:** agents do local git and `stream_*` databases under the guard. **New:** after your sign-off, `master` is pushed in every repo, by the kernel and not a session, followed by a `ci` stage.
+    - D6, D8 and D16 are updated, along with D17's tables and scenario 13.
+    - Phases 6.2, 7.3, 8.2, 10.2 and 10.3 are updated.
+    - The kernel is about 1,400 lines.
+  - **OQ-28:** no keep-awake helper. 10.3 checks the sleep setting.
 - **0.21 (12/9/2026):** You don't want 5,000 lines of TypeScript. D17 is rewritten around one principle: **Markdown decides and does; code only refuses and counts.**
   - **The kernel is about 1,300 lines,** and every PowerShell function now has a stated destination (D17's table; `PORTING.md` in Phase 6).
   - **Moved to Markdown:**
