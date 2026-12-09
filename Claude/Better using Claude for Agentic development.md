@@ -193,10 +193,13 @@ Mason- I like the idea of a folder with these documents in it but I think it wou
 - When a stream finishes, or needs a decision only you can make (D10), you get a phone notification, and the review note is ready.
 - **Quiet hours, midnight to 9 AM** (OQ-3, decided): nothing reaches your phone then. Two layers, so one slip doesn't wake you:
   - The streams don't send a notification between midnight and 9 AM. What happens overnight goes into `Queue.md` instead.
-  - Your phone's Do Not Disturb (Android) or Focus (iPhone) is scheduled for midnight to 9 AM for the Claude app, so anything sent anyway arrives silently and is waiting when you wake.
+  - Your phone's Do Not Disturb (Android) or Focus (iPhone) is scheduled for midnight to 9 AM for the notifications app (ntfy, below), so anything sent anyway arrives silently and is waiting when you wake.
 - **At 9 AM,** one notification summarizes the night: "3 ready to review, 1 decision waiting", pointing at `Queue.md`.
 - `Claude\Review\Queue.md` lists what's waiting, oldest first: review notes, decisions, and blocked streams.
-- How it's sent: the streams run under Remote Control's server mode (`claude remote-control`), with "Push when Claude decides" and "Push when actions required" turned on in `/config`. Without Remote Control, notifications only reach this machine's desktop.
+- How it's sent *(changed 12/8, Phase 4)*: the dispatcher sends every notification, to this machine's desktop and, once you set it up, to your phone through [ntfy](https://ntfy.sh), a free push app: a topic you subscribe to in the app, named in the dispatcher's `notify.json`.
+  - *Why not the Claude app, as planned:* its pushes only come from a session with Remote Control on. The dispatcher is a script, and a headless session (`claude -p`, even with `--remote-control`) got "Mobile push not sent (Remote Control inactive)" when tried on 12/8; the docs describe no other way in. A stream session could push, but then it, not the dispatcher, would decide when, and the quiet hours would depend on each session remembering them.
+  - The stage sessions are told not to notify you themselves.
+  - Without `notify.json`, notifications stay on this machine's desktop, and nothing is sent anywhere.
 - Remote Control also lets you look in on a stream from your phone, and answer it if it's blocked.
 - No email.
 
@@ -597,6 +600,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
   - The matching `WorktreeRemove` script (fed the same input Claude Code gives it) removed the worktree through git and deleted its branch. Claude Code never deletes a branch itself, so the script must.
   - A headless run doesn't remove its worktree when it ends, as documented. `end_stream` does it.
 - [ ] Remote Control's server mode with push notifications to your phone. **Your step** (below).
+  - *12/8, Phase 4:* no longer how notifications reach you: the dispatcher sends them through ntfy (D4). Remote Control is still the way to look in on a session from your phone; setting it up is optional.
   - A notification sent from this session reached the desktop; Claude Code reported "Mobile push not sent (Remote Control inactive)", as expected.
   - **To finish it:** install the Claude app on your phone and sign in with the same account. Allow its notifications. In a terminal, run `claude remote-control`, then in any Claude Code session run `/config` and turn on **Push when Claude decides** and **Push when actions required**. If `/config` says "No mobile registered", open the app once. Then tell me, and I'll send a test.
   - Quiet hours on the phone side: Focus (iPhone) or Do Not Disturb (Android) for the Claude app, midnight to 9 AM.
