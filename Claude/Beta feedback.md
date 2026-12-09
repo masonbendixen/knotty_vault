@@ -5622,6 +5622,15 @@ Split for two streams (D7), 12/8 (agentic development plan, Phase 5). Each part 
 
 Each Manage Products page that writes `subscriptions`, `subscription_charges`, `entitlements`, `entitlement_assignments` or `bookings` gets its own endpoint (business logic, a thin endpoint, its test), and the page uses it in place of `add_item` / `update_item` / `delete_item`. The pages look and behave the same; the walkthrough shows each one still saving.
 
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates (server and UI, Windows and Linux) passed on the branch's last commit.
+- C2 *(command)* Outside spec files, no call to `addItem`, `addItemFetchPrimaryKey`, `updateItem` or `deleteItem` in `ui/src` names one of the five tables: `rg -n -U "(addItem\w*|updateItem|deleteItem)\([^;]*?['\"](subscriptions|subscription_charges|entitlements|entitlement_assignments|bookings)['\"]" ui/src --glob "!*.spec.ts"` prints nothing.
+- C3 *(command)* Every endpoint `.cpp` the branch adds under `server/knottyyoga_server/src/endpoints/` has a `*_test.cpp` beside it that the branch also adds, and every business-logic `.cpp` it adds has one too.
+- C4 *(judge, hard)* Every page that wrote one of the five tables through the generic writes on the base commit (`git grep` at `base_commit`, following table-name constants) now calls its own endpoint; each endpoint file holds only `HandlePost`/`SetupRouting` and the exported function, with the work in `business_logic/` (CLAUDE.md, "Endpoints are thin").
+- C5 *(command)* Each new access call in `ServerAccessNetwork.ts` has a case in `ServerAccess.mock.spec.ts`, and each changed page's `*.component.spec.ts` changed with it.
+- C6 *(command)* The latest walkthrough run's Expects all held, and the run has a step that saves on each page C4 names.
+- C7 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
 #### 12.4b The grant loses those tables *(finding 3, second half)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp, app migrations (adds) · migration: app · depends on: 12.4a
@@ -5651,6 +5660,14 @@ The shared endpoint handler turns `Json::TypeError` into a 400, and the endpoint
 **Touches:** repos: knottyyoga · hot files: none · migration: none · depends on: nothing
 
 A declined card or an unknown product answers 400 with a `code` as well as the message, and the checkout pages use the code. Test per refusal; the walkthrough shows a declined card (the sandbox's declining card).
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates passed on the branch's last commit.
+- C2 *(command)* The branch adds or changes at least one server test per refusal (a declined card; an unknown product) that checks the answer's status is 400 and its body has `code`: `knottyyoga_tests --gtest_filter=<those tests>` passes, and each fails on `base_commit` (run there by the validator).
+- C3 *(command)* Outside spec files, no checkout page decides on the refusal's message text: `rg -n "(Card declined|declined|Unknown product)" ui/src/app/pages/shop --glob "!*.spec.ts"` finds no comparison against a server message (an `===`, `includes(` or `match(` on it).
+- C4 *(judge, hard)* Every checkout page that can get either refusal (membership, class pack, workshop and any other the base commit's `PaymentHelper` callers reach) reads the `code`, and each has a spec case for each code it handles.
+- C5 *(command)* The latest walkthrough run's Expects all held, and one of its steps pays with the sandbox's declining card (`ccof:customer-card-id-declined`) and shows the decline.
+- C6 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
 #### 12.4g Ownership tests
 

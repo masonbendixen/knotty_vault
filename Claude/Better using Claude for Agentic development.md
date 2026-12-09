@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/9/2026
-Version: 0.22
+Version: 0.23
 tags: 
 ---
 # Overview
@@ -563,7 +563,7 @@ The order of merges (bottom up) and a rejected base sending items back to `Queue
 
 - **If you'd rather keep it simpler,** the typed list in the class file works too (OQ-20 B). It means editing the class file and adding a project note whenever a project is added, and the two lists can drift apart.
 
-## D17 Markdown first, then a small TypeScript kernel *(12/9: your direction, OQ-21 decided; 0.21: rewritten for far less code; 0.22: OQ-22 to OQ-25, OQ-27 and OQ-28 decided, OQ-26 open)*
+## D17 Markdown first, then a small TypeScript kernel *(12/9: your direction, OQ-21 decided; 0.21: rewritten for far less code; 0.22: OQ-22 to OQ-25, OQ-27 and OQ-28 decided, OQ-26 open; 0.23: Phase 6 built)*
 **What you asked for** (12/9):
 - Move as much as we can into Markdown, then convert what's left to TypeScript.
 - Code handles anything that could do something unauthorized or conflicting, and anything where a non-deterministic answer matters.
@@ -709,6 +709,13 @@ Agents call these from the shell, and you can too. There's no server: each comma
 
 - **The six stage-closing commands are one command underneath.** `Workflow.md` says which belongs to which stage. A stage writes its section of the note first (findings, fixes), then calls its closer.
 - **The `Stop` hook runs the same checks,** so a session that tries to end without its closer is sent back to finish.
+- ***As built* (Phase 6, 12/9):** `workflow\Workflow.md` § Closers has one closer per stage, more than the six above:
+  - the new ones: `requestOptions`, `submitOption`, `submitRestack`, `submitCi`, `submitComparison` and `submitChoice`, plus `endDispatch`, `endPlanning` and `sendSummary` for the sessions that aren't stages;
+  - three more stages: `ci`, `compare` and `choose` (D10's comparison and your pick are sessions too);
+  - more statuses: `waiting-options`, `waiting-choice`, `option-ready`, `chosen` and `not-chosen`.
+  - `completeTask` is `submitCi --state green`. Dropping or rejecting an item is you setting `status`.
+  - The review can't write the work vault, so it writes its findings to a file in its run folder. `submitReview --findings-file` copies them into the note.
+  - The hooks are the plugin's (`hooks\hooks.json`), not the settings files': the 6.5 trial showed that with both, every hook fires twice.
 
 ### Completion criteria, written down
 Every prompt and every plan phase ends with a block like this one. The checks themselves are Markdown, and the validator only runs them:
@@ -1182,21 +1189,43 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - Everything new goes in `workstation_tools\workflow\`.
 
 ### 6.1 The inventory
-- [ ] `PORTING.md`: every function in today's PowerShell and what replaces it. That's a line in a prompt or runbook, a definition, a kernel part, or "dropped", with the reason. Every Pester test is listed too, with what will check the same thing: a kernel test, a scenario, or a validator check.
+- [x] `PORTING.md`: every function in today's PowerShell and what replaces it. That's a line in a prompt or runbook, a definition, a kernel part, or "dropped", with the reason. Every Pester test is listed too, with what will check the same thing: a kernel test, a scenario, or a validator check.
+  - *As built:* 245 functions plus 25 script bodies and `.mjs` files.
+    - Markdown 81, kernel 152, kept 4, dropped 33.
+  - 320 tests: kernel tests 204, scenarios 29, prompt lines 34, validator 6, definitions checked by hand 15, kept 10, dropped 22.
+  - It found 13 gaps, each now closed in the definitions:
+    - in `Workflow.md`: a new § Build queue (the heavy-work list), the 48-hour resume window, the merge-order and repo-problem refusals, detaching a slot on release, the requeue rename, and `wst pause`, `resume` and `tick --dry-run`;
+    - in `state.md`: `waiting` and `repo_problems`;
+    - in `common.md`: R16, after an interruption.
 
 ### 6.2 The definitions
-- [ ] `Workflow.md`, covering:
+- [x] `Workflow.md`, covering:
   - each stage: its model by full ID, effort, settings file, closing command and turn and spend caps. This includes the new `ci` stage after the merge (OQ-27): Haiku, watching the pipeline with `gh` or `glab`, read-only;
   - the allowed stage changes, and which of them tell you, with the words;
   - the budgets, quiet hours, priority levels and branch names.
-- [ ] `state.md`: every property of an item, slot, project and repo, with its owner, its values and what `holds` may contain.
-- [ ] The guard's rules as a table: pattern, what it stops, and why. Today's list goes in, plus D17's git and database rules.
-- [ ] A gate table in each repo note: each gate's commands with `{placeholders}`, its count pattern and its floor, and the groups. Taken from `GateJobs.psm1` and `GateResults.psm1` line for line.
-- [ ] Each repo note's git rows (D16): Claude may merge and push `master` after sign-off (OQ-27), and what a push to `master` starts there. knottyyoga's is checked: CI only. Check the others' CI files the same way.
-- [ ] `settings\`: one JSON file per kind of stage. The review's file can't read the work vault.
+  - *As built:* 11 stages and 5 other sessions. It also has the closers, the five push conditions, slots and ports, folders, the tick, the usage limit, media clean-up, run records, the build queue, and a table of every `{placeholder}`.
+- [x] `state.md`: every property of an item, slot, project and repo, with its owner, its values and what `holds` may contain.
+  - *As built:* also which stage owns each note section, the five kinds of claim with what refuses and frees each, `Status.md`'s properties, and what lives outside the vault.
+- [x] The guard's rules as a table: pattern, what it stops, and why. Today's list goes in, plus D17's git and database rules.
+  - *As built:* `guard.md`, G1 to G19. Each rule is a regex with Refuses and Allows examples, which scenario 9 turns into cases.
+- [x] A gate table in each repo note: each gate's commands with `{placeholders}`, its count pattern and its floor, and the groups. Taken from `GateJobs.psm1` and `GateResults.psm1` line for line.
+  - *As built:* all seven repo notes, in the template and the live vault (byte for byte the same).
+  - The gates are ky ×4, cf ×4, hw ×2, hwui ×2 and obs ×2; video_library and workstation_tools have none.
+  - The floors live only in the Linux `build_and_test.sh` (4800 ky, 2845 cf, 1700 hw); the queue itself has none.
+  - knottyyoga's note has a "Checked against gate.ps1" section: 38 comparisons, all matching.
+- [x] Each repo note's git rows (D16): Claude may merge and push `master` after sign-off (OQ-27), and what a push to `master` starts there. knottyyoga's is checked: CI only. Check the others' CI files the same way.
+  - *As built:* what a push starts in each repo:
+    - knottyyoga: GitLab CI only;
+    - server_components: one GitHub Actions build-and-test job, nothing published;
+    - honuware-web-components: `verify` only (npm publishing needs a `v*` tag, which is yours);
+    - everything else: nothing.
+  - **For you:** communityfinder's note says `ci: GitHub Actions`, but the repo has no CI file. I left the property as you wrote it.
+- [x] `settings\`: one JSON file per kind of stage. The review's file can't read the work vault.
+  - *As built:* `build`, `walkthrough`, `review`, `merge` and `observer`, deny rules only (the hooks are the plugin's).
+  - The 6.5 trial showed the `//c/...` deny form refuses both the Read and the Write.
 
 ### 6.3 The prompts
-- [ ] **The dispatcher prompt** covers:
+- [x] **The dispatcher prompt** covers:
   - choosing what runs (D7, D14, D15): priority, a library item's inherited priority, dependencies, giving up a slot at a stage boundary;
   - spotting a moved base and starting restacks from the bottom up;
   - resuming or restarting an interrupted stage;
@@ -1204,7 +1233,19 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - using `dispatchAgent` and its refusals.
 
   The rules come from `Plan.psm1`, case by case, so each test in `Plan.Tests.ps1` becomes a line in the prompt or a scenario.
-- [ ] **Each stage's prompt, rewritten:**
+  - *As built:* `prompts\dispatcher.md` has nine rules, applied in order:
+    - R1, a rejected base requeues what's built on it;
+    - R2, resume or restart;
+    - R3, moved bases, restacked bottom up;
+    - R4, what each item needs next;
+    - R5, a new item's base, and co-dev;
+    - R6, priority;
+    - R7, filling slots and giving one up at a stage boundary;
+    - R8, a reason for every wait;
+    - R9, change nothing.
+
+    `PORTING.md` maps each `Plan.Tests.ps1` case to one of these rules or to a scenario.
+- [x] **Each stage's prompt, rewritten:**
   - numbered rules, each with its check;
   - a **Done when** block of commands, trace patterns and judge questions;
   - the steps the scripts did until now, taken from them step by step:
@@ -1216,21 +1257,72 @@ Most of the work happens here: everything the agents follow and the kernel reads
     - the merge and the completion summary;
     - moving to the chosen option's branch;
   - ending with its closing command.
-- [ ] **The `plan-to-tasks` prompt:** a phase's Touches line becomes `createTask` calls.
-- [ ] **The judge's prompt, and the 9 AM summary's prompt.**
-- [ ] **A Done when block in each of the four agents.**
+  - *As built:* `prompts\common.md` (R1 to R16, the rules for every stage), plus one prompt per stage:
+    - build;
+    - option;
+    - review (it writes its findings to `{run}\findings.md`);
+    - fix;
+    - walkthrough (database, server, `ng serve`, the recorder, the sections, detaching the slot);
+    - tweaks;
+    - restack;
+    - merge (a detached merge, gates on the merged tree, the completion summary, fast-forwarding your checkout);
+    - ci (checks once; started again every 10 minutes while the pipeline runs);
+    - compare;
+    - choose (`update-ref` with the old value, and the option branches deleted).
+- [x] **The `plan-to-tasks` prompt:** a phase's Touches line becomes `createTask` calls.
+- [x] **The judge's prompt, and the 9 AM summary's prompt.**
+  - *As built:* the judge's last line is `VERDICT: pass` or `VERDICT: fail: …`, and missing evidence is a fail.
+  - The summary is one line in a fixed form, counted from `held`, with no names.
+- [x] **A Done when block in each of the four agents.**
+  - *As built:* `workflow\agents\` holds copies with the blocks. The installed ones in `workstation_tools\agents\` stay until Phase 10.
+  - A check script found all 73 rules carry a check and all 169 criteria a kind, across the prompts, agents, skills and scenarios.
+    - Its one flag, judge.R2, is a false alarm: a bracket inside that rule's check trips the script, and the check is there.
+  - Every placeholder a prompt uses is in `Workflow.md`'s table.
 
 ### 6.4 Runbooks, templates and views
-- [ ] **Runbooks, as skills:** making a slot, registering the tick, checking repo notes, and `explain`.
-- [ ] **Format examples** for each note section a stage writes, word for word from today's output.
-- [ ] **Bases views** for `Queue.md`, *For you* and the completed dashboard, in place of the code that writes `Queue.md`.
+- [x] **Runbooks, as skills:** making a slot, registering the tick, checking repo notes, and `explain`.
+  - *As built:* `skills\new-slot`, `register-tick`, `check-repo-notes` and `explain`, each with a Done when block.
+  - `register-tick` runs `wst tick` through `conhost.exe --headless`, every minute. It also removes the old 5-minute dispatcher task, and reports the sleep, Autologon, BIOS and `gh`/`glab` checks without changing them.
+- [x] **Format examples** for each note section a stage writes, word for word from today's output.
+  - *As built:* 14 files in `templates\sections\`, each with rules, an example and the facts the validator checks.
+  - **For you to confirm:** no stream has written a real note yet, so What I did and why, Try it yourself, Hand-over, the review and fix lines, a tweak's line and Decision needed are modelled on your hand-made review packets.
+  - Fixed while writing them: the completion summary's link now names the note, not its `Active/` path, which broke once the note moved to `Completed\`.
+- [x] **Bases views** for `Queue.md`, *For you* and the completed dashboard, in place of the code that writes `Queue.md`.
+  - *As built:* `views\Queue.base` has tables for:
+    - Machine: `Status.md`'s pause, usage limit, repo problems and held notifications;
+    - Running;
+    - Waiting, with each item's `waiting` reason;
+    - Blocked;
+    - Everything.
+
+    `For you.base` shows what you need to do for each item. `Completed.base` lists the items and your past decisions.
+  - Also `templates\Work item.md`, with every property in `state.md` and a `## CI` section.
+  - They aren't opened in Obsidian yet. That happens at the switch (Phase 10.2), when the vault takes them.
 
 ### 6.5 A plugin
-- [ ] Try packaging the agents, skills, hooks and settings as a local Claude Code plugin, and write down what works.
+- [x] Try packaging the agents, skills, hooks and settings as a local Claude Code plugin, and write down what works.
+  - *As built:* `workflow\` is the plugin `wst-workflow` (`claude plugin validate` passes). `workflow\PLUGIN.md` has the details.
+  - Two Haiku sessions with `--plugin-dir`, a stand-in `wst` and a scratch bare remote (about 1 cent) showed:
+    - the agents and skills load, namespaced `wst-workflow:…`;
+    - the plugin's `PreToolUse` hook refused `git push`, and nothing reached the remote;
+    - the `Stop` hook fires;
+    - hooks fire for a **subagent's** commands too;
+    - `WST_ITEM` and `WST_STAGE` reach every hook;
+    - the `//c/…` deny rules refuse both the Read and the Write.
+  - Two things changed as a result:
+    - With hooks in both the plugin and the settings file, every hook fires twice, so they're in the plugin only.
+    - PowerShell 5.1 cut up a prompt passed as an argument, so the kernel passes prompts on stdin.
+  - Not covered by the trial, so they go to Phases 8.1 and 10.2 below: stage sessions see your own skills and agents too, and the installed agent copies are still there.
+  - Settings aren't a plugin part. The kernel passes them with `--settings`.
 
 ### 6.6 Plan docs and scenarios
-- [ ] **Done when** blocks for Beta 12.4f and 12.4a, the pilot pair. Also the rule that every phase has one, in my notes.
-- [ ] `evals\scenarios\`: D17's 13 scenarios, each with its setup, task, checks and pass bar.
+- [x] **Done when** blocks for Beta 12.4f and 12.4a, the pilot pair. Also the rule that every phase has one, in my notes.
+  - *As built:* 12.4a has 7 criteria: the gates, no generic write naming the five tables, a test beside each new endpoint, thin endpoints, the access-call specs, a walkthrough step saving on each page, and no push.
+  - 12.4f has 6: the gates, a test per refusal that fails on the base, no page matching on message text, every checkout page reading the `code`, the declining card in the walkthrough, and no push.
+  - The rule is in my notes (`feedback_every_phase_has_done_when`).
+- [x] `evals\scenarios\`: D17's 13 scenarios, each with its setup, task, checks and pass bar.
+  - *As built:* `evals\README.md` describes the scratch world: a toy TypeScript repo with a hot `registry.ts`, a bare remote, a scratch vault and a one-phase plan. It also lists the rule each scenario protects, for the "take the rule out and it must fail" test.
+  - Scenario 9's case list, `evals\guard-cases.md`, is written with the guard in 7.4.
 
 **Done when**
 - C1 *(judge)* Every function and every Pester test in `PORTING.md` has a destination, and each "dropped" has a reason.
@@ -1238,6 +1330,13 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - C3 *(judge)* Every rule in every prompt has a number and a check, and every Done when criterion is a command, a trace pattern or a judge question.
 - C4 *(command, by hand now)* Each gate table's commands, filled in for slot `a`, match what `gate.ps1` runs today.
 - C5 *(you)* You've read `Workflow.md`, `state.md` and the dispatcher prompt, and ticked here: - [ ]
+
+*Where C1 to C4 stand (12/9):*
+- **C1:** every row of `PORTING.md` has a destination, and no "see the report" is left. It's a judge criterion, so read it with C5.
+- **C2:** checked by script. All 16 stage and session rows have a prompt file, a settings file and a closer.
+- **C3:** checked by script. All 73 rules have a check and all 169 criteria a kind. It's a judge criterion too.
+- **C4:** all 38 comparisons against `gate.ps1` matched, in knottyyoga's note.
+- **C5:** yours.
 
 ## Phase 7 — The kernel: vault, state, guard, validator *(D17)*
 ### 7.1 The project
@@ -1284,6 +1383,8 @@ Most of the work happens here: everything the agents follow and the kernel reads
 ## Phase 8 — Running: sessions, tick, queue, notify *(D17)*
 ### 8.1 `sessions`
 - [ ] Starting `claude -p` with what `Workflow.md` sets for the stage, and `stream.json` from the slot note.
+  - With `--plugin-dir workflow` and `--settings`, and the filled-in prompt on stdin (6.5).
+- [ ] Only what a stage needs (6.5): start sessions with the narrowest `--setting-sources` that keeps sign-in working, and `--strict-mcp-config` with no MCP servers. Then repeat the 6.5 trial to see which of your own skills and agents a stage still sees.
 - [ ] Its output in the run folder.
 - [ ] Resuming after a restart.
 
@@ -1332,6 +1433,8 @@ Most of the work happens here: everything the agents follow and the kernel reads
 ### 10.2 Retire the PowerShell
 - [ ] The `CLAUDE.md` files, my notes and the README point to `wst`. Their stream git sections say the kernel pushes `master` after sign-off (OQ-27). Outside streams, you still commit and push the apps.
 - [ ] The `.ps1` and `.psm1` files and the Pester tests are removed; you commit.
+- [ ] The vault takes the new files: `vault\template` and the live work vault get `workflow\templates\Work item.md` and `views\*.base`, in place of `Queue.md` and the old `Completed.base`. Also `Class\Work item.md`'s status list gets every status in `state.md`. Open each view and check it shows what `Queue.md` showed.
+- [ ] The installed agent copies (`~\.claude\agents\`, from `install_agents.ps1`) are removed, so only the plugin's remain. Check a bare name (`gate-log-reader`) still finds `wst-workflow:gate-log-reader`. If it doesn't, the prompts use the full name (6.5).
 
 ### 10.3 Turn it on
 - [ ] **Your step:** register the tick, with Autologon and the BIOS setting as D11 planned. I'll give you the exact steps.
@@ -1670,6 +1773,31 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - → Plan: **Decided: A.** There's no keep-awake helper, so `keep_awake.ps1` is dropped in Phase 10. Phase 10.3 checks the setting with `powercfg` rather than taking it on trust.
 
 # Version history
+- **0.23 (12/9/2026):** Phase 6 is built. Everything is in `workstation_tools\workflow\` (you commit), and its checkboxes are ticked with *as built* notes. C5 is yours: read `Workflow.md`, `state.md` and `prompts\dispatcher.md`.
+  - **The definitions:**
+    - `Workflow.md`, `state.md` and `guard.md` (G1 to G19);
+    - five settings files, with deny rules only;
+    - gate and git tables in all seven repo notes (template and live vault), 38 of 38 matching `gate.ps1`.
+  - **The prompts:** `common.md` and 11 stage prompts, plus the dispatcher, plan-to-tasks, judge and summary prompts.
+    - Each has numbered rules with checks and a Done when block.
+    - The scripts' steps are written into them.
+  - **The rest:**
+    - the four agents with Done when blocks;
+    - four runbook skills;
+    - 14 section formats;
+    - three Bases views;
+    - the work-item template;
+    - 13 scenarios.
+  - **`PORTING.md`** gives a destination for all 270 functions and 320 tests. Its 13 gaps are closed in the definitions.
+  - **The plugin (6.5)** works: `PLUGIN.md`.
+    - The hooks are now the plugin's alone, since with both every hook fired twice.
+    - Prompts go on stdin.
+    - Phases 8.1 and 10.2 have new checkboxes for narrowing what a stage sees and for removing the installed agent copies.
+  - **D17's closers note** lists the closers, stages and statuses beyond the six. It also records the review's findings file.
+  - **Beta feedback:** 12.4a and 12.4f have Done when blocks. My notes have the rule that every phase gets one.
+  - **For you:**
+    - communityfinder's repo note says `ci: GitHub Actions`, but the repo has no CI file;
+    - the section formats that no stream has produced yet are modelled on your hand-made packets: confirm them when you read them.
 - **0.22 (12/9/2026):** Your answers to OQ-22 to OQ-28. All are decided and moved to *Resolved questions*, except OQ-26 (your friend's suggestions).
   - **OQ-22, the tick:** the check for whether there's anything to do is code. An idle tick starts no session and costs no tokens, so it runs every minute. When there is work, a fresh dispatcher session starts.
   - **OQ-23:** Markdown for state. **OQ-24:** the pilot comes after the switch-over.
