@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.18
+Version: 0.19
 tags: 
 ---
 # Overview
@@ -904,7 +904,55 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-None waiting on you: all twenty are answered, under *Resolved questions*, below.
+**OQ-21. Too much PowerShell?** *(your 12/9 concern: you expected a small starter script, with everything else in Markdown and prompts)*
+
+**Measured 12/9 in `workstation_tools`:**
+
+| What | Files | Lines |
+|---|---|---|
+| PowerShell code | 36 | 4,770 |
+| Tests | 22 | 3,330 |
+| Walkthrough recorder (Node) | 2 | 360 |
+| Markdown (prompts, agents, README) | 36 | 1,200 |
+
+The plan never put a size on "a scheduled PowerShell script". Each phase added to it, and I didn't stop to show you the total. That's on me.
+
+**What has to be code,** because it runs when no Claude session can, or must never be a judgment call:
+- **The build queue** (`gate.ps1` and its modules, about 850 lines). It's a lock across the whole machine with a memory check, and every session already uses it today.
+- **The guard hook.** Hooks are commands.
+- **A small dispatcher core:**
+  - run on a schedule and after a reboot;
+  - hold off when the usage limit is hit;
+  - keep the quiet hours;
+  - start a session in a slot;
+  - make and reuse worktrees.
+
+**What a prompt could do instead,** about 3,000 lines:
+- choosing what runs next (priority, hot-file clashes, stacks);
+- turning a Touches line into work items;
+- the options flow and its comparison note;
+- the review packet's notes;
+- the completion summary;
+- the notifications' wording;
+- the media clean-up.
+
+**What's tied to Windows:**
+- **Windows only:** Task Scheduler, Autologon, the desktop notifications, the memory check, and the MSVC gates.
+- **Everything else:** Windows PowerShell 5.1. Most of it would run under PowerShell 7 on Linux or a Mac, but it has never been tried there.
+- This machine has to stay Windows anyway for the MSVC gates (D9).
+
+**Options:**
+- **A. Keep it as built.** Run the pilot now, and trim afterwards whatever it shows wasn't worth its code. Nothing waits. But you'd own roughly 4,800 lines of PowerShell you didn't expect.
+- **B. A thin core, with the judgment in prompts.** *(my default)*
+  - **Kept as code:** the build queue, the guard, and a dispatcher core of about 1,500 lines in all.
+  - **Moved to prompts:** what runs next becomes a short dispatcher session (Haiku), started only when something in the work vault changed. The note-writing moves to the stage prompts, the agents and a few skills.
+  - **What it costs:** picking the next item becomes a judgment that tests can't pin down. A wrong pick costs a merge conflict, which the merge stage resolves, not lost work, because the guard and git rules stay in code.
+  - **Time:** a day or two of work, and the pilot waits for it.
+- **C. B, with the core in Node and TypeScript.**
+  - **Gains:** it runs on Windows, Linux and a Mac; it's a language you work in; and Node is already needed for the walkthroughs.
+  - **Costs:** more work than B, since the queue, which works today, would be rewritten too.
+
+My default is **B**. The machine stays Windows either way, and the queue already works. If you later want this on a Mac or for Levi, porting a 1,500-line core (C) is a much smaller job than porting today's code. Nothing changes until you answer.
 
 # Resolved questions
 
@@ -1033,6 +1081,7 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
 # Version history
+- **0.19 (12/9/2026):** OQ-21, from your concern that this is too much PowerShell and too tied to Windows: what's there, measured; what has to be code; three options, with B (a thin core and prompts) as my default. The pilot waits for your answer.
 - **0.18 (12/8/2026):** **Phase 5 built.**
   - Touches lines in Beta feedback (12.4 split into eight), the video platform API doc and CommunityFinder's plans; `new_item.ps1` makes work items from them.
   - The rest of D8's guard, with refusals reported to you, and a dry run through a real session: all 12 refused.
