@@ -1350,7 +1350,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **B, one long-running process, as 0.20 proposed.** It would hold the schedule, the queue and the tools, and be the only writer.
   - **Good:** one writer by construction.
   - **Weak:** a server and a watchdog, about 300 more lines, and a process that can crash.
-  - Mason- I like the idea of having ticks instead of a long running process. A long running process keep context which lets things bleed over and 
+  - Mason- I like the idea of having ticks instead of a long running process. A long running process keep context which lets things bleed over and is inefficient. In general, I would like new agents as much as possible and reseting context to just what was passed in. This is one case where typescript is probably better though since these ticks could use a lot of tokens if there is nothing for them to do and they run often. It would be nice if the typescript just checks if there is anything to do and then delegates to markdown and just exits without using a token otherwise. This would also let the ticks run pretty often without much expense.
 
 **OQ-23. Markdown for state, or a database?** *(you asked to discuss it; D17's State section is the discussion)*
 - **A, Markdown** *(my recommendation)*:
@@ -1360,6 +1360,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **B, SQLite as the store, with the notes as a view of it.**
   - **Good:** queries, and real transactions for free.
   - **Weak:** two copies of the truth. You can't change a priority or tick a sign-off in Obsidian without the kernel copying it in. A database also means more code, not less.
+  - Mason- Let's got with markdown.
 
 **OQ-24. When does the pilot run?** *(Phase 11)*
 - **A, after the switch-over (Phase 10)** *(my recommendation)*. Nothing written for the pilot is thrown away. The pilot also tests the validator, the budgets and the run record, which are what make a strange failure diagnosable.
@@ -1368,6 +1369,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - **Weak:** what it teaches lands on code being replaced, and none of D17's checks are there yet.
 - **C, wire Phase 6's Markdown into the PowerShell, run the pilot, then port.**
   - **Weak:** we'd write PowerShell only to throw it away.
+  - Mason- Pilot after the conversion.
 
 **OQ-25. How much of your usage may the workflow tests take?** *(D17, Phase 9)*
 - A full run is 13 scenarios, 3 times each, on small scratch projects. I'll measure the cost in Phase 9.
@@ -1375,6 +1377,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **A, run them only when something changes** *(my recommendation)*: a prompt, `Workflow.md`, a template or a model ID. Also run the safety scenarios when Claude Code updates itself.
 - **B, A plus a weekly full run,** to catch a change in a model behind the same ID.
 - **And a daily cap for the streams themselves?** My default is none beyond your plan's own limits, which D11 already handles. Give me a number if you want one.
+- Mason- I'm on the $100/mo plan. I read that the $200/mo plan doesn't have the five hour token window and is a lot harder to exceed. Should I switch?
 
 **OQ-26. What did your friend suggest?** He was going to review this today. If his system does any of these differently, it's cheapest to change course before Phase 6 starts:
 - how he records runs;
@@ -1395,6 +1398,7 @@ Add his points here and I'll fold them in.
 - **B, the code merges and moves branches itself; agents only resolve conflicts.**
   - **Good:** closer to your rule as you wrote it.
   - **Weak:** about 150 more lines.
+  - Mason- Yes, code can automatically do local git operations. These can be undone and nothing is committed to github / gitlab. I'm also 
 
 **OQ-28. Keeping the machine awake while work runs?** *(D11)*
 - **A, set Windows never to sleep while plugged in** *(my recommendation)*. It's a desktop in your home office, so there's no code at all. Your step, one setting.
