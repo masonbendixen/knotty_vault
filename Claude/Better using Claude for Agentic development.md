@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.14
+Version: 0.15
 tags: 
 ---
 # Overview
@@ -756,10 +756,13 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] A template: what I did and why, anything you'd like different, steps with screenshots and Expects, the recording, gates, try-it-yourself, sign-off.
 - [ ] A comparison template for D10's options: one column of screenshots per option, step by step, and the recordings.
 - [ ] Generated from the walkthrough run and the gate results, then finished by hand.
-- [ ] `Queue.md`: what's waiting, oldest first.
+- [x] `Queue.md`: what's waiting, oldest first.
+  - *Built in 2.7:* the dispatcher rewrites it every run: what's waiting for you oldest first, decisions, blocked items, a usage-limit hold, repo-note problems, and why everything else waits.
 ### 3.3 Your tweaks and sign-off
 - [ ] When you add tweaks under a review note, the stream picks them up, applies them on the branch, and records the result under each one, with new screenshots where they changed something visible.
-- [ ] When you tick sign-off: merge (D6), move the note to `Completed\`, update `Queue.md`.
+  - *Built in 2.7:* unticked lines under *Anything you'd like different?* bring the item back into a slot for a tweaks stage (Sonnet), which applies them and records the result under each. **Left:** the new screenshots, which need 3.1's runner.
+- [x] When you tick sign-off: merge (D6), move the note to `Completed\`, update `Queue.md`.
+  - *Built in 2.7 and 2.8:* `signed_off` starts the merge stage (`merge_item.ps1`: merge, gates on the merged tree, completion summary in the plan doc, fast-forward your checkout); the dispatcher then moves the note to `Completed\<year>\<month>\` and rewrites `Queue.md`.
 
 ## Phase 4 — Notifications and clean-up *(D3, D4)*
 ### 4.1 Notifications
@@ -777,8 +780,11 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [ ] Phases that can be split for two streams, split (D7).
 - [ ] The section-ownership rule for streams, and D10's order for decisions, recorded in my notes.
 - [ ] Unattended permission settings (D8), with a dry run that tries each forbidden action and checks it's refused.
-- [ ] Stages in new sessions (D13): a prompt per stage saying what it reads and writes; the hand-over and findings sections of the work-item note; the review stage given only the phase's plan text and the branch's changes. Tests: each stage starts a new session with its prompt, and the review's prompt contains no hand-over text.
+  - *Built in 2.7:* each session's settings deny `git push`, and the guard hook refuses `git push` in any form, `--recreate_database`, dropping a non-`stream_*` database, deleting `master`, `reset --hard origin/`, and AWS (tested by feeding it commands). **Left:** the rest of D8's list, and the dry run through a real session.
+- [x] Stages in new sessions (D13): a prompt per stage saying what it reads and writes; the hand-over and findings sections of the work-item note; the review stage given only the phase's plan text and the branch's changes. Tests: each stage starts a new session with its prompt, and the review's prompt contains no hand-over text.
+  - *Built in 2.7:* `dispatch\prompts\` (build, review, fix, walkthrough, tweaks, merge, restack, and rules for all), the work-item template's sections, and both tests (`Dispatcher.Tests.ps1`).
 - [ ] Models and effort (D12, once OQ-15 is decided): the subagent definitions in `workstation_tools\agents\`, installed to `~/.claude/agents/`; the dispatcher's model and effort per work-item kind. Tests: each kind starts with the right `--model` and `--effort`, and each definition's `model:` and `effort:` are what the table says.
+  - *Built in 2.7:* the dispatcher's model and effort per stage, with a project's override for code stages, and its test. **Left:** the subagent definitions.
 
 ## Phase 6 — Pilot
 - [ ] Two Knotty Yoga streams: the rest of Phase 11 and Phase 13.1 (D7).
@@ -922,6 +928,7 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
 # Version history
+- **0.15 (12/8/2026):** You'd like Phases 3 to 5 finished before the dispatcher is turned on. What Phase 2 already built there is marked: `Queue.md` (3.2), sign-off and merge (3.3) and stages in new sessions (5) ticked; tweaks (3.3), D8's settings and D12's models (5) partly built, with what's left. 2.4 and 2.6 done: `creator_studio` and the work vault on GitHub.
 - **0.14 (12/8/2026):** **Phase 2 built.** The listening address in honuware and both apps (pushed, pinned). The work vault `Agent Work` with project and repo notes. Slots and `checkout_item`/`release_item`/`new_slot`/`walkthrough`/`merge_item`. knottyyoga's UI reads `stream.json`. The dispatcher: priority, clashes, preemption at stage boundaries, resume or restart, the usage limit, stacks and restacks, the completion summary. `creator_studio` under git locally. Your steps: two GitHub repos (the vault, `creator_studio`), then registering the dispatcher with Autologon and the BIOS setting. Slot `a` made for knottyyoga and honuware.
 - **0.13 (12/8/2026):** **Phase 1 complete.** 1.1: `workstation_tools` is on GitHub (`honuware/workstation_tools`). 1.4 built: the build queue runs by priority (D14), oldest first among equals, a level higher for every two hours waited, never stopping a running job; priority from `-Priority` or the slot's `stream.json`. 65 tests passing; tried for real. 2.2's `checkout_item` now also writes the item's priority into `stream.json`.
 - **0.12 (12/8/2026):** OQ-20 decided (A: project and repo notes, the drop-downs filled from them) and moved to *Resolved questions*. Every open question is now answered.
