@@ -565,6 +565,9 @@ Goal: every published video gets the studio's intro and outro, with transitions,
 - [ ] Add endpoints to list, get and manage templates, with tests.
 
 ### 2.2 [hw-ui] Title-card components (I-3)
+
+**Touches:** repos: honuware-web-components · hot files: public-api.ts (adds) · migration: none · depends on: 0.6, 1.6
+
 - [ ] `hw-title-card`:
   - draws from a template plus parameters (title, instructor, level, duration) and the site's theme tokens and fonts
   - has a transparent-background mode for OBS
@@ -574,9 +577,15 @@ Goal: every published video gets the studio's intro and outro, with transitions,
 - [ ] A template editor with live preview in Manage, plus specs that check frames at fixed values of `t`.
 
 ### 2.3 [web] Chromeless card route
+
+**Touches:** repos: creator_studio · hot files: app.routes.ts (adds), package.json · migration: none · depends on: 1.7, 2.2
+
 - [ ] `/card/:templateId` renders a single card from query-string parameters, with no site chrome. OBS browser sources and the offline renderer both use it.
 
 ### 2.4 [app] Brand render pipeline
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 0.6, 1.8c, 2.1, 2.3
+
 - [ ] `TitleCardRenderer` captures a card to a clip, using the approach chosen in 0.6: frame capture in a headless browser, or recording an OBS scene.
 - [ ] `RenderGraphBuilder` builds the FFmpeg command. It is a pure function, tested on its output strings.
   - video: intro → `xfade` → main → `xfade` → outro
@@ -603,6 +612,9 @@ Goal: every published video gets the studio's intro and outro, with transitions,
 Goal: cut and rearrange, splice in other clips, add voice-over to sections, and add text and graphics. A guided editor, not a full editing suite (business plan decision 5).
 
 ### 3.1 [app] Edit model (I-1)
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.8b
+
 - [ ] A versioned JSON project file containing:
   - tracks: main video, overlays, voice-over, music
   - clips: session media with in and out points
@@ -612,6 +624,9 @@ Goal: cut and rearrange, splice in other clips, add voice-over to sections, and 
 - [ ] Shared fixtures in `shared/fixtures/edit/`, so later web previews read the same shape.
 
 ### 3.2 [app] Renderer and exports
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 0.5, 2.4, 3.1
+
 - [ ] Render an edit model to an FFmpeg `filter_complex`:
   - trim and concatenate
   - overlays at their times
@@ -624,9 +639,15 @@ Goal: cut and rearrange, splice in other clips, add voice-over to sections, and 
   - OTIO output against the fixtures
 
 ### 3.3 [hw] and [hw-ui] Overlay templates
+
+**Touches:** repos: server_components, honuware-web-components · hot files: honuware migrations (adds), public-api.ts (adds) · migration: honuware · depends on: 2.1, 2.2
+
 - [ ] Add lower thirds, callouts and arrows as more `video_templates` kinds and `hw-*` components, all on the same deterministic clock.
 
 ### 3.4 [app] Editor UI
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 0.8, 3.2
+
 - [ ] Build the editor:
   - a timeline on QGraphicsView, as in video_library's player overlay
   - a preview, using the player chosen in 0.8
@@ -641,9 +662,15 @@ Goal: cut and rearrange, splice in other clips, add voice-over to sections, and 
 Goal: viewers control playback speed. The creator can run footage slower, faster or paused, and keep narrating, drawing and adding overlays, both live and in the edit.
 
 ### 4.1 [hw-ui] Viewer side
+
+**Touches:** repos: honuware-web-components · hot files: none · migration: none · depends on: 1.6
+
 - [ ] Add speed presets (0.25–2×), looping a range, and mirroring (I-9) to `hw-video-player`, for both adapters.
 
 ### 4.2 [app] Speed changes and freeze frames in the edit model
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 3.2
+
 - [ ] Segments carry a speed factor or a hold (freeze frame).
   - Voice-over and overlays live on the *output* timeline.
   - So narration recorded at normal speed lines up with slowed footage.
@@ -653,6 +680,9 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
 - [ ] Tests on the timing math, converting output time to source time and back.
 
 ### 4.3 [app] Live analysis mode (I-13)
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 0.8, 4.2
+
 - [ ] An "analysis" scene with:
   - a replay or media source at a chosen speed
   - pause and frame-stepping over the socket
@@ -664,6 +694,9 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
 ## Phase 5 — Record and serve multiple source video
 
 ### 5.1 [app] Layout model (I-2)
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.1
+
 - [ ] Slots with normalized rectangles. These layouts ship built in:
   - each input full screen
   - two side by side (horizontal)
@@ -678,6 +711,9 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
   - swapping slots
 
 ### 5.2 [app] OBS scene generation and live switcher
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 0.2, 5.1
+
 - [ ] An input registry: cameras, capture cards, NDI sources, phones, media files.
 - [ ] Generate one OBS scene per layout, with a nested scene per slot, so swapping a slot's input is one call.
 - [ ] The switcher UI:
@@ -689,6 +725,9 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
 - [ ] An ISO recording of every input (Source Record, per 0.2), plus a recording of the program.
 
 ### 5.3 [app] Multi-source edit
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 3.2, 5.2
+
 - [ ] The edit model gains layout segments over synchronized sources, so you can re-decide layouts after the fact. The renderer and the OTIO export handle them.
 - [ ] Sync:
   - inputs captured by OBS share OBS's clock
@@ -696,14 +735,23 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
   - a manual nudge as a fallback
 
 ### 5.4 Phone as a live camera (I-4, if pulled forward; OQ-13)
+
+**Touches:** repos: honuware-web-components, creator_studio · hot files: app.routes.ts (adds) · migration: none · depends on: 5.2, 9.2
+
 - [ ] The Phase 9 capture component, used in "creator camera" mode on the local network.
 
 ## Phase 6 — Stream video in real time
 
 ### 6.1 [hw] Live sessions
+
+**Touches:** repos: server_components · hot files: CMakeLists.txt (adds), honuware_layering.cmake (adds), honuware migrations (adds), register_framework_endpoints.cpp (adds), honuware public routes (adds) · migration: honuware · depends on: 1.5
+
 - [ ] Add `live_sessions` (title, schedule, status, the provider's broadcast id, visibility through the Phase 1 policy), with endpoints and tests.
 
 ### 6.2 [hw-ui] `@honuware/ui/live`: the live player
+
+**Touches:** repos: honuware-web-components · hot files: eslint.config.mjs (adds), tsconfig.json (adds), public-api.ts (adds) · migration: none · depends on: 1.6, 6.1
+
 - [ ] `hw-live-player` follows the session, polling its status from the server:
   - **before:** a countdown
   - **during:** the live embed
@@ -720,6 +768,16 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
 - [ ] Show stream health from `GetStreamStatus` (congestion, dropped frames) in the UI.
 - [ ] Everything also records locally: the ISOs, the program and the edit log. "Fully edited later" is then Phase 5 and 7's renderer run over the same session.
 
+Split for two streams (D7):
+
+#### 6.3a YouTube Live broadcast through the Live API
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.8c, 5.2, 6.1
+
+#### 6.3b Run-of-show cue list, stream health and local recording
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 2.4, 5.2
+
 ## Phase 7 — Edit previously streamed video
 
 - [ ] 7.1 [app] A high-quality ISO recording profile.
@@ -732,6 +790,16 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
   - "Open in Resolve" instructions, and proxies
 - [ ] 7.3 [app] Re-edit the live decisions inside the app (the Phase 5 model), for creators who don't want Resolve.
 - [ ] 7.4 [app] A watch folder: a Resolve render dropped into it becomes a publishable version of the session.
+
+Split for two streams (D7):
+
+### 7a Recording profile and OTIO export (7.1, 7.2)
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 0.2, 0.5, 5.3
+
+### 7b In-app re-edit and watch folder (7.3, 7.4)
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 3.4, 5.3
 
 ## Phase 8 — Section titles
 
@@ -747,9 +815,22 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
   - YouTube's chapter rules (first at 0:00, at least three, each at least 10 s) are checked before upload
 - [ ] 8.4 [app] (stretch, I-12) A whisper.cpp transcript produces captions and suggested chapters.
 
+Split for two streams (D7):
+
+### 8a Chapters in the catalog and the player (8.1, 8.2)
+
+**Touches:** repos: server_components, honuware-web-components · hot files: CMakeLists.txt (adds), make_video_tables.cpp (adds), honuware migrations (adds), register_framework_endpoints.cpp (adds), honuware public routes (adds), public-api.ts (adds) · migration: honuware · depends on: 1.5, 1.6
+
+### 8b Chapters in the creator app (8.3, 8.4)
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 1.8c
+
 ## Phase 9 — Interact with viewers
 
 ### 9.1 [hw] `honuware_live` participation
+
+**Touches:** repos: server_components · hot files: CMakeLists.txt (adds), honuware migrations (adds), register_framework_endpoints.cpp (adds) · migration: honuware · depends on: 6.1
+
 - [ ] Add `live_participants` and `live_hand_raises`. Each viewer moves through states: viewer → requested → upgraded → downgraded (or declined, or left).
 - [ ] Endpoints:
   - for viewers: raise and cancel
@@ -759,6 +840,9 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
 - [ ] Upload sessions and chunks for guest recordings. Uploads are resumable, safe to repeat, and size-capped.
 
 ### 9.2 [hw-ui] `live` components
+
+**Touches:** repos: honuware-web-components · hot files: public-api.ts (adds), package.json (adds) · migration: none · depends on: 6.2, 9.1
+
 - [ ] `hw-raise-hand`, including a recording-consent step (OQ-20).
 - [ ] `hw-guest-stage`:
   - camera and mic check before going live
@@ -775,7 +859,19 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
   - pull the guests' uploaded recordings into the session folder, lined up by the sync slate or timestamps
   - keep the SFU's per-track recordings as backup copies
 
+Split for two streams (D7):
+
+#### 9.3a [web] Chromeless guest-view page
+
+**Touches:** repos: creator_studio · hot files: app.routes.ts (adds) · migration: none · depends on: 9.2
+
+#### 9.3b [app] Host queue panel and guest recordings after the session
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt (adds) · migration: none · depends on: 5.3, 6.3a, 9.1
+
 ## Phase 10 — Deep integration: host libobs
+
+**Touches:** repos: creator_studio · hot files: CMakeLists.txt, conanfile.py · migration: none · depends on: 5.2, 9.3b
 
 - [ ] 10.1 Embed libobs in the creator app:
   - the same Qt 6.12; OBS 33 needs 6.10 or later
@@ -792,6 +888,20 @@ Goal: viewers control playback speed. The creator can run footage slower, faster
   - a live classes page
 - [ ] 11.2 CommunityFinder: the player and share links, wherever its plan wants video.
 - [ ] 11.3 Optional host migration from YouTube to S3 + CloudFront HLS or Bunny, done by adding a `video_sources` row per video.
+
+Split for two streams (D7):
+
+### 11a Knotty Yoga (11.1)
+
+**Touches:** repos: knottyyoga · hot files: CMakeLists.txt, package.json, app.routes.ts (adds), make_database_info.cpp (adds), create_database.cpp (adds), all_migrations.cpp (adds) · migration: app · depends on: 1.9, 6.2
+
+### 11b CommunityFinder (11.2)
+
+**Touches:** repos: communityfinder · hot files: CMakeLists.txt, package.json, app.routes.ts (adds), make_database_info.cpp (adds), all_migrations.cpp (adds) · migration: none · depends on: 1.9
+
+### 11c Host migration (11.3)
+
+**Touches:** repos: server_components, honuware-web-components · hot files: package.json (adds) · migration: none · depends on: 11a
 
 # Decisions
 
