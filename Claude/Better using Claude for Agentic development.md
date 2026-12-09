@@ -671,7 +671,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
   - Gates on the pinned `727986b`: knottyyoga Windows 6363 passed, Linux 6363 passed; CommunityFinder Windows 2884, Linux 2884; honuware Windows 2129, Linux 2129.
 ### 2.2 Slots, and putting work items in them (D1)
 - [x] The project and repo notes (D16, after OQ-20), and a reader for them: each repo's folder, remote, branch, base ports, database and volume prefixes, slot count (D1's table). Each run checks them against the repos themselves. Tests: a missing folder or a wrong remote is reported, not acted on; two repos with overlapping ports are refused.
-  - *As built:* `streams\WorkVault.psm1` reads `Projects\` and `Repos\` in the work vault. `new_slot.ps1 -Check` (and every dispatcher run) reports a missing folder, a folder that isn't a git repository, a remote or main branch that doesn't match, a server without a `stream_*` database prefix, and any port, database or volume shared by two slots of any repos (your own checkouts count as slot 0). Today it reports one thing: `creator_studio` has no commits yet (2.4).
+  - *As built:* `streams\WorkVault.psm1` reads `Projects\` and `Repos\` in the work vault. `new_slot.ps1 -Check` (and every dispatcher run) reports a missing folder, a folder that isn't a git repository, a remote or main branch that doesn't match, a server without a `stream_*` database prefix, and any port, database or volume shared by two slots of any repos (your own checkouts count as slot 0). It passes for every repo as of 12/8.
 - [x] `new_slot`: makes a slot's worktree(s), its databases and volumes, `npm ci`, and writes `stream.json` (with `HONUWARE_BIND_ADDRESS=127.0.0.1`). Once per slot.
   - *As built:* `new_slot.ps1 <repo> <slot>`: the worktree detached at `master` under `C:\Users\mason\wt\<short>\<slot>`, `stream.json` kept out of git (`info/exclude`), `CREATE DATABASE stream_<short>_<slot>` if missing, the gates' volumes ending `-<slot>`, `npm ci`, and an idle `stream.json`. Safe to run again. `checkout_item` runs it when a slot's worktree doesn't exist yet.
 - [x] `checkout_item`: puts a work item's branch in a free slot (from `master` or its base, D15), records the slot in the item, and writes the item's priority into the slot's `stream.json` (`priority`, which `gate.ps1` reads since 1.4). `release_item` takes it out, leaving the branch. Refuses to remove a branch that isn't merged.
@@ -691,13 +691,13 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 - [x] Tests in each repo for the settings it reads.
   - knottyyoga: `npm run test:tools` (9 tests), now a step of both UI gates. UI gate on Windows: 5352 passed. The Linux UI gate was stopped for low memory partway through; it still has to be run. `workstation_tools`: 8 for the walkthrough setup.
 ### 2.4 `creator_studio` under git
-- [ ] You create `honuware/creator_studio` on GitHub; I add `git init`, a `.gitignore` for `out/`, and the remote (OQ-5).
-  - *Done on my side:* `git init` on `master`, and `origin` set to `https://github.com/honuware/creator_studio.git`. Its `.gitignore` already covers `out/` and `build/`. You created the GitHub repo 12/8. **Your step:** the first commit (four things: `.gitattributes`, `.gitignore`, `CLAUDE.md`, `tools/`) and `git push -u origin master`.
+- [x] You create `honuware/creator_studio` on GitHub; I add `git init`, a `.gitignore` for `out/`, and the remote (OQ-5).
+  - *Done on my side:* `git init` on `master`, and `origin` set to `https://github.com/honuware/creator_studio.git`. Its `.gitignore` already covers `out/` and `build/`. You created the GitHub repo and pushed the first commit 12/8; `new_slot.ps1 -Check` now passes for every repo. Also fixed on the way: Conan wrote a `CMakeUserPresets.json` whose `conan-debug` preset (no `Qt6_ROOT`) Visual Studio picked, so configure failed. `conanfile.py` in `creator_studio` and video_library now sets `user_presets_path = False`.
 ### 2.5 Git permissions (D6)
 - [x] Update the CLAUDE.md files and my notes: what I may do in git, the `claude/...` branch rule, and that I merge after sign-off.
   - *As built:* a *Git in a stream* section in knottyyoga's, CommunityFinder's, `creator_studio`'s and video_library's CLAUDE.md, and a *Git* section in server_components' (pushed as `b437f76`). Your own checkouts keep today's rule. In a slot's worktree, I commit on `claude/...` branches, rebase them, merge only after sign-off, and never push. One reading of D6 to confirm: I don't push honuware from a stream either, though I do from your checkout today; you push, and the pin bump follows. My notes say the same.
 ### 2.6 The work vault and work items (D11)
-- [ ] You: create the vault's private GitHub repo. I set up the vault (`Agent Work`), Obsidian Git, the folders, `Work items.md`, `Queue.md`, the completed dashboard, and the item template.
+- [x] You: create the vault's private GitHub repo. I set up the vault (`Agent Work`), Obsidian Git, the folders, `Work items.md`, `Queue.md`, the completed dashboard, and the item template.
   - *Done on my side:* `C:\Users\mason\Documents\Obsidian\Agent Work`, made by `vault\setup_work_vault.ps1`, which never overwrites a note. It has:
     - the four state folders and `media\` (ignored by git);
     - `Work items.md`, `Queue.md`, `Project Info.md` (Dataview tables of the projects and repos) and `Completed.base`;
@@ -707,10 +707,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
     - repo notes with the real remotes and ports;
     - Dataview (JavaScript queries on, here only), Metadata Menu and Obsidian Git with your Knotty Yoga settings;
     - `git init` on `main`.
-  - **Your steps:**
-    1. Create the private GitHub repo.
-    2. Run `.\vault\setup_work_vault.ps1 -Remote <its URL>`.
-    3. Open the folder as a vault in Obsidian and trust its plugins. Obsidian Git then commits and pushes.
+  - You created `masonbendixen/agent_work` 12/8; I connected it and pushed the first commit (`c533e0e`). **Your step:** open the folder as a vault in Obsidian (**Open folder as vault**) and choose **Trust author and enable plugins**; Obsidian Git then commits and pushes every five minutes.
 - [x] Reading and writing an item's properties, and moving a note between folders (updating its line in `Work items.md`). Tests: a move keeps the note's text and media links unchanged and updates the master list's link.
   - *As built:* `streams\Notes.psm1` reads and writes frontmatter in place, keeping everything else (15 tests). `Move-WorkItem` moves notes between folders and files completed ones by year and month. It keeps the line `- [[Active/Beta 13.2|Beta 13.2]] · Active` under the item's project in `Work items.md`, keeping a checkbox if you've added one (14 tests).
 ### 2.7 The dispatcher (D11, D14)
