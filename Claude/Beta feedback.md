@@ -318,6 +318,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Revision notes and working agreement
 
+- **v0.27 (12/8/2026)**: **12.4 split into 12.4a to 12.4h for agentic streams.** Each part has a **Touches** line so the streams can tell what runs side by side. Nothing else changed. The first pair to run is 12.4f and 12.4a (*Better using Claude for Agentic development*, D7).
 - **v0.26 (12/6/2026)**: **Phase 14, verification, done.** Not shipped.
   - **12/7, 14.3:** the walkthrough across every phase is written and runs green in Playwright (972 of 972). The run found four more bugs, now fixed: leading-zero times, card last fours losing their zeros, a seat holder's "Through" not following a renewal, and a console error. Afterwards: knottyyoga 6356 and Angular 5350, each on Windows and Linux. Then 5.11's staff table, the audit's last 2 failures, was fixed too: Angular 5352 on both platforms, and the mobile audit is fully green (1503 passed).
   - **Decided (Mason): no migration work.** The second beta and the real release each start from a new database. The migrate check is dropped (Phases 14 and 15).

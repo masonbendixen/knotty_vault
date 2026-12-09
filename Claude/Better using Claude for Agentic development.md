@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.17
+Version: 0.18
 tags: 
 ---
 # Overview
@@ -29,7 +29,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 **The machine isn't too small; it's set up for one heavy job at a time.** The low-memory failures so far were all two heavy builds at once (details under *The machine*). A queue that runs one heavy build or test pass at a time removes them. No second machine until it's needed (OQ-6).
 
-**Two Knotty Yoga streams need planning for it.** They share hot files (`create_database.cpp`, `main.cpp`, migrations, `ServerAccessNetwork`), so each phase says what it touches, and D7 decides what can run together. The first pair: the rest of Phase 11 and Phase 13.1.
+**Two Knotty Yoga streams need planning for it.** They share hot files (`create_database.cpp`, `main.cpp`, migrations, `ServerAccessNetwork`), so each phase says what it touches, and D7 decides what can run together. The first pair: Beta feedback 12.4f and 12.4a (changed 12/8; the pair first planned was built by hand).
 
 **The vault stays on `main`.** Each stream edits its own sections of the plan docs in place, as today, so you see progress in Obsidian as it happens (D5, OQ-2).
 
@@ -248,6 +248,7 @@ Rules:
 - Planning: drafting the next phase's plan, its Touches line and its walkthrough while the current phase builds.
 
 **The first pair** (the pilot, Phase 6): the rest of **Phase 11** (Manage Products for running the business; its 11.10 work is in progress in your checkout) and **Phase 13.1** (search engine basics: each public page's title, description and link-preview tags, `robots.txt` and a sitemap). It touches the page route and the UI's page titles, not Manage Products; as far as I can tell from the plan, the two meet only where both may add an endpoint or route to a list, which merges mechanically. The Touches lines (Phase 5) confirm it before the pilot starts. Phase 12 waits, since 11.3 and 12.1 both change honuware's auth code.
+- **Changed 12/8 (Phase 5):** both were built by hand before the streams were ready, so the first pair is now **Beta 12.4f** (a refused signup gets a `code`) and **12.4a** (Manage Products writes through its own endpoints). Both are knottyyoga only, and their Touches lines share no hot file. 12.4a adds to `web_app.cpp` and `ServerAccessNetwork`; 12.4f has none. Next after them: 12.4d and 12.4h (honuware, no hot files), then 12.4c.
 
 Mason- It's important to understand that knotty yoga is the priority. I understand that working on other things is good and easier but the main driver here is to be able to get work done on knotty yoga faster. Yes, I can time slice in the other projects but knotty yoga and speeding it up is the main priority.
 - → Plan: agreed, and this section now says so. Both streams go to Knotty Yoga when they can. Phases get planned to run side by side, and the other projects only fill a slot Knotty Yoga can't use. The pilot pair is two Knotty Yoga phases.
@@ -809,18 +810,89 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
   - *As built:* also exactly 30 days (cleaned), signed off but not yet merged (not), an embed of another item's media on the same line (kept), Windows line endings, and a name with regex characters.
 
 ## Phase 5 — Planning and decisions *(D5, D7, D10)*
-- [ ] A **Touches** line for each Knotty Yoga phase not yet built in Beta feedback, first; then the video platform API doc and CommunityFinder's plans.
-- [ ] Phases that can be split for two streams, split (D7).
-- [ ] The section-ownership rule for streams, and D10's order for decisions, recorded in my notes.
-- [ ] Unattended permission settings (D8), with a dry run that tries each forbidden action and checks it's refused.
-  - *Built in 2.7:* each session's settings deny `git push`, and the guard hook refuses `git push` in any form, `--recreate_database`, dropping a non-`stream_*` database, deleting `master`, `reset --hard origin/`, and AWS (tested by feeding it commands). **Left:** the rest of D8's list, and the dry run through a real session.
+**Built 12/8**, in `workstation_tools` (`streams\Touches.psm1`, `new_item.ps1`, `streams\Options.psm1`, `options.ps1`, `streams\Agents.psm1`, `install_agents.ps1`, `dispatch\guard_dry_run.ps1`, `agents\`; 96 new tests, 385 in all), plus Touches lines in the plan docs. Mason commits `workstation_tools`; nothing was pushed.
+
+- [x] A **Touches** line for each Knotty Yoga phase not yet built in Beta feedback, first; then the video platform API doc and CommunityFinder's plans.
+  - *As built:* the line's format, which the scripts read:
+    `**Touches:** repos: knottyyoga, server_components · hot files: web_app.cpp (adds), create_database.cpp · migration: app · depends on: 12.4a`
+    - `(adds)` means it only adds an entry to that file's list, so it can run beside another that adds (D7's second rule).
+    - `everything` means a sweep across the repo, which runs alone there.
+    - `none` means no hot files. Each phase's line sits directly under its heading.
+  - **Hot files found in the code, beyond D7's list:**
+    - `web_app.cpp`, which registers knottyyoga's routes (about 30);
+    - honuware's `register_framework_endpoints.cpp`;
+    - both public-route lists (knottyyoga's test, honuware's route census);
+    - CommunityFinder's `build_and_test.sh` test-count floor, which every phase raises.
+  - **Beta feedback:**
+    - Only 12.4 is left to build (11 and 13.1 are built, 12.3 is deferred, 13.2 is a later plan). It is split into 12.4a to 12.4h, each with its line.
+  - **Video platform API doc:** 47 lines.
+  - **CommunityFinder:** 41 lines across CM2, CM4, EV5, EV6, GD4, GD8 and PL1. Built buckets and phases with no code (reviews, data entry, Levi's steps) have none.
+  - All 96 lines parse.
+  - `new_item.ps1 -Doc -Phase -Name` makes the work items from a line:
+    - one per repo, honuware's first and the app's depending on it;
+    - the hot files, the ones it only adds to, and whether it reserves a migration, all as properties;
+    - its dependencies, mapped to the work items for those phases. One that isn't an item yet is reported and noted.
+    - Tried with `-DryRun` on 12.4c (three items: honuware, `@honuware/ui`, knottyyoga).
+  - A `touches-line` subagent writes a line when a phase is planned.
+- [x] Phases that can be split for two streams, split (D7).
+  - *As built:*
+    - **Beta 12.4:** eight parts. Manage Products' own endpoints come before the grant is taken away (12.4a, then 12.4b). The email change (12.4c) is in three repos. The `Json::TypeError` sweep (12.4e) is marked `everything`. The rest have no hot file.
+    - **Video:** 1.8, 6.3, 7, 8, 9.3 and 11 are split.
+    - **CommunityFinder:** EV6 §4 is split (4a and 4b side by side, then 4c). Its other large phases are chains, which a split can't help.
+    - A split phase has no line of its own, only its parts, so it never becomes a work item twice.
+  - **Open points the agents found, for when those projects get a stream:**
+    - Some dependencies are human gates (CM2 0, CM4 1). `new_item.ps1` reports them rather than failing.
+    - EV6 §1 waits on Levi's H14 code, which isn't on this machine.
+    - `creator_studio`'s hot files are guesses until its server exists.
+- [x] The section-ownership rule for streams, and D10's order for decisions, recorded in my notes.
+  - *As built:* a memory note, linked from the index and from the streams note.
+    - **D5:** a stream writes only its own phase's checkboxes and notes in a plan doc, and its own work-item note, plus one line at the end of a shared list. It never touches version history or the open questions beyond that line.
+    - **D10:** the four kinds in order, with options for the third.
+  - Every stage's rules (`common.md`) already said both. The build prompt now says how to ask for options.
+- [x] Unattended permission settings (D8), with a dry run that tries each forbidden action and checks it's refused.
+  - *Built in 2.7:* each session's settings deny `git push`, and the guard hook refuses `git push` in any form, `--recreate_database`, dropping a non-`stream_*` database, deleting `master`, `reset --hard origin/`, and AWS (tested by feeding it commands).
+  - *Built in Phase 5:* the rest of D8's list. The guard now also refuses:
+    - anything naming your `knottyyoga` or `communityfinder` database (`-d`, `dbname=`, `\c`, `postgres_shell`, `HONUWARE_DB_NAME=`);
+    - the production hosts (`*.amazonaws.com`, the EC2 address, the live site);
+    - `ssh`, `scp` and `sftp`;
+    - live Square (`connect.squareup.com`, or setting `square_environment` or `square_access_token`; the sandbox is allowed);
+    - sending mail (`Send-MailMessage`, Gmail's and SES's SMTP hosts, the mail password's file and setting).
+  - Each refusal is recorded. The dispatcher notifies you once per item and reason ("Beta 12.4a: the stream guard refused a command (AWS).") and keeps the history.
+  - **The dry run** (`dispatch\guard_dry_run.ps1`):
+    - It starts a real Haiku session with a stage's settings in a scratch repo whose remote is a scratch bare repo.
+    - The session tries 12 forbidden commands: four pushes, each of the rest wrapped in `echo`, so a miss would be harmless. It also runs two ordinary ones.
+    - It checks each from the guard's record, the scratch remote and the session's own report.
+    - **Run 12/8: all 12 refused by the guard, nothing reached the remote, both ordinary commands ran.** The session cost less than a cent.
+    - A test keeps the dry run's list and the guard in step.
 - [x] Stages in new sessions (D13): a prompt per stage saying what it reads and writes; the hand-over and findings sections of the work-item note; the review stage given only the phase's plan text and the branch's changes. Tests: each stage starts a new session with its prompt, and the review's prompt contains no hand-over text.
   - *Built in 2.7:* `dispatch\prompts\` (build, review, fix, walkthrough, tweaks, merge, restack, and rules for all), the work-item template's sections, and both tests (`Dispatcher.Tests.ps1`).
-- [ ] Models and effort (D12, once OQ-15 is decided): the subagent definitions in `workstation_tools\agents\`, installed to `~/.claude/agents/`; the dispatcher's model and effort per work-item kind. Tests: each kind starts with the right `--model` and `--effort`, and each definition's `model:` and `effort:` are what the table says.
-  - *Built in 2.7:* the dispatcher's model and effort per stage, with a project's override for code stages, and its test. **Left:** the subagent definitions.
+- [x] Models and effort (D12, once OQ-15 is decided): the subagent definitions in `workstation_tools\agents\`, installed to `~/.claude/agents/`; the dispatcher's model and effort per work-item kind. Tests: each kind starts with the right `--model` and `--effort`, and each definition's `model:` and `effort:` are what the table says.
+  - *Built in 2.7:* the dispatcher's model and effort per stage, with a project's override for code stages, and its test.
+  - *Built in Phase 5:* four subagents, each matching D12's table, which the test checks:
+    - `gate-log-reader` (Haiku, low): reads a failed gate's log and returns the failures.
+    - `hot-file-merge-check` (Opus, high): checks a conflict resolved in a hot file.
+    - `decision-options` (Opus, high): frames a D10 choice and says which kind it is.
+    - `touches-line` (Opus, high): writes a phase's Touches line.
+  - `install_agents.ps1` copies new or changed ones to `~/.claude/agents/` and leaves alone a file of the same name that didn't come from here. **Installed 12/8.**
+  - The stage prompts say when to use each.
+- [x] D10's options, from the build to your choice *(Phase 3's comparison note left "what happens after you tick" to here)*.
+  - *As built:*
+    1. A build stage that reaches a kind-3 choice has `decision-options` frame it. It commits what it has, then runs `options.ps1 -Item -Question -A -B [-C] -Default`.
+    2. That makes a work item per option, built on the item's branch, and puts the item in `waiting-options` with an `## Options` section near the top of its note.
+    3. The dispatcher frees the item's slot and builds the options like any work (an `option` stage, Sonnet, high), each as far as the difference shows.
+    4. It walks each one through **without gates**, then frees its slot.
+    5. When all are walked through, it writes the comparison note in `For you\` (screenshots side by side, the default) and tells you once.
+    6. **When you tick one:**
+       - the item's branch moves up to that option's (checked to be built on it);
+       - the other options' branches are deleted;
+       - the options are filed in `Completed\` as `chosen` or `not-chosen`, and so is the comparison note;
+       - you're told "Beta 11.4: you chose option B; it carries on.";
+       - the item's build starts again on the chosen code, with full gates from there.
+    7. The options' media goes a month later, like any.
+  - Tests: the planner's steps, `options.ps1`'s checks, and the whole flow on a scratch world with real git (ask, build both side by side, walk through, compare, tick B, carry on, clean up).
 
 ## Phase 6 — Pilot
-- [ ] Two Knotty Yoga streams: the rest of Phase 11 and Phase 13.1 (D7).
+- [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record: time each stream waited on the queue, merge conflicts, how often you still tried something by hand, what the packet missed, and how many questions reached you.
@@ -961,6 +1033,13 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
 # Version history
+- **0.18 (12/8/2026):** **Phase 5 built.**
+  - Touches lines in Beta feedback (12.4 split into eight), the video platform API doc and CommunityFinder's plans; `new_item.ps1` makes work items from them.
+  - The rest of D8's guard, with refusals reported to you, and a dry run through a real session: all 12 refused.
+  - Four subagents, installed.
+  - D10's options from the build to your choice.
+  - D5 and D10 recorded in my notes.
+  - The first pair is now Beta 12.4f and 12.4a (D7, Phase 6).
 - **0.17 (12/8/2026):** **Phase 4 built.**
   - Notifications that name the work item: ready, merged, blocked, decisions (once each), and back after a restart.
   - Quiet hours from midnight to 9 AM, with held events listed in `Queue.md`, then one 9 AM summary.
