@@ -1350,6 +1350,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **B, one long-running process, as 0.20 proposed.** It would hold the schedule, the queue and the tools, and be the only writer.
   - **Good:** one writer by construction.
   - **Weak:** a server and a watchdog, about 300 more lines, and a process that can crash.
+  - Mason- I like the idea of having ticks instead of a long running process. A long running process keep context which lets things bleed over and 
 
 **OQ-23. Markdown for state, or a database?** *(you asked to discuss it; D17's State section is the discussion)*
 - **A, Markdown** *(my recommendation)*:
