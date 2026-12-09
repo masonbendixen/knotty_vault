@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/8/2026
-Version: 0.19
+Version: 0.20
 tags: 
 ---
 # Overview
@@ -891,6 +891,55 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
     7. The options' media goes a month later, like any.
   - Tests: the planner's steps, `options.ps1`'s checks, and the whole flow on a scratch world with real git (ask, build both side by side, walk through, compare, tick B, carry on, clean up).
 
+## Phase 5b — TypeScript, and a thin core *(OQ-21: C with B's scope)*
+**Planned 12/9; waiting for you to look it over.** The PowerShell from Phases 1 to 5 still works. It stays in use until each part's TypeScript replacement passes its tests, and then it's deleted, so nothing is half moved for long.
+
+**The aim:** about 1,500 to 2,000 lines of TypeScript you can read, plus the prompts. Every file opens with a comment saying what it's for and who calls it. The README gets a page on how the pieces fit.
+
+**How it runs:**
+- Node runs the `.ts` files directly. Node strips the types, so there's no build step, and what you read is what runs.
+- Node 22.18 and later does this by default. This machine has 22.14, which needs a flag until the Node upgrade the frontend plan already calls for (22.22.3).
+- Tests use Node's own runner (`node --test`), as the walkthrough recorder's tests already do. No test framework to install.
+- Dependencies: the TypeScript types and, if it earns its place, a YAML reader for the notes' frontmatter. Nothing else.
+- Windows-only calls (Task Scheduler, the desktop notification, the free-memory check) go through Windows' own commands, all in one file, `src/platform/windows.ts`. A Mac or Linux version would be one more file.
+- `gate.ps1` and `gate.cmd` stay as one-line shims that call the TypeScript, so every session and note that says `gate.ps1` keeps working.
+
+**What stays code, and roughly how big:**
+| Part | Does | Lines |
+|---|---|---|
+| The build queue | one heavy job at a time across the machine, the memory check, priority, a result line per gate, the job logs | ~600 |
+| The guard hook | refuses D8's actions, and records what it refused | ~150 |
+| Slots | make and reuse worktrees, `stream.json`, ports, scratch database names | ~300 |
+| The dispatcher core | below | ~500 |
+| Media clean-up | deletes a month-old run's files; deletion should be exact, not judged | ~80 |
+| Walkthrough recorder | already Node; moved to TypeScript as it is | ~350 |
+
+**The dispatcher core** is the part that runs when no session can. Every five minutes it:
+1. stops if paused, at the usage limit, or with nothing changed in the work vault since its last look;
+2. reads every work item's properties;
+3. starts a session for each stage whose turn it is, with that stage's model and effort (D12), resumes interrupted ones, and sends the notifications, keeping the quiet hours;
+4. when a slot is free and work is waiting, starts **the dispatcher session** to choose what fills it.
+
+The order of the stages (build, review, fix, walkthrough, you, merge) stays a small table in code.
+
+**What moves to prompts:**
+- **Choosing what runs next** becomes `prompts/dispatch.md`, a short session (Sonnet, low effort) that runs only when a slot is free and work is waiting. It applies D14's priority, D7's hot-file rules and D15's stacks, and writes its reasons to `Queue.md`. The pilot will show whether it picks well. A bad pick costs a merge conflict, not lost work, since the guard and the git rules stay in code.
+- **Touches lines into work items:** the `touches-line` agent writes the notes, in place of `new_item.ps1`.
+- **Options (D10):** the build prompt writes the option notes. The dispatcher session writes the comparison note, and after you tick, moves the branch and files the options, under the stage rules and the guard.
+- **The review packet's notes, the completion summary and the notification wording:** the stage prompts.
+
+**Order:** one part at a time, each with its tests before the PowerShell it replaces is deleted.
+- [ ] 1. Set up: `package.json`, `tsconfig.json`, the test runner, and the README's map of the pieces.
+- [ ] 2. The build queue, behind the `gate.ps1` shim. Tried on a real gate before the PowerShell queue goes.
+- [ ] 3. The guard hook, then the dry run again through a real session (all 12 refused).
+- [ ] 4. Slots.
+- [ ] 5. The dispatcher core, and `prompts/dispatch.md`.
+- [ ] 6. The moved prompts: Touches, options, packet notes, completion summary.
+- [ ] 7. The scratch-world tests in TypeScript: two items side by side, a stack and its restack, options through to your choice, a merge.
+- [ ] 8. Delete the PowerShell. Reinstall the hooks and agents.
+
+**What you'd do:** commit Phase 5 as it is now, if you'd like a checkpoint; then read this plan, and change anything before step 1 starts.
+
 ## Phase 6 — Pilot
 - [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
@@ -904,55 +953,7 @@ Tried 12/5/2026 on Claude Code 2.1.337, in a throwaway git repo in my scratch fo
 
 # Open questions
 
-**OQ-21. Too much PowerShell?** *(your 12/9 concern: you expected a small starter script, with everything else in Markdown and prompts)*
-
-**Measured 12/9 in `workstation_tools`:**
-
-| What | Files | Lines |
-|---|---|---|
-| PowerShell code | 36 | 4,770 |
-| Tests | 22 | 3,330 |
-| Walkthrough recorder (Node) | 2 | 360 |
-| Markdown (prompts, agents, README) | 36 | 1,200 |
-
-The plan never put a size on "a scheduled PowerShell script". Each phase added to it, and I didn't stop to show you the total. That's on me.
-
-**What has to be code,** because it runs when no Claude session can, or must never be a judgment call:
-- **The build queue** (`gate.ps1` and its modules, about 850 lines). It's a lock across the whole machine with a memory check, and every session already uses it today.
-- **The guard hook.** Hooks are commands.
-- **A small dispatcher core:**
-  - run on a schedule and after a reboot;
-  - hold off when the usage limit is hit;
-  - keep the quiet hours;
-  - start a session in a slot;
-  - make and reuse worktrees.
-
-**What a prompt could do instead,** about 3,000 lines:
-- choosing what runs next (priority, hot-file clashes, stacks);
-- turning a Touches line into work items;
-- the options flow and its comparison note;
-- the review packet's notes;
-- the completion summary;
-- the notifications' wording;
-- the media clean-up.
-
-**What's tied to Windows:**
-- **Windows only:** Task Scheduler, Autologon, the desktop notifications, the memory check, and the MSVC gates.
-- **Everything else:** Windows PowerShell 5.1. Most of it would run under PowerShell 7 on Linux or a Mac, but it has never been tried there.
-- This machine has to stay Windows anyway for the MSVC gates (D9).
-
-**Options:**
-- **A. Keep it as built.** Run the pilot now, and trim afterwards whatever it shows wasn't worth its code. Nothing waits. But you'd own roughly 4,800 lines of PowerShell you didn't expect.
-- **B. A thin core, with the judgment in prompts.** *(my default)*
-  - **Kept as code:** the build queue, the guard, and a dispatcher core of about 1,500 lines in all.
-  - **Moved to prompts:** what runs next becomes a short dispatcher session (Haiku), started only when something in the work vault changed. The note-writing moves to the stage prompts, the agents and a few skills.
-  - **What it costs:** picking the next item becomes a judgment that tests can't pin down. A wrong pick costs a merge conflict, which the merge stage resolves, not lost work, because the guard and git rules stay in code.
-  - **Time:** a day or two of work, and the pilot waits for it.
-- **C. B, with the core in Node and TypeScript.**
-  - **Gains:** it runs on Windows, Linux and a Mac; it's a language you work in; and Node is already needed for the walkthroughs.
-  - **Costs:** more work than B, since the queue, which works today, would be rewritten too.
-
-My default is **B**. The machine stays Windows either way, and the queue already works. If you later want this on a Mac or for Levi, porting a 1,500-line core (C) is a much smaller job than porting today's code. Nothing changes until you answer.
+None waiting on you: all twenty-one are answered, under *Resolved questions*, below.
 
 # Resolved questions
 
@@ -1080,7 +1081,60 @@ OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, mo
 - Mason- Okay, if that's a possibility then that seems a lot more extensible than needing to coordinate access to a single file. Let's go with your default option A
 - → Plan: **Decided: A.** A note per project in `Projects\` and a note per repo in `Repos\`, with `Project Info.md` as a table of them; `projects.json` is dropped. The work item's `project` is a **File** field (a link) whose choices come from a query for the project notes only, and `repo` lists the chosen project's repos. Dataview's JavaScript queries are turned on in the work vault only. The fields are D16's tables; add or drop any as we build (2.2, 2.6).
 
+**OQ-21. Too much PowerShell?** *(your 12/9 concern: you expected a small starter script, with everything else in Markdown and prompts)*
+
+**Measured 12/9 in `workstation_tools`:**
+
+| What | Files | Lines |
+|---|---|---|
+| PowerShell code | 36 | 4,770 |
+| Tests | 22 | 3,330 |
+| Walkthrough recorder (Node) | 2 | 360 |
+| Markdown (prompts, agents, README) | 36 | 1,200 |
+
+The plan never put a size on "a scheduled PowerShell script". Each phase added to it, and I didn't stop to show you the total. That's on me.
+
+**What has to be code,** because it runs when no Claude session can, or must never be a judgment call:
+- **The build queue** (`gate.ps1` and its modules, about 850 lines). It's a lock across the whole machine with a memory check, and every session already uses it today.
+- **The guard hook.** Hooks are commands.
+- **A small dispatcher core:**
+  - run on a schedule and after a reboot;
+  - hold off when the usage limit is hit;
+  - keep the quiet hours;
+  - start a session in a slot;
+  - make and reuse worktrees.
+
+**What a prompt could do instead,** about 3,000 lines:
+- choosing what runs next (priority, hot-file clashes, stacks);
+- turning a Touches line into work items;
+- the options flow and its comparison note;
+- the review packet's notes;
+- the completion summary;
+- the notifications' wording;
+- the media clean-up.
+
+**What's tied to Windows:**
+- **Windows only:** Task Scheduler, Autologon, the desktop notifications, the memory check, and the MSVC gates.
+- **Everything else:** Windows PowerShell 5.1. Most of it would run under PowerShell 7 on Linux or a Mac, but it has never been tried there.
+- This machine has to stay Windows anyway for the MSVC gates (D9).
+
+**Options:**
+- **A. Keep it as built.** Run the pilot now, and trim afterwards whatever it shows wasn't worth its code. Nothing waits. But you'd own roughly 4,800 lines of PowerShell you didn't expect.
+- **B. A thin core, with the judgment in prompts.** *(my default)*
+  - **Kept as code:** the build queue, the guard, and a dispatcher core of about 1,500 lines in all.
+  - **Moved to prompts:** what runs next becomes a short dispatcher session (Haiku), started only when something in the work vault changed. The note-writing moves to the stage prompts, the agents and a few skills.
+  - **What it costs:** picking the next item becomes a judgment that tests can't pin down. A wrong pick costs a merge conflict, which the merge stage resolves, not lost work, because the guard and git rules stay in code.
+  - **Time:** a day or two of work, and the pilot waits for it.
+- **C. B, with the core in Node and TypeScript.**
+  - **Gains:** it runs on Windows, Linux and a Mac; it's a language you work in; and Node is already needed for the walkthroughs.
+  - **Costs:** more work than B, since the queue, which works today, would be rewritten too.
+
+My default is **B**. The machine stays Windows either way, and the queue already works. If you later want this on a Mac or for Levi, porting a 1,500-line core (C) is a much smaller job than porting today's code. Nothing changes until you answer.
+- Mason- I think that my reservation is that I have zero knowledge of Powershell but I have pretty extensive knowledge of Typescript. Not as much as C++ but I can read Typescript. I opened a couple of the Powershell scripts and have literally no idea what is going on.
+- → Plan: **Decided: C, with B's scope.** Everything moves to TypeScript, the build queue included, because you have to be able to read and own all of it. Only what has to be code stays code; the judgment and the note-writing go to prompts. Phase 5b below has the plan; nothing starts until you've looked at it.
+
 # Version history
+- **0.20 (12/9/2026):** OQ-21 decided: **C with B's scope.** Everything moves to TypeScript, which you read, with only what has to be code staying code. New Phase 5b plans it, waiting for your look before it starts. OQ-21 moved to *Resolved questions*.
 - **0.19 (12/9/2026):** OQ-21, from your concern that this is too much PowerShell and too tied to Windows: what's there, measured; what has to be code; three options, with B (a thin core and prompts) as my default. The pilot waits for your answer.
 - **0.18 (12/8/2026):** **Phase 5 built.**
   - Touches lines in Beta feedback (12.4 split into eight), the video platform API doc and CommunityFinder's plans; `new_item.ps1` makes work items from them.
