@@ -909,14 +909,17 @@ Mason- Can you rewrite this not as a table but as subsections maybe with bullets
   - It needs your claude.ai login and approves sites interactively.
   - Headless runs aren't documented, and the docs say to close other sessions using it, so it's one session at a time.
 - **What I suggest:** daytime only: you and me looking at a stream's build together. Not for the streams (*Not for the streams*, below).
+- Mason- This sounds useful.
 
 #### P2. Break-it tests: a hostile user with an account, bug reports, friction, dead ends
 - **What's true:** nothing from Anthropic for this. Research systems that do it, such as WebProber and persona-driven testing, report that agents given different personas reach states a generic run never does.
 - **What I suggest:** **explore items** and a break-it stage in every item (§3): persona sessions, with every bug confirmed by a replayable script before anyone sees it.
+- Mason- Yes, this is what I was thinking, you will generate the hostile test plans by lookin at the feature through the eyes of each persona and then try to come up with a plan of what they could do to break the system and then execute that plan in the product to see if there is broken behavior.
 
 #### P3. A design agent checks designs
 - **What's true:** common in Claude Code setups. For example, the `design-review` agent in OneRedOak's `claude-code-workflows`, and Anthropic's `frontend-design` skill, a set of design rules.
 - **What I suggest:** **a design stage** (§2) after the walkthrough, judging the screenshots against a `Design rules.md` drafted from your past feedback, and growing from your tweaks (§2b).
+- Mason- So are you saying you will also run frontend-design and claude-code-workflows?
 
 #### P4. Playwright screenshots, then a Python library validates the UI; it saves tokens
 - **What's true:** I can't tell which library he meant.
