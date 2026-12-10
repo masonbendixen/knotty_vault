@@ -1089,6 +1089,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
 - **The key is set only for those sessions.** With `ANTHROPIC_API_KEY` set, Claude Code uses the key instead of your plan. So it's never set globally (like `CLAUDE_CODE_EFFORT_LEVEL`, D12), and it isn't stored in the vault or the run records.
 - **The tick keeps count** of the month's credit spend in `Status.md`. **When the credit runs out, the checking sessions wait until it renews** (OQ-31, decided: A); building carries on with your plan. An item waiting on its break-it or design stage then goes to you without it, and the note says so.
 - **Batches at half price:** §1b's model review of every screenshot goes through the Message Batches API, which costs half and usually finishes within an hour, fine overnight. That's a small script in the kernel, about 100 lines with the step-down rules.
+- Mason- Is there anything else we can do as batches to save on costs? If we are running overnig
 
 ### Not for the streams: Chrome and cloud containers
 **Claude in Chrome** is the wrong tool overnight:
