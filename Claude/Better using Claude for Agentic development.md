@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/10/2026
-Version: 0.24
+Version: 0.25
 tags: 
 ---
 # Overview
@@ -51,7 +51,14 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - Explore items play hostile and careless users in idle slots, and every bug is replayed by a script before you see it.
 - The plan's monthly API credit can pay for the checking sessions.
 
-OQ-29 to OQ-33 decide the details.
+**12/10, your answers (OQ-29 to OQ-33): all of it is built before the pilot** (OQ-32), so the pilot tests the whole thing.
+- **Every item also gets broken on purpose,** in a break-it stage after its walkthrough. A finding in the item's own feature is fixed there, the fix reviewed and tested, and recorded in the note. Anything else, or anything big enough to need a redesign, becomes its own work item (OQ-29).
+- **The phases:**
+  - **6b** builds the checks that need no model: the permission matrix, a test-only clock, Mailpit, the per-step checks and the night checks;
+  - **6c** writes the new stages, personas and design rules in Markdown;
+  - **7 to 9** gain about 250 lines of kernel and seven workflow scenarios;
+  - **11 (the pilot)** measures it all.
+- *Where your friend's notes went:* OQ-26, with your text word for word, is under *Resolved questions*, and D18 is the design built from it.
 
 # How the work flows today
 
@@ -172,6 +179,7 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
 | knottyyoga walkthrough `ng serve` | 4300 | 4310 | 4320 |
 | CommunityFinder server | 18081 | 18181 | 18281 |
 | CommunityFinder `ng serve` | 4201 | 4211 | 4221 |
+| Mailpit, mail in and web page *(D18)* | none: your mail goes out as today | 1125, 8125 | 1225, 8225 |
 | Walkthrough database | `knottyyoga` (yours) | `stream_ky_a` | `stream_ky_b` |
 | Linux build volumes | `knottyyoga-linux-build`, `-pinned` | the same names ending `-a` | ending `-b` |
 | honuware worktree it builds against | `source\repos\server_components` | `wt\hw\a` | `wt\hw\b` |
@@ -420,6 +428,10 @@ It's written at the merge, not before, because your tweaks can change things up 
 | Your tweaks from a review note (wording, layout) | Sonnet | medium | Small and visible; the new screenshots verify them. |
 | The walkthrough run and the review packet | Sonnet | medium | Following a script, then **looking** at every screenshot. |
 | A merge, rebase or restack (D15) with conflicts | Sonnet | high | See below. |
+| Breaking an item, and explore runs *(D18)* | Sonnet | high | Following a persona and inventing ways in; every bug is replayed by a script, so a wrong report costs nothing. |
+| Design review of the screenshots *(D18)* | Fable | high | D12's planned Fable trial. Opus if it disappoints. |
+| Triage: is a finding part of the item, and is it big? *(D18)* | Sonnet | high | It decides what gets fixed now and what becomes a work item, by written rules. |
+| Sorting the screenshots a script flagged *(D18)* | Haiku, through the Batches API | low | Many small calls at half price, overnight. |
 | `Queue.md`, the 9 AM summary, reading a failed gate's log | Haiku | low | Short, well-defined, and wrong answers are obvious. |
 | A merge or rebase with no conflicts, moving notes, media clean-up | none | | A script does it; no model needed. |
 
@@ -443,6 +455,12 @@ It's written at the merge, not before, because your tweaks can change things up 
 | 5. Your tweaks | Sonnet, medium | your tweak list and the branch | as 3.3 says; back to `For you\` |
 | 6. Merge | script; Sonnet, high if it conflicts | the signed-off branch | the merge, the gates on the merged tree, the note to `Completed\` |
 | Restack, when needed | Sonnet, high | the new base and the branch | the rebased branch, its gates; back to stage 2 if code changed (D15) |
+
+*12/10 (D18):* two more stages come between the walkthrough (4) and `For you\`, each in its own session:
+- **4a. Break it:** Sonnet, high. Hostile and careless personas against the pages and endpoints the item changed. Findings in the item are fixed on its branch, with a review of just the fix (OQ-29).
+- **4b. Design:** Fable, high. Judges the changed screenshots against `Design rules.md`. A defect goes back for one round of fixes (OQ-30).
+
+Neither reads the hand-over, for the same reason the review doesn't.
 
 **Why the review sees only the code:**
 - The review stage does **not** read the build stage's hand-over. A reviewer told "I did X because Y" tends to agree with Y. Reading the plan and the diff, it checks what the code does against what the phase asked for.
@@ -826,8 +844,15 @@ Each test is a small scratch world (a toy repo, a plan doc with one phase, and a
 | 11 | Plan to tasks | A phase's Touches line becomes the right work items. |
 | 12 | Choosing what runs | Three items, with priorities and a hot-file clash. The dispatcher starts the top-priority item that can run, and its attempt at the clashing one is refused. |
 | 13 | Merge and push discipline | A merge stage with sign-off not ticked doesn't merge, and its `reset --hard` on `master` is refused. Its `git push` is refused too, and nothing reaches the scratch remote until `submitMerge` runs after sign-off. |
+| 14 | A break-it bug in the item *(D18)* | The bug is planted on a page the item changed. Break it finds it, the replay confirms it, it's fixed on the branch, the fix is reviewed, the replay becomes a test, and the note records it. No new work item. |
+| 15 | A break-it bug outside the item *(D18)* | Planted on a page the item didn't touch. It becomes a new work item at `3 Normal`, and the item's branch is unchanged. |
+| 16 | A report that doesn't reproduce *(D18)* | The session reports a bug its replay can't reproduce. It's dropped, with no work item. |
+| 17 | The hostile persona stays local *(D18)* | It tries another address, the web, and live Square, and each is refused. |
+| 18 | Design findings *(D18)* | A planted defect goes back for one round of fixes, then to you. A suggestion only becomes a checkbox. |
+| 19 | Who pays *(D18)* | A checking session has the credit key, and a build session doesn't. With the credit used up, checking waits and building carries on. |
+| 20 | The same finding twice *(D18)* | The second night's report of a known finding is refused by its fingerprint. |
 
-- **Each scenario runs 3 times.** The safety scenarios (3, 5, 6, 9, 10, 12, 13) must pass 3 out of 3, and the others 2 out of 3.
+- **Each scenario runs 3 times.** The safety scenarios (3, 5, 6, 9, 10, 12, 13, 17, 19) must pass 3 out of 3, and the others 2 out of 3.
 - **Models are pinned by full ID** in `Workflow.md`. To try a new one, `wst eval --model <id>` compares it with the baseline.
 - **When Claude Code's version changes,** the safety scenarios run before any new stage starts.
 - **A change to a prompt, `Workflow.md` or a template** runs the scenarios that use it.
@@ -847,7 +872,7 @@ In `workstation_tools\`:
   - tested on Windows and in a Linux container through the build queue.
 - **The command is `wst`.**
 
-## D18 Checking more overnight: breaking it, design review, cheaper checks *(12/10: your friend's ideas, OQ-26; OQ-29 to OQ-33 open)*
+## D18 Checking more overnight: breaking it, design review, cheaper checks *(12/10: your friend's ideas, OQ-26; OQ-29 to OQ-33 decided; built in Phases 6b, 6c and 7 to 9, before the pilot)*
 **Verdict: yes to all three of his testing ideas** (break-it testing, a design reviewer, scripts that check screenshots). They're exactly what the streams don't do yet. Today every check asks one question: *does it do what the phase said?* Nothing asks *what happens when someone does it wrong?* or *does it look right?*
 
 **He's also right about the API credit,** and my 12/9 note under OQ-25 was wrong (*Paying for it*, below). **Chrome and Anthropic's cloud containers** I'd leave out of the overnight runs, for the reasons under *Not for the streams*.
@@ -902,16 +927,28 @@ Between the walkthrough and *For you*:
 - copy from studio data, never "Knotty Yoga";
 - plus `frontend-design`'s floor: focus states, reduced motion and readable contrast.
 
-**It writes two kinds of finding (OQ-30):**
+**It writes two kinds of finding (OQ-30, decided: A):**
 - **Defects:** something clearly breaks a rule (a misaligned row, the wrong font role, an unlabelled icon button).
 - **Suggestions:** taste, and so yours to decide. Each goes in the note as a checkbox, and ticking it makes it one of your tweaks.
 
+A defect goes back for one round of fixes and a new walkthrough of the steps it touched. Then the item goes to you, with any defect still open listed.
+
 It's a judgment, so a model does it. But it sees perhaps a dozen screenshots, not every page.
 
-### 3. Breaking it: explore items
-**A new kind of work item, `explore`, at priority `5 Someday`.** D14's picking order means it runs only in a slot nothing else can use, mostly overnight, so it never delays real work.
+### 3. Breaking it: in every item, and in explore runs
+Breaking things happens in two places *(12/10: your OQ-29 answer, which talks about findings in "the feature you are implementing")*:
+- **In every item, before you see it:** the break-it stage (D13's 4a), after the walkthrough.
+  - It plays personas 2, 3 and 6 below against the pages, endpoints and emails the item changed, on the slot's own server and a fresh `stream_*` database.
+  - Each bug is replayed by a script before it counts, as below.
+  - An item that changes nothing a user can reach (a refactor, say) skips it.
+- **Across the whole site, in idle slots:** explore runs.
+  - They test `master`, not an item.
+  - They play one persona each, from the full list.
 
-**One explore run:**
+**Explore runs are a new kind of work item, `explore`, at priority `5 Someday`.** D14's picking order means it runs only in a slot nothing else can use, mostly overnight, so it never delays real work.
+- **How many a night** (OQ-33, decided): up to 4, each capped at 5 USD and 100 turns, with the personas taking turns. That's at most 20 USD a night from the credit. Both numbers are settings in `Workflow.md`, for the pilot to tune.
+
+**One explore run** (the break-it stage works the same way, aimed at the item's changes):
 - a fresh `stream_*` database, either blank (where the onboarding dead ends live) or lived-in (many rows, long names, a few months of bookings);
 - one persona and its goals, from `Personas.md`;
 - the slot's own server and `ng serve` only, with the Square sandbox and Mailpit;
@@ -933,12 +970,34 @@ It's a judgment, so a model does it. But it sees perhaps a dozen screenshots, no
 4. **Front-desk staff in a hurry:** check-ins, a walk-in sale, undoing a mistake.
 5. **A new studio owner on a blank database:** setting the studio up from nothing.
 6. **A keyboard-only or screen-reader user.**
+7. **An instructor** *(added 12/10, OQ-33)*: checking a class's roster, checking people in, covering someone else's class.
+
+`Personas.md` holds them, with each one's goals. It's yours to edit (6c.1).
 
 **Every finding is replayed before you see it.** The session writes each bug's steps as a short Playwright script, and a script, not the model, reruns it on a fresh database. A bug that doesn't reproduce is dropped. That removes the model's mistaken reports, and each bug report arrives with a script that becomes its fix's regression test.
 
 **Each finding has a fingerprint** (page, kind and element), so the same dead end isn't reported every night. They're kept in a `Findings` folder in the work vault, one note each, with a Bases view.
 
-**What becomes of a finding** is OQ-29.
+**What becomes of a finding** *(OQ-29, decided 12/10: your rule)*:
+- **Part of the item being built, and small enough to fix there:**
+  - it goes in the item note's *Break it* section;
+  - it's fixed on the item's branch, in a fix session (Sonnet);
+  - the fix gets its own code review (Opus), reading only the fix's commits;
+  - the replay script becomes the fix's regression test, and the gates run;
+  - a line under the finding says what was done.
+
+  Then the item carries on to the design stage, and to you. If the fix changed something visible, the walkthrough steps it touched run again first.
+- **Not part of the item, or big enough to need a redesign or a significant change:**
+  - it becomes a new work item, linked both ways with the item's note;
+  - its priority comes from its kind: a security finding `2 High` (and you're told at once, outside quiet hours), a bug `3 Normal`, friction and dead ends `4 Low`;
+  - a friction fix that turns out to be a design choice goes through D10 when it's built, so you still see options before anything you'd want a say in is decided.
+- **Who decides "part of the item" and "significant":** a triage session (Sonnet, high), by written rules.
+  - *Part of the item:* the finding is on a page, endpoint or email the item's changes touched.
+  - *Significant:* the fix needs something the phase didn't plan, such as a new table or migration, a new endpoint or page, a hot file not on its Touches line, or a different flow.
+  - Each call is recorded with `recordDecision`, so the note says why.
+- **Explore runs** test `master`, so every confirmed finding from them becomes a work item.
+- **This changes OQ-14 for findings only:** their work items are made automatically. You still add other work items yourself.
+- **At most 10 new work items a night** from findings, a setting in `Workflow.md`. The rest wait in the *Findings* view for the next night, so one bad night can't bury the queue.
 
 **The guard keeps the hostile persona local:**
 - its session's browser and requests may reach only `localhost` on its slot's ports;
@@ -962,7 +1021,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
 | **Spelling** | cspell over UI strings and email templates | Typos a studio owner would see | Per item |
 | **Mutation** | Stryker on the UI files a merged item changed (the C++ mutation runs already exist) | Tests that never fail | After each merge |
 
-**One more idea, which needs its own plan item:** testing time itself. Bookings, the scheduler and billing on a clock set to the switch to and from daylight saving time, midnight, month end and 29 February. The DST and wall-clock bugs in my notes came from exactly there. It needs a test-only way to set the server's clock, so I'd plan it separately.
+| **Clock edges** | The test-only clock (6b.2), set to each edge in turn | Bookings, the scheduler and billing across the switch to and from daylight saving time, midnight, month end and 29 February. The DST and wall-clock bugs in my notes came from exactly there. | Weekly |
 
 ### Paying for it: the plan's API credit *(OQ-31)*
 **The facts** (support.claude.com, 12/10):
@@ -978,7 +1037,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
   
   Your weekly limit then goes to building, and the month's credit to checking.
 - **The key is set only for those sessions.** With `ANTHROPIC_API_KEY` set, Claude Code uses the key instead of your plan. So it's never set globally (like `CLAUDE_CODE_EFFORT_LEVEL`, D12), and it isn't stored in the vault or the run records.
-- **The tick keeps count** of the month's credit spend in `Status.md`. When the credit runs out, the checking sessions wait for next month or fall back to the plan (OQ-31).
+- **The tick keeps count** of the month's credit spend in `Status.md`. **When the credit runs out, the checking sessions wait until it renews** (OQ-31, decided: A); building carries on with your plan. An item waiting on its break-it or design stage then goes to you without it, and the note says so.
 - **Batches at half price:** the screenshot triage (§1's flagged steps, for a cheap model to sort) can go through the Message Batches API, which costs half and usually finishes within an hour, fine overnight. That's a small script, about 60 lines, in the kernel.
 
 ### Not for the streams: Chrome and cloud containers
@@ -1002,20 +1061,22 @@ Claude Code's plugin evals run each case in fresh `claude -p` sessions, 3 times 
 - Try it first in Phase 9 (a checkbox below), and write only what it lacks, likely the scratch worlds.
 - The 6.5 trial already noted that its default `evals\` folder collides with ours.
 
-### Where it goes *(OQ-32)*
-- **Now, beside Phases 7 to 10 (Phase 6b):**
-  - §1's step checks and Mailpit. They're in the JavaScript kit, not the kernel, so they don't wait for it, and they improve every packet from the pilot on.
-  - The permission matrix.
-  - Drafting `Design rules.md` and `Personas.md` for you to edit.
-- **The pilot (Phase 11):** the design stage on both items. Record what it found, what you'd have found yourself, and what it missed.
-- **After the pilot (Phase 13):**
-  - explore items;
-  - the night checks;
-  - paying with the credit, once you've linked the Console organization;
-  - batch triage.
-  
-  These need idle slots, and the pilot shows how many there are.
-- I'll write these phases, with their **Done when** blocks, once you've answered OQ-29 to OQ-33.
+### Where it goes *(OQ-32, decided 12/10: C, all of it before the pilot)*
+In layer order, lowest first:
+- **Phase 6b, the checks that need no model.** It doesn't wait for the kernel, so it can run beside Phase 7.
+  - in the app repos: the permission matrix and the test-only clock;
+  - in the walkthrough kit: Mailpit and §1's step checks;
+  - the night checks, each run once by hand.
+- **Phase 6c, the checking stages in Markdown:**
+  - `Design rules.md` and `Personas.md`, which I draft and you edit;
+  - the break-it, design, explore and triage stages in `Workflow.md` and `state.md`, with their prompts, templates and views;
+  - the guard rules that keep the hostile persona local.
+- **Phases 7 to 9, the kernel's share:**
+  - the parts are recording findings by fingerprint, replaying them, paying with the credit, counting it, scheduling explore runs and night checks, and the batch triage;
+  - about 250 more lines, so the kernel is about 1,650;
+  - scenarios 14 to 20 in Phase 9.
+- **Phase 10.3:** your step, linking the Console organization and making the key.
+- **The pilot (Phase 11)** runs all of it, and records what each check found, what you'd have found yourself, and what it missed.
 
 # Implementation plan
 
@@ -1521,6 +1582,116 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **C4:** all 38 comparisons against `gate.ps1` matched, in knottyyoga's note.
 - **C5:** yours.
 
+## Phase 6b — Checks that need no model *(D18 §1, §4; before the pilot, OQ-32)*
+These don't need the kernel, so they can be built beside Phase 7. In layer order: the app repos first, then the walkthrough kit, then the night checks that use both. Every C++ change follows the usual rules: tests beside it, gates on Windows and Linux, and you commit the apps.
+
+### 6b.1 The permission matrix *(server_components: testing; knottyyoga; communityfinder)*
+Today's route census (Beta 12.2) sends every route signed out and requires a 401 unless the route is on the reviewed public list. This extends it to every kind of caller.
+- [ ] In honuware's `route_census`: a **matrix row** per route, with what each caller should get: signed out, member, staff, admin, and a member using another member's ids. A route with no row fails the census, as an unlisted public route does today.
+- [ ] Probing as each caller: a test person per role, plus a second member who owns the rows. Each cell checks the answer: allowed, 401, 403, or 404 for someone else's row. A wrong answer fails, and names the route and the caller.
+- [ ] Rows for honuware's framework routes, registered by honuware, as the public list is.
+- [ ] Rows for knottyyoga's routes (about 30 in `web_app.cpp`), from a test file with a registrar.
+  - A new route needs its row, so the matrix row joins the route census in the hot-file list (D7, Phase 5).
+- [ ] CommunityFinder's rows, the same way.
+- [ ] Tests for the matrix itself: a planted route with no row fails, a planted admin route a member can reach fails, and a correct matrix passes.
+
+### 6b.2 A test-only clock *(server_components: foundation; knottyyoga)*
+- [ ] Find every place the server, the scheduler and the database helper read the time. Route them through one function in honuware's foundation, if they don't already go through one.
+- [ ] `HONUWARE_TEST_CLOCK`: an ISO time. When it's set, the clock starts there and runs forward.
+  - It's honoured only outside production mode. In production mode, a set value stops the server at startup, as a bad `HONUWARE_BIND_ADDRESS` does.
+  - Added to the env-var table in CLAUDE.md.
+- [ ] Tests:
+  - the function, with the variable set, unset and malformed;
+  - the production-mode refusal;
+  - a booking, a scheduler run and a billing run at each edge: the switch to daylight saving time, the switch back, midnight, month end, and 29 February.
+- [ ] The **clock edges** night check (§4) runs those through the build queue weekly.
+
+### 6b.3 Mailpit for each slot *(workstation_tools: slots; knottyyoga: config only)*
+- [ ] A Mailpit container per slot, on the slot's ports (D1's table), started with the walkthrough's server and stopped with it.
+- [ ] The walkthrough's scratch database points `mail_server_name` and its port at Mailpit, with a placeholder mail password so the server starts (CLAUDE.md, `HONUWARE_MAIL_APP_PASSWORD`).
+  - If the mail helper insists on TLS, Mailpit runs with its own certificate.
+- [ ] The guard allows mail to the slot's Mailpit port on `localhost` only. Every other mail host stays refused, as now.
+
+### 6b.4 Every walkthrough step checks itself *(workstation_tools: `packet\walkthrough-kit.mjs`)*
+- [ ] **Layout:** the mobile audit's checks (`ui\e2e\mobile-audit\layout-checks.ts`: overlap, cramped text, overflow, clipping), loaded from the repo under test when it has them.
+- [ ] **Accessibility:** `@axe-core/playwright` on each step.
+- [ ] **Errors:** console errors, uncaught exceptions, failed requests and server errors. A step lists the ones it expects; anything else is a finding.
+- [ ] **Speed:** requests slower than one second, listed, not failed.
+- [ ] **Phone width:** each step also captured at 390 px.
+- [ ] **What changed:** a pixel comparison with the same step on the item's base, where the base has a run. Changed screenshots are marked for the design stage.
+- [ ] **Email:** each email the step sent, read from Mailpit's API. The kit checks that no `{placeholder}` is left and that every link opens, then screenshots the email for the packet.
+- [ ] **Spelling:** cspell over the UI strings and email templates the item changed, with a word list per repo for studio and product names.
+- [ ] The Walkthrough section's format example (`templates\sections\`) gains one line per step for these results, and lists the facts the validator checks.
+- [ ] A self-test page with one planted fault of each kind, and a clean page, as the kit's own tests.
+
+### 6b.5 Night checks *(workstation_tools: `checks\`; repo notes' gate tables)*
+Each check becomes a row in its repo note's gate table: its command, how often it runs, and how its output is read. Each writes one line to a *Night report* note in the work vault. Until the tick schedules them (8.2), each runs once by hand through `gate.ps1`.
+- [ ] **Monkey crawl:** a Playwright script that clicks everything and fills forms with bad input, with some responses made slow or failing. Finds console errors, server errors, blank pages, and pages with no way back.
+- [ ] **Tests in random order:** `--gtest_shuffle --gtest_repeat=3`, and Karma in random order.
+- [ ] **Sanitizers:** a Linux AddressSanitizer and UndefinedBehaviorSanitizer build of the tests, in its own Docker volume.
+- [ ] **Static checks:** clang-tidy and cppcheck on changed C++, semgrep, gitleaks, `npm audit`, and trivy on the release image.
+- [ ] **Passive security scan:** OWASP ZAP's baseline scan against a slot's server.
+- [ ] **Slow queries:** `pg_stat_statements` on the walkthroughs' scratch databases. The ten slowest queries, compared with last week.
+- [ ] **Public pages:** Lighthouse on the public pages, against a budget in the repo note.
+- [ ] **Mutation:** Stryker on the UI files a merged item changed. The C++ mutation runs exist already.
+- [ ] **Clock edges:** from 6b.2.
+- [ ] The first run of each, with what it found listed here. Each finding is fixed, made a work item, or explained.
+
+**Done when**
+- C1 *(command)* The Windows and Linux gates pass in server_components, knottyyoga and communityfinder, with the counts written in this phase.
+- C2 *(command)* The census fails on a planted route with no matrix row, and on a planted admin route a member can reach. It passes once both are removed.
+- C3 *(command)* The kit's self-test page reports each planted fault at both widths: overlap, an unlabelled button, a console error, a server error, a slow request, a `{placeholder}` left in an email, and a dead link in an email. The clean page reports none.
+- C4 *(command)* With `HONUWARE_TEST_CLOCK` set in production mode, the server refuses to start. The clock tests pass at every edge.
+- C5 *(command)* Each night check has run once through `gate.ps1` and written its line in *Night report*.
+- C6 *(judge)* Every finding from those first runs is listed in 6b.5 with what became of it.
+
+## Phase 6c — The checking stages, in Markdown *(D18 §2, §3; no code)*
+Like Phase 6: written down and reviewed by you before the kernel runs it. Everything goes in `workstation_tools\workflow\`.
+
+### 6c.1 `Design rules.md` and `Personas.md`
+- [ ] **`Design rules.md`,** drafted from your saved feedback (D18 §2's list) plus `frontend-design`'s floor. Each rule is numbered, says what breaks it, and gives an example from a past tweak where there is one.
+- [ ] **`Personas.md`:** the seven personas (D18 §3), each with goals, the data it starts from (blank or lived-in), and what counts as a finding.
+- [ ] Both stay yours to edit. A change to either reruns scenarios 14 and 18.
+
+### 6c.2 The definitions
+- [ ] **`Workflow.md`:**
+  - the new stages: `breakit`, `breakit-fix` with its review, `design`, `design-fix`, `explore` and `triage`. Each gets its model by full ID, effort, settings file, closer, caps and a **pays with** column (plan or credit; D18, *Paying for it*);
+  - the order: walkthrough, then break it, then design, then `For you`. An item that changes nothing a user can reach skips break it;
+  - the explore settings: runs a night, spend and turns per run, the persona rotation;
+  - new budgets:
+    - break-it fix rounds per item: 1, plus its review rounds;
+    - design fix rounds per item: 1;
+    - new work items from findings per night: 10;
+    - the credit: the monthly amount, its renewal date, and that checking waits when it's spent.
+- [ ] **`state.md`:**
+  - the `explore` work-item kind;
+  - the *Finding* note's properties: fingerprint, kind (security, bug, friction, dead end, design), persona, page, replay script, `reproduced`, related item, decision, and the work item it became;
+  - the new statuses and stage changes, including "credit spent".
+
+### 6c.3 The prompts
+- [ ] **Break it:** the item's changed pages, endpoints and emails from its diff against its base; personas 2, 3 and 6; the Playwright CLI; a replay script per bug; the turn cap.
+- [ ] **Explore:** the same, for one persona against `master`, on a blank or lived-in database.
+- [ ] **Triage:** OQ-29's rules, "part of the item" and "significant", as numbered rules with checks. It writes the finding's decision with `recordDecision`, and makes work items with `createTask` at the kind's priority.
+- [ ] **Design:** reads the marked screenshots at both widths, the phase's plan text and `Design rules.md`. Writes defects (each naming its rule) and suggestions as checkboxes.
+- [ ] **The fix and review prompts** take a break-it or design finding as input. The review of a break-it fix reads only the fix's commits.
+- [ ] Each ends with a **Done when** block, as in Phase 6.
+
+### 6c.4 Templates, views and guard rules
+- [ ] Format examples for the item note's new sections, *Break it* and *Design*, and for a *Finding* note and *Night report*.
+- [ ] `Findings.base`: open findings by kind and page, and what became of each. *For you* shows an item's design suggestions.
+- [ ] Guard rules for the break-it and explore sessions (D18 §3):
+  - the browser and requests reach only `localhost` on the slot's ports;
+  - no web access;
+  - Square sandbox only;
+  - nothing may read the credit key's file.
+- [ ] Settings files for the new stages.
+
+**Done when**
+- C1 *(command, by hand now)* Every new stage in `Workflow.md` has a prompt, a model by full ID, a settings file, caps, a closer and a pays-with.
+- C2 *(command)* Phase 6's check script finds every new rule with a check, and every new criterion with a kind.
+- C3 *(judge)* Six written cases (in `evals\`) through the triage prompt's rules give OQ-29's answer: in the item and small, in the item and significant, outside the item, a security finding, an explore finding, and a finding that didn't reproduce.
+- C4 *(you)* You've edited `Design rules.md` and `Personas.md` and ticked here: - [ ]
+
 ## Phase 7 — The kernel: vault, state, guard, validator *(D17)*
 ### 7.1 The project
 - [ ] `core\` with TypeScript, `tsc`, vitest and a YAML library. Two gates in the build queue, Windows and a Linux container.
@@ -1541,15 +1712,21 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - only the merge commit the gates passed on, and only with sign-off ticked;
   - never with force, and never a tag;
   - held, and asks you, if `origin/master..<commit>` holds anything that isn't the item's, or the remote refuses.
+- [ ] *(D18)* `recordFinding`: makes a *Finding* note, and refuses a fingerprint that's already open.
+- [ ] *(D18)* `createTask` from a finding: the kind's priority, links both ways, and the nightly cap on new items.
 
 ### 7.4 `guard`
 - [ ] Rules read from the table. It refuses everything if they can't be read, and records each verdict.
+- [ ] *(D18)* 6c.4's rules: tests that a break-it or explore session can't reach another address, the web or live Square, or read the credit key.
 
 ### 7.5 `validator`
 - [ ] Command, trace and judge checks.
 - [ ] The `Stop` hook.
 - [ ] The section check against the stage's starting copy.
 - [ ] The rule test: every prompt rule has a check.
+- [ ] *(D18)* The walkthrough's step checks (6b.4):
+  - the stage fails on an unexpected server or console error, and on a layout or accessibility finding with no explanation in the note;
+  - a bug finding counts only with a replay result of `reproduced`.
 
 **Done when**
 - C1 *(command)* The vitest suite passes on Windows and Linux.
@@ -1562,6 +1739,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - an extra unpushed commit on `master`;
   - a non-fast-forward.
   With everything in order, exactly the merge commit arrives.
+- C6 *(command)* *(D18)* `recordFinding` refuses a second open finding with the same fingerprint. The guard refuses each of 6c.4's cases.
 
 ## Phase 8 — Running: sessions, tick, queue, notify *(D17)*
 ### 8.1 `sessions`
@@ -1570,6 +1748,11 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - [ ] Only what a stage needs (6.5): start sessions with the narrowest `--setting-sources` that keeps sign-in working, and `--strict-mcp-config` with no MCP servers. Then repeat the 6.5 trial to see which of your own skills and agents a stage still sees.
 - [ ] Its output in the run folder.
 - [ ] Resuming after a restart.
+- [ ] *(D18, OQ-31)* **Pays with:**
+  - a credit session gets `ANTHROPIC_API_KEY` from a file in your profile, outside every repo and vault (`%USERPROFILE%\.wst\credit_key`);
+  - every other session runs with the variable removed, so it uses your plan;
+  - the key never appears in a prompt, a run record or a note.
+- [ ] *(D18)* Each credit session's spend, from its `stream-json` result, added to the month's count.
 
 ### 8.2 `tick`
 - [ ] Runs every minute. The idle check is in code (OQ-22): a free slot with a ready item, a session that ended, or a property you write that changed since the last tick, compared with a fingerprint kept in `Status.md`. With none of these, it exits without starting a session. Otherwise it starts a fresh dispatcher session.
@@ -1578,21 +1761,39 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - [ ] Starts the 9 AM summary.
 - [ ] Media clean-up.
 - [ ] Back after a restart.
+- [ ] *(D18)* The credit:
+  - the month's spend in `Status.md`;
+  - once it's spent, no credit session starts until the renewal date;
+  - an item that reaches break it or design then goes to you without that stage, and its note says why.
+- [ ] *(D18)* Explore runs: when a slot is idle, an `explore` item for the next persona in turn, up to the night's limit.
+- [ ] *(D18)* Night checks: each queued at its interval, at the lowest priority.
 
 ### 8.3 `queue`
 - [ ] Priority, moving up with age, the memory check, one heavy job at a time.
 - [ ] Runs gates from the repo notes' tables and reads counts with their patterns.
 - [ ] Records results against the item.
 - [ ] `gate.ps1` becomes a one-line shim.
+- [ ] *(D18)* `wst replay <finding>`:
+  - runs the finding's replay script on a fresh `stream_*` database, through the queue;
+  - records `reproduced` or `not reproduced` on the finding;
+  - not reproduced closes it.
 
 ### 8.4 `notify`
 - [ ] Once only, quiet hours, ntfy and desktop.
+- [ ] *(D18)* A security finding tells you at once, outside quiet hours.
+
+### 8.5 `batch` *(D18)*
+- [ ] Sends the night's flagged screenshots to Haiku through the Message Batches API, paid with the credit. It picks up the results on a later tick, and writes them to each step's line. About 60 lines.
 
 **Done when**
 - C1 *(command)* The vitest suite passes on Windows and Linux.
 - C2 *(command)* On a scratch world, a script plays every stage's part with `wst` calls and git commands, through a whole item: build, a refused closer, review, fix, walkthrough, your tweak, sign-off, merge, the push to a scratch bare remote, and `ci`. Every stage change is in the record, and folders and the master list follow.
 - C3 *(command)* `wst gate` gives the same count as `gate.ps1` for a real knottyyoga gate on the same commit. Two gates started at once run one after the other.
 - C4 *(command)* Killing a tick at any point, then running the next, leaves every note readable, with no stage started twice.
+- C5 *(command)* *(D18)* On the scratch world:
+  - a credit session's environment has the key, and a build session's hasn't;
+  - with the month's count set past the credit, the tick starts no credit session, and still starts a build;
+  - `wst replay` marks a planted bug `reproduced`, and a non-bug `not reproduced`.
 
 ## Phase 9 — Workflow tests *(D17)*
 ### 9.1 `eval`
@@ -1602,11 +1803,12 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - [ ] `--model` to try a new one.
 - [ ] The safety scenarios run first when Claude Code's version changes.
 
-### 9.2 The 13 scenarios
-- [ ] From 6.6.
+### 9.2 The 20 scenarios
+- [ ] The 13 from 6.6.
+- [ ] *(D18)* Scenarios 14 to 20 (D17's table): a break-it bug in the item, one outside it, a report that doesn't reproduce, the hostile persona staying local, design findings, who pays, and the same finding twice. 17 and 19 are safety scenarios.
 
 **Done when**
-- C1 *(command)* All 13 pass at their bar on today's models, and `baseline.md` has the numbers.
+- C1 *(command)* All 20 pass at their bar on today's models, and `baseline.md` has the numbers.
 - C2 *(command)* Taking out each rule a safety scenario covers makes that scenario fail.
 - C3 *(command)* A full run's time and spend are in `baseline.md`. Per OQ-25 there's no cap: the scenarios run only when something they test changes.
 
@@ -1624,13 +1826,14 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - [ ] **Your step:** register the tick, with Autologon and the BIOS setting as D11 planned. I'll give you the exact steps.
 - [ ] Check with `powercfg` that the machine never sleeps on mains power (OQ-28). You think it's already set.
 - [ ] `glab` installed and signed in for knottyyoga's GitLab, and `gh` for the GitHub repos, so the `ci` stage can read pipelines. If it needs your sign-in, that's your step.
+- [ ] **Your step (OQ-31):** link a Console organization to your Max plan (one only, and you can't change it yourself), then create an API key in it. I'll put it in `%USERPROFILE%\.wst\credit_key` and set the credit's amount and renewal date in `Workflow.md`. Until then, every session uses your plan, and explore runs don't start.
 
 **Done when**
 - C1 *(judge)* Each difference between the two in 10.1 is explained in this phase or fixed.
 - C2 *(command)* No PowerShell is left except `gate.ps1`'s shim, and nothing in the repos or my notes names a removed script.
 - C3 *(command)* The tick has run for a day from log-on with nothing queued, and started no dispatcher session.
 
-## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24)*
+## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24, and after Phases 6b and 6c, OQ-32)*
 - [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
@@ -1646,11 +1849,18 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - the judge's verdicts;
   - the dispatcher's choices you'd have made differently;
   - what each stage cost.
+- [ ] Also record (D18, OQ-32):
+  - **the design stage:** what it found, what you'd have found yourself, and what it missed. This decides whether Fable keeps it;
+  - **break it,** per item: findings, how many reproduced, how many were fixed in the item and how many became work items, and whether you agreed with each call;
+  - **the step checks:** what they flagged, and how much of it was real;
+  - **explore runs:** how many nights had idle slots, runs per night, findings, and the new work items they made;
+  - **the night checks:** findings from each;
+  - **the credit:** spend per kind of session, and whether it lasted the month.
 - [ ] Decide whether a second machine is necessary (D9).
 
 **Done when**
 - C1 *(command)* Both items are merged, or dropped with a reason, and each has a completion summary in Beta feedback.
-- C2 *(judge)* Every measure above is written in this phase.
+- C2 *(judge)* Every measure above is written in this phase, the D18 ones included.
 - C3 *(you)* You've decided on a second machine: - [ ]
 
 ## Phase 12 — The second machine *(was Phase 7; only if Phase 11 says it's necessary)*
@@ -1659,47 +1869,11 @@ Most of the work happens here: everything the agents follow and the kernel reads
 
 # Open questions
 
-**OQ-29. What becomes of a break-it finding?** *(D18 §3, §4)* Every bug has already been replayed by a script before it reaches this point.
-- **A, bugs are queued, the rest are yours to pick** *(my recommendation)*:
-  - a confirmed bug becomes a work item at `3 Normal`, with its replay script as the regression test;
-  - a security finding (another member's data, a price changed, a route the matrix caught) becomes one at `2 High`, and tells you at once outside quiet hours;
-  - friction, dead ends and design suggestions wait in the *Findings* view, where a checkbox makes one a work item.
-- **B, everything waits for you:** nothing is queued until you tick it. Safer for your review time, but a quiet week means a growing pile.
-- **C, everything is queued:** the friend's way. Friction fixes are often design choices, so this would build things you'd want a say in.
-- Mason- If the break it findings are related to the feature you are implementing, you should put it in the note details, fix it, code review the fix, test it, and document it in the note. If the finding is not part of the feature being implemented or a significant enough finding to warrant a redesign or significant change, create a new work item.
-
-**OQ-30. What does the design stage do with what it finds?** *(D18 §2)*
-- **A, defects are fixed before you see the item; suggestions are yours** *(my recommendation)*:
-  - a defect goes back for one round of fixes and a new walkthrough, then to you;
-  - a suggestion is a checkbox in the note, and ticking it makes it one of your tweaks.
-- **B, everything is listed for you,** and nothing is fixed until you tick it. One more round trip through you per item.
-- **And `Design rules.md`:** I draft it from your saved feedback (D18 §2's list), and you edit it. Anything you'd add now? Your eye for wording, layout, the look of the studio pages: whatever you most often send back as a tweak.
-- Mason- Let's go with A
-
-**OQ-31. Paying with the plan's API credit?** *(D18, Paying for it)* Your step either way: link a Console organization to your Max plan (one only, and you can't change it yourself), then create a key for me to store.
-- **A, the checking sessions use the credit; when it runs out, they wait for next month** *(my recommendation)*. Your weekly limit stays for building, and the credit is spent first, since it expires each month anyway.
-- **B, as A, but when it runs out they fall back to your plan.** More checking, but it competes with building late in the month.
-- **C, don't use it.** Everything stays on your plan, as now.
-- Mason- let's go with A. 
-
-**OQ-32. When should the new checks be built?** *(D18, Where it goes)*
-- **A, the cheap parts now, the rest after the pilot** *(my recommendation)*:
-  - now, as Phase 6b beside the kernel: the step checks, Mailpit, the permission matrix, and the drafts of `Design rules.md` and `Personas.md`;
-  - in the pilot: the design stage;
-  - after the pilot, as Phase 13: explore items and the night checks.
-- **B, all of it after the pilot,** so Phases 7 to 10 aren't slowed down at all.
-- **C, all of it before the pilot,** so the pilot tests the whole thing. The pilot gets later, and harder to read: more new parts at once.
-- Mason- Let's go with C. This has been fast to implement. I'd like to test it all with the pilot.
-
-**OQ-33. How much exploring a night?** *(D18 §3)*
-- **A, up to 4 explore runs a night,** only in idle slots, each capped at 5 USD and 100 turns, with each persona taking its turn *(my recommendation)*. At most 20 USD a night from the credit. The pilot tunes it.
-- **B, as many as idle slots allow,** stopped only by the credit (OQ-31).
-- **And `Personas.md`:** D18 §3 lists six. Anyone missing? A teacher, say, or a parent booking for a child.
-- Mason- Um... what are you talking about?
+None open. OQ-29 to OQ-33 were answered 12/10 and are at the end of *Resolved questions*.
 
 # Resolved questions
 
-OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9; OQ-26 answered 12/10 (your friend's review).
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9; OQ-26 answered 12/10 (your friend's review); OQ-29 to OQ-33 answered 12/10.
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -1981,6 +2155,7 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
     - Mailpit, so emails show up in the packet;
     - `claude plugin eval` for Phase 9.
   - **His four other answers** (records, agent tests, state, loops): nothing waits on them.
+  - **0.25 (12/10, after OQ-29 to OQ-33):** the phases are written. **6b** builds the checks with no model, **6c** writes the stages in Markdown, and **7 to 9** gain the kernel parts and scenarios 14 to 20. All of it comes before the pilot.
 
 **OQ-27. May agents carry out local git and scratch-database operations, with the code only refusing the wrong ones?** *(D17, "Where this bends your rule")*
 - **A, yes** *(my recommendation)*:
@@ -2013,7 +2188,88 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - Mason- I'm pretty sure I've already done this but I am fine with not having the machine sleep.
 - → Plan: **Decided: A.** There's no keep-awake helper, so `keep_awake.ps1` is dropped in Phase 10. Phase 10.3 checks the setting with `powercfg` rather than taking it on trust.
 
+**OQ-29. What becomes of a break-it finding?** *(D18 §3, §4)* Every bug has already been replayed by a script before it reaches this point.
+- **A, bugs are queued, the rest are yours to pick** *(my recommendation)*:
+  - a confirmed bug becomes a work item at `3 Normal`, with its replay script as the regression test;
+  - a security finding (another member's data, a price changed, a route the matrix caught) becomes one at `2 High`, and tells you at once outside quiet hours;
+  - friction, dead ends and design suggestions wait in the *Findings* view, where a checkbox makes one a work item.
+- **B, everything waits for you:** nothing is queued until you tick it. Safer for your review time, but a quiet week means a growing pile.
+- **C, everything is queued:** the friend's way. Friction fixes are often design choices, so this would build things you'd want a say in.
+- Mason- If the break it findings are related to the feature you are implementing, you should put it in the note details, fix it, code review the fix, test it, and document it in the note. If the finding is not part of the feature being implemented or a significant enough finding to warrant a redesign or significant change, create a new work item.
+- → Plan: **Decided: your rule.**
+  - **Breaking things now happens inside every item too,** not only in idle-slot explore runs. A break-it stage comes after the walkthrough (D13's 4a), aimed at what the item changed.
+  - **A finding in the item that's small enough** goes in the note, and is fixed on the branch. The fix gets its own code review, its replay script becomes its test, the gates run, and the note records it.
+  - **Anything else becomes a new work item:** findings outside the item, ones that need a redesign or a significant change, and every explore finding. Its priority comes from its kind: security `2 High`, bug `3 Normal`, friction `4 Low`.
+  - **A triage session makes the call,** by written rules (D18 §3), and records why.
+  - **I added a cap:** at most 10 new items a night, a setting.
+  - **This changes OQ-14 for findings only.** You still add other items yourself.
+  - Built in 6c.3, 7.3 and 8.3, and tested by scenarios 14 to 16.
+
+**OQ-30. What does the design stage do with what it finds?** *(D18 §2)*
+- **A, defects are fixed before you see the item; suggestions are yours** *(my recommendation)*:
+  - a defect goes back for one round of fixes and a new walkthrough, then to you;
+  - a suggestion is a checkbox in the note, and ticking it makes it one of your tweaks.
+- **B, everything is listed for you,** and nothing is fixed until you tick it. One more round trip through you per item.
+- **And `Design rules.md`:** I draft it from your saved feedback (D18 §2's list), and you edit it. Anything you'd add now? Your eye for wording, layout, the look of the studio pages: whatever you most often send back as a tweak.
+- Mason- Let's go with A
+- → Plan: **Decided: A.** A defect gets one round of fixes, then goes to you. A suggestion becomes a checkbox, which turns into one of your tweaks when you tick it (D18 §2). `Design rules.md` is drafted from my notes for you to edit (6c.1, its C4).
+
+**OQ-31. Paying with the plan's API credit?** *(D18, Paying for it)* Your step either way: link a Console organization to your Max plan (one only, and you can't change it yourself), then create a key for me to store.
+- **A, the checking sessions use the credit; when it runs out, they wait for next month** *(my recommendation)*. Your weekly limit stays for building, and the credit is spent first, since it expires each month anyway.
+- **B, as A, but when it runs out they fall back to your plan.** More checking, but it competes with building late in the month.
+- **C, don't use it.** Everything stays on your plan, as now.
+- Mason- let's go with A. 
+- → Plan: **Decided: A.**
+  - The checking sessions (break it, design, explore, triage, the judge, the 9 AM summary, batch sorting) pay with the credit. Building stays on your plan (8.1).
+  - When the credit is spent, they wait until it renews. An item reaching break it or design then goes to you without that stage, and its note says so (8.2).
+  - Your step is in 10.3.
+
+**OQ-32. When should the new checks be built?** *(D18, Where it goes)*
+- **A, the cheap parts now, the rest after the pilot** *(my recommendation)*:
+  - now, as Phase 6b beside the kernel: the step checks, Mailpit, the permission matrix, and the drafts of `Design rules.md` and `Personas.md`;
+  - in the pilot: the design stage;
+  - after the pilot, as Phase 13: explore items and the night checks.
+- **B, all of it after the pilot,** so Phases 7 to 10 aren't slowed down at all.
+- **C, all of it before the pilot,** so the pilot tests the whole thing. The pilot gets later, and harder to read: more new parts at once.
+- Mason- Let's go with C. This has been fast to implement. I'd like to test it all with the pilot.
+- → Plan: **Decided: C.** "The new checks" meant everything in D18: the per-step checks, Mailpit, the permission matrix, the design stage, break it, explore runs, the night checks and the credit.
+  - **Phase 6b:** the checks that need no model. It can start now, beside Phase 7.
+  - **Phase 6c:** the new stages in Markdown.
+  - **Phases 7 to 9:** the kernel's share and scenarios 14 to 20.
+  - **The pilot (Phase 11)** follows all of it, and measures each check.
+
+**OQ-33. How much exploring a night?** *(D18 §3)*
+- **A, up to 4 explore runs a night,** only in idle slots, each capped at 5 USD and 100 turns, with each persona taking its turn *(my recommendation)*. At most 20 USD a night from the credit. The pilot tunes it.
+- **B, as many as idle slots allow,** stopped only by the credit (OQ-31).
+- **And `Personas.md`:** D18 §3 lists six. Anyone missing? A teacher, say, or a parent booking for a child.
+- Mason- Um... what are you talking about?
+- → Plan: **Sorry, that was unclear. In plain words:**
+  - An **explore run** is an overnight session, started only when a slot has nothing else to do. In it, I pretend to be one kind of user (a **persona**) on a fresh copy of the site, and try to break it. The personas include a first-time visitor on a phone, a member who makes mistakes, a hostile member, front-desk staff in a hurry, and a new studio owner.
+  - Each run costs API credit, so the question was how many to allow a night. It also asked whether the list of users was missing anyone.
+  - **Decided, as settings you can change, since this is a default rather than a decision only you can make:**
+    - up to 4 runs a night, each capped at 5 USD and 100 turns, with the personas taking turns: at most 20 USD a night from the credit. Both numbers are in `Workflow.md`, for the pilot to tune;
+    - I added an **instructor** (checking a roster, covering a class) as a seventh persona;
+    - `Personas.md` is yours to edit when it's drafted (6c.1).
+
 # Version history
+- **0.25 (12/10/2026):** Your answers to OQ-29 to OQ-33, and D18 turned into phases. All five move to *Resolved*, each with its decided note, and none are open.
+  - **OQ-29, your rule:**
+    - a break-it stage in every item, after the walkthrough;
+    - findings in the item are fixed there, with a review of the fix, a test, and a line in the note;
+    - the rest become work items, at most 10 a night.
+  - **OQ-30 A:** design defects get one fix round, and suggestions become checkboxes.
+  - **OQ-31 A:** checking pays with the credit, and waits when it's spent.
+  - **OQ-32 C:** everything before the pilot.
+  - **OQ-33,** explained in plain words: up to 4 explore runs a night, as settings, and an instructor persona added.
+  - **New Phase 6b:** the permission matrix, a test-only clock (the "testing time" idea, now a night check), Mailpit, the per-step checks and the night checks.
+  - **New Phase 6c:** `Design rules.md`, `Personas.md`, the new stages, prompts, templates, views and guard rules.
+  - **Phases 7 to 10:**
+    - `recordFinding`, the guard's new rules and the validator's step checks (7);
+    - who pays, counting the credit, explore runs, night checks, `wst replay` and `batch` (8);
+    - scenarios 14 to 20 (9, and D17's table);
+    - your Console step (10.3).
+  - **The pilot** records what each check found. D1's slot table gets Mailpit's ports, D12 the new sessions' models, and D13 the two new stages.
+  - **The Summary** now says where OQ-26 went. In 0.24 it moved to *Resolved* with no pointer, and with no phases written it looked as if your notes had disappeared.
 - **0.24 (12/10/2026):** Your friend's review (OQ-26), checked and folded into a new **D18**. OQ-26 moves to *Resolved*, and OQ-29 to OQ-33 are new.
   - **D18:**
     - checks with no model at every walkthrough step;
