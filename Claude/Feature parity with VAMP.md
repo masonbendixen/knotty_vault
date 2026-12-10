@@ -324,21 +324,21 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** a festival-style event: several days, parallel tracks, one registration.
 - **We have:** multi-session events.
 - **Suggested:** P3.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- This sounds useful and even something I might want to make use of.
+- **Priority?** Mason- P3
 
 ### G10. Recurring private lessons (B3)
 - **VAMP:** standing weekly lessons.
 - **We have:** one-off service bookings.
 - **Suggested:** P2. Book a weekly series of a service with the same provider and time, with conflict checks across the series.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- This could be really useful for standing massage bookings (schedule permitting and peronal training)
+- **Priority?** Mason- P2
 
 ### G11. Customer studio rentals (B2, B3)
 - **VAMP:** a customer books and pays for a room, once or recurring.
 - **We have:** rooms, room schedules and occupancy, all internal.
 - **Suggested:** P2. This is income for an aerial studio with empty rig time. Build it as a bookable service whose resource is a room.
-- **Support?** Mason-
+- **Support?** Mason- Yes, I should really take advantage of this. I would want this to be booked through the staff portal or have something that we grant vetted users a permission / role and have an option under their user menu that takes them to a page to do these bookings. We need something in the admin portal to configure whhic
 - **Priority?** Mason-
 
 ### G12. Equipment and resource tracking (B4, *unconfirmed*)

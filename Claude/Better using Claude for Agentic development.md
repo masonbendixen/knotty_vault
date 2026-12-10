@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/10/2026
-Version: 0.28
+Version: 0.29
 tags: 
 ---
 # Overview
@@ -76,6 +76,13 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **What needs more discussion is now OQ-38 to OQ-42**, together at the top of *Open questions*: Max or Ultra, when to spend the credit, Windows once a day, OpenAPI, and the two design tools.
 - **Costs, with your own numbers** (D18, under *Paying for it*): your logs show about 1,840 USD of work at list price in the week of 12/1, about 120 USD a phase, all inside Max. The credit limits how closely items are checked, not how many; your plan's weekly limit limits how many.
 - **Built in:** LayoutLens, the read-only live-site check, dependency rehearsal, and a Phase 13 for the soak test. `Analytics.md` is a new stub doc.
+
+**12/10, later: OQ-38 to OQ-42 answered (0.29). No questions are open.**
+- **Ultra for the pilot month** (OQ-38 B): your step is the first checkbox in Phase 11. The upgrade is prorated: a full month of Ultra, less the unused part of Max. The steps are under OQ-38.
+- **Catch-up pacing for the credit** (OQ-39, your modified A): each day's allowance is what's left divided by the days left, and pacing stops in the last seven days. The aim is to end the month at about zero.
+- **Linux in every item, Windows nightly, and your `wst dev` commands** (OQ-40 A): a new **Phase 6e** before the pilot. Both apps, each part on its own; CommunityFinder's `db` also populates sample data. The slots' servers move into containers, which ends the firewall prompts.
+- **OpenAPI after the pilot,** as its own plan (OQ-41 A, Phase 13.2). **Design tools borrowed, not installed** (OQ-42 A, 6c.1).
+- **Your sessions:** `/clear` when you switch tasks (under *Costs, with your own numbers*).
 
 # How the work flows today
 
@@ -1108,8 +1115,8 @@ Breaking things happens in two places *(12/10: your OQ-29 answer, which talks ab
 - **How many a night** *(changed 12/10, 0.27: your pushback below; this replaces OQ-33's 4 a night at 5 USD)*:
   - **about one a night,** paid from the explore share of the month's credit (*What it costs a month*);
   - each capped at **1.50 USD and 40 turns,** on Sonnet;
-  - **paced:** a run starts only if the explore share spent so far this month is no more than the month's elapsed fraction of it. So it can never use the month's money in the first week;
-  - **use it or lose it:** the credit doesn't roll over, so in the month's last three days, whatever is left of the per-item share moves to explore;
+  - **paced, with catch-up** *(changed 12/10, 0.29: OQ-39, your modified A)*: a run starts only if today's explore allowance has room. The allowance is what's left of the explore share divided by the days left in the month, so a quiet night raises every later night's allowance. It can never use the month's money in the first week;
+  - **use it or lose it:** the credit doesn't roll over, so in the month's last seven days pacing stops. Explore runs as often as idle slots allow, on everything except what per-item checks will need for the days left;
   - the personas take turns.
 - Mason- Wait... 4 a day with up to $5 each? Um... that's $20/day and $600 a month. This is too expensive. Wouldn't this blow bast my API credit budget? This gets back to the general question: I'm on the $100/mo plan. I am okay upgrading to $200/mo but I'd like to review anything that is clearly going to blow past that. I'm not opposed to spending money if there is value but I'm going to push back here.
   - → Plan: **You're right, and that was my mistake (0.27).** 20 USD a night would have spent the 100 USD credit in five nights. Then OQ-31's rule would have stopped every checking session, the per-item screenshot and design checks included, for the rest of the month. Now:
@@ -1273,8 +1280,10 @@ Run through the build queue at the lowest priority, so they only use time nothin
 
 **How it's held to that:**
 - the tick counts each share's spend in `Status.md`, from each session's and batch's reported cost;
-- **per-item checks** step down as §1b says when their share runs ahead of the month, never stopping outright until the whole credit is spent;
-- **explore** is paced (§3), and gets what the per-item share hasn't used in the month's last three days;
+- **catch-up pacing** *(0.29, OQ-39)*: each day, each share's allowance is what's left of it divided by the days left in the month. Money not spent raises every later day's allowance evenly;
+- **per-item checks** step down as §1b says only when today's per-item allowance can't cover the day's expected checks, never stopping outright until the whole credit is spent;
+- **explore** is paced the same way (§3);
+- **the last seven days:** pacing stops. The 5 USD kept back is released, per-item checks don't step down, and explore runs as often as idle slots allow. It spends everything except what per-item checks will need for the days left, at their recent daily rate. The aim is a month that ends with the credit at about zero;
 - **when the whole credit is spent,** the checking waits until it renews (OQ-31), and the 9 AM summary says so.
 
 **These are estimates,** from the prices and token counts, not measurements. The pilot records the real cost of each kind of check (Phase 11), and the shares are tuned from that. The tick stops credit sessions at 100 USD. As a second guard, the Console organization gets no card and no automatic top-up (10.3), so it has nothing to spend beyond the credit.
@@ -1325,6 +1334,11 @@ Mason- I'm really unsure about costs. Can you explain to me if I will need more 
   So long sessions cost the most: one session that ran for days came to about 1,570 USD by itself.
 - **I found no usage-limit stop in the logs,** but they may not record one. `/usage` in Claude Code shows how much of this week's limit you've used.
 - Mason- So should I restart sessions more often? I suppose that moving to this system with constant fresh sessions will help this a lot. I just need to be dilligent about killing claude windows and restarting often when working interactively.
+  - → Plan: **Yes, and the streams will do it for you.** For your own sessions:
+    - **Start fresh when you switch tasks.** `/clear` in the same window is enough; you don't need to close it. Every turn re-reads the whole conversation, so a session that's been going for days pays for all of it on every turn.
+    - **Within one task, keep going.** A restart mid-task re-reads the plan doc and the code from scratch, which costs more than the cache does.
+    - **Before you clear, check that what matters is written down.** A fresh session starts from the plan doc's ticks and notes, and I already write progress there as each phase lands. So the natural moment to clear is just after a phase's commit.
+    - `/usage`'s own list put this first: 73% of your last 24 hours.
 
 **How the limits work** *(your question under P5)*:
 - **Your plan (Max, 100 USD):** a five-hour limit and a weekly limit, each five times Pro's.
@@ -2248,7 +2262,7 @@ Each check becomes a row in its repo note's gate table: its command, how often i
 Like Phase 6: written down and reviewed by you before the kernel runs it. Everything goes in `workstation_tools\workflow\`.
 
 ### 6c.1 `Design rules.md` and `Personas.md`
-- [ ] **`Design rules.md`,** drafted from your saved feedback (D18 §2's list) plus `frontend-design`'s floor, and your three platform rules (D19.5: no styling in HTML, fonts and text formatting only from the theme, no studio text in the code). Each rule is numbered, says what breaks it, and gives an example from a past tweak where there is one.
+- [ ] **`Design rules.md`,** drafted from your saved feedback (D18 §2's list) plus `frontend-design`'s floor, *(OQ-42 A, 0.29)* `design-review`'s checklist (interaction, responsiveness, visual polish, accessibility, robustness, content) and `frontend-design`'s parts on layout, spacing and the empty, loading and error states, each rule marked with where it came from. Nothing about fonts or colours comes across. Also your three platform rules (D19.5: no styling in HTML, fonts and text formatting only from the theme, no studio text in the code). Each rule is numbered, says what breaks it, and gives an example from a past tweak where there is one.
 - [ ] **`Personas.md`:** the eight personas (D18 §3, the service provider added 0.27), each with goals, the data it starts from (blank or lived-in), and what counts as a finding. For persona 8, what counts as a *gap* (a missing feature) rather than a bug.
 - [ ] **`Proposed rules.md`** (D18 §2b): empty, with its format example; the first run reads the Beta feedback doc's tweaks.
 - [ ] Both stay yours to edit. A change to either reruns scenarios 14 and 18.
@@ -2356,6 +2370,49 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - C4 *(command)* A RapidCheck property fails on a planted proration bug and shrinks it to a small case.
 - C5 *(judge)* Every finding from the first runs is listed here: fixed, made a work item, or explained.
 
+## Phase 6e — Linux in every item, Windows nightly, and your Docker commands *(OQ-40 A, 0.29; before the pilot)*
+Your idea (D18, *EC2 for the builds*): each item's gates run on Linux only, Windows builds and tests once a night so it stays an option, and you get commands to run what you run from Visual Studio today in containers. The video players stay Windows. Lowest layers first: the rules that catch Windows breaks early, then the gates, then the slots, then your commands.
+
+### 6e.1 Windows traps as house rules *(workstation_tools: the house-rule checker, 6d.1; server_components; knottyyoga; communityfinder)*
+- [ ] Rules in the C++ checker for the Windows-only breaks in my notes, each naming its note:
+  - identifiers that `windef.h` turns into macros (`far`, `near`, `DELETE`, `IN`, `OUT`, `small` and the rest of the note's list);
+  - `crow::HTTPMethod` written in any case but PascalCase;
+  - `_putenv_s` with an empty value, which removes the variable on Windows.
+- [ ] Each fires on a planted example and stays quiet on the right form (6d.1's own tests). They run in every item on Linux, so these breaks are caught before Windows ever sees them.
+
+### 6e.2 The gates *(the repo notes' gate tables; workstation_tools: `checks\`)*
+- [ ] **In every item:** the Linux gate (tests, plus every program built, as today) and the UI's tests on Linux. The Windows rows move out of the per-item table.
+- [ ] **Nightly, on `master`:** knottyyoga, CommunityFinder and honuware built and tested on Windows, and the UI's tests on Windows, at the lowest priority in the queue, one after another.
+  - A failure becomes a work item at `2 High`, with the failing test or compiler error and the commits since the last green night, and it's in the 9 AM summary.
+  - A night skipped because nothing merged says so in *Night report*.
+- [ ] Phase 11 records how much queue time per item this saved.
+
+### 6e.3 The slots' servers in containers *(workstation_tools: slots; knottyyoga and communityfinder: `server/docker/`)*
+- [ ] Each slot gets its own Linux build volume per repo (`<repo>-linux-build-<slot>`), so its builds stay incremental (D1), and its own scratch database (`stream_*`, as now).
+- [ ] The slot's server runs from that volume, in the repo's build image, on the shared Docker network. Inside the container it listens on every address; Docker publishes it on `127.0.0.1` at the slot's port from `stream.json`. The walkthrough kit, `ng serve`'s proxy and Mailpit see no difference.
+- [ ] No server program runs on Windows from a slot, so the firewall never asks again. `HONUWARE_BIND_ADDRESS` stays for your own Windows runs.
+- [ ] Two slots' servers and builds at once stay inside D2's memory caps. A Linux job needs up to 6 GB (0.2).
+
+### 6e.4 Your commands: `wst dev` *(workstation_tools: `dev\`, TypeScript)*
+Small TypeScript commands, run with Node, from your own checkouts. They never touch a slot or a worktree. Each prints the Docker command it runs, so nothing is hidden, and each goes through the build queue at your priority (1), so it never runs beside a heavy job.
+- [ ] **For each app** (`knottyyoga`, `communityfinder`), each part on its own:
+  - `wst dev <app> build`: builds every program (server, database helper, test helper, tests) from your checkout, in the app's build image, in its own volume (`<app>-linux-build-dev`). It uses the pinned honuware, like your Windows tree. Add `--local-honuware` for your `server_components` checkout, with a separate volume, so the setting never sticks (my notes on the pinned check);
+  - `wst dev <app> db`: the database helper against your local database. For knottyyoga, `--recreate_database`. For CommunityFinder, `--recreate_database` then `--populate_sample_data` (your note). Its secrets come from the same local file Visual Studio uses (`launch_defaults.local.json`) and are passed to the container, never printed. Yours alone: the guard still refuses it to every stream (D8);
+  - `wst dev <app> test`: the unit tests, with an optional test filter passed through;
+  - `wst dev <app> helper …`: the test helper, with whatever you pass it;
+  - `wst dev <app> server`: the server in the background, on its usual port (knottyyoga 18080, CommunityFinder 18081, so both can run at once and your `ng serve` proxies work unchanged). Also `wst dev <app> stop` and `wst dev <app> logs`.
+- [ ] **For honuware:** `wst dev honuware test`.
+- [ ] `wst dev` with no arguments lists every command with one line on what it does.
+- [ ] Tests (vitest): the Docker command built for each part and app; CommunityFinder's `db` runs both steps in order; no secret appears in the printed command or the output; `--local-honuware` uses its own volume.
+- [ ] Both CLAUDE.md files' *Common Commands* gain the `wst dev` lines beside the Visual Studio ones. You commit.
+
+**Done when**
+- C1 *(command)* Each 6e.1 rule fires on its planted example and not on the right form.
+- C2 *(command)* An item's gates run with no Windows step, and the nightly Windows run reports a planted MSVC-only error on a scratch branch as a `2 High` work item (on a scratch work vault).
+- C3 *(command)* A walkthrough runs in slot `a` with its server in a container, and every step passes as it did with the Windows server. No knottyyoga or CommunityFinder program was started on Windows.
+- C4 *(command)* From clean volumes, every `wst dev` part runs for both apps: CommunityFinder's database has its sample data afterwards; both servers answer `/api/health` at once on 18080 and 18081; and `ng serve` in each UI reaches its server.
+- C5 *(you)* You've run your usual flow with the commands, and ticked here, or written what to change: - [ ]
+
 ## Phase 7 — The kernel: vault, state, guard, validator *(D17)*
 ### 7.1 The project
 - [ ] `core\` with TypeScript, `tsc`, vitest and a YAML library. Two gates in the build queue, Windows and a Linux container.
@@ -2429,11 +2486,12 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] Back after a restart.
 - [ ] *(D18)* The credit:
   - the month's spend in `Status.md`, **by share** (0.27);
-  - per-item checks step down (§1b's order) when their share runs ahead of the month's elapsed fraction;
-  - in the month's last three days, what's left of the per-item share moves to explore;
+  - *(0.29, OQ-39)* **catch-up pacing:** each day, each share's allowance is what's left of it divided by the days left in the month;
+  - per-item checks step down (§1b's order) only when today's per-item allowance can't cover the day's expected checks;
+  - in the month's last seven days, pacing stops: the kept-back 5 USD is released, per-item checks don't step down, and explore may spend everything except the per-item checks' projected need for the days left (their recent daily rate);
   - once the whole credit is spent, no credit session or batch starts until the renewal date;
   - an item that reaches design or the screenshot review then goes to you without it, and its note says why.
-- [ ] *(D18)* Explore runs: when a slot is idle, an `explore` item for the next persona in turn, **only if the explore share spent so far is within the month's elapsed fraction of it** (0.27; replaces "up to the night's limit").
+- [ ] *(D18)* Explore runs: when a slot is idle, an `explore` item for the next persona in turn, **only if today's explore allowance has room** (0.29, OQ-39: catch-up pacing; no limit but the per-item reserve in the last seven days).
 - [ ] *(D18)* Night checks: each queued at its interval, at the lowest priority.
 
 ### 8.3 `queue`
@@ -2453,7 +2511,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 ### 8.5 `batch` *(D18 §1b and its Batches section; widened 0.27)*
 - [ ] **Sending:** every one-question request a stage asks for, through the Message Batches API, paid with the credit: §1b's captures (Haiku on all that aren't seen before, Sonnet on the phone captures of changed steps and anything flagged), frames and words; design; triage; §2b's sorting; duplicate checks; the platform-text request; the summaries. The fixed instructions first in each, marked for caching.
 - [ ] **The waiting stages:** a stage that sends a batch moves to "waiting on batch", with the batch id on the note and in `Status.md`'s open-batch list. The tick checks open batches every ten minutes, writes the answers where they go, and moves a stage on once every batch it waits on is in. A batch not back in 24 hours is sent once more; then the stage goes on without it, and the note says so.
-- [ ] **The step-down** when the per-item share runs ahead, in `Workflow.md`'s order: Sonnet only on flagged, then Haiku on phones and desktop only, then design on Sonnet. Each step down is recorded in `Status.md` and named in the 9 AM summary.
+- [ ] **The step-down** when today's per-item allowance can't cover the day's expected checks (catch-up pacing, 0.29), and never in the month's last seven days, in `Workflow.md`'s order: Sonnet only on flagged, then Haiku on phones and desktop only, then design on Sonnet. Each step down is recorded in `Status.md` and named in the 9 AM summary.
 - [ ] **The "seen before" record:** a capture whose hash `Baselines\seen.md` has with no open finding isn't sent; a passed one is added (§1c).
 - [ ] Tests: with each share's count at each threshold, the right step is used; an item waiting on two batches moves on only when both are in; an expired batch is resent once, then skipped with a note; a seen-before capture isn't sent. About 180 lines.
 
@@ -2465,7 +2523,8 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - C5 *(command)* *(D18)* On the scratch world:
   - a credit session's environment has the key, and a build session's hasn't;
   - with the month's count set past the credit, the tick starts no credit session, and still starts a build;
-  - *(0.27)* with the explore share ahead of the month's pace, no explore run starts, and per-item checks still do;
+  - *(0.27)* with today's explore allowance used up, no explore run starts, and per-item checks still do;
+  - *(0.29, OQ-39)* with the clock set to the 10th and none of the explore share spent yet, today's allowance is the whole share divided by the days left in the month; with the clock set to the 26th, explore runs until only the per-item checks' projected need for the remaining days is left, and the kept-back 5 USD is spendable;
   - *(0.27)* a design stage waiting on a planted batch moves on only after the batch's answers are written;
   - `wst replay` marks a planted bug `reproduced`, and a non-bug `not reproduced`.
 
@@ -2508,6 +2567,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - C3 *(command)* The tick has run for a day from log-on with nothing queued, and started no dispatcher session.
 
 ## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24; after Phases 6b and 6c, OQ-32; and after 6d, OQ-34 A)*
+- [ ] **Your step, first (OQ-38, decided B for the pilot month):** move to Ultra the day the pilot starts. The steps and what proration means are under OQ-38 in *Resolved questions*. Tell me the new renewal date, and I'll set `Workflow.md`'s credit amount and renewal date from it and from the Console's balance.
 - [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
@@ -2556,8 +2616,8 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] The server's memory and each route's response times recorded every minute. A memory curve that keeps climbing, or a route that slows down over the hour, is a finding.
 - [ ] Weekly, at the lowest priority in the queue, after the night checks. Report in *Night report*.
 
-### 13.2 OpenAPI *(only if OQ-41 says so)*
-- [ ] Planned in its own doc first, as OQ-41's answer says.
+### 13.2 OpenAPI *(OQ-41 A: after the pilot, its own plan doc)*
+- [ ] A new plan doc from your Claude template: an OpenAPI description, starting with the video API, then the rest of the routes; a first draft inferred from the walkthroughs' recorded traffic and corrected by hand; a gate check that keeps it in step with the code; and a typed UI client generated from it in place of `ServerAccessNetwork`'s hand mapping. Then Schemathesis in the night checks.
 
 **Done when**
 - C1 *(command)* A soak run finishes on a scratch database, and its report has the memory curve and each route's times.
@@ -2566,101 +2626,11 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 
 # Open questions
 
-**Waiting on you (0.28): everything from your 12/10 comments that needs more discussion is here, OQ-38 to OQ-42.** Each one points back to the comment it came from, and each has my recommendation.
-- **OQ-38:** Max or Ultra, now with how many items a day each could carry.
-- **OQ-39:** when in the month to spend the API credit.
-- **OQ-40:** Windows once a day instead of in every item, with Docker commands for your own runs.
-- **OQ-41:** an OpenAPI description of the server's API.
-- **OQ-42:** Anthropic's `frontend-design` skill and the `design-review` agent: use them, or borrow from them.
-
-OQ-34 to OQ-37 (all A) are under *Resolved questions*.
-
-**OQ-38. How much to spend each month on checking?** *(D18, What it costs a month; your note under §3)* Your 100 USD Max plan comes with 100 USD of API credit a month; Ultra (200 USD) comes with 200. Everything paid from the credit now fits inside it by design.
-- **A, stay on Max for now** *(my recommendation until the pilot; for the pilot month, B, per the 12/10 measurement below)*:
-  - every item gets Haiku on every capture, Sonnet on the phone captures of the steps it changed, an Opus design review, triage and §2b's proposals, about 1 USD an item;
-  - about one explore run a night;
-  - it steps down only in a month with more than about 60 items, and tells you;
-  - after the pilot, its numbers (Phase 11: the credit, your plan's weekly limit, the step-downs) come back to you, to say whether B is worth it. Better evidence than my estimates.
-- **B, move to Ultra now:**
-  - 200 USD a month of credit, and twice the weekly building limit with no five-hour window (OQ-25);
-  - with it: Sonnet on every capture, not just phones (about 0.75 USD more an item), and about three explore runs a night;
-  - 100 USD a month more than A.
-  - Mason- How many items can I do a month / day with each? I'd really like to get a lot of things done. The no five hour window sounds appealing. Especially if I've flooded you with work I want to get done overnight.
-  - → Plan: **My best estimate, from your own last two weeks** (D18, *Costs, with your own numbers*):
-    - **Max:** roughly **2 to 4 phase-sized items a day** from the streams, on top of your own sessions with me. On a busy night, the five-hour limit could stop both streams until its reset.
-    - **Ultra:** roughly **twice that**, and nothing overnight waits on a five-hour reset. That's the case where you've flooded me with work.
-    - **The checking doesn't change the count** on either. The credit only sets how closely each item is checked.
-    - **The machine and your review time** may limit before either plan does: about 6 to 9 items a night with Windows in every item, roughly twice that without (OQ-40).
-  - → Plan: **What would firm it up, and when to switch:**
-    - **Your step:** type `/usage` in Claude Code and add its weekly % here, with what we did this week. Last week your plan carried about 1,840 USD of work at list price; the % tells me how much room was left.
-    - **The rule I'd use:** stay on Max through Phases 6 to 10, which are mostly you and me, as now. Switch to Ultra for the pilot month if your own sessions already use more than about half the weekly limit, or if the pilot's first week shows the streams waiting on a limit most nights. It's month to month.
-  - → Plan: **Measured 12/10, from your `/usage`** (39% of the week used, the week starting 12/5 at 11 AM) **and the logs** (821 USD at list price since then):
-    - **Max's weekly limit is about 2,100 USD of work at list price,** about 3.5 billion tokens at your mix (mostly cache reads). The five-hour limit is about 230 USD.
-    - These are lower bounds: `/usage` also counts claude.ai and other computers, which the logs here don't see.
-    - **Your own sessions used about 1,270 USD last week, 60% of the limit.** That's already past the "about half" in my rule above.
-    - **So the streams' room on Max is about 830 USD a week:** roughly 8 to 16 phase-sized items a week, 1 to 2 a day. That's lower than my earlier 2 to 4.
-    - **On Ultra,** about 4,200 a week less your 1,270 leaves about 2,900: roughly 30 to 60 items a week, 4 to 8 a day.
-    - **My recommendation changes to B for the pilot month:** move to Ultra when the pilot starts. Max is still fine for Phases 6 to 10.
-    - Mason- I'll go with your recommendation. Put a note in the pilot to do this. Does anthropic have a prorating to upgrade for the rest of the month? Please put guidance and instructions.
-
-**OQ-39. When in the month should the API credit be spent?** *(D18, Paying for it; your note under P5)* The credit expires monthly, and spending it never relieves your plan's limits, since the two are separate pools (*Costs, with your own numbers*). So the only aim is to use all of it without running out early.
-- **A, evenly through the month, with leftovers spent at the end** *(my recommendation; what 0.27 built)*:
-  - each share is spent no faster than the month's elapsed fraction of it;
-  - in the last three days, whatever is left of the per-item share moves to explore;
-  - *new:* while your plan is waiting on its limit overnight, the slots it frees may run explore on the credit, still paced. Idle time then turns into checking instead of nothing.
-  - **Good:** never runs dry mid-month, and nothing is wasted.
-- **B, all at the start:** spend freely from the 1st until it's gone.
-  - **Good:** simplest, and certain to be used.
-  - **Weak:** most months the second half has no model checks at all, and items reach you without their screenshot review and design stage (OQ-31).
-- **C, a quarter each week,** with each week's leftovers carried into the next.
-  - **Good:** a middle way.
-  - **Weak:** a busy week steps down early while money sits unused for later weeks.
-  - Mason- Let's go with a modified A. As the month progresses, track what was not used an increase the budgetted usage evenly over the remaining time in the month until we aggressively use it the last week. I'd like to maximize the usage.
-
-**OQ-40. Windows builds and tests once a day instead of in every item?** *(D18, EC2 for the builds; your note there)* Your idea: Linux only in each item; a daily Windows build and test run so Windows stays an option; and easy Docker commands for your own runs of the database helper, unit tests, test helper and both servers. The video players stay Windows.
-- **A, yes, as you describe** *(my recommendation)*:
-  - **Per item:** the Linux gate and Karma on Linux only. Each gate round drops from about 30 minutes to about 12, so the queue carries about twice as many items a night.
-  - **Once a day:** knottyyoga, CommunityFinder and honuware built and tested on Windows from `master`, at the lowest priority, overnight. A failure becomes a work item at `2 High` and is in the 9 AM summary, since it's what you'd open in Visual Studio.
-  - **The Windows traps I know** become house rules (D19.3.1), so most are caught in every item anyway: `windef.h`'s macro names, `crow::HTTPMethod` casing, `_putenv_s` with an empty value.
-  - **The slots' walkthrough servers** run from the Linux build, in containers. That also ends the Windows firewall prompts.
-  - **Your commands**, in TypeScript (`wst dev …`): build your checkout in the Linux build containers we already have (warm caches), then:
-    - `dev db` resets your local database with the database helper (yours to run; the guard still refuses it to every stream, D8);
-    - Mason- Please note that community finder needs --recreate_database and --populate_sample_data
-    - `dev test` runs the unit tests;
-    - `dev helper` runs the test helper with whatever you pass it;
-    - `dev up` starts both servers on the ports your `ng serve` proxy expects.
-    - Mason- Are these for knotty yoga, community finder, or both? I'd like to be able to separately run the database helpers, helper tools, unit tests, and servers.
-    
-    Each prints what it ran, so nothing is hidden. Visual Studio still opens and builds everything on Windows whenever you want it.
-  - **Weak:** a Windows-only break is found the next morning, not in the item; the house rules catch most. Debugging in a container means gdb, not Visual Studio's debugger, unless you build on Windows for that session.
-  - Built as a new phase before the pilot, once you've answered.
-- **B, as A, but Windows weekly, not daily.** Less machine time; a break can sit for days.
-- **C, keep Windows in every item,** as now.
-- **And your flows:** is that list complete? Anything you run from Visual Studio besides the database helper, unit tests, test helper and the two servers?
-- Mason- Let's go with A (note my comments which might warrant further discussion)
-
-**OQ-41. An OpenAPI description of the server's API?** *(D19.2.3; your note there)* An OpenAPI description is a file listing every route, who may call it, and the exact shape of what it takes and returns.
-- **What it would buy:**
-  - **Schemathesis,** the best API fuzzer, which uses the shapes to build hostile requests that get further than random JSON;
-  - **a typed client for the UI, generated from the file.** `ServerAccessNetwork` maps fields by hand today, and a field added on the server but not mapped has already caused bugs (my notes). That's the biggest payoff;
-  - **documentation** for the video platform's API partners, which that plan needs anyway.
-- **What it costs:** the routes are easy (the route census already lists them), but each route's request and response shapes are written by hand in C++ today, with no schema to read. A first draft can be inferred from real traffic: the walkthroughs' recorded requests run through a third-party tool, then corrected by hand. Then a check in the gate that keeps the file and the code in step. Days of work, not hours, and its own plan.
-- **A, yes, after the pilot, as its own plan doc** *(my recommendation)*: start with the video API, which needs a public description anyway, then the rest. Phase 13.2 holds its place.
-- **B, yes, now,** in Phase 6d. The pilot gets later.
-- **C, no:** fast-check's fuzzer (6d.2) is enough.
-- Let's go with A
-
-**OQ-42. `frontend-design` and `design-review`: use them, or borrow from them?** *(D18, P3; your note there)*
-- **A, borrow, don't install** *(my recommendation)*:
-  - `design-review`'s checklist (interaction, responsiveness, visual polish, accessibility, robustness, content) goes into `Design rules.md`;
-  - `frontend-design`'s parts on layout, spacing and the empty, loading and error states go in too;
-  - our design stage stays one batched request, inside the credit.
-- **B, A, plus `frontend-design` in the build stage** for new pages. **Weak:** it pushes distinctive fonts and colours, against D19.5's rule that they come only from the studio's theme. Every page would need its advice overridden.
-- **C, install both as they are.** **Weak:** `design-review` drives a live browser over many turns, on your plan, in every item, and can't be batched.
+**None open (0.29).** You answered OQ-38 to OQ-42 on 12/10; they're under *Resolved questions*, each with its decided note. New questions will appear here.
 
 # Resolved questions
 
-OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9; OQ-26 answered 12/10 (your friend's review); OQ-29 to OQ-33 answered 12/10; OQ-34 to OQ-37 answered 12/10 (all A).
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9; OQ-26 answered 12/10 (your friend's review); OQ-29 to OQ-33 answered 12/10; OQ-34 to OQ-37 answered 12/10 (all A); OQ-38 to OQ-42 answered 12/10, later the same day.
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -3069,7 +3039,125 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - Mason- A
 - → Plan: **Decided: A.** No subscription. The pilot records phone bugs the captures missed (Phase 11), and that evidence comes back to you.
 
+**OQ-38. How much to spend each month on checking?** *(D18, What it costs a month; your note under §3)* Your 100 USD Max plan comes with 100 USD of API credit a month; Ultra (200 USD) comes with 200. Everything paid from the credit now fits inside it by design.
+- **A, stay on Max for now** *(my recommendation until the pilot; for the pilot month, B, per the 12/10 measurement below)*:
+  - every item gets Haiku on every capture, Sonnet on the phone captures of the steps it changed, an Opus design review, triage and §2b's proposals, about 1 USD an item;
+  - about one explore run a night;
+  - it steps down only in a month with more than about 60 items, and tells you;
+  - after the pilot, its numbers (Phase 11: the credit, your plan's weekly limit, the step-downs) come back to you, to say whether B is worth it. Better evidence than my estimates.
+- **B, move to Ultra now:**
+  - 200 USD a month of credit, and twice the weekly building limit with no five-hour window (OQ-25);
+  - with it: Sonnet on every capture, not just phones (about 0.75 USD more an item), and about three explore runs a night;
+  - 100 USD a month more than A.
+  - Mason- How many items can I do a month / day with each? I'd really like to get a lot of things done. The no five hour window sounds appealing. Especially if I've flooded you with work I want to get done overnight.
+  - → Plan: **My best estimate, from your own last two weeks** (D18, *Costs, with your own numbers*):
+    - **Max:** roughly **2 to 4 phase-sized items a day** from the streams, on top of your own sessions with me. On a busy night, the five-hour limit could stop both streams until its reset.
+    - **Ultra:** roughly **twice that**, and nothing overnight waits on a five-hour reset. That's the case where you've flooded me with work.
+    - **The checking doesn't change the count** on either. The credit only sets how closely each item is checked.
+    - **The machine and your review time** may limit before either plan does: about 6 to 9 items a night with Windows in every item, roughly twice that without (OQ-40).
+  - → Plan: **What would firm it up, and when to switch:**
+    - **Your step:** type `/usage` in Claude Code and add its weekly % here, with what we did this week. Last week your plan carried about 1,840 USD of work at list price; the % tells me how much room was left.
+    - **The rule I'd use:** stay on Max through Phases 6 to 10, which are mostly you and me, as now. Switch to Ultra for the pilot month if your own sessions already use more than about half the weekly limit, or if the pilot's first week shows the streams waiting on a limit most nights. It's month to month.
+  - → Plan: **Measured 12/10, from your `/usage`** (39% of the week used, the week starting 12/5 at 11 AM) **and the logs** (821 USD at list price since then):
+    - **Max's weekly limit is about 2,100 USD of work at list price,** about 3.5 billion tokens at your mix (mostly cache reads). The five-hour limit is about 230 USD.
+    - These are lower bounds: `/usage` also counts claude.ai and other computers, which the logs here don't see.
+    - **Your own sessions used about 1,270 USD last week, 60% of the limit.** That's already past the "about half" in my rule above.
+    - **So the streams' room on Max is about 830 USD a week:** roughly 8 to 16 phase-sized items a week, 1 to 2 a day. That's lower than my earlier 2 to 4.
+    - **On Ultra,** about 4,200 a week less your 1,270 leaves about 2,900: roughly 30 to 60 items a week, 4 to 8 a day.
+    - **My recommendation changes to B for the pilot month:** move to Ultra when the pilot starts. Max is still fine for Phases 6 to 10.
+    - Mason- I'll go with your recommendation. Put a note in the pilot to do this. Does anthropic have a prorating to upgrade for the rest of the month? Please put guidance and instructions.
+  - → Plan: **Decided: B for the pilot month.** Stay on Max through Phases 6 to 10, then move to Ultra the day the pilot starts. Phase 11's first checkbox says so, with these steps.
+  - → Plan: **Yes, it's prorated** (support.claude.com, checked 12/10):
+    - **What you pay:** an upgrade mid-cycle is billed at once. You're charged a full month of Ultra, less the unused value of your current Max month. So upgrading mid-month wastes nothing.
+    - **Your billing date moves.** The support articles describe it two ways: the cycle restarts on the day you upgrade, or the unused Max value becomes a few extra days. Either way, the next renewal is about a month after the upgrade, at the full 200 USD.
+    - **The new limits apply at once.** If a limit has stopped you, the upgrade lets you carry on without waiting for the reset.
+  - → Plan: **The steps, when the pilot starts:**
+    1. On claude.ai, open **Settings ▸ Billing**, choose to change your plan, and pick **Ultra**.
+    2. Check the receipt ("Your receipt from Anthropic" in your email) for the prorated charge and the new renewal date.
+    3. In Claude Code, `/usage` should show the new weekly limit, with no five-hour limit once your account is verified.
+    4. **Tell me the new renewal date.** The API credit renews with your plan, so `Workflow.md`'s credit amount (200 USD) and renewal date change with it. Whether the upgrade month's credit is itself prorated isn't documented, so the tick takes the first month's balance from the Console rather than assuming 200.
+    5. **After the pilot:** Phase 11's numbers say whether to stay on Ultra or go back to Max. Settings ▸ Billing shows when a change back would take effect.
+
+**OQ-39. When in the month should the API credit be spent?** *(D18, Paying for it; your note under P5)* The credit expires monthly, and spending it never relieves your plan's limits, since the two are separate pools (*Costs, with your own numbers*). So the only aim is to use all of it without running out early.
+- **A, evenly through the month, with leftovers spent at the end** *(my recommendation; what 0.27 built)*:
+  - each share is spent no faster than the month's elapsed fraction of it;
+  - in the last three days, whatever is left of the per-item share moves to explore;
+  - *new:* while your plan is waiting on its limit overnight, the slots it frees may run explore on the credit, still paced. Idle time then turns into checking instead of nothing.
+  - **Good:** never runs dry mid-month, and nothing is wasted.
+- **B, all at the start:** spend freely from the 1st until it's gone.
+  - **Good:** simplest, and certain to be used.
+  - **Weak:** most months the second half has no model checks at all, and items reach you without their screenshot review and design stage (OQ-31).
+- **C, a quarter each week,** with each week's leftovers carried into the next.
+  - **Good:** a middle way.
+  - **Weak:** a busy week steps down early while money sits unused for later weeks.
+  - Mason- Let's go with a modified A. As the month progresses, track what was not used an increase the budgetted usage evenly over the remaining time in the month until we aggressively use it the last week. I'd like to maximize the usage.
+  - → Plan: **Decided: your modified A, "catch-up pacing".** D18's *What it costs a month*, §3, 8.2 and 8.5 now say this:
+    - **Every day, each share's allowance is what's left of it, divided by the days left in the month.** Money not spent today raises every later day's allowance evenly, without any separate bookkeeping.
+    - **In the last seven days, pacing stops.** Explore runs as many times as idle slots allow, the 5 USD kept back is released, and per-item checks never step down. The only thing held back is what per-item checks will need for the days left, at their recent daily rate.
+    - **The aim is to finish the month with the credit at about zero.** The 9 AM summary shows the month's spend against that line.
+
+**OQ-40. Windows builds and tests once a day instead of in every item?** *(D18, EC2 for the builds; your note there)* Your idea: Linux only in each item; a daily Windows build and test run so Windows stays an option; and easy Docker commands for your own runs of the database helper, unit tests, test helper and both servers. The video players stay Windows.
+- **A, yes, as you describe** *(my recommendation)*:
+  - **Per item:** the Linux gate and Karma on Linux only. Each gate round drops from about 30 minutes to about 12, so the queue carries about twice as many items a night.
+  - **Once a day:** knottyyoga, CommunityFinder and honuware built and tested on Windows from `master`, at the lowest priority, overnight. A failure becomes a work item at `2 High` and is in the 9 AM summary, since it's what you'd open in Visual Studio.
+  - **The Windows traps I know** become house rules (D19.3.1), so most are caught in every item anyway: `windef.h`'s macro names, `crow::HTTPMethod` casing, `_putenv_s` with an empty value.
+  - **The slots' walkthrough servers** run from the Linux build, in containers. That also ends the Windows firewall prompts.
+  - **Your commands**, in TypeScript (`wst dev …`): build your checkout in the Linux build containers we already have (warm caches), then:
+    - `dev db` resets your local database with the database helper (yours to run; the guard still refuses it to every stream, D8);
+    - Mason- Please note that community finder needs --recreate_database and --populate_sample_data
+      - → Plan: **Noted:** `dev communityfinder db` runs both, in that order (6e.4).
+    - `dev test` runs the unit tests;
+    - `dev helper` runs the test helper with whatever you pass it;
+    - `dev up` starts both servers on the ports your `ng serve` proxy expects.
+    - Mason- Are these for knotty yoga, community finder, or both? I'd like to be able to separately run the database helpers, helper tools, unit tests, and servers.
+      - → Plan: **Both, each part on its own:** `wst dev <app> <part>`, where the app is `knottyyoga` or `communityfinder`, and the parts are `build`, `db`, `test`, `helper` and `server`. The two servers can run at the same time on their usual ports, 18080 and 18081. `wst dev honuware test` runs the component tests too. The full list is in Phase 6e.4.
+    
+    Each prints what it ran, so nothing is hidden. Visual Studio still opens and builds everything on Windows whenever you want it.
+  - **Weak:** a Windows-only break is found the next morning, not in the item; the house rules catch most. Debugging in a container means gdb, not Visual Studio's debugger, unless you build on Windows for that session.
+  - Built as a new phase before the pilot, once you've answered.
+- **B, as A, but Windows weekly, not daily.** Less machine time; a break can sit for days.
+- **C, keep Windows in every item,** as now.
+- **And your flows:** is that list complete? Anything you run from Visual Studio besides the database helper, unit tests, test helper and the two servers?
+- Mason- Let's go with A (note my comments which might warrant further discussion)
+- → Plan: **Decided: A,** with your two notes answered above. It's a new **Phase 6e**, before the pilot:
+  - the Windows traps as house rules;
+  - the gate tables: Linux in every item, Windows nightly on `master`;
+  - the slots' servers in containers;
+  - your `wst dev` commands, for both apps, part by part.
+  
+  Nothing in your notes needed another question. If the commands don't fit how you work once you've tried them, that's a tweak to 6e, not a decision to reopen.
+
+**OQ-41. An OpenAPI description of the server's API?** *(D19.2.3; your note there)* An OpenAPI description is a file listing every route, who may call it, and the exact shape of what it takes and returns.
+- **What it would buy:**
+  - **Schemathesis,** the best API fuzzer, which uses the shapes to build hostile requests that get further than random JSON;
+  - **a typed client for the UI, generated from the file.** `ServerAccessNetwork` maps fields by hand today, and a field added on the server but not mapped has already caused bugs (my notes). That's the biggest payoff;
+  - **documentation** for the video platform's API partners, which that plan needs anyway.
+- **What it costs:** the routes are easy (the route census already lists them), but each route's request and response shapes are written by hand in C++ today, with no schema to read. A first draft can be inferred from real traffic: the walkthroughs' recorded requests run through a third-party tool, then corrected by hand. Then a check in the gate that keeps the file and the code in step. Days of work, not hours, and its own plan.
+- **A, yes, after the pilot, as its own plan doc** *(my recommendation)*: start with the video API, which needs a public description anyway, then the rest. Phase 13.2 holds its place.
+- **B, yes, now,** in Phase 6d. The pilot gets later.
+- **C, no:** fast-check's fuzzer (6d.2) is enough.
+- Mason- Let's go with A
+- → Plan: **Decided: A.** After the pilot it gets its own plan doc, starting with the video API. Phase 13.2 holds its place, so it isn't lost.
+
+**OQ-42. `frontend-design` and `design-review`: use them, or borrow from them?** *(D18, P3; your note there)*
+- **A, borrow, don't install** *(my recommendation)*:
+  - `design-review`'s checklist (interaction, responsiveness, visual polish, accessibility, robustness, content) goes into `Design rules.md`;
+  - `frontend-design`'s parts on layout, spacing and the empty, loading and error states go in too;
+  - our design stage stays one batched request, inside the credit.
+- **B, A, plus `frontend-design` in the build stage** for new pages. **Weak:** it pushes distinctive fonts and colours, against D19.5's rule that they come only from the studio's theme. Every page would need its advice overridden.
+- **C, install both as they are.** **Weak:** `design-review` drives a live browser over many turns, on your plan, in every item, and can't be batched.
+- Mason- Let's go with A
+- → Plan: **Decided: A.** Neither is installed. When I draft `Design rules.md` (6c.1), it takes `design-review`'s checklist and `frontend-design`'s parts on layout, spacing and states, each rule marked with where it came from. Nothing about fonts or colours comes across, since those come from the theme (D19.5).
+
 # Version history
+- **0.29 (12/10/2026):** Your answers to OQ-38 to OQ-42, and your new comments, each with a "→ Plan" line. All five move to *Resolved*, and none are open.
+  - **Measured first:** from your `/usage` (39% of the week) and the logs, Max's week is about 2,100 USD of work at list price, and your own sessions use about 60% of it. That changed my OQ-38 recommendation to Ultra for the pilot month.
+  - **OQ-38 B for the pilot month:** proration facts and the upgrade steps under OQ-38; a first checkbox in Phase 11.
+  - **OQ-39, your modified A:** catch-up pacing, in D18's *What it costs a month*, §3, 8.2, 8.5 and Phase 8's C5.
+  - **OQ-40 A:** new Phase 6e: Windows traps as house rules, Linux-only gates per item with a nightly Windows run, the slots' servers in containers, and `wst dev` for both apps, part by part.
+  - **OQ-41 A:** Phase 13.2 says what the OpenAPI plan will cover.
+  - **OQ-42 A:** 6c.1's `Design rules.md` borrows both tools' checklists.
+  - **Your sessions question:** answered under *Costs, with your own numbers*.
 - **0.28 (12/10/2026):** Your answers to OQ-34 to OQ-37 (all A), and your comments in D18 and D19. Each comment has a "→ Plan" line under it. What needs more discussion is now OQ-38 to OQ-42.
   - **New open questions:**
     - **OQ-39:** when in the month to spend the credit;
