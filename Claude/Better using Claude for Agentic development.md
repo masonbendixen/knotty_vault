@@ -1329,7 +1329,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - C2 *(command, by hand now)* Every stage in `Workflow.md` has a prompt, a model by full ID, a settings file, caps and a closing command.
 - C3 *(judge)* Every rule in every prompt has a number and a check, and every Done when criterion is a command, a trace pattern or a judge question.
 - C4 *(command, by hand now)* Each gate table's commands, filled in for slot `a`, match what `gate.ps1` runs today.
-- C5 *(you)* You've read `Workflow.md`, `state.md` and the dispatcher prompt, and ticked here: - [ ]
+- [x] C5 *(you)* You've read `Workflow.md`, `state.md` and the dispatcher prompt, and ticked here: ✅ 2026-12-10
 
 *Where C1 to C4 stand (12/9):*
 - **C1:** every row of `PORTING.md` has a destination, and no "see the report" is left. It's a judge criterion, so read it with C5.
