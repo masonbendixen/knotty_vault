@@ -902,6 +902,10 @@ D17's rule gets one more line:
 | Builds and tests in Docker containers at Anthropic | **Partly.** A cloud session is a VM with Docker, about 4 CPUs, 16 GB and 30 GB of disk. Running containers don't survive the session, it uses your plan's usage, and `claude --cloud` can upload a repo with no GitHub remote. A claude.ai Project coordinates sessions; it isn't a container host. | Not for the Linux gates: this machine is far faster (*Not for the streams*). |
 | How he records runs, tests agents, keeps state and stops loops | Not answered. | Nothing waits on these. If he'll share how he stops loops and tests agents, D17's budgets and Phase 9 would benefit most. |
 Mason- Can you rewrite this not as a table but as subsections maybe with bullets so that I can add comments to these?
+Mason- I would like to add a note somewhere about doing SAAS verification: ie making sure that this is a platform not hard coded and tied to Knotty Yoga.
+- I want explicit checks to make sure the HTML doesn't contain styling itself and that it defers to CSS
+- I don't want the CSS generated to have hardcoded references to font, weights, and paragraph / text formatting. Everything should reference CSS variables in the site theme
+- I don't want any hard coded text in the platform. I want all the Knotty Yoga specific text to reside in the database and alterable by the site settings in the admin console.
 ### 1. Every walkthrough step checks itself *(per item; no tokens)*
 The walkthrough kit (`packet\walkthrough-kit.mjs`) takes a screenshot at each step and checks the step's Expect lines. It doesn't yet look at anything else. At every screenshot it would also run:
 - **Layout:** the mobile audit's checks: overlap, cramped text, overflow and clipping. The kit loads them from the repo when the repo has them.
