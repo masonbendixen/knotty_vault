@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/9/2026
-Version: 0.23
+Last Updated: 12/10/2026
+Version: 0.24
 tags: 
 ---
 # Overview
@@ -44,6 +44,14 @@ Please create a plan with phases of implementation. Within each phase, please re
   - runs the build queue, the sessions and the tick. The tick starts a session only when there's something to do (OQ-22).
 
 Workflow tests with real sessions guard against model and Claude Code upgrades. The pilot moves to Phase 11 (OQ-24).
+
+**12/10: checking more overnight (D18, your friend's review).** *Scripts find, models judge.*
+- Every walkthrough step checks its own layout, accessibility and errors, with no model involved.
+- A design stage judges the screenshots.
+- Explore items play hostile and careless users in idle slots, and every bug is replayed by a script before you see it.
+- The plan's monthly API credit can pay for the checking sessions.
+
+OQ-29 to OQ-33 decide the details.
 
 # How the work flows today
 
@@ -130,6 +138,11 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
   - An Ubuntu machine run by Anthropic, with Docker. Containers have to be started in each session.
   - GitHub is the main route in and out: the session pushes a branch and can open a pull request. *GitLab handling is unconfirmed*, and knottyyoga is on GitLab.
   - It can't reach this machine, so no local Postgres or Windows build. It shares your account's usage limits.
+  - *Checked 12/10 (D18):*
+    - about 4 CPUs, 16 GB and 30 GB of disk;
+    - containers don't survive the session;
+    - a set-up script is cached only if it takes under five minutes, and only for about two days;
+    - `claude --cloud "<task>"` starts one from here, and can upload a repo that has no GitHub remote, so GitLab isn't a blocker.
 - **Model and effort per task** (checked 12/7/2026):
   - A session's model: `--model` (`opus`, `sonnet`, `haiku`, `fable` or a full model ID), for headless `-p` runs and `--bg` sessions alike.
   - A session's effort: `--effort` (`low`, `medium`, `high`, `xhigh`, `max`). Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable support all five. Also the `effortLevel` setting (no `max`) and the `/effort` command. The environment variable `CLAUDE_CODE_EFFORT_LEVEL` overrides everything else, subagents included, so it must not be set globally.
@@ -834,6 +847,176 @@ In `workstation_tools\`:
   - tested on Windows and in a Linux container through the build queue.
 - **The command is `wst`.**
 
+## D18 Checking more overnight: breaking it, design review, cheaper checks *(12/10: your friend's ideas, OQ-26; OQ-29 to OQ-33 open)*
+**Verdict: yes to all three of his testing ideas** (break-it testing, a design reviewer, scripts that check screenshots). They're exactly what the streams don't do yet. Today every check asks one question: *does it do what the phase said?* Nothing asks *what happens when someone does it wrong?* or *does it look right?*
+
+**He's also right about the API credit,** and my 12/9 note under OQ-25 was wrong (*Paying for it*, below). **Chrome and Anthropic's cloud containers** I'd leave out of the overnight runs, for the reasons under *Not for the streams*.
+
+D17's rule gets one more line:
+
+> **Scripts find, models judge.**
+
+A script checks every screenshot, request and page for free. A model reads only what a script flagged, plus the few things that need judgment: whether a design is right, and what a hostile user would try next. That's his token saving, applied everywhere.
+
+### His points, checked *(12/10, against Anthropic's docs and support pages)*
+| His point | What's true | What I suggest |
+|---|---|---|
+| Anthropic's Chrome extension does some things better than Playwright | **True.** Claude in Chrome (`claude --chrome`) drives your own Chrome: your sign-ins, a visible window, console errors, GIF recordings. It needs your claude.ai login and approves sites interactively. Headless runs aren't documented, and the docs say to close other sessions using it, so it's one session at a time. | Daytime only: you and me looking at a stream's build together. Not for the streams: see *Not for the streams*. |
+| Break-it tests: a hostile user with an account, bug reports, friction, dead ends | Nothing from Anthropic for this. Research systems that do it, such as WebProber and persona-driven testing, report that agents given different personas reach states a generic run never does. | **Explore items** (§3): persona sessions in otherwise idle slots, with every bug confirmed by a replayable script before anyone sees it. |
+| A design agent checks designs | Common in Claude Code setups: for example the `design-review` agent in OneRedOak's `claude-code-workflows`, and Anthropic's `frontend-design` skill, a set of design rules. | **A design stage** (§2) after the walkthrough, judging the screenshots against a `Design rules.md` drafted from your past feedback. |
+| Playwright screenshots, then a Python library validates the UI; it saves tokens | I can't tell which library he meant. The likeliest match is Anthropic's `webapp-testing` skill: Python Playwright scripts that the agent runs without reading them. LayoutLens is a Python library with a no-model tier for overlap, clipping and contrast. | **We already have the no-model part**, in TypeScript: the mobile audit's layout checks (overlap, cramped text, overflow, clipping) in `ui\e2e\mobile-audit\`. §1 runs them, plus axe-core, on every walkthrough step. No Python, per your TypeScript rule. |
+| Our Max accounts include API credits we can use | **True, and I was wrong on 12/9.** Max includes 100 USD a month of API credit, and Ultra 200 USD. With an API key from the Console organization you link to the plan, it pays for `claude -p` runs and the Message Batches API. Interactive Claude Code sessions don't count. | Overnight checking sessions spend the credit, not your weekly limit (*Paying for it*, OQ-31). |
+| Builds and tests in Docker containers at Anthropic | **Partly.** A cloud session is a VM with Docker, about 4 CPUs, 16 GB and 30 GB of disk. Running containers don't survive the session, it uses your plan's usage, and `claude --cloud` can upload a repo with no GitHub remote. A claude.ai Project coordinates sessions; it isn't a container host. | Not for the Linux gates: this machine is far faster (*Not for the streams*). |
+| How he records runs, tests agents, keeps state and stops loops | Not answered. | Nothing waits on these. If he'll share how he stops loops and tests agents, D17's budgets and Phase 9 would benefit most. |
+
+### 1. Every walkthrough step checks itself *(per item; no tokens)*
+The walkthrough kit (`packet\walkthrough-kit.mjs`) takes a screenshot at each step and checks the step's Expect lines. It doesn't yet look at anything else. At every screenshot it would also run:
+- **Layout:** the mobile audit's checks: overlap, cramped text, overflow and clipping. The kit loads them from the repo when the repo has them.
+- **Accessibility:** axe-core (`@axe-core/playwright`): contrast, missing labels, focus order.
+- **Errors:** console errors, uncaught exceptions, failed requests and server errors (each step lists the ones it expects).
+- **Speed:** requests slower than a second, listed, not failed.
+- **Phone width:** every step is also captured at 390 px, not only desktop.
+- **What changed:** a pixel comparison with the same step on the item's base, where the base has a run. Only changed screenshots go to a model (§2).
+
+These results go into the Walkthrough section, one line per step. The validator fails the stage on an unexpected server error or console error, and on a layout or accessibility finding that isn't explained.
+
+**Email:** a Mailpit container on the slot's scratch database (its `mail_server_name` and port point at Mailpit) catches every email the walkthrough sends. The kit then:
+- checks that no `{placeholder}` is left and that every link opens;
+- puts a screenshot of each email in the packet.
+
+Email then drops out of *How to try it yourself*.
+
+### 2. A design stage
+Between the walkthrough and *For you*:
+- **Model:** Fable, high effort. D12 wanted to try Fable on one design item, and this is that try. Opus if Fable disappoints.
+- **What it reads:** the screenshots a script marked as changed, at both widths, the phase's plan text, and `Design rules.md`.
+- **What it doesn't read:** the code and the hand-over, for the same reason the code review doesn't (D13).
+
+**`Design rules.md`:** I'd draft it from what you've already told me, then you edit it. That covers:
+- fonts only through Site Theme roles;
+- text colour from a tone's `-strong` token;
+- the mat-card border;
+- the portal pages' back navigation and title font;
+- date and time pickers;
+- layouts that hold from 320 to 2560 px;
+- copy from studio data, never "Knotty Yoga";
+- plus `frontend-design`'s floor: focus states, reduced motion and readable contrast.
+
+**It writes two kinds of finding (OQ-30):**
+- **Defects:** something clearly breaks a rule (a misaligned row, the wrong font role, an unlabelled icon button).
+- **Suggestions:** taste, and so yours to decide. Each goes in the note as a checkbox, and ticking it makes it one of your tweaks.
+
+It's a judgment, so a model does it. But it sees perhaps a dozen screenshots, not every page.
+
+### 3. Breaking it: explore items
+**A new kind of work item, `explore`, at priority `5 Someday`.** D14's picking order means it runs only in a slot nothing else can use, mostly overnight, so it never delays real work.
+
+**One explore run:**
+- a fresh `stream_*` database, either blank (where the onboarding dead ends live) or lived-in (many rows, long names, a few months of bookings);
+- one persona and its goals, from `Personas.md`;
+- the slot's own server and `ng serve` only, with the Square sandbox and Mailpit;
+- driven with the Playwright CLI rather than the Playwright MCP server, so page snapshots go to files and the session reads only the ones it needs.
+
+**The personas:**
+1. **A first-time visitor on a phone:** find a class, sign up, buy the intro offer, book.
+2. **A member who makes mistakes:**
+   - a declined card;
+   - a double-clicked Pay;
+   - Back after paying, or a refresh mid-checkout;
+   - two tabs;
+   - a session that expires mid-flow.
+3. **A hostile member with an account:**
+   - changes ids in addresses and requests to see or cancel someone else's booking;
+   - tries to pay a different price, or book a class they aren't entitled to;
+   - registers the same email twice;
+   - pastes HTML, script, 10,000 characters, emoji and right-to-left text into every field.
+4. **Front-desk staff in a hurry:** check-ins, a walk-in sale, undoing a mistake.
+5. **A new studio owner on a blank database:** setting the studio up from nothing.
+6. **A keyboard-only or screen-reader user.**
+
+**Every finding is replayed before you see it.** The session writes each bug's steps as a short Playwright script, and a script, not the model, reruns it on a fresh database. A bug that doesn't reproduce is dropped. That removes the model's mistaken reports, and each bug report arrives with a script that becomes its fix's regression test.
+
+**Each finding has a fingerprint** (page, kind and element), so the same dead end isn't reported every night. They're kept in a `Findings` folder in the work vault, one note each, with a Bases view.
+
+**What becomes of a finding** is OQ-29.
+
+**The guard keeps the hostile persona local:**
+- its session's browser and requests may reach only `localhost` on its slot's ports;
+- it gets no web access;
+- Square stays in the sandbox;
+- the hostile part is the persona, never the permissions.
+
+### 4. Night checks with no model
+Run through the build queue at the lowest priority, so they only use time nothing else wants. Each writes one line to a *Night report* note. A failure becomes a finding, triaged as in §3.
+
+| Check | Tool | What it finds | How often |
+|---|---|---|---|
+| **Permission matrix** | honuware's route census, extended from signed-out to every persona: member, staff, admin, another member's ids | A route a member can reach that they shouldn't: the hostile member's best attack, checked in code. A new route without a row fails the gate. | Every gate |
+| **Monkey crawl** | A Playwright script: click everything, fill forms with bad input, inject slow and failing responses (like `chaosbringer`) | Console errors, server errors, blank pages, pages with no way back | Nightly, on `master` |
+| **Tests in random order** | `--gtest_shuffle --gtest_repeat=3`, Karma in random order | Tests that pass only in a given order, and races like the `ThreadPool` one in CLAUDE.md | Weekly |
+| **Sanitizers** | A Linux AddressSanitizer and UndefinedBehaviorSanitizer build of the tests | Memory errors that pass today by luck | Weekly |
+| **Static checks** | clang-tidy and cppcheck on changed C++; semgrep; gitleaks; `npm audit`; trivy on the release image | Bug patterns, secrets in history, known-vulnerable packages | Weekly |
+| **Passive security scan** | OWASP ZAP's baseline scan against the slot's server | Missing headers, cookie flags, information leaks | Weekly |
+| **Slow queries** | `pg_stat_statements` on the walkthroughs' scratch databases | The ten slowest queries, and whether they've changed since last week | Weekly |
+| **Public pages** | Lighthouse | Speed, accessibility and SEO scores on the public pages, against a budget | Weekly |
+| **Spelling** | cspell over UI strings and email templates | Typos a studio owner would see | Per item |
+| **Mutation** | Stryker on the UI files a merged item changed (the C++ mutation runs already exist) | Tests that never fail | After each merge |
+
+**One more idea, which needs its own plan item:** testing time itself. Bookings, the scheduler and billing on a clock set to the switch to and from daylight saving time, midnight, month end and 29 February. The DST and wall-clock bugs in my notes came from exactly there. It needs a test-only way to set the server's clock, so I'd plan it separately.
+
+### Paying for it: the plan's API credit *(OQ-31)*
+**The facts** (support.claude.com, 12/10):
+- Max includes 100 USD of API credit a month, and Ultra 200 USD. You get it once you link one Console organization to the plan (one only, and you can't change it yourself), after seven days on the plan.
+- **What it pays for:** `claude -p` and the Agent SDK run with that organization's API key, and the Messages and Message Batches APIs. Interactive Claude Code doesn't count.
+- **What it doesn't do:** roll over. Unused credit expires each month.
+- So my 12/9 line, "can't be spent in Claude Code", was true only of interactive sessions. Every stage here is `claude -p`, so the credit applies.
+
+**What I suggest:**
+- `sessions` gives each kind of session a *pays with* setting in `Workflow.md`:
+  - **plan** for the stages that build: build, fix, walkthrough, tweaks, merge;
+  - **credit** for the checking sessions: explore, design, triage, the judge, the 9 AM summary.
+  
+  Your weekly limit then goes to building, and the month's credit to checking.
+- **The key is set only for those sessions.** With `ANTHROPIC_API_KEY` set, Claude Code uses the key instead of your plan. So it's never set globally (like `CLAUDE_CODE_EFFORT_LEVEL`, D12), and it isn't stored in the vault or the run records.
+- **The tick keeps count** of the month's credit spend in `Status.md`. When the credit runs out, the checking sessions wait for next month or fall back to the plan (OQ-31).
+- **Batches at half price:** the screenshot triage (§1's flagged steps, for a cheap model to sort) can go through the Message Batches API, which costs half and usually finishes within an hour, fine overnight. That's a small script, about 60 lines, in the kernel.
+
+### Not for the streams: Chrome and cloud containers
+**Claude in Chrome** is the wrong tool overnight:
+- it needs a running Chrome, your claude.ai login and site approvals as you go;
+- it runs one session at a time;
+- **it runs in your own Chrome profile.** That profile is signed into the production site as you, and into Facebook. A hostile persona in that browser is exactly what D8 forbids.
+
+Playwright's browsers are empty, one per slot, scriptable, and record video. Chrome is good for the day: when a packet puzzles you, `claude --chrome` lets me look at the stream's build in your browser with you.
+
+**Cloud containers for the Linux gate:**
+- they have about 4 CPUs against this machine's 24;
+- every session starts from a cold build;
+- a set-up script is cached only if it takes under five minutes, and only for about two days;
+- they spend the same plan usage.
+
+A knottyyoga Linux gate there would take hours, not 7 minutes. D9's answer stands: if the pilot shows the queue is the bottleneck, a Linux box here beats the cloud. Cloud sessions might suit honuware's GitHub work later. I'd revisit after the pilot.
+
+### Also found: `claude plugin eval` could replace most of `eval`
+Claude Code's plugin evals run each case in fresh `claude -p` sessions, 3 times by default, plus a run without the plugin for comparison. Its graders are free (patterns, tools used, tool order, files) or a judge model. That's most of what Phase 9's `eval` part (about 150 lines) was going to do.
+- Try it first in Phase 9 (a checkbox below), and write only what it lacks, likely the scratch worlds.
+- The 6.5 trial already noted that its default `evals\` folder collides with ours.
+
+### Where it goes *(OQ-32)*
+- **Now, beside Phases 7 to 10 (Phase 6b):**
+  - §1's step checks and Mailpit. They're in the JavaScript kit, not the kernel, so they don't wait for it, and they improve every packet from the pilot on.
+  - The permission matrix.
+  - Drafting `Design rules.md` and `Personas.md` for you to edit.
+- **The pilot (Phase 11):** the design stage on both items. Record what it found, what you'd have found yourself, and what it missed.
+- **After the pilot (Phase 13):**
+  - explore items;
+  - the night checks;
+  - paying with the credit, once you've linked the Console organization;
+  - batch triage.
+  
+  These need idle slots, and the pilot shows how many there are.
+- I'll write these phases, with their **Done when** blocks, once you've answered OQ-29 to OQ-33.
+
 # Implementation plan
 
 The plan is mostly scripts and conventions, plus one small server change. The order follows the layers: the machine first, then the repos, then the review packet, then the pilot.
@@ -1413,6 +1596,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 
 ## Phase 9 — Workflow tests *(D17)*
 ### 9.1 `eval`
+- [ ] First try `claude plugin eval` on two scenarios (D18, *Also found*). Use it for the runs, the repeats and the graders wherever it can do the job, and write only what it lacks. Its default `evals\` folder collides with ours (6.5), so settle the folder first.
 - [ ] Scratch worlds, 3 runs per scenario, pass bars, time and spend.
 - [ ] `evals\baseline.md`.
 - [ ] `--model` to try a new one.
@@ -1475,32 +1659,42 @@ Most of the work happens here: everything the agents follow and the kernel reads
 
 # Open questions
 
-**OQ-26. What did your friend suggest?** He was going to review this today. If his system does any of these differently, it's cheapest to change course before Phase 6 starts:
-- He said there is a Chrome extension by Anthropic I should look at and that it does some things better than playwright
-- He does break it tests for the user
-	- Be a hostile user with an account on the system
-	- Have it find items and generate bug reports and schedule them to be fixed
-	- Find friction points
-	- Find where a normal person might get stuck
-	- Caught a lot of dead ends
-- He has a design agent check designs
-- He has playwright do screen shots and then invokes some Python script library (can you investigate) that validates the UI.
-	- He said doing it with a script saves token costs
-- He said our Claude max accounts grant access to API credits that we can use for this
-- I was intrigued that there is a script library to validate UI. Can you research and think of other libraries or tools we could incorporate into this system that might be specialized to accomplish tasks and avoid so much LLM usage
-- I was also interested in the reviewing of designs and automatically trying to break the system. I think we have been pretty focused on walkthroughs that validate funcionality as intended without worrying about pathological use cases. Can you incorporate this and brainstorm other things we could possibly do to validate the system or add value? Since this is going to run overnight, I feel like we can get creative.
-- He said our Claude subscription supports a project and that I could potentially do some of the build / testing / other stuff in docker containers running at anthropic to scale beyond running everything on my machine or in github CI. This seems intriguing to offload the linux build and test.
+**OQ-29. What becomes of a break-it finding?** *(D18 §3, §4)* Every bug has already been replayed by a script before it reaches this point.
+- **A, bugs are queued, the rest are yours to pick** *(my recommendation)*:
+  - a confirmed bug becomes a work item at `3 Normal`, with its replay script as the regression test;
+  - a security finding (another member's data, a price changed, a route the matrix caught) becomes one at `2 High`, and tells you at once outside quiet hours;
+  - friction, dead ends and design suggestions wait in the *Findings* view, where a checkbox makes one a work item.
+- **B, everything waits for you:** nothing is queued until you tick it. Safer for your review time, but a quiet week means a growing pile.
+- **C, everything is queued:** the friend's way. Friction fixes are often design choices, so this would build things you'd want a say in.
 
-- how he records runs;
-- how he tests agents' behaviour;
-- how he keeps state;
-- how he stops loops.
+**OQ-30. What does the design stage do with what it finds?** *(D18 §2)*
+- **A, defects are fixed before you see the item; suggestions are yours** *(my recommendation)*:
+  - a defect goes back for one round of fixes and a new walkthrough, then to you;
+  - a suggestion is a checkbox in the note, and ticking it makes it one of your tweaks.
+- **B, everything is listed for you,** and nothing is fixed until you tick it. One more round trip through you per item.
+- **And `Design rules.md`:** I draft it from your saved feedback (D18 §2's list), and you edit it. Anything you'd add now? Your eye for wording, layout, the look of the studio pages: whatever you most often send back as a tweak.
 
-Add his points here and I'll fold them in.
+**OQ-31. Paying with the plan's API credit?** *(D18, Paying for it)* Your step either way: link a Console organization to your Max plan (one only, and you can't change it yourself), then create a key for me to store.
+- **A, the checking sessions use the credit; when it runs out, they wait for next month** *(my recommendation)*. Your weekly limit stays for building, and the credit is spent first, since it expires each month anyway.
+- **B, as A, but when it runs out they fall back to your plan.** More checking, but it competes with building late in the month.
+- **C, don't use it.** Everything stays on your plan, as now.
+
+**OQ-32. When should the new checks be built?** *(D18, Where it goes)*
+- **A, the cheap parts now, the rest after the pilot** *(my recommendation)*:
+  - now, as Phase 6b beside the kernel: the step checks, Mailpit, the permission matrix, and the drafts of `Design rules.md` and `Personas.md`;
+  - in the pilot: the design stage;
+  - after the pilot, as Phase 13: explore items and the night checks.
+- **B, all of it after the pilot,** so Phases 7 to 10 aren't slowed down at all.
+- **C, all of it before the pilot,** so the pilot tests the whole thing. The pilot gets later, and harder to read: more new parts at once.
+
+**OQ-33. How much exploring a night?** *(D18 §3)*
+- **A, up to 4 explore runs a night,** only in idle slots, each capped at 5 USD and 100 turns, with each persona taking its turn *(my recommendation)*. At most 20 USD a night from the credit. The pilot tunes it.
+- **B, as many as idle slots allow,** stopped only by the credit (OQ-31).
+- **And `Personas.md`:** D18 §3 lists six. Anyone missing? A teacher, say, or a parent booking for a child.
 
 # Resolved questions
 
-OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9.
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9; OQ-26 answered 12/10 (your friend's review).
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -1744,6 +1938,7 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
   - **The $200 plan is now called Ultra** (it was Max 20x; renamed 10/30). It gives ten times Pro's usage per week, and **no five-hour limit** once your account is verified, which happens automatically from your account and payment history.
   - **Both still have weekly limits.** Ultra's is twice Max's, and there's also a separate weekly limit for Fable.
   - **The monthly API credit** that comes with each plan can't be spent in Claude Code, so it doesn't help here.
+  - *Corrected 12/10 (OQ-26, D18):* that's true only of interactive sessions. `claude -p` run with an API key from the Console organization linked to the plan does spend the credit: 100 USD a month on Max, 200 USD on Ultra. OQ-31 asks whether to use it.
 - → Plan: **My advice: don't switch yet; let the pilot decide.**
   - Phases 6 to 10 are mostly you and me in ordinary sessions, as now.
   - The pilot (Phase 11) is the first time two streams run overnight. The tick records every usage-limit hit in `Status.md`, and holds new work until the limit resets, whichever limit it is.
@@ -1755,6 +1950,32 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
   - there's no daily spend cap beyond your plan's own limits.
 
   Say if you'd rather have B or a cap.
+
+**OQ-26. What did your friend suggest?** *(D18)* He was going to review this today. If his system does any of these differently, it's cheapest to change course before Phase 6 starts:
+- He said there is a Chrome extension by Anthropic I should look at and that it does some things better than playwright
+- He does break it tests for the user
+	- Be a hostile user with an account on the system
+	- Have it find items and generate bug reports and schedule them to be fixed
+	- Find friction points
+	- Find where a normal person might get stuck
+	- Caught a lot of dead ends
+- He has a design agent check designs
+- He has playwright do screen shots and then invokes some Python script library (can you investigate) that validates the UI.
+	- He said doing it with a script saves token costs
+- He said our Claude max accounts grant access to API credits that we can use for this
+- I was intrigued that there is a script library to validate UI. Can you research and think of other libraries or tools we could incorporate into this system that might be specialized to accomplish tasks and avoid so much LLM usage
+- I was also interested in the reviewing of designs and automatically trying to break the system. I think we have been pretty focused on walkthroughs that validate funcionality as intended without worrying about pathological use cases. Can you incorporate this and brainstorm other things we could possibly do to validate the system or add value? Since this is going to run overnight, I feel like we can get creative.
+- He said our Claude subscription supports a project and that I could potentially do some of the build / testing / other stuff in docker containers running at anthropic to scale beyond running everything on my machine or in github CI. This seems intriguing to offload the linux build and test.
+- (My questions, not answered: how he records runs, tests agents' behaviour, keeps state and stops loops.)
+- → Plan: **Folded into a new D18**, with five new questions (OQ-29 to OQ-33). D18's table *His points, checked* takes each point in turn.
+  - **Yes:** break-it testing becomes explore items, design review becomes a design stage, and scripts check every walkthrough step.
+  - **The API credit:** he's right, and my 12/9 note under OQ-25 was wrong. `claude -p` with a Console key spends it. OQ-31 asks whether to use it.
+  - **Not for the streams:** Claude in Chrome, since it uses your own signed-in browser, and Anthropic's cloud containers for the Linux gate, since a 4-CPU VM building from cold is far slower than this machine.
+  - **More, from my research:**
+    - ten night checks that need no model (D18 §4), starting with a permission matrix that does the hostile member's work in code;
+    - Mailpit, so emails show up in the packet;
+    - `claude plugin eval` for Phase 9.
+  - **His four other answers** (records, agent tests, state, loops): nothing waits on them.
 
 **OQ-27. May agents carry out local git and scratch-database operations, with the code only refusing the wrong ones?** *(D17, "Where this bends your rule")*
 - **A, yes** *(my recommendation)*:
@@ -1788,6 +2009,19 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - → Plan: **Decided: A.** There's no keep-awake helper, so `keep_awake.ps1` is dropped in Phase 10. Phase 10.3 checks the setting with `powercfg` rather than taking it on trust.
 
 # Version history
+- **0.24 (12/10/2026):** Your friend's review (OQ-26), checked and folded into a new **D18**. OQ-26 moves to *Resolved*, and OQ-29 to OQ-33 are new.
+  - **D18:**
+    - checks with no model at every walkthrough step;
+    - Mailpit for emails;
+    - a design stage with `Design rules.md`;
+    - explore items with six personas, each bug replayed by a script;
+    - ten night checks, led by a permission matrix;
+    - paying for the checking with the plan's API credit;
+    - why Claude in Chrome and cloud containers stay out of the streams.
+  - **Corrected:** OQ-25's note on the API credit. `claude -p` with a Console key does spend it.
+  - **Phase 9.1:** try `claude plugin eval` before writing `eval`.
+  - **The cloud sessions' facts** under *Claude Code features this uses*.
+  - No phases written for D18 yet. They come once you answer OQ-29 to OQ-33.
 - **0.23 (12/9/2026):** Phase 6 is built. Everything is in `workstation_tools\workflow\` (you commit), and its checkboxes are ticked with *as built* notes. C5 is yours: read `Workflow.md`, `state.md` and `prompts\dispatcher.md`.
   - **The definitions:**
     - `Workflow.md`, `state.md` and `guard.md` (G1 to G19);
