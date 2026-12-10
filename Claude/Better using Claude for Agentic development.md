@@ -1680,6 +1680,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - **A, the checking sessions use the credit; when it runs out, they wait for next month** *(my recommendation)*. Your weekly limit stays for building, and the credit is spent first, since it expires each month anyway.
 - **B, as A, but when it runs out they fall back to your plan.** More checking, but it competes with building late in the month.
 - **C, don't use it.** Everything stays on your plan, as now.
+- Mason- let's go with A. 
 
 **OQ-32. When should the new checks be built?** *(D18, Where it goes)*
 - **A, the cheap parts now, the rest after the pilot** *(my recommendation)*:
@@ -1688,11 +1689,13 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - after the pilot, as Phase 13: explore items and the night checks.
 - **B, all of it after the pilot,** so Phases 7 to 10 aren't slowed down at all.
 - **C, all of it before the pilot,** so the pilot tests the whole thing. The pilot gets later, and harder to read: more new parts at once.
+- Mason- Let's go with C. This has been fast to implement. I'd like to test it all with the pilot.
 
 **OQ-33. How much exploring a night?** *(D18 §3)*
 - **A, up to 4 explore runs a night,** only in idle slots, each capped at 5 USD and 100 turns, with each persona taking its turn *(my recommendation)*. At most 20 USD a night from the credit. The pilot tunes it.
 - **B, as many as idle slots allow,** stopped only by the credit (OQ-31).
 - **And `Personas.md`:** D18 §3 lists six. Anyone missing? A teacher, say, or a parent booking for a child.
+- Mason- Um... what are you talking about?
 
 # Resolved questions
 
