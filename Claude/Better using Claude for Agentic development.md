@@ -1315,7 +1315,7 @@ Mason- I was curious if, besides the second machine idea, it might be cost effec
 - **Where it would win:** if the pilot shows the queue is the bottleneck, and the Linux gates are most of the queue. Then a spot instance started only while the queue is long could take Linux jobs. The queue sends them over SSH with `rsync`, and the instance's own volumes keep its caches warm.
 
 **So:** Phase 11 records how long items wait on the queue, and how much of that is Linux gates. Phase 11's decision is then between nothing, a second machine and an EC2 build agent, with the numbers.
-Mason- I'm getting curious about running and building tests on windows. I started out writing this by hand and found Visual Studio my preferred editor and a light years better debugger. I also have found Visual Studios C++ compiler way easier to figure out the compiler errors, especially for templates. I also have really enjoyed the Visual Studio GIT support. But I just don't write code that much anymore / at all. I barely look at the diffs ever. I haven't used the debugger in several months. I don't want to kill Windows support so it would be nice to run the Windows build / test once a day to make sure it is an option, but I think having every item do a Windows build / test is just wasting resources at this time. The only issue is that I currently database helper, unit tests, test helper, and the server for both knotty yoga and community finder from Visual Studio so I would need easy commands that leave a docker container with the built servers and scripts to easily run all of the above to a docker container to test my flows locally. This seems pretty easy. What do you think?
+Mason- I'm getting curious about running and building tests on windows. I started out writing this by hand and found Visual Studio my preferred editor and a light years better debugger. I also have found Visual Studios C++ compiler way easier to figure out the compiler errors, especially for templates. I also have really enjoyed the Visual Studio GIT support. But I just don't write code that much anymore / at all. I barely look at the diffs ever. I haven't used the debugger in several months. I don't want to kill Windows support so it would be nice to run the Windows build / test once a day to make sure it is an option, but I think having every item do a Windows build / test is just wasting resources at this time. The only issue is that I currently database helper, unit tests, test helper, and the server for both knotty yoga and community finder from Visual Studio so I would need easy commands that leave a docker container with the built servers and scripts to easily run all of the above to a docker container to test my flows locally. This seems pretty easy. What do you think? The video players would remain Windows things.
 
 ### Also found: `claude plugin eval` could replace most of `eval`
 Claude Code's plugin evals run each case in fresh `claude -p` sessions, 3 times by default, plus a run without the plugin for comparison. Its graders are free (patterns, tools used, tool order, files) or a judge model. That's most of what Phase 9's `eval` part (about 150 lines) was going to do.
@@ -1360,22 +1360,26 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Tool:** Playwright's ARIA snapshot (`toMatchAriaSnapshot`), plus a Tab-through script.
 - **Would catch here:** controls the Tab key never reaches, focus you can't see, focus traps in dialogs, and what a screen reader announces changing without anyone noticing.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.1.2 Text at 200% *(Yes, 6d)*
 - **Tool:** the page with its root font size doubled, at 390 px.
 - **Would catch here:** labels and buttons that clip when someone uses large text on their phone (WCAG's resize-text rule).
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.1.3 Time zone and language *(Yes, 6d)*
 - **Tool:** Playwright's `timezoneId` and `locale`.
 - **Would catch here:** a member booking from another time zone sees the wrong class time; dates in another format. The wall-clock bugs in my notes came from here.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.1.4 Real phones *(your call, OQ-37)*
 - **Tool:** BrowserStack or LambdaTest real-device clouds (paid).
 - **Would catch here:** what WebKit on Windows still misses: real iOS Safari, real Android Chrome, real keyboards and notches.
 - **Tokens:** none.
 - **My take:** I'd wait until the pilot shows WebKit missing something.
+- Mason- This sounds good.
 
 #### D19.1.5 Firefox *(later)*
 - **Tool:** Playwright's Firefox.
@@ -1388,17 +1392,20 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Tool:** SQL invariant queries in a repo note, run after each walkthrough, break-it and explore run.
 - **Would catch here:** a class booked over capacity, a paid purchase with no payment row, an entitlement count that doesn't add up, orphan rows. The pages can look right while the data is wrong.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.2.2 Races on the things that matter *(Yes, 6d)*
 - **Tool:** a small script firing 20 requests at once (or k6).
 - **Would catch here:** two members getting the last spot; a double charge from two Pay presses with different keys; two admins saving one product. A studio's worst bugs are these.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.2.3 API fuzzing *(Yes, 6d, in TypeScript)*
 - **Tool:** a TypeScript fuzzer (fast-check) over the route census's list, each route as each role, with hostile JSON bodies.
 - **Would catch here:** a 500, a crash or a hang from a body nobody wrote a test for.
 - **Tokens:** none.
 - **My take:** Schemathesis does this best, but it needs an OpenAPI description we don't have. Schemathesis if the video API doc ever becomes OpenAPI.
+- Mason- Is the OpenAPI description something we could do? Would it be worth the effort?
 
 #### D19.2.4 Property-based tests in C++ *(Yes, 6d, on a few functions)*
 - **Tool:** RapidCheck, which plugs into Google Test (`RC_GTEST_PROP`), added through Conan or FetchContent.
