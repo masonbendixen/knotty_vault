@@ -934,7 +934,7 @@ Mason- Can you rewrite this not as a table but as subsections maybe with bullets
   - With an API key from the Console organization you link to the plan, it pays for `claude -p` runs and the Message Batches API.
   - Interactive Claude Code sessions don't count.
 - **What I suggest:** the checking that's one question at a time (screenshots, design, triage) spends the credit, not your weekly limit, inside a monthly budget (*Paying for it*, OQ-31, OQ-38).
-- Mason- I like the idea of using the credits first since they don't roll over to help lighten the load on the weekly limits. How do the limits work? Would it make sense to stagger the API usage to each week but still trying to fully consume it or just start using it first at the start of the month to make sure it gets used? If there are daily, weekly, or even 5 hour window limits, it
+- Mason- I like the idea of using the credits first since they don't roll over to help lighten the load on the weekly limits. How do the limits work? Would it make sense to stagger the API usage to each week but still trying to fully consume it or just start using it first at the start of the month to make sure it gets used? If there are daily, weekly, or even 5 hour window limits, it might make sense to stagger the usage to take some of the token pressure off of the time window based limits. Also, can you tell me the difference in usage limits and windows between the $100/mo and $200/mo plans? Please capture things that need further review and give me a list at the console and, preferably collect things that need more discussion to some central section. Either open questions or something new.
 
 #### P6. Builds and tests in Docker containers at Anthropic
 - **What's true:** **partly.**
