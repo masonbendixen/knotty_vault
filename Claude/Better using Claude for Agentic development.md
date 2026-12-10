@@ -2450,11 +2450,13 @@ Waiting on you: OQ-34 to OQ-37, from D19's research, and OQ-38, the monthly budg
   - 200 USD a month of credit, and twice the weekly building limit with no five-hour window (OQ-25);
   - with it: Sonnet on every capture, not just phones (about 0.75 USD more an item), and about three explore runs a night;
   - 100 USD a month more than A.
+  - Mason- How many items can I do a month / day with each? I'd really like to get a lot of things done. The no five hour window sounds appealing. Especially if I've flooded you with work I want to get done overnight.
 
 **OQ-34. Does Phase 6d come before the pilot too?** *(D19, Phase 6d)* 6d is D19's "Yes" ideas: house rules as checks, untested changed lines, RapidCheck, data health, the race tests, the API fuzzer, network faults, keyboard and large-text passes, time zones, other studios' themes, two studios in one database, and a better morning summary.
 - **A, yes, all before the pilot** *(my recommendation, since you chose this for D18)*: the pilot tests everything at once. It comes later, maybe a week, since most of these are small scripts.
 - **B, only the house rules and data health before; the rest after.** Those two help every item the pilot builds. The others mostly find old bugs, which they can do any time.
 - **C, all of it after the pilot.**
+- Mason- A
 
 **OQ-35. May a nightly script visit the live site?** *(D19, the platform)* D8 forbids anything against production. This would be one exception.
 - **A, yes, read-only** *(my recommendation)*:
@@ -2463,14 +2465,17 @@ Waiting on you: OQ-34 to OQ-37, from D19's research, and OQ-38, the monthly budg
   - about 20 requests a night;
   - the guard allows exactly those addresses, for this one script, and nothing else to production.
 - **B, no:** production stays entirely off limits, as D8 says.
+- Mason- A
 
 **OQ-36. A backup restore drill?** *(D19, the platform)* Restore the latest production backup into a scratch database here and run the walkthrough on it, to prove the backups work.
 - **A, no, for now** *(my recommendation)*: it puts real members' names, emails and purchases on this machine, and needs AWS access, which D8 forbids. Better done on AWS as part of the deploy plan.
 - **B, yes, monthly:** with the data scrubbed (names, emails and card details replaced) before anything else touches it, and the scratch database dropped afterwards.
+- Mason- A
 
 **OQ-37. Paying for real phones?** *(D19, mobile)* BrowserStack and LambdaTest rent time on real iPhones and Android phones by monthly subscription. Playwright runs against them.
 - **A, not yet** *(my recommendation)*: WebKit (D18 §1) gets much of the way for nothing. The pilot records any bug you find on your own phone that the captures missed, and that's the evidence for paying.
 - **B, yes, now:** the nightly crawl and the checkout steps run on two real iPhones and an Android phone too.
+- Mason- A
 
 # Resolved questions
 
