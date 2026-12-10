@@ -1346,7 +1346,7 @@ Mason- I'm really unsure about costs. Can you explain to me if I will need more 
   - A stream item should cost less than a phase built by hand: Sonnet builds at half Opus's price, and every stage is a fresh, short session, not one long one.
   - My guess is 50 to 100 USD of plan usage for a phase-sized item, and much less for the small items you prefer.
 - **My estimate:**
-  - **Max:** roughly 2 to 4 phase-sized items a day from the streams, on top of your own sessions, and fewer on days we plan heavily. On a busy night, two streams could reach the five-hour limit and wait out its reset.
+  - **Max:** roughly 2 to 4 phase-sized items a day from the streams, on top of your own sessions, and fewer on days we plan heavily. *Measured later on 12/10 (OQ-38): your own sessions use about 60% of Max's week, which leaves room for only 1 to 2 a day.* On a busy night, two streams could reach the five-hour limit and wait out its reset.
   - **Ultra:** about twice that, and nothing overnight waits on a five-hour reset.
   - **The machine:** a gate round is about 30 minutes with Windows, and an item takes 1 to 3 rounds, so about 6 to 9 items fit in a 9-hour night. Linux-only rounds (OQ-40) would roughly double that.
   - **You:** every item ends as a review packet, so your review time may be the real limit.
@@ -2576,7 +2576,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 OQ-34 to OQ-37 (all A) are under *Resolved questions*.
 
 **OQ-38. How much to spend each month on checking?** *(D18, What it costs a month; your note under §3)* Your 100 USD Max plan comes with 100 USD of API credit a month; Ultra (200 USD) comes with 200. Everything paid from the credit now fits inside it by design.
-- **A, stay on Max for now** *(my recommendation; 0.28: with a rule for when to switch)*:
+- **A, stay on Max for now** *(my recommendation until the pilot; for the pilot month, B, per the 12/10 measurement below)*:
   - every item gets Haiku on every capture, Sonnet on the phone captures of the steps it changed, an Opus design review, triage and §2b's proposals, about 1 USD an item;
   - about one explore run a night;
   - it steps down only in a month with more than about 60 items, and tells you;
@@ -2594,6 +2594,13 @@ OQ-34 to OQ-37 (all A) are under *Resolved questions*.
   - → Plan: **What would firm it up, and when to switch:**
     - **Your step:** type `/usage` in Claude Code and add its weekly % here, with what we did this week. Last week your plan carried about 1,840 USD of work at list price; the % tells me how much room was left.
     - **The rule I'd use:** stay on Max through Phases 6 to 10, which are mostly you and me, as now. Switch to Ultra for the pilot month if your own sessions already use more than about half the weekly limit, or if the pilot's first week shows the streams waiting on a limit most nights. It's month to month.
+  - → Plan: **Measured 12/10, from your `/usage`** (39% of the week used, the week starting 12/5 at 11 AM) **and the logs** (821 USD at list price since then):
+    - **Max's weekly limit is about 2,100 USD of work at list price,** about 3.5 billion tokens at your mix (mostly cache reads). The five-hour limit is about 230 USD.
+    - These are lower bounds: `/usage` also counts claude.ai and other computers, which the logs here don't see.
+    - **Your own sessions used about 1,270 USD last week, 60% of the limit.** That's already past the "about half" in my rule above.
+    - **So the streams' room on Max is about 830 USD a week:** roughly 8 to 16 phase-sized items a week, 1 to 2 a day. That's lower than my earlier 2 to 4.
+    - **On Ultra,** about 4,200 a week less your 1,270 leaves about 2,900: roughly 30 to 60 items a week, 4 to 8 a day.
+    - **My recommendation changes to B for the pilot month:** move to Ultra when the pilot starts. Max is still fine for Phases 6 to 10.
 
 **OQ-39. When in the month should the API credit be spent?** *(D18, Paying for it; your note under P5)* The credit expires monthly, and spending it never relieves your plan's limits, since the two are separate pools (*Costs, with your own numbers*). So the only aim is to use all of it without running out early.
 - **A, evenly through the month, with leftovers spent at the end** *(my recommendation; what 0.27 built)*:
