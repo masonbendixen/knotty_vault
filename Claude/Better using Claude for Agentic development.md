@@ -1282,7 +1282,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
 
 It's the kernel's `batch` part (8.5), not a separate queue, because the tick already runs every minute and already knows which stage each item is in.
 
-Mason- I'm really unsure about costs. Can you explain to me if I will need more than my $100 claude plan? How many items can I expect to process a day? I think we could also play with models and effort level to bring token usa
+Mason- I'm really unsure about costs. Can you explain to me if I will need more than my $100 claude plan? How many items can I expect to process a day? I think we could also play with models and effort level to bring token usage down if needed but I'm really fuzzy about costs.
 
 ### Not for the streams: Chrome and cloud containers
 **Claude in Chrome** is the wrong tool overnight:
@@ -1315,6 +1315,7 @@ Mason- I was curious if, besides the second machine idea, it might be cost effec
 - **Where it would win:** if the pilot shows the queue is the bottleneck, and the Linux gates are most of the queue. Then a spot instance started only while the queue is long could take Linux jobs. The queue sends them over SSH with `rsync`, and the instance's own volumes keep its caches warm.
 
 **So:** Phase 11 records how long items wait on the queue, and how much of that is Linux gates. Phase 11's decision is then between nothing, a second machine and an EC2 build agent, with the numbers.
+Mason- I'm getting curious about running and building tests on windows. I started out writing this by hand and found Visual Studio my preferred editor and a light years better debugger. I also have found Visual Studios C++ compiler way easier to 
 
 ### Also found: `claude plugin eval` could replace most of `eval`
 Claude Code's plugin evals run each case in fresh `claude -p` sessions, 3 times by default, plus a run without the plugin for comparison. Its graders are free (patterns, tools used, tool order, files) or a judge model. That's most of what Phase 9's `eval` part (about 150 lines) was going to do.
