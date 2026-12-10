@@ -4,5 +4,6 @@
   "enabledCssSnippets": [
     "mermaid-fit"
   ],
-  "nativeMenus": false
+  "nativeMenus": false,
+  "showRibbon": true
 }
