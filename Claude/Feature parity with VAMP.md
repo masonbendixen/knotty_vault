@@ -280,15 +280,15 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** classes limited by age.
 - **We have:** no date of birth is stored.
 - **Suggested:** P2, after G2: a date of birth on profiles, a minimum/maximum age on a class, checked at booking.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- I had been reluctant to capture birthdays because I was avoiding capturing personal information. But it looks likes we need to do so for this and probably other reasons.
+- **Priority?** Mason- P2
 
 ### G4. Terms with session tuition (R1, R3, R6, A5, A6, M7)
 - **VAMP:** a term (session) groups classes. Students pay tuition for the whole term, either up front or monthly. Late joiners are pro-rated. Holiday breaks are set per term.
 - **We have:** memberships and class series. A class series is a mini-term for a single class.
 - **Suggested:** P3. This is the biggest item on the list: a new billing model next to memberships. Payment plans (M7) belong with it.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- The supporting late joins with a pro-rating is a good idea even for what we already have. We should do that. We should have a setting for a product and then for the instance (ie. it might be turned off but then mid session, the instructor concludes they could handle more people) on if it allows pro-rating and I have no interest in doing payment plans at this time.
+- **Priority?** Mason- No payment plan. P3 for the prorated in session class series.
 
 ### G5. Paid drop-ins (R2, hybrid R3)
 - **VAMP:** pay for one class.

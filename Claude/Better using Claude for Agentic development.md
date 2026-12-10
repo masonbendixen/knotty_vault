@@ -892,20 +892,54 @@ D17's rule gets one more line:
 - **If the credit runs short,** the model review steps down automatically, as §1b says, and you're told. It never just stops.
 
 ### His points, checked *(12/10, against Anthropic's docs and support pages)*
-| His point | What's true | What I suggest |
-|---|---|---|
-| Anthropic's Chrome extension does some things better than Playwright | **True.** Claude in Chrome (`claude --chrome`) drives your own Chrome: your sign-ins, a visible window, console errors, GIF recordings. It needs your claude.ai login and approves sites interactively. Headless runs aren't documented, and the docs say to close other sessions using it, so it's one session at a time. | Daytime only: you and me looking at a stream's build together. Not for the streams: see *Not for the streams*. |
-| Break-it tests: a hostile user with an account, bug reports, friction, dead ends | Nothing from Anthropic for this. Research systems that do it, such as WebProber and persona-driven testing, report that agents given different personas reach states a generic run never does. | **Explore items** (§3): persona sessions in otherwise idle slots, with every bug confirmed by a replayable script before anyone sees it. |
-| A design agent checks designs | Common in Claude Code setups: for example the `design-review` agent in OneRedOak's `claude-code-workflows`, and Anthropic's `frontend-design` skill, a set of design rules. | **A design stage** (§2) after the walkthrough, judging the screenshots against a `Design rules.md` drafted from your past feedback. |
-| Playwright screenshots, then a Python library validates the UI; it saves tokens | I can't tell which library he meant. The likeliest match is Anthropic's `webapp-testing` skill: Python Playwright scripts that the agent runs without reading them. LayoutLens is a Python library with a no-model tier for overlap, clipping and contrast. | **We already have the no-model part**, in TypeScript: the mobile audit's layout checks (overlap, cramped text, overflow, clipping) in `ui\e2e\mobile-audit\`. §1 runs them, plus axe-core, on every walkthrough step. No Python, per your TypeScript rule. |
-| Our Max accounts include API credits we can use | **True, and I was wrong on 12/9.** Max includes 100 USD a month of API credit, and Ultra 200 USD. With an API key from the Console organization you link to the plan, it pays for `claude -p` runs and the Message Batches API. Interactive Claude Code sessions don't count. | Overnight checking sessions spend the credit, not your weekly limit (*Paying for it*, OQ-31). |
-| Builds and tests in Docker containers at Anthropic | **Partly.** A cloud session is a VM with Docker, about 4 CPUs, 16 GB and 30 GB of disk. Running containers don't survive the session, it uses your plan's usage, and `claude --cloud` can upload a repo with no GitHub remote. A claude.ai Project coordinates sessions; it isn't a container host. | Not for the Linux gates: this machine is far faster (*Not for the streams*). |
-| How he records runs, tests agents, keeps state and stops loops | Not answered. | Nothing waits on these. If he'll share how he stops loops and tests agents, D17's budgets and Phase 9 would benefit most. |
 Mason- Can you rewrite this not as a table but as subsections maybe with bullets so that I can add comments to these?
+- → Plan: **Done (0.27):** the table is now P1 to P6 below, one subsection each.
+
+#### P1. Anthropic's Chrome extension does some things better than Playwright
+- **What's true:** **true.**
+  - Claude in Chrome (`claude --chrome`) drives your own Chrome: your sign-ins, a visible window, console errors, GIF recordings.
+  - It needs your claude.ai login and approves sites interactively.
+  - Headless runs aren't documented, and the docs say to close other sessions using it, so it's one session at a time.
+- **What I suggest:** daytime only: you and me looking at a stream's build together. Not for the streams (*Not for the streams*, below).
+
+#### P2. Break-it tests: a hostile user with an account, bug reports, friction, dead ends
+- **What's true:** nothing from Anthropic for this. Research systems that do it, such as WebProber and persona-driven testing, report that agents given different personas reach states a generic run never does.
+- **What I suggest:** **explore items** and a break-it stage in every item (§3): persona sessions, with every bug confirmed by a replayable script before anyone sees it.
+
+#### P3. A design agent checks designs
+- **What's true:** common in Claude Code setups. For example, the `design-review` agent in OneRedOak's `claude-code-workflows`, and Anthropic's `frontend-design` skill, a set of design rules.
+- **What I suggest:** **a design stage** (§2) after the walkthrough, judging the screenshots against a `Design rules.md` drafted from your past feedback, and growing from your tweaks (§2b).
+
+#### P4. Playwright screenshots, then a Python library validates the UI; it saves tokens
+- **What's true:** I can't tell which library he meant.
+  - The likeliest match is Anthropic's `webapp-testing` skill: Python Playwright scripts that the agent runs without reading them.
+  - LayoutLens is a Python library with a no-model tier for overlap, clipping and contrast.
+- **What I suggest:** **we already have the no-model part**, in TypeScript: the mobile audit's layout checks (overlap, cramped text, overflow, clipping) in `ui\e2e\mobile-audit\`. §1 runs them, plus axe-core, on every walkthrough step. No Python, per your TypeScript rule.
+
+#### P5. Our Max accounts include API credits we can use
+- **What's true:** **true, and I was wrong on 12/9.**
+  - Max includes 100 USD a month of API credit, and Ultra 200 USD.
+  - With an API key from the Console organization you link to the plan, it pays for `claude -p` runs and the Message Batches API.
+  - Interactive Claude Code sessions don't count.
+- **What I suggest:** the checking that's one question at a time (screenshots, design, triage) spends the credit, not your weekly limit, inside a monthly budget (*Paying for it*, OQ-31, OQ-38).
+
+#### P6. Builds and tests in Docker containers at Anthropic
+- **What's true:** **partly.**
+  - A cloud session is a VM with Docker, about 4 CPUs, 16 GB and 30 GB of disk.
+  - Running containers don't survive the session, and it uses your plan's usage.
+  - `claude --cloud` can upload a repo with no GitHub remote.
+  - A claude.ai Project coordinates sessions; it isn't a container host.
+- **What I suggest:** not for the Linux gates: this machine is far faster (*Not for the streams*, which also answers your EC2 question).
+
+#### Not answered
+- **How he records runs, tests agents, keeps state and stops loops.** Nothing waits on these. If he'll share how he stops loops and tests agents, D17's budgets and Phase 9 would benefit most.
+
 Mason- I would like to add a note somewhere about doing SAAS verification: ie making sure that this is a platform not hard coded and tied to Knotty Yoga.
 - I want explicit checks to make sure the HTML doesn't contain styling itself and that it defers to CSS
 - I don't want the CSS generated to have hardcoded references to font, weights, and paragraph / text formatting. Everything should reference CSS variables in the site theme
 - I don't want any hard coded text in the platform. I want all the Knotty Yoga specific text to reside in the database and alterable by the site settings in the admin console.
+- → Plan: **Done (0.27):** it's **D19.5, *Platform, not Knotty Yoga***, with a check for each of your three points, in source code and on the running pages under a second, made-up studio. Phase 6d.4 builds them, and `Design rules.md` gets the three as rules.
+
 ### 1. Every walkthrough step checks itself *(per item; no tokens)*
 The walkthrough kit (`packet\walkthrough-kit.mjs`) takes a screenshot at each step and checks the step's Expect lines. It doesn't yet look at anything else. At every screenshot it would also run:
 - **Layout:** the mobile audit's checks: overlap, cramped text, overflow and clipping. The kit loads them from the repo when the repo has them.
@@ -925,7 +959,7 @@ The walkthrough kit (`packet\walkthrough-kit.mjs`) takes a screenshot at each st
   - what desktop shows that the phone doesn't (the audit's `compare-desktop`);
   - the keyboard: with the window cut to half height, as an open keyboard leaves it, the focused field and the main action must still be visible.
 - **Slow phone:** checkout and booking steps run once more at 390 px with a slow 4G connection and a slowed CPU. That catches spinners that never end, buttons that can be pressed twice, and content that jumps.
-- **What changed:** a pixel comparison with the same step on the item's base, where the base has a run. Changed screenshots are marked for the model review (§1b) and the design stage (§2), so they look hardest there.
+- **What changed:** a pixel comparison with the same step, size and engine on `master` (the baselines, §1c). Changed screenshots are marked for the model review (§1b) and the design stage (§2), so they look hardest there.
 
 These results go into the Walkthrough section, one line per step. The validator fails the stage on an unexpected server error or console error, and on a layout or accessibility finding that isn't explained.
 
@@ -947,22 +981,40 @@ It asks: is anything broken, cut off, overlapping, unreadable, misaligned, confu
 - **The recording:** at each step, frames from the moment after the click, to catch what a final screenshot misses (a flash of unstyled page, an error toast that vanishes, a spinner that blinks).
 - **The words:** all visible text on the pages the item changed, and its emails, read for clarity, consistency and typos. It also watches for "Knotty Yoga" leaking into what should be studio data.
 
-**Who and how:** Sonnet, through the Message Batches API, paid with the credit. Batches cost half and usually finish within an hour, which is fine since nothing waits on it overnight. The design stage (§2) then judges the whole: consistency across pages, and the rules.
+**Who and how** *(changed 12/10, 0.27: your budget note under §3)*: two models, both through the Message Batches API, paid with the credit. Batches cost half and usually finish within an hour, which is fine since nothing waits on it overnight.
+- **Haiku looks at every capture.** Haiku 5.5 costs a twentieth of Sonnet (0.10 USD per million input tokens against 2 USD), so "a model on everything" costs about 5 cents an item.
+- **Sonnet also looks at every phone capture of a step the item changed,** and at every capture Haiku or a script flagged.
+- **A capture a model has already passed isn't sent again** (§1c). Steps the item didn't change look exactly like `master`, so most of a walkthrough costs nothing.
+- The design stage (§2) then judges the whole: consistency across pages, and the rules.
 
-**What it costs:** a 20-step walkthrough is about 300 captures. At roughly 2,000 to 3,000 tokens an image, that's close to a million input tokens per item, before the frames. The pilot measures the real figure in dollars. **When the credit runs short,** it steps down in this order, and the 9 AM summary says which step it's on:
-1. a capture that's pixel-identical to one a model already passed (the same step on the base) isn't sent again;
-2. Haiku looks at everything first, and Sonnet only at what Haiku or a script flagged;
-3. phones and desktop only, with the in-between sizes left to the scripts.
+**What it costs:** a 20-step walkthrough is about 300 captures, at about 2,000 tokens each. With the rules above, that's roughly 0.40 USD an item, the frames and words included. The pilot measures the real figure. **If the month's share for per-item checks runs short** (*What it costs a month*, under *Paying for it*), it steps down in this order, and the 9 AM summary says which step it's on:
+1. Sonnet only on what Haiku or a script flagged;
+2. Haiku on phones and desktop only, with the in-between sizes left to the scripts;
+3. the design stage on Sonnet instead of Opus.
 
-The order and the credit threshold for each step are settings in `Workflow.md`.
+The order and the threshold for each step are settings in `Workflow.md`.
 Mason- I like the idea of checking the images to see if nothing has changed compared to what has generated before. Is just the most recent version saved?
+- → Plan: **Answered in §1c, just below:** one image is kept per step, size and engine (the latest on `master`), and a one-line record of every capture a model has passed is kept for good. So "seen before" reaches back through the whole history, even after the images are deleted. Skipping a seen-before capture is now always on, not a step-down: it saves money and loses nothing.
+
+### 1c. What's kept: baselines and the "seen before" record *(12/10: your question)*
+- **The baselines** (`Baselines\<repo>\<walkthrough>\<step>\<size>-<engine>.png` in the work vault's media folder): one image per step, size and engine, from the latest run on `master`. When an item merges, its captures replace the ones for the steps it ran. Older baselines aren't kept as images; git history has the walkthrough, and the item's packet has its own.
+- **An item's own captures** live in its packet folder, beside its note, and go with the media clean-up after a month (your note on the review packets).
+- **The "seen before" record** (`Baselines\seen.md`, one line per capture): the image's hash, the model that passed it, the date, and its findings, if any. It's tiny (about 100 bytes a line), so it's kept for good.
+  - A capture whose hash is already in the record isn't sent to a model again. Its earlier findings are copied to the step's line instead.
+  - This works because the test-only clock (6b.2) makes dates and times the same on every run, so an unchanged page renders the same image.
+  - A capture with a finding someone fixed later doesn't count as passed: only a hash with no open findings is skipped.
+- **Hash means exact.** Two images that differ by one pixel are different. A "nearly the same" rule could skip a one-word typo, so it isn't used for skipping. It's used only for marking a capture "changed" for §2, where a few pixels of anti-aliasing shouldn't count.
 
 ### 2. A design stage
 Between the walkthrough and *For you*:
-- **Model:** Fable, high effort. D12 wanted to try Fable on one design item, and this is that try. Opus if Fable disappoints.
-- **What it reads:** the screenshots a script marked as changed (at every width, as contact sheets: one image per step with all its sizes side by side), §1b's findings, the phase's plan text, and `Design rules.md`.
+- **Model** *(changed 12/10, 0.27: your note below)*: **Opus 5.5, medium effort, as one batched request,** not a Fable session.
+  - It doesn't need tools: everything it judges goes in with the request. So it goes through the Batches API at half price, like §1b.
+  - About 0.20 USD an item: two contact sheets per changed step (phones, then wider screens), the rules and the plan text.
+  - The defect's fix round is still a normal Sonnet session, since fixing needs tools.
+- **What it reads:** the contact sheets of the steps a script marked as changed (one image per step with its sizes side by side), §1b's findings, the phase's plan text, and `Design rules.md`.
 - **What it doesn't read:** the code and the hand-over, for the same reason the code review doesn't (D13).
 - Mason- I'm really, really nervous about Fable's token usage and feel like it is most likely overkill for this.
+  - → Plan: **Agreed, and done (0.27):** Fable is out of the plan. At 8 USD per million input tokens and 40 output, it's twice Opus 5.5 and four times Sonnet, and judging a dozen contact sheets against written rules doesn't need it. Opus 5.5 does the design stage, as one batched request (above). D12's Fable trial is dropped too. If the pilot shows Opus missing design problems you catch, Fable could be tried on one item then, at your say.
 
 **`Design rules.md`:** I'd draft it from what you've already told me, then you edit it. That covers:
 - fonts only through Site Theme roles;
@@ -982,6 +1034,30 @@ A defect goes back for one round of fixes and a new walkthrough of the steps it 
 
 It's a judgment, so a model does it. But it sees perhaps a dozen screenshots, not every page.
 Mason- It would be nice to build the list of things to look for iteratively. I feel like every time I've had you reformat something, it should be captured and seen if there is a generic concept and rule that can be applied going forward. It might be nice to have some kind of Opportunity for improvement section in a review packet that enumerates the changes I requested and feedback I gave during the completion and review of that feature that can drive adding to this set of design principles as well as a vehicle for improving this agentic flow platform as a whole.
+- → Plan: **Yes, done (0.27):** §2b below. Every item note gets an *Opportunities for improvement* section, and each of your tweaks is weighed as a possible rule, for the design rules, the house rules, or the workflow itself. You accept or turn down each proposal. Built in 6c (the section, the prompt) and 8.5 (sending it as a batch).
+
+### 2b. Learning from your tweaks: *Opportunities for improvement* *(12/10: your note above)*
+**In every item note, a section that lists what you asked for.** It fills in as the item goes:
+- each tweak you wrote in the review, and each correction you gave me while it was built;
+- each design suggestion you ticked (§2);
+- each finding you disagreed with (break it, triage, the design stage);
+- each time the item went back to you because of the workflow: a question that shouldn't have reached you, a stage that stalled, a packet that missed something.
+
+**When the item merges, one batched request (Sonnet, about 3 cents) sorts each entry** as one of:
+- **one-off:** only about this feature; nothing to learn;
+- **a design rule:** a general idea behind the tweak (for example, "a page's back link always sits above its title"). It proposes the rule's wording and a past example;
+- **a house rule:** a coding mistake a script could catch (D19.3.1). It proposes the check;
+- **a workflow change:** something about how the streams work: a prompt, a stage, the packet, a budget. It proposes the change.
+
+**You decide each proposal.** They collect in one *Proposed rules* note in the work vault, each with a checkbox:
+- ticked, the next session that edits `workflow\` adds it, and names the tweak it came from;
+- crossed out, it's dropped, and the same idea isn't proposed again.
+
+A proposed rule that would contradict one you already have says so.
+
+**Seeded from the past:** `Design rules.md`'s first draft (6c.1) already comes from your saved feedback. The first *Proposed rules* run also reads the Beta feedback doc's tweaks, the ones you gave me by hand before the streams existed.
+
+**So the rules grow from what you actually correct,** and each design stage after that checks one more thing.
 
 ### 3. Breaking it: in every item, and in explore runs
 Breaking things happens in two places *(12/10: your OQ-29 answer, which talks about findings in "the feature you are implementing")*:
@@ -994,8 +1070,19 @@ Breaking things happens in two places *(12/10: your OQ-29 answer, which talks ab
   - They play one persona each, from the full list.
 
 **Explore runs are a new kind of work item, `explore`, at priority `5 Someday`.** D14's picking order means it runs only in a slot nothing else can use, mostly overnight, so it never delays real work.
-- **How many a night** (OQ-33, decided): up to 4, each capped at 5 USD and 100 turns, with the personas taking turns. That's at most 20 USD a night from the credit. Both numbers are settings in `Workflow.md`, for the pilot to tune.
+- **How many a night** *(changed 12/10, 0.27: your pushback below; this replaces OQ-33's 4 a night at 5 USD)*:
+  - **about one a night,** paid from the explore share of the month's credit (*What it costs a month*);
+  - each capped at **1.50 USD and 40 turns,** on Sonnet;
+  - **paced:** a run starts only if the explore share spent so far this month is no more than the month's elapsed fraction of it. So it can never use the month's money in the first week;
+  - **use it or lose it:** the credit doesn't roll over, so in the month's last three days, whatever is left of the per-item share moves to explore;
+  - the personas take turns.
 - Mason- Wait... 4 a day with up to $5 each? Um... that's $20/day and $600 a month. This is too expensive. Wouldn't this blow bast my API credit budget? This gets back to the general question: I'm on the $100/mo plan. I am okay upgrading to $200/mo but I'd like to review anything that is clearly going to blow past that. I'm not opposed to spending money if there is value but I'm going to push back here.
+  - → Plan: **You're right, and that was my mistake (0.27).** 20 USD a night would have spent the 100 USD credit in five nights. Then OQ-31's rule would have stopped every checking session, the per-item screenshot and design checks included, for the rest of the month. Now:
+    - **every credit-paid check fits inside the month's 100 USD by design,** in a budget split into shares (*What it costs a month*, under *Paying for it*);
+    - **explore drops to about one run a night** at 1.50 USD, paced so it can't run ahead;
+    - **break it moves to your plan.** It's part of finishing an item, like the walkthrough, and it needs tools, so it can't go through batches;
+    - **anything that's one question goes through batches at half price,** and Haiku 5.5 does the bulk screenshot work at a twentieth of Sonnet's price (§1b).
+  - Whether to go to Ultra for more checking is **OQ-38**, with what each choice buys. I'd stay on Max until the pilot's numbers say otherwise.
 
 **One explore run** (the break-it stage works the same way, aimed at the item's changes):
 - a fresh `stream_*` database, either blank (where the onboarding dead ends live) or lived-in (many rows, long names, a few months of bookings);
@@ -1020,7 +1107,16 @@ Breaking things happens in two places *(12/10: your OQ-29 answer, which talks ab
 5. **A new studio owner on a blank database:** setting the studio up from nothing.
 6. **A keyboard-only or screen-reader user.**
 7. **An instructor** *(added 12/10, OQ-33)*: checking a class's roster, checking people in, covering someone else's class.
+8. **A massage therapist or other service provider** *(added 12/10: your note below)*, on a phone between clients:
+   - checks today's schedule and bookings;
+   - checks a client in, and marks a client who didn't show;
+   - wakes up sick: cancels today's sessions at the last minute, and checks the clients were told;
+   - asks to trade a shift, or hand one to another provider;
+   - asks for time off;
+   - changes their own provider settings.
+
 Mason- A massage therapist / service provider trying to check their schedule, check in a client, notify of being sick, trade shifts, do a last minute cancel / who notifies clients, submit time off requests, adjust their provider settings, deal with a now show client
+- → Plan: **Added as persona 8 (0.27).** The code has pages for most of this already: the provider schedule and bookings, time off and its review, shift change requests, a provider's cancel with the clients' emails, and attendance. So the persona tests real flows, and Mailpit (§1) shows whether each client was actually told. Where it finds something missing (for example, no way to say "I'm sick" except cancelling each session), that's a *gap*, not a bug. Gaps collect in one *Gaps* note for you to plan from, and don't become work items by themselves.
 
 `Personas.md` holds them, with each one's goals. It's yours to edit (6c.1).
 
@@ -1056,22 +1152,51 @@ Mason- A massage therapist / service provider trying to check their schedule, ch
 - the hostile part is the persona, never the permissions.
 
 ### 4. Night checks with no model
-Run through the build queue at the lowest priority, so they only use time nothing else wants. Each writes one line to a *Night report* note. A failure becomes a finding, triaged as in §3.
+Run through the build queue at the lowest priority, so they only use time nothing else wants. Each writes one line to a *Night report* note. A failure becomes a finding, triaged as in §3. *(Flattened from a table, 0.27, so you can comment on each.)*
 
-| Check | Tool | What it finds | How often |
-|---|---|---|---|
-| **Permission matrix** | honuware's route census, extended from signed-out to every persona: member, staff, admin, another member's ids | A route a member can reach that they shouldn't: the hostile member's best attack, checked in code. A new route without a row fails the gate. | Every gate |
-| **Monkey crawl** | A Playwright script: click everything, fill forms with bad input, inject slow and failing responses (like `chaosbringer`) | Console errors, server errors, blank pages, pages with no way back | Nightly, on `master` |
-| **Tests in random order** | `--gtest_shuffle --gtest_repeat=3`, Karma in random order | Tests that pass only in a given order, and races like the `ThreadPool` one in CLAUDE.md | Weekly |
-| **Sanitizers** | A Linux AddressSanitizer and UndefinedBehaviorSanitizer build of the tests | Memory errors that pass today by luck | Weekly |
-| **Static checks** | clang-tidy and cppcheck on changed C++; semgrep; gitleaks; `npm audit`; trivy on the release image | Bug patterns, secrets in history, known-vulnerable packages | Weekly |
-| **Passive security scan** | OWASP ZAP's baseline scan against the slot's server | Missing headers, cookie flags, information leaks | Weekly |
-| **Slow queries** | `pg_stat_statements` on the walkthroughs' scratch databases | The ten slowest queries, and whether they've changed since last week | Weekly |
-| **Public pages** | Lighthouse | Speed, accessibility and SEO scores on the public pages, against a budget | Weekly |
-| **Spelling** | cspell over UI strings and email templates | Typos a studio owner would see | Per item |
-| **Mutation** | Stryker on the UI files a merged item changed (the C++ mutation runs already exist) | Tests that never fail | After each merge |
+#### N1. Permission matrix *(every gate)*
+- **Tool:** honuware's route census, extended from signed-out to every persona: member, staff, admin, another member's ids.
+- **Finds:** a route a member can reach that they shouldn't: the hostile member's best attack, checked in code. A new route without a row fails the gate.
 
-| **Clock edges** | The test-only clock (6b.2), set to each edge in turn | Bookings, the scheduler and billing across the switch to and from daylight saving time, midnight, month end and 29 February. The DST and wall-clock bugs in my notes came from exactly there. | Weekly |
+#### N2. Monkey crawl *(nightly, on `master`)*
+- **Tool:** a Playwright script that clicks everything, fills forms with bad input, and makes some responses slow or failing (like `chaosbringer`).
+- **Finds:** console errors, server errors, blank pages, pages with no way back.
+
+#### N3. Tests in random order *(weekly)*
+- **Tool:** `--gtest_shuffle --gtest_repeat=3`, and Karma in random order.
+- **Finds:** tests that pass only in a given order, and races like the `ThreadPool` one in CLAUDE.md.
+
+#### N4. Sanitizers *(weekly)*
+- **Tool:** a Linux AddressSanitizer and UndefinedBehaviorSanitizer build of the tests.
+- **Finds:** memory errors that pass today by luck.
+
+#### N5. Static checks *(weekly)*
+- **Tool:** clang-tidy and cppcheck on changed C++; semgrep; gitleaks; `npm audit`; trivy on the release image.
+- **Finds:** bug patterns, secrets in history, known-vulnerable packages.
+
+#### N6. Passive security scan *(weekly)*
+- **Tool:** OWASP ZAP's baseline scan against a slot's server.
+- **Finds:** missing headers, cookie flags, information leaks.
+
+#### N7. Slow queries *(weekly)*
+- **Tool:** `pg_stat_statements` on the walkthroughs' scratch databases.
+- **Finds:** the ten slowest queries, and whether they've changed since last week.
+
+#### N8. Public pages *(weekly)*
+- **Tool:** Lighthouse.
+- **Finds:** speed, accessibility and SEO scores on the public pages, against a budget.
+
+#### N9. Spelling *(per item)*
+- **Tool:** cspell over UI strings and email templates.
+- **Finds:** typos a studio owner would see.
+
+#### N10. Mutation *(after each merge)*
+- **Tool:** Stryker on the UI files a merged item changed. The C++ mutation runs already exist.
+- **Finds:** tests that never fail.
+
+#### N11. Clock edges *(weekly)*
+- **Tool:** the test-only clock (6b.2), set to each edge in turn.
+- **Finds:** bookings, the scheduler and billing going wrong across the switch to and from daylight saving time, midnight, month end and 29 February. The DST and wall-clock bugs in my notes came from exactly there.
 
 ### Paying for it: the plan's API credit *(OQ-31)*
 **The facts** (support.claude.com, 12/10):
