@@ -955,12 +955,14 @@ It asks: is anything broken, cut off, overlapping, unreadable, misaligned, confu
 3. phones and desktop only, with the in-between sizes left to the scripts.
 
 The order and the credit threshold for each step are settings in `Workflow.md`.
+Mason- I like the idea of checking the images to see if nothing has changed compared to what has generated before. Is just the most recent version saved?
 
 ### 2. A design stage
 Between the walkthrough and *For you*:
 - **Model:** Fable, high effort. D12 wanted to try Fable on one design item, and this is that try. Opus if Fable disappoints.
 - **What it reads:** the screenshots a script marked as changed (at every width, as contact sheets: one image per step with all its sizes side by side), §1b's findings, the phase's plan text, and `Design rules.md`.
 - **What it doesn't read:** the code and the hand-over, for the same reason the code review doesn't (D13).
+- Mason- I'm really, really nervous about Fable's token usage and feel like it is most likely overkill for this.
 
 **`Design rules.md`:** I'd draft it from what you've already told me, then you edit it. That covers:
 - fonts only through Site Theme roles;
@@ -979,6 +981,7 @@ Between the walkthrough and *For you*:
 A defect goes back for one round of fixes and a new walkthrough of the steps it touched. Then the item goes to you, with any defect still open listed.
 
 It's a judgment, so a model does it. But it sees perhaps a dozen screenshots, not every page.
+Mason- It would be nice to build the list of things to look for iteratively. I feel like every time I've had you reformat something, it should be captured and seen if there is a generic concept and rule that can be applied going forward. It might b
 
 ### 3. Breaking it: in every item, and in explore runs
 Breaking things happens in two places *(12/10: your OQ-29 answer, which talks about findings in "the feature you are implementing")*:
