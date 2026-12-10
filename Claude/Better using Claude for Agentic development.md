@@ -1089,7 +1089,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
 - **The key is set only for those sessions.** With `ANTHROPIC_API_KEY` set, Claude Code uses the key instead of your plan. So it's never set globally (like `CLAUDE_CODE_EFFORT_LEVEL`, D12), and it isn't stored in the vault or the run records.
 - **The tick keeps count** of the month's credit spend in `Status.md`. **When the credit runs out, the checking sessions wait until it renews** (OQ-31, decided: A); building carries on with your plan. An item waiting on its break-it or design stage then goes to you without it, and the note says so.
 - **Batches at half price:** §1b's model review of every screenshot goes through the Message Batches API, which costs half and usually finishes within an hour, fine overnight. That's a small script in the kernel, about 100 lines with the step-down rules.
-- Mason- Is there anything else we can do as batches to save on costs? If we are running overnig
+- Mason- Is there anything else we can do as batches to save on costs? If we are running overnight, it seems like a lot of stuff could be run as batches even though it does mean things might need to go into a queue (new one?) that some timer periodically checks to see if all the batches it is dependent on have completed.
 
 ### Not for the streams: Chrome and cloud containers
 **Claude in Chrome** is the wrong tool overnight:
@@ -1106,6 +1106,7 @@ Playwright's browsers are empty, one per slot, scriptable, and record video. Chr
 - they spend the same plan usage.
 
 A knottyyoga Linux gate there would take hours, not 7 minutes. D9's answer stands: if the pilot shows the queue is the bottleneck, a Linux box here beats the cloud. Cloud sessions might suit honuware's GitHub work later. I'd revisit after the pilot.
+Mason- I was curious if, besides the second machine idea, it might be cost effective to run this on EC2? I'm not sure if it would overwhelm it, but I have a VERY underutilized EC2 machine running my server that I could possibly use (though that would take away from the webserver but that might not be that expensive). Or provision another EC2 instance to dedicate to this. Then I could have docker containers with a warm cache of all the conan stuff prebuilt and possibly even warm cache the build for incremental builds.
 
 ### Also found: `claude plugin eval` could replace most of `eval`
 Claude Code's plugin evals run each case in fresh `claude -p` sessions, 3 times by default, plus a run without the plugin for comparison. Its graders are free (patterns, tools used, tool order, files) or a judge model. That's most of what Phase 9's `eval` part (about 150 lines) was going to do.
