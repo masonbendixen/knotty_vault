@@ -2601,7 +2601,7 @@ OQ-34 to OQ-37 (all A) are under *Resolved questions*.
     - **So the streams' room on Max is about 830 USD a week:** roughly 8 to 16 phase-sized items a week, 1 to 2 a day. That's lower than my earlier 2 to 4.
     - **On Ultra,** about 4,200 a week less your 1,270 leaves about 2,900: roughly 30 to 60 items a week, 4 to 8 a day.
     - **My recommendation changes to B for the pilot month:** move to Ultra when the pilot starts. Max is still fine for Phases 6 to 10.
-    - Mason- I'll go with your recommendation
+    - Mason- I'll go with your recommendation. Put a note in the pilot to do this. Does anthropic have a prorating to upgrade for the rest of the month? Please put guidance and instructions.
 
 **OQ-39. When in the month should the API credit be spent?** *(D18, Paying for it; your note under P5)* The credit expires monthly, and spending it never relieves your plan's limits, since the two are separate pools (*Costs, with your own numbers*). So the only aim is to use all of it without running out early.
 - **A, evenly through the month, with leftovers spent at the end** *(my recommendation; what 0.27 built)*:
@@ -2615,6 +2615,7 @@ OQ-34 to OQ-37 (all A) are under *Resolved questions*.
 - **C, a quarter each week,** with each week's leftovers carried into the next.
   - **Good:** a middle way.
   - **Weak:** a busy week steps down early while money sits unused for later weeks.
+  - Mason- Let's go with a modified A. Let's 
 
 **OQ-40. Windows builds and tests once a day instead of in every item?** *(D18, EC2 for the builds; your note there)* Your idea: Linux only in each item; a daily Windows build and test run so Windows stays an option; and easy Docker commands for your own runs of the database helper, unit tests, test helper and both servers. The video players stay Windows.
 - **A, yes, as you describe** *(my recommendation)*:
