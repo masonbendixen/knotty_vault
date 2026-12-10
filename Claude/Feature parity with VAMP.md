@@ -338,8 +338,8 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** a customer books and pays for a room, once or recurring.
 - **We have:** rooms, room schedules and occupancy, all internal.
 - **Suggested:** P2. This is income for an aerial studio with empty rig time. Build it as a bookable service whose resource is a room.
-- **Support?** Mason- Yes, I should really take advantage of this. I would want this to be booked through the staff portal or have something that we grant vetted users a permission / role and have an option under their user menu that takes them to a page to do these bookings. We need something in the admin portal to configure whhic
-- **Priority?** Mason-
+- **Support?** Mason- Yes, I should really take advantage of this. I would want this to be booked through the staff portal or have something that we grant vetted users a permission / role and have an option under their user menu that takes them to a page to do these bookings. We need something in the admin portal to configure which rooms can do this and the schedule for which they are available. It would be good to add some kind of recurring support (with exceptions)
+- **Priority?** Mason- P2
 
 ### G12. Equipment and resource tracking (B4, *unconfirmed*)
 - **VAMP:** apparatus (silks, lyra, trapeze) reserved along with a class or rental, with conflicts flagged.
