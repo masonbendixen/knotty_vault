@@ -1411,22 +1411,26 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Tool:** RapidCheck, which plugs into Google Test (`RC_GTEST_PROP`), added through Conan or FetchContent.
 - **Would catch here:** thousands of generated cases for pure logic: proration, money arithmetic, `FormatString`, stepping dates across DST, JSON round trips. That includes the "0002 becomes 2" bug in my notes.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.2.5 Fuzzing the parsers *(Yes, 6d, weekly)*
 - **Tool:** libFuzzer, in the Linux sanitizer build, beside the sanitizers.
 - **Would catch here:** crashes in the JSON wrapper, cookie and query parsing, and `FormatString` on hostile input.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.2.6 Network faults *(Yes, 6d, weekly)*
 - **Tool:** Toxiproxy (a Docker image) between the server and Postgres, and the Square sandbox.
 - **Would catch here:** the database dropping mid-request, or Square answering slowly: does a purchase end half-written?
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.2.7 Soak test *(later, after the pilot)*
 - **Tool:** k6 for an hour against a slot's server.
 - **Would catch here:** memory that grows and never comes back, and pages that slow down over time.
 - **Tokens:** none.
 - **My take:** the machine's time is better spent on correctness first.
+- Mason- Very interested in this even if after the pilot.
 
 #### D19.2.8 Migration safety *(later)*
 - **Tool:** squawk (a Postgres migration linter), and a schema comparison of a fresh install against a migrated one.
@@ -1446,34 +1450,40 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
   - and the platform rules in D19.5.
 - **Tokens:** none.
 - **My take:** these are the mistakes that keep coming back, caught in seconds instead of in review. §2b adds to them from your tweaks.
+- Mason- Let's do it!
 
 #### D19.3.2 Untested changed lines *(Yes, 6d)*
 - **Tool:** coverage (llvm-cov on Linux, Karma's own coverage), compared with the diff. diff-cover does this, but it's Python, so a short TypeScript version.
 - **Would catch here:** new code with no test reaching it. Your rule is that every change ships with tests.
 - **Tokens:** none.
 - **My take:** the validator wants an explanation in the note for untested changed lines, rather than failing outright.
+- Mason- Let's do it!
 
 #### D19.3.3 Dead code *(Yes, 6d, weekly, report only)*
 - **Tool:** knip for the UI.
 - **Would catch here:** exports nothing uses, left behind by refactors.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.3.4 Bundle size *(Yes, 6d)*
 - **Tool:** Angular's build budgets.
 - **Would catch here:** a dependency that doubles what a phone downloads.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.3.5 Docs that drifted *(Yes, 6d, weekly)*
 - **Tool:** a script comparing CLAUDE.md's env-var table with the code's reads, `ui/CLAUDE.md`'s route table with `app.routes.ts`, and my notes' file and function names with the code.
 - **Would catch here:** instructions that send me, or you, the wrong way. `ui/CLAUDE.md`'s route table is already out of date (`/my/account`, `/shop`).
 - **Tokens:** none.
 - **My take:** a drifted line becomes a finding.
+- Mason- Let's do it!
 
 #### D19.3.6 Dependency rehearsal *(later)*
 - **Tool:** a weekly scratch branch with each dependency's latest patch release, through the gates.
 - **Would catch here:** updates that break, found before they're urgent. The Angular 22 and Node upgrade could be rehearsed the same way.
 - **Tokens:** none.
 - **My take:** report only, in *Night report*, with no work items unless you ask.
+- Mason- Let's do it!
 
 ### D19.4 Running the business
 #### D19.4.1 Watching the live site *(your call, OQ-35)*
@@ -1481,12 +1491,14 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Would catch here:** production problems before a customer finds them: is it up, are there console errors, when does the certificate expire, is the sitemap valid.
 - **Tokens:** none.
 - **My take:** D8 forbids anything against production, so this needs your exception.
+- Mason- Let's do it! You have my grant for your exception for this.
 
 #### D19.4.2 Backup restore drill *(your call, OQ-36)*
 - **Tool:** restore the latest production backup into a `stream_*` database and run the walkthrough on it.
 - **Would catch here:** backups that don't restore, found before the day you need one.
 - **Tokens:** none.
 - **My take:** it puts real customer data on this machine, and needs AWS access.
+- Mason- This feels like it would 
 
 #### D19.4.3 The morning summary shows, not just counts *(Yes, 6d)*
 - **Tool:** the 9 AM summary includes the night's top three findings, with a screenshot each.
