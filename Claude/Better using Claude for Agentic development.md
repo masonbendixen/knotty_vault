@@ -1236,7 +1236,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
 - Sonnet 5.5: 2 and 10;
 - Opus 5.5: 4 and 20;
 - Fable 5.2: 8 and 40 (no longer used).
-- Mason- So does this mean that 
+- Mason- So does this mean that with Opus I could do about 4M input and output tokens a month 4\*$4 + 4\*$20 = $96 plus another 4M of each with API credits?
 
 **The month's 100 USD credit, in shares** (settings in `Workflow.md`):
 - **Per-item checks, 60 USD.** About 1 USD an item, so about 60 items a month, two a day:
@@ -1281,6 +1281,8 @@ Run through the build queue at the lowest priority, so they only use time nothin
 - a batch not back in 24 hours (Anthropic's limit) is sent once more. If that fails too, the stage goes on without it, and the note says so.
 
 It's the kernel's `batch` part (8.5), not a separate queue, because the tick already runs every minute and already knows which stage each item is in.
+
+Mason- I'm really unsure about costs. Can you explain to me if I will need more than my $100 claude plan? How many items can I expect to process a day? I think we could also play with models and effort level to bring token usa
 
 ### Not for the streams: Chrome and cloud containers
 **Claude in Chrome** is the wrong tool overnight:
