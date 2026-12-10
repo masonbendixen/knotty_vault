@@ -1236,6 +1236,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
 - Sonnet 5.5: 2 and 10;
 - Opus 5.5: 4 and 20;
 - Fable 5.2: 8 and 40 (no longer used).
+- Mason- So does this mean that 
 
 **The month's 100 USD credit, in shares** (settings in `Workflow.md`):
 - **Per-item checks, 60 USD.** About 1 USD an item, so about 60 items a month, two a day:
