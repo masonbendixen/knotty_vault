@@ -995,7 +995,7 @@ Breaking things happens in two places *(12/10: your OQ-29 answer, which talks ab
 
 **Explore runs are a new kind of work item, `explore`, at priority `5 Someday`.** D14's picking order means it runs only in a slot nothing else can use, mostly overnight, so it never delays real work.
 - **How many a night** (OQ-33, decided): up to 4, each capped at 5 USD and 100 turns, with the personas taking turns. That's at most 20 USD a night from the credit. Both numbers are settings in `Workflow.md`, for the pilot to tune.
-- Mason- Wait... 4 a day with up to $5 each? Um... that's $20/day and $600 a month. This is too expensive. Wouldn't this blow bast my API credit budget? This gets back to the general question: I'm on the $100/mo plan. I am okay upgrading to $200/mo but I'd like to review anything that is clearly going to blow past that. I'm not opposed to spending money 
+- Mason- Wait... 4 a day with up to $5 each? Um... that's $20/day and $600 a month. This is too expensive. Wouldn't this blow bast my API credit budget? This gets back to the general question: I'm on the $100/mo plan. I am okay upgrading to $200/mo but I'd like to review anything that is clearly going to blow past that. I'm not opposed to spending money if there is value but I'm going to push back here.
 
 **One explore run** (the break-it stage works the same way, aimed at the item's changes):
 - a fresh `stream_*` database, either blank (where the onboarding dead ends live) or lived-in (many rows, long names, a few months of bookings);
@@ -1020,6 +1020,7 @@ Breaking things happens in two places *(12/10: your OQ-29 answer, which talks ab
 5. **A new studio owner on a blank database:** setting the studio up from nothing.
 6. **A keyboard-only or screen-reader user.**
 7. **An instructor** *(added 12/10, OQ-33)*: checking a class's roster, checking people in, covering someone else's class.
+Mason- A massage therapist / service provider trying to check their schedule, check in a client, notify of being sick, trade shifts, do a last minute cancel / who notifies clients, submit time off requests, adjust their provider settings, deal with a now show client
 
 `Personas.md` holds them, with each one's goals. It's yours to edit (6c.1).
 
