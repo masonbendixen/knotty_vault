@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/10/2026
-Version: 0.25
+Version: 0.26
 tags: 
 ---
 # Overview
@@ -59,6 +59,11 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
   - **7 to 9** gain about 250 lines of kernel and seven workflow scenarios;
   - **11 (the pilot)** measures it all.
 - *Where your friend's notes went:* OQ-26, with your text word for word, is under *Resolved questions*, and D18 is the design built from it.
+
+**12/10, later: as much checking as possible, especially on phones (0.26).**
+- **A model now looks at every screenshot too,** not only what a script flagged (D18 §1b). It steps down automatically only if the credit runs short.
+- **Every walkthrough step is captured 15 ways:** ten sizes from 320 px to 2560 px, and the iPhone and iPad sizes in Safari's engine too. There are also phone-only checks and a slow-phone pass.
+- **D19 is the research and brainstorm you asked for:** about 30 ideas, each with what it would catch in this code and my take. Phase 6d builds the ones I'd do. OQ-34 to OQ-37 are the ones that are yours to decide.
 
 # How the work flows today
 
@@ -1114,6 +1119,69 @@ In layer order, lowest first:
 - **Phase 10.3:** your step, linking the Console organization and making the key.
 - **The pilot (Phase 11)** runs all of it, and records what each check found, what you'd have found yourself, and what it missed.
 
+## D19 Research and brainstorm: more ways to check the system and add value *(12/10, your request in OQ-26; OQ-34 to OQ-37 open)*
+**What you asked** (OQ-26, twice):
+- research libraries and tools that do a specialised job without a model;
+- brainstorm other ways to validate the system or add value, getting creative since it runs overnight.
+
+D18 answered part of it: the night checks, Mailpit, `claude plugin eval`. This is the rest, as a discussion. Each idea says what it would catch **in this code**, whether it uses tokens, and my take:
+- **Yes, 6d:** built in Phase 6d, before the pilot, as OQ-32 decided for D18. OQ-34 asks whether that's right for these too.
+- **Later:** worth it, but after something else lands.
+- **Your call:** an OQ below.
+- **No:** with the reason.
+
+**What I looked for:** tools that check one thing well and cheaply, and kinds of failure this code has actually had. The second came from my notes: about 70 gotchas, most of them bugs I made once and could make again.
+
+### Mobile, beyond D18 §1
+| Idea | Tool | What it would catch here | Tokens | My take |
+|---|---|---|---|---|
+| Keyboard-only and screen-reader pass | Playwright's ARIA snapshot (`toMatchAriaSnapshot`), plus a Tab-through script | Controls the Tab key never reaches, focus you can't see, focus traps in dialogs, and what a screen reader would announce changing without anyone noticing | None | **Yes, 6d** |
+| Text at 200% | The page with its root font size doubled, at 390 px | Labels and buttons that clip when someone uses large text on their phone (WCAG's resize-text rule) | None | **Yes, 6d** |
+| Time zone and language | Playwright's `timezoneId` and `locale` | A member booking from another time zone sees the wrong class time; dates in another format. The wall-clock bugs in my notes came from here. | None | **Yes, 6d** |
+| Real phones | BrowserStack or LambdaTest real-device clouds (paid) | What WebKit on Windows still misses: real iOS Safari, real Android Chrome, real keyboards and notches | None | **Your call (OQ-37).** I'd wait until the pilot shows WebKit missing something |
+| Firefox | Playwright's Firefox | Firefox-only layout bugs | None | **Later.** Few phones use it; add it to the night crawl only |
+
+### The server, its data and its API
+| Idea | Tool | What it would catch here | Tokens | My take |
+|---|---|---|---|---|
+| **Data health after every run** | SQL invariant queries in a repo note, run after each walkthrough, break-it and explore run | A class booked over capacity, a paid purchase with no payment row, an entitlement count that doesn't add up, orphan rows. The pages can look right while the data is wrong. | None | **Yes, 6d.** One of the most valuable here |
+| **Races on the things that matter** | A small script firing 20 requests at once (or k6) | Two members getting the last spot; a double charge from two Pay presses with different keys; two admins saving one product. A studio's worst bugs are these. | None | **Yes, 6d** |
+| API fuzzing | A TypeScript fuzzer (fast-check) over the route census's list, each route as each role, with hostile JSON bodies | A 500, a crash or a hang from a body nobody wrote a test for. Schemathesis does this best, but it needs an OpenAPI description we don't have. | None | **Yes, 6d,** in TypeScript. Schemathesis if the video API doc ever becomes OpenAPI |
+| Property-based tests in C++ | RapidCheck, which plugs into Google Test (`RC_GTEST_PROP`) | Thousands of generated cases for pure logic: proration, money arithmetic, `FormatString`, stepping dates across DST, JSON round trips. That includes the "0002 becomes 2" bug in my notes. | None | **Yes, 6d,** on those few functions. Added through Conan or FetchContent |
+| Fuzzing the parsers | libFuzzer, in the Linux sanitizer build | Crashes in the JSON wrapper, cookie and query parsing, and `FormatString` on hostile input | None | **Yes, 6d,** weekly beside the sanitizers |
+| Network faults | Toxiproxy (a Docker image) between the server and Postgres, and the Square sandbox | The database dropping mid-request, or Square answering slowly: does a purchase end half-written? | None | **Yes, 6d,** weekly |
+| Soak test | k6 for an hour against a slot's server | Memory that grows and never comes back, and pages that slow down over time | None | **Later,** after the pilot. The machine's time is better spent on correctness first |
+| Migration safety | squawk (a Postgres migration linter), and a schema comparison of a fresh install against a migrated one | Migrations that lock tables, and drift between the two paths | None | **Later:** there's no migration work now (fresh installs only). Turned on with the first new migration |
+
+### The code itself
+| Idea | Tool | What it would catch here | Tokens | My take |
+|---|---|---|---|---|
+| **House rules as checks** | semgrep rules for TypeScript and SCSS, and a small regex checker in TypeScript for the C++ (semgrep's C++ support is weaker) | CLAUDE.md's rules and my gotcha notes, checked on every change instead of by the review. For example: `ErrorResponse::ServerError`; an email body without `NormalizeCrLf`; `HTTPMethod::POST`; identifiers named `far`, `near` or `small`; an inline Angular template; a raw colour, size or font family in SCSS; a raw `@media`; "Knotty Yoga" in UI or email text; an outbound HTTP call with no timeout; SQL in `business_logic/`; a `*_test.cpp` missing from CMakeLists. Each rule names the note it comes from. | None | **Yes, 6d. My first pick.** These are the mistakes that keep coming back, caught in seconds instead of in review |
+| Untested changed lines | Coverage (llvm-cov on Linux, Karma's own coverage), compared with the diff. diff-cover does this; it's Python, so a short TypeScript version | New code with no test reaching it. Your rule is that every change ships with tests. | None | **Yes, 6d.** The validator wants an explanation in the note for untested changed lines, rather than failing outright |
+| Dead code | knip for the UI | Exports nothing uses, left behind by refactors | None | **Yes, 6d,** weekly, report only |
+| Bundle size | Angular's build budgets | A dependency that doubles what a phone downloads | None | **Yes, 6d** |
+| Docs that drifted | A script comparing CLAUDE.md's env-var table with the code's reads, `ui/CLAUDE.md`'s route table with `app.routes.ts`, and my notes' file and function names with the code | Instructions that send me, or you, the wrong way. `ui/CLAUDE.md`'s route table is already out of date (`/my/account`, `/shop`). | None | **Yes, 6d,** weekly. A drifted line becomes a finding |
+| Dependency rehearsal | A weekly scratch branch with each dependency's latest patch release, through the gates | Updates that break, found before they're urgent. The Angular 22 and Node upgrade could be rehearsed the same way. | None | **Later.** Report only, in *Night report*, with no work items unless you ask |
+
+### The platform and the business
+| Idea | Tool | What it would catch here | Tokens | My take |
+|---|---|---|---|---|
+| **Other studios' themes** | The walkthrough's public and checkout pages under three test Site Themes: other fonts and colours, a very long studio name, a tall logo | Anything hard-coded to Knotty Yoga, contrast that fails in another palette, layouts that only work with our name length. You've said this is a platform. | Some (§1b looks at them) | **Yes, 6d** |
+| **Two studios, one database** | The permission matrix (6b.1) with two sites: site A's member asking for site B's ids, and the `X-Honuware-Site` header changed | One studio's members or data showing on another's site: the worst possible bug for a multi-studio platform | None | **Yes, 6d,** as part of the matrix |
+| Watching the live site | A nightly visit to the public pages, signed out and read-only: is it up, are there console errors, when does the certificate expire, is the sitemap valid | Production problems before a customer finds them | None | **Your call (OQ-35).** D8 forbids anything against production, so this needs your exception |
+| Backup restore drill | Restore the latest production backup into a `stream_*` database and run the walkthrough on it | Backups that don't restore, found before the day you need one | None | **Your call (OQ-36):** real customer data on this machine, and AWS access |
+| The morning summary shows, not just counts | The 9 AM summary includes the night's top three findings, with a screenshot each | You see what matters without opening notes | A little | **Yes, 6d** |
+| Real users' friction | Analytics on the live site | Where real members give up | None | **No:** there's no analytics on the site, and adding it is a product decision, not a check |
+
+### Considered and left out
+- **Visual comparison services** (Percy, Applitools, Chromatic): paid, and Playwright's own screenshot comparison plus §1b does the same here.
+- **Mutation testing of the C++ beyond today's runs:** the existing mutation runs already cover it; Stryker is in D18 for the UI.
+- **Chaos at the operating-system level** (killing processes, filling the disk): the network faults and the restart handling already cover what this code can act on.
+
+**About Python:** Schemathesis, diff-cover and squawk are Python or Rust tools. Your rule is about the tooling you own and read, so running one as a command in a container would be fine. Where the job is small (diff-cover), I'd still write it in TypeScript.
+
+**What this adds up to:** almost all of it uses no tokens. It turns the overnight machine time into checks of the kinds of failure this code has actually had, and leaves the models (§1b, §2, §3) to judge what no script can.
+
 # Implementation plan
 
 The plan is mostly scripts and conventions, plus one small server change. The order follows the layers: the machine first, then the repos, then the review packet, then the pilot.
@@ -1679,7 +1747,7 @@ Each check becomes a row in its repo note's gate table: its command, how often i
 **Done when**
 - C1 *(command)* The Windows and Linux gates pass in server_components, knottyyoga and communityfinder, with the counts written in this phase.
 - C2 *(command)* The census fails on a planted route with no matrix row, and on a planted admin route a member can reach. It passes once both are removed.
-- C3 *(command)* The kit's self-test page reports each planted fault at both widths: overlap, an unlabelled button, a console error, a server error, a slow request, a `{placeholder}` left in an email, and a dead link in an email. The clean page reports none.
+- C3 *(command)* The kit's self-test page reports each planted fault at every width where it shows, in both engines. The faults: overlap, an unlabelled button, a 30 px tap target, a 14 px input, a button covered by the sticky bar, a console error, a server error, a slow request, a `{placeholder}` left in an email, and a dead link in an email. The clean page reports none.
 - C4 *(command)* With `HONUWARE_TEST_CLOCK` set in production mode, the server refuses to start. The clock tests pass at every edge.
 - C5 *(command)* Each night check has run once through `gate.ps1` and written its line in *Night report*.
 - C6 *(judge)* Every finding from those first runs is listed in 6b.5 with what became of it.
@@ -1731,6 +1799,46 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 - C2 *(command)* Phase 6's check script finds every new rule with a check, and every new criterion with a kind.
 - C3 *(judge)* Six written cases (in `evals\`) through the triage prompt's rules give OQ-29's answer: in the item and small, in the item and significant, outside the item, a security finding, an explore finding, and a finding that didn't reproduce.
 - C4 *(you)* You've edited `Design rules.md` and `Personas.md` and ticked here: - [ ]
+
+## Phase 6d — More checks from the research *(D19; before the pilot unless OQ-34 says otherwise)*
+The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except the themes, which §1b looks at. Lowest layers first: the C++ libraries, then the app's server, then the UI, then the checks that drive the running site.
+
+### 6d.1 The code's own checks *(server_components; knottyyoga; communityfinder; workstation_tools)*
+- [ ] **House rules:**
+  - semgrep rules for the TypeScript and SCSS, and a regex checker in TypeScript for the C++. Each rule names the CLAUDE.md line or note it comes from;
+  - a rule with no source isn't added, and a note that no longer applies takes its rule with it;
+  - its own tests: each rule fires on a planted example and stays quiet on the right form;
+  - run on the changed files in every build stage, and on everything weekly.
+- [ ] **Untested changed lines:** coverage from the Linux gate (llvm-cov) and from Karma, compared with the item's diff by a short TypeScript script. The walkthrough section lists any untested changed lines, and the validator wants an explanation for each.
+- [ ] **RapidCheck** in the test build (through Conan if it's there, FetchContent if not), with properties for: proration, money arithmetic, `FormatString`, stepping dates across DST, and JSON round trips, leading zeros included.
+- [ ] **libFuzzer** targets for the JSON wrapper, cookie and query parsing, and `FormatString`, in the weekly sanitizer build (6b.5).
+- [ ] **knip** and the Angular **bundle budgets**, in the UI gate (budgets) and weekly (knip, report only).
+- [ ] **Drifted docs:** the env-var table, the route table and my notes' file and function names, compared with the code weekly. `ui/CLAUDE.md`'s stale route table is the first finding.
+
+### 6d.2 The data and the server under stress *(knottyyoga; workstation_tools)*
+- [ ] **Data health:** invariant queries in knottyyoga's repo note (capacity, payments, entitlements, orphans), run after every walkthrough, break-it and explore run. A broken invariant is a bug finding, replayed like any other.
+- [ ] **Races:** scripts that fire many requests at once: the last spot in a class, Pay pressed twice with different keys, two admins saving one product. Each checks the data health queries afterwards.
+- [ ] **The API fuzzer:** fast-check over the route census's list, each route as each role, with hostile JSON. A 500, a crash or a hang is a finding.
+- [ ] **Network faults:** Toxiproxy between a slot's server and Postgres, and Square's sandbox. Dropped and slow connections during a purchase and a booking, then the data health queries.
+
+### 6d.3 The site, the platform and the morning *(workstation_tools: the kit; knottyyoga: test themes)*
+- [ ] **Keyboard and screen reader:** an ARIA snapshot per step, compared with the base, and a Tab-through script that reaches every control with focus visible and no traps.
+- [ ] **Text at 200%,** at 390 px, on every step.
+- [ ] **Time zone and language:** the walkthrough once more in another time zone and the `en-GB` locale. Dates and class times must read correctly.
+- [ ] **Three test Site Themes** (other fonts and colours, a long studio name, a tall logo) as seed data for scratch databases only. The public and checkout steps run under each, and §1b reviews them.
+- [ ] **Two studios:** the permission matrix (6b.1) with a second site in one database. Site A's member asking for site B's ids, and a changed `X-Honuware-Site` header, must get nothing of B's.
+- [ ] **The 9 AM summary** includes the night's top three findings, with a screenshot each.
+
+**Done when**
+- C1 *(command)* The Windows and Linux gates pass in every repo touched, with counts written here.
+- C2 *(command)* Each house rule fires on its planted example and not on the right form, and the full sweep's first findings are listed here with what became of each.
+- C3 *(command)* Planted faults are caught:
+  - a booking query with no capacity check loses the race test, and the data health queries report it;
+  - a route that returns 500 on an empty body is found by the fuzzer;
+  - a hard-coded brand colour fails under a test theme;
+  - a site-B row reachable from site A fails the two-studio matrix.
+- C4 *(command)* A RapidCheck property fails on a planted proration bug and shrinks it to a small case.
+- C5 *(judge)* Every finding from the first runs is listed here: fixed, made a work item, or explained.
 
 ## Phase 7 — The kernel: vault, state, guard, validator *(D17)*
 ### 7.1 The project
@@ -1822,8 +1930,10 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 - [ ] Once only, quiet hours, ntfy and desktop.
 - [ ] *(D18)* A security finding tells you at once, outside quiet hours.
 
-### 8.5 `batch` *(D18)*
-- [ ] Sends the night's flagged screenshots to Haiku through the Message Batches API, paid with the credit. It picks up the results on a later tick, and writes them to each step's line. About 60 lines.
+### 8.5 `batch` *(D18 §1b)*
+- [ ] Sends every capture, frame set and page's words from a walkthrough to Sonnet through the Message Batches API, paid with the credit. It picks up the results on a later tick, and writes them to each step's line.
+- [ ] The step-down when the credit runs short, in `Workflow.md`'s order: skip identical captures, then Haiku first, then phones and desktop only. Each step down is recorded in `Status.md` and named in the 9 AM summary.
+- [ ] Tests: with the credit count at each threshold, the right step is used. An item's design stage waits for its batch. About 100 lines.
 
 **Done when**
 - C1 *(command)* The vitest suite passes on Windows and Linux.
@@ -1873,7 +1983,7 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 - C2 *(command)* No PowerShell is left except `gate.ps1`'s shim, and nothing in the repos or my notes names a removed script.
 - C3 *(command)* The tick has run for a day from log-on with nothing queued, and started no dispatcher session.
 
-## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24, and after Phases 6b and 6c, OQ-32)*
+## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24; after Phases 6b and 6c, OQ-32; and after 6d unless OQ-34 says otherwise)*
 - [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
@@ -1893,6 +2003,9 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
   - **the design stage:** what it found, what you'd have found yourself, and what it missed. This decides whether Fable keeps it;
   - **break it,** per item: findings, how many reproduced, how many were fixed in the item and how many became work items, and whether you agreed with each call;
   - **the step checks:** what they flagged, and how much of it was real;
+  - **the model review of every screenshot (§1b):** what it found that the scripts didn't, its false alarms, its cost per item, and whether it had to step down;
+  - **phones:** any bug you found on your own phone that the 15 captures missed (OQ-37's evidence);
+  - **Phase 6d's checks:** findings from each;
   - **explore runs:** how many nights had idle slots, runs per night, findings, and the new work items they made;
   - **the night checks:** findings from each;
   - **the credit:** spend per kind of session, and whether it lasted the month.
@@ -1909,7 +2022,28 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 
 # Open questions
 
-None open. OQ-29 to OQ-33 were answered 12/10 and are at the end of *Resolved questions*.
+Waiting on you: OQ-34 to OQ-37, from D19's research. The research and my take on each idea are in **D19**. These four are the parts only you can decide.
+
+**OQ-34. Does Phase 6d come before the pilot too?** *(D19, Phase 6d)* 6d is D19's "Yes" ideas: house rules as checks, untested changed lines, RapidCheck, data health, the race tests, the API fuzzer, network faults, keyboard and large-text passes, time zones, other studios' themes, two studios in one database, and a better morning summary.
+- **A, yes, all before the pilot** *(my recommendation, since you chose this for D18)*: the pilot tests everything at once. It comes later, maybe a week, since most of these are small scripts.
+- **B, only the house rules and data health before; the rest after.** Those two help every item the pilot builds. The others mostly find old bugs, which they can do any time.
+- **C, all of it after the pilot.**
+
+**OQ-35. May a nightly script visit the live site?** *(D19, the platform)* D8 forbids anything against production. This would be one exception.
+- **A, yes, read-only** *(my recommendation)*:
+  - signed out, GET requests only, to the public pages;
+  - it checks the site is up, the console has no errors, the certificate isn't about to expire and the sitemap is valid;
+  - about 20 requests a night;
+  - the guard allows exactly those addresses, for this one script, and nothing else to production.
+- **B, no:** production stays entirely off limits, as D8 says.
+
+**OQ-36. A backup restore drill?** *(D19, the platform)* Restore the latest production backup into a scratch database here and run the walkthrough on it, to prove the backups work.
+- **A, no, for now** *(my recommendation)*: it puts real members' names, emails and purchases on this machine, and needs AWS access, which D8 forbids. Better done on AWS as part of the deploy plan.
+- **B, yes, monthly:** with the data scrubbed (names, emails and card details replaced) before anything else touches it, and the scratch database dropped afterwards.
+
+**OQ-37. Paying for real phones?** *(D19, mobile)* BrowserStack and LambdaTest rent time on real iPhones and Android phones by monthly subscription. Playwright runs against them.
+- **A, not yet** *(my recommendation)*: WebKit (D18 §1) gets much of the way for nothing. The pilot records any bug you find on your own phone that the captures missed, and that's the evidence for paying.
+- **B, yes, now:** the nightly crawl and the checkout steps run on two real iPhones and an Android phone too.
 
 # Resolved questions
 
@@ -2292,6 +2426,16 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
     - `Personas.md` is yours to edit when it's drafted (6c.1).
 
 # Version history
+- **0.26 (12/10/2026):** Your two asks: models and scripts both check the screenshots, and the research and brainstorm as a discussion in the doc.
+  - **D18's rule changes** to "scripts check everything, and models look at everything too".
+    - New **§1b:** Sonnet, through batches, reviews every capture, frames from the recording, and the words of the changed pages and emails. It steps down only when the credit runs short.
+    - §1 now captures 15 ways per step (ten sizes, Safari's engine for Apple sizes), with phone-only checks and a slow-phone pass.
+    - D12's table, 6b.4, 6c.3 and 8.5 follow.
+  - **New D19:** the research and brainstorm. About 30 ideas across mobile, the server and data, the code, and the platform, each with what it catches here, tokens, and my take.
+  - **New Phase 6d** builds D19's "Yes" ideas.
+  - **New OQ-34 to OQ-37:** 6d before the pilot, read-only checks of the live site, a backup restore drill, and paying for real phones.
+  - The pilot records §1b, phone misses and 6d's findings.
+  - *Found while checking:* the research had landed in 0.24 only as a table and a list inside D18, and last night's reply at the prompt summarized it. It's all in D19 now.
 - **0.25 (12/10/2026):** Your answers to OQ-29 to OQ-33, and D18 turned into phases. All five move to *Resolved*, each with its decided note, and none are open.
   - **OQ-29, your rule:**
     - a break-it stage in every item, after the walkthrough;

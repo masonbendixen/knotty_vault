@@ -266,15 +266,15 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
   - (b) SmartWaiver integration.
   - Emergency contact and medical notes could join the same form.
 - **Suggested:** P1, option (a). For aerial and acro this is a liability basic.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Yes! Let's do it. Can you check what the costs are for SmartWaiver integration and if there are other alternatives?
+- **Priority?** Mason- This is high(est) priority.
 
 ### G2. Dependents, minors and a family dashboard (U4, partly R10)
 - **VAMP:** linked family accounts and a single family dashboard.
 - **We have:** linked *adult* accounts (sharing, "Book for", family seats). There's no child profile without a login, and no guardian.
 - **Suggested:** P1 if youth classes are coming, otherwise P3. G3 and G1's guardian signature both build on this.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- My studio doesn't support people under 18 but I can see this being an issue as we become a software platform so it would be a good idea to do but lower priority.
+- **Priority?** Mason- P3
 
 ### G3. Age limits on classes (R10)
 - **VAMP:** classes limited by age.
