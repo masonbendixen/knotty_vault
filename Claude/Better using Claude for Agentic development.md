@@ -2625,9 +2625,11 @@ OQ-34 to OQ-37 (all A) are under *Resolved questions*.
   - **The slots' walkthrough servers** run from the Linux build, in containers. That also ends the Windows firewall prompts.
   - **Your commands**, in TypeScript (`wst dev …`): build your checkout in the Linux build containers we already have (warm caches), then:
     - `dev db` resets your local database with the database helper (yours to run; the guard still refuses it to every stream, D8);
+    - Mason- Please note that community finder needs --recreate_database and --populate_sample_data
     - `dev test` runs the unit tests;
     - `dev helper` runs the test helper with whatever you pass it;
     - `dev up` starts both servers on the ports your `ng serve` proxy expects.
+    - Mason- Are these for knotty yoga, community finder, or both? I'd like to be able to separately run the database helpers, helper tools, unit tests, and servers.
     
     Each prints what it ran, so nothing is hidden. Visual Studio still opens and builds everything on Windows whenever you want it.
   - **Weak:** a Windows-only break is found the next morning, not in the item; the house rules catch most. Debugging in a container means gdb, not Visual Studio's debugger, unless you build on Windows for that session.
@@ -2635,6 +2637,7 @@ OQ-34 to OQ-37 (all A) are under *Resolved questions*.
 - **B, as A, but Windows weekly, not daily.** Less machine time; a break can sit for days.
 - **C, keep Windows in every item,** as now.
 - **And your flows:** is that list complete? Anything you run from Visual Studio besides the database helper, unit tests, test helper and the two servers?
+- Mason- Let's go with A (note my comments which might warrant further discussion)
 
 **OQ-41. An OpenAPI description of the server's API?** *(D19.2.3; your note there)* An OpenAPI description is a file listing every route, who may call it, and the exact shape of what it takes and returns.
 - **What it would buy:**
@@ -2645,6 +2648,7 @@ OQ-34 to OQ-37 (all A) are under *Resolved questions*.
 - **A, yes, after the pilot, as its own plan doc** *(my recommendation)*: start with the video API, which needs a public description anyway, then the rest. Phase 13.2 holds its place.
 - **B, yes, now,** in Phase 6d. The pilot gets later.
 - **C, no:** fast-check's fuzzer (6d.2) is enough.
+- Let's go with A
 
 **OQ-42. `frontend-design` and `design-review`: use them, or borrow from them?** *(D18, P3; your note there)*
 - **A, borrow, don't install** *(my recommendation)*:
