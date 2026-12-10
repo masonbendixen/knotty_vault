@@ -317,8 +317,8 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:**
   - P2 if G4 or G6 is chosen, since make-ups matter when classes are paid for one by one or by term.
   - P4 under unlimited memberships, where anyone can book another class anyway.
-- **Support?** Mason- For our membership based classes, this isn't an issue. We could kind of do this today tbh by granting a voucher with a limited product that it can be used for. I feel like supporting it would just be making that more automatic with the value of the slot of a class instance they are missing converted into a voucher for that product type. The support is there... it's more plumbing it into the system and adding a field on the product on whether this is supported, having an option in the UI for a customer to request this and some approval queue by staff to grant it OR making it somethin g
-- **Priority?** Mason-
+- **Support?** Mason- For our membership based classes, this isn't an issue. We could kind of do this today tbh by granting a voucher with a limited product that it can be used for. I feel like supporting it would just be making that more automatic with the value of the slot of a class instance they are missing converted into a voucher for that product type. The support is there... it's more plumbing it into the system and adding a field on the product on whether this is supported, having an option in the UI for a customer to request this and some approval queue by staff to grant it OR making it something that is in the staff portal that has to be done by staff.
+- **Priority?** Mason- P3
 
 ### G9. Multi-track workshop events (R13)
 - **VAMP:** a festival-style event: several days, parallel tracks, one registration.
