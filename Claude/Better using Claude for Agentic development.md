@@ -901,7 +901,7 @@ D17's rule gets one more line:
 | Our Max accounts include API credits we can use | **True, and I was wrong on 12/9.** Max includes 100 USD a month of API credit, and Ultra 200 USD. With an API key from the Console organization you link to the plan, it pays for `claude -p` runs and the Message Batches API. Interactive Claude Code sessions don't count. | Overnight checking sessions spend the credit, not your weekly limit (*Paying for it*, OQ-31). |
 | Builds and tests in Docker containers at Anthropic | **Partly.** A cloud session is a VM with Docker, about 4 CPUs, 16 GB and 30 GB of disk. Running containers don't survive the session, it uses your plan's usage, and `claude --cloud` can upload a repo with no GitHub remote. A claude.ai Project coordinates sessions; it isn't a container host. | Not for the Linux gates: this machine is far faster (*Not for the streams*). |
 | How he records runs, tests agents, keeps state and stops loops | Not answered. | Nothing waits on these. If he'll share how he stops loops and tests agents, D17's budgets and Phase 9 would benefit most. |
-
+Mason- Can you rewrite this not as a table but as subsections maybe with bullets so that I can add comments to these?
 ### 1. Every walkthrough step checks itself *(per item; no tokens)*
 The walkthrough kit (`packet\walkthrough-kit.mjs`) takes a screenshot at each step and checks the step's Expect lines. It doesn't yet look at anything else. At every screenshot it would also run:
 - **Layout:** the mobile audit's checks: overlap, cramped text, overflow and clipping. The kit loads them from the repo when the repo has them.
