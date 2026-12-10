@@ -1486,7 +1486,10 @@ Most of the work happens here: everything the agents follow and the kernel reads
 - He has a design agent check designs
 - He has playwright do screen shots and then invokes some Python script library (can you investigate) that validates the UI.
 	- He said doing it with a script saves token costs
-- He said our Claude max accounts grant access to API credits that we can
+- He said our Claude max accounts grant access to API credits that we can use for this
+- I was intrigued that there is a script library to validate UI. Can you research and think of other libraries or tools we could incorporate into this system that might be specialized to accomplish tasks and avoid so much LLM usage
+- I was also interested in the reviewing of designs and automatically trying to break the system. I think we have been pretty focused on walkthroughs that validate funcionality as intended without worrying about pathological use cases. Can you incorporate this and brainstorm other things we could possibly do to validate the system or add value? Since this is going to run overnight, I feel like we can get creative.
+- He said our Claude subscription supports a project and that I could potentially do some of the build / testing / other stuff in docker containers running at anthropic to scale beyond running everything on my machine or in github CI. This seems intriguing to offload the linux build and test
 
 - how he records runs;
 - how he tests agents' behaviour;
