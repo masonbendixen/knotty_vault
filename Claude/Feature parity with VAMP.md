@@ -436,15 +436,15 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** income by date range, payment method and activity; a registration list per class.
 - **We have:** dashboards, but not these cuts.
 - **Suggested:** P2, paired with G16.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- This seems useful.
+- **Priority?** Mason- P2
 
 ### G26. Custom reports (Rp6)
 - **VAMP:** on its roadmap.
 - **We have:** nothing.
 - **Suggested:** P4.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- This is pretty undefined but I'm open to it.
+- **Priority?** Mason- P4
 
 ### G27. Email everyone in a class (I6)
 - **VAMP:** an instructor or admin writes one email to a class's roster.
