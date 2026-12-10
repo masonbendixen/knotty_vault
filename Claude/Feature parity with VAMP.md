@@ -345,56 +345,56 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** apparatus (silks, lyra, trapeze) reserved along with a class or rental, with conflicts flagged.
 - **We have:** nothing.
 - **Suggested:** P3.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- We could add the support to the platform but I don't think I will be using it. We will see.
+- **Priority?** Mason- P3
 
 ### G13. Embeddable schedule widget (B5, *unconfirmed*)
 - **VAMP:** a calendar to embed on another website.
 - **We have:** our own website, so there's less need. A partner studio or community site might still want it.
 - **Suggested:** P4.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- I'm really not sure about this one.
+- **Priority?** Mason- P4
 
 ### G14. Google Calendar sync (A2)
 - **VAMP:** pushes classes, lessons, workshops and rentals into Google Calendar.
 - **We have:** a personal iCal feed, which Google can subscribe to, but Google refreshes it only every several hours.
 - **Suggested:** P4. Possibly just add iCal feeds per instructor and per room.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Low pri
+- **Priority?** Mason- P4
 
 ### G15. Merging duplicate accounts (A8)
 - **VAMP:** an admin merges two accounts.
 - **We have:** nothing.
 - **Suggested:** P2. Staff quick accounts make duplicates likely. Merging moves purchases, bookings, cards, skills and history to one person.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Sure
+- **Priority?** Mason- P2
 
 ### G16. CSV exports (A10, Rp5, plus PA-4 attendance CSV)
 - **VAMP:** every report and the user list export to CSV.
 - **We have:** nothing.
 - **Suggested:** P1. It's cheap: one export helper on the server, then a Download CSV button on each report and on people.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Sounds good
+- **Priority?** Mason- P1
 
 ### G17. Payroll and staff hours (P1, P2, P4, A3, Rp3, part of I2)
 - **VAMP:** pay rates by role, staff sign-in, a payroll report and CSV, and cost groups tying pay to class price.
 - **We have:** specialty instructor cost and cost vs revenue. Payroll is already planned (`Classes Phase 16 - Stretch Items.md`).
 - **Suggested:** P2. Fold the Phase 16 payroll items into this plan.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Yeah, let's complete the rest of those stretch items as well.
+- **Priority?** Mason- P1
 
 ### G18. Work exchange (P3)
 - **VAMP:** volunteers log hours and earn classes.
 - **We have:** nothing.
 - **Suggested:** P3. Hours from G17 that earn a G7 credit or a comp instead of pay.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Not sure I would use it but fine. Don't want this to be used for massage or anything with an actual cost.
+- **Priority?** Mason- P3
 
 ### G19. Other payment processors (M8, X2, X3)
 - **VAMP:** PayPal, Stripe, Authorize.Net.
 - **We have:** Square only.
 - **Suggested:** P4 for Knotty Yoga. For selling the platform, a processor abstraction with Stripe as the second processor matters more (P3).
-- **Support?** Mason-
+- **Support?** Mason- Stripe seems high priority (and I might want to do it too). Figure out if stripe has some sort of embeddable payment control like Square has. That made integrating it REALLY easy. Check on their sandbox support as well. Check PayPal and Authorize.n
 - **Priority?** Mason-
 
 ### G20. Passing card fees on to the customer (M9)
