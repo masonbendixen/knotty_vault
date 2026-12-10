@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/10/2026
-Version: 0.27
+Version: 0.28
 tags: 
 ---
 # Overview
@@ -71,6 +71,11 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **Platform, not Knotty Yoga** (D19.5, Phase 6d.4): your three checks, in the source and on the pages run as a made-up studio.
 - **Learning from your tweaks** (D18 §2b), **"seen before"** (§1c), **a service-provider persona**, and **EC2** as an option in Phase 11's machine decision.
 - **Tables flattened** into subsections in D18 and D19, for your comments.
+
+**12/10, your answers and comments (0.28).** OQ-34 to OQ-37 are decided (all A), and every comment has a "→ Plan" line under it.
+- **What needs more discussion is now OQ-38 to OQ-42**, together at the top of *Open questions*: Max or Ultra, when to spend the credit, Windows once a day, OpenAPI, and the two design tools.
+- **Costs, with your own numbers** (D18, under *Paying for it*): your logs show about 1,840 USD of work at list price in the week of 12/1, about 120 USD a phase, all inside Max. The credit limits how closely items are checked, not how many; your plan's weekly limit limits how many.
+- **Built in:** LayoutLens, the read-only live-site check, dependency rehearsal, and a Phase 13 for the soak test. `Analytics.md` is a new stub doc.
 
 # How the work flows today
 
@@ -315,6 +320,7 @@ Overnight work only helps if nothing stops to ask permission. What a stream may 
 
 Never unattended:
 - `--recreate_database` (drops `knottyyoga`), anything on your `knottyyoga` database, anything against AWS or production, real Square calls outside the sandbox, sending email to real people, any `git push`.
+- **The one exception** *(12/10, OQ-35 A)*: one nightly script may visit the live site's public pages, signed out, with GET requests only, about 20 a night (D19.4.1, 6d.3). The guard allows exactly those addresses, for that script alone.
 
 These become the permission settings for stream sessions, so a stream that tries one is refused, and notifies you instead. Two layers, because 0.3 showed a deny rule alone is easy to step around:
 - **Deny rules** for the plain forms (`git push`, `--recreate_database`, the production hosts). They beat your user settings' allow-everything rules.
@@ -910,16 +916,21 @@ Mason- Can you rewrite this not as a table but as subsections maybe with bullets
   - Headless runs aren't documented, and the docs say to close other sessions using it, so it's one session at a time.
 - **What I suggest:** daytime only: you and me looking at a stream's build together. Not for the streams (*Not for the streams*, below).
 - Mason- This sounds useful.
+- → Plan: **Nothing to build.** When a packet puzzles you during the day, ask me to open the stream's build with `claude --chrome`, and we look at it together in your browser. The overnight runs stay on Playwright.
 
 #### P2. Break-it tests: a hostile user with an account, bug reports, friction, dead ends
 - **What's true:** nothing from Anthropic for this. Research systems that do it, such as WebProber and persona-driven testing, report that agents given different personas reach states a generic run never does.
 - **What I suggest:** **explore items** and a break-it stage in every item (§3): persona sessions, with every bug confirmed by a replayable script before anyone sees it.
 - Mason- Yes, this is what I was thinking, you will generate the hostile test plans by lookin at the feature through the eyes of each persona and then try to come up with a plan of what they could do to break the system and then execute that plan in the product to see if there is broken behavior.
+- → Plan: **Yes, that's it, and §3 now says it in those two steps:** first a short written test plan per persona (what this person would try against this feature), then carrying it out on the slot's site. The plans go in the item note, so you can see what was tried as well as what broke.
 
 #### P3. A design agent checks designs
 - **What's true:** common in Claude Code setups. For example, the `design-review` agent in OneRedOak's `claude-code-workflows`, and Anthropic's `frontend-design` skill, a set of design rules.
 - **What I suggest:** **a design stage** (§2) after the walkthrough, judging the screenshots against a `Design rules.md` drafted from your past feedback, and growing from your tweaks (§2b).
 - Mason- So are you saying you will also run frontend-design and claude-code-workflows?
+- → Plan: **Not as they stand; I'd borrow from both.** It's OQ-42, since it's your call:
+  - **`frontend-design`** is guidance for *building* a page, and it pushes bold, distinctive choices of fonts and colours. That works against D19.5's rule that fonts and colours come only from the studio's theme. Its parts about layout, spacing and states (empty, loading, error) are worth copying into `Design rules.md`.
+  - **`design-review`** (in `claude-code-workflows`) is an agent that drives a live browser through many turns. Per item, that's plan usage and can't be batched. Our design stage is one batched request over the contact sheets. Its checklist (interaction, responsiveness, visual polish, accessibility, robustness, content) is good, and `Design rules.md` can take it.
 
 #### P4. Playwright screenshots, then a Python library validates the UI; it saves tokens
 - **What's true:** I can't tell which library he meant.
@@ -927,6 +938,11 @@ Mason- Can you rewrite this not as a table but as subsections maybe with bullets
   - LayoutLens is a Python library with a no-model tier for overlap, clipping and contrast.
 - **What I suggest:** **we already have the no-model part**, in TypeScript: the mobile audit's layout checks (overlap, cramped text, overflow, clipping) in `ui\e2e\mobile-audit\`. §1 runs them, plus axe-core, on every walkthrough step. No Python, per your TypeScript rule.
 - Mason- I'm okay running third party Python scripts that are useful. I just don't want us to create any new Python. LayoutLens seems like a useful thing to incorporate. Especially since it costs no tokens. No reason not to run it.
+- → Plan: **Decided: LayoutLens runs too** (6b.4), and I've saved the rule: third-party Python tools are fine, but we never write Python ourselves.
+  - Checked 12/10: LayoutLens (MIT, on PyPI, Python 3.11 or later) has a pytest plugin with **keyless** layout and accessibility checks, and optional checks through a vision model.
+  - **We use only the keyless checks.** The model checks need an OpenAI key, and §1b already does that job inside the credit.
+  - It loads each step's page itself at the phone and desktop sizes, from a pinned install in its own folder (`workstation_tools\checks\python\`).
+  - Its accessibility checks are axe-core, which §1 already runs, so its layout checks are what's new. The pilot records what it found that ours didn't.
 
 #### P5. Our Max accounts include API credits we can use
 - **What's true:** **true, and I was wrong on 12/9.**
@@ -935,6 +951,11 @@ Mason- Can you rewrite this not as a table but as subsections maybe with bullets
   - Interactive Claude Code sessions don't count.
 - **What I suggest:** the checking that's one question at a time (screenshots, design, triage) spends the credit, not your weekly limit, inside a monthly budget (*Paying for it*, OQ-31, OQ-38).
 - Mason- I like the idea of using the credits first since they don't roll over to help lighten the load on the weekly limits. How do the limits work? Would it make sense to stagger the API usage to each week but still trying to fully consume it or just start using it first at the start of the month to make sure it gets used? If there are daily, weekly, or even 5 hour window limits, it might make sense to stagger the usage to take some of the token pressure off of the time window based limits. Also, can you tell me the difference in usage limits and windows between the $100/mo and $200/mo plans? Please capture things that need further review and give me a list at the console and, preferably collect things that need more discussion to some central section. Either open questions or something new.
+- → Plan: **Answered with your own numbers** in a new subsection, *Costs, with your own numbers*, under *Paying for it*. In short:
+  - **The credit and the plan's limits are separate pools.** Spending the credit early or late changes nothing about your five-hour or weekly limits. Only moving work from the plan to the credit takes pressure off them, and the checking already pays with the credit.
+  - **When to spend the credit** (all at the start, a quarter a week, or evenly through the month) is now **OQ-39**.
+  - **Max against Ultra,** with how many items a day each could carry, is under **OQ-38**, which stays open.
+  - **The things that need more discussion** are now OQ-38 to OQ-42, together at the top of *Open questions*.
 
 #### P6. Builds and tests in Docker containers at Anthropic
 - **What's true:** **partly.**
@@ -1076,6 +1097,7 @@ A proposed rule that would contradict one you already have says so.
 Breaking things happens in two places *(12/10: your OQ-29 answer, which talks about findings in "the feature you are implementing")*:
 - **In every item, before you see it:** the break-it stage (D13's 4a), after the walkthrough.
   - It plays personas 2, 3 and 6 below against the pages, endpoints and emails the item changed, on the slot's own server and a fresh `stream_*` database.
+  - **First a plan, then the attempt** *(0.28: your note under P2)*. For each persona, it writes a short hostile test plan: what this person would try against what the item changed. Then it carries the plan out on the site. The plans go in the item note, so you see what was tried, not only what broke.
   - Each bug is replayed by a script before it counts, as below.
   - An item that changes nothing a user can reach (a refactor, say) skips it.
 - **Across the whole site, in idle slots:** explore runs.
@@ -1237,6 +1259,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
 - Opus 5.5: 4 and 20;
 - Fable 5.2: 8 and 40 (no longer used).
 - Mason- So does this mean that with Opus I could do about 4M input and output tokens a month 4\*$4 + 4\*$20 = $96 plus another 4M of each with API credits?
+  - → Plan: **Half right.** The 100 USD credit buys about 4 million input and 4 million output tokens on Opus at list price (4 × 4 + 4 × 20 = 96 USD), and twice that through batches. **But there's no second 4 million:** your plan isn't counted in tokens or dollars, only as a share of its five-hour and weekly limits. Priced at list price, your plan carried about **1,840 USD** of Opus work in the week of 12/1 to 12/7. That's eighteen times the month's credit, in one week. Details in *Costs, with your own numbers*, below.
 
 **The month's 100 USD credit, in shares** (settings in `Workflow.md`):
 - **Per-item checks, 60 USD.** About 1 USD an item, so about 60 items a month, two a day:
@@ -1283,6 +1306,56 @@ Run through the build queue at the lowest priority, so they only use time nothin
 It's the kernel's `batch` part (8.5), not a separate queue, because the tick already runs every minute and already knows which stage each item is in.
 
 Mason- I'm really unsure about costs. Can you explain to me if I will need more than my $100 claude plan? How many items can I expect to process a day? I think we could also play with models and effort level to bring token usage down if needed but I'm really fuzzy about costs.
+- → Plan: **Answered just below, with your own numbers.** In short:
+  - the 100 USD credit doesn't limit how many items you get done, only how closely each one is checked;
+  - your plan's weekly limit is what limits items, and your own daytime sessions share it;
+  - my rough estimate is 2 to 4 items a day on Max and about twice that on Ultra. Only the pilot can measure it.
+
+  OQ-38 has the choice, and the cheaper settings are listed at the end of the next subsection.
+
+#### Costs, with your own numbers *(12/10, 0.28: your three cost questions)*
+**What I measured:** your Claude Code session logs from 11/30 to 12/10, with every request's tokens priced at list price. That's what the same work would have cost on the API. On your plan it cost nothing extra; it counted against your limits.
+- **11 days: about 2,090 USD,** nearly all of it Opus.
+- **The week of 12/1 to 12/7: about 1,840 USD.** In that week about 15 phases were committed in knottyyoga (from Phase 3, *My Membership*, through Beta feedback Phase 14), plus CommunityFinder's CM1, EV3 and AD1. That's **roughly 120 USD a phase,** with planning sessions like this one included. The busiest day, 12/4, was 630 USD for four phases.
+- **Where it goes:**
+  - about two-thirds is re-reading the conversation from the cache on every turn;
+  - a fifth is writing to the cache;
+  - an eighth is Opus's output.
+  
+  So long sessions cost the most: one session that ran for days came to about 1,570 USD by itself.
+- **I found no usage-limit stop in the logs,** but they may not record one. `/usage` in Claude Code shows how much of this week's limit you've used.
+
+**How the limits work** *(your question under P5)*:
+- **Your plan (Max, 100 USD):** a five-hour limit and a weekly limit, each five times Pro's.
+  - Everything on the plan counts: your sessions with me, the streams' sessions and claude.ai.
+  - When either limit is reached, sessions wait for its reset.
+  - Anthropic doesn't publish the limits in tokens or dollars.
+- **Ultra (200 USD):** a weekly limit twice Max's, and no five-hour limit once your account is verified. Verification is automatic, from your account and payment history.
+- **The API credit:**
+  - it has no five-hour or weekly window. It's dollars, spent at the prices above (half through batches), until it runs out;
+  - the API's only other limits are per minute, which overnight batches don't come near;
+  - it doesn't roll over.
+- **So the two don't trade off.** Spending the credit doesn't relieve the plan's limits, and the plan's limits don't touch the credit. The only way to take pressure off the plan is to move work onto the credit, and the design already does that for all the checking. When in the month to spend the credit is OQ-39.
+
+**How many items a day** *(your question, and OQ-38's)*:
+- **The credit doesn't cap the number of items; it caps how closely each is checked.**
+  - At about 1 USD of checks an item, it covers about 60 items a month at full depth on Max, or 120 on Ultra.
+  - Past that, §1b steps down to about 0.30 USD an item. A 200-item month still gets Haiku on every capture.
+- **Your plan's weekly limit caps the items,** and it's shared with your own daytime sessions with me.
+  - A stream item should cost less than a phase built by hand: Sonnet builds at half Opus's price, and every stage is a fresh, short session, not one long one.
+  - My guess is 50 to 100 USD of plan usage for a phase-sized item, and much less for the small items you prefer.
+- **My estimate:**
+  - **Max:** roughly 2 to 4 phase-sized items a day from the streams, on top of your own sessions, and fewer on days we plan heavily. On a busy night, two streams could reach the five-hour limit and wait out its reset.
+  - **Ultra:** about twice that, and nothing overnight waits on a five-hour reset.
+  - **The machine:** a gate round is about 30 minutes with Windows, and an item takes 1 to 3 rounds, so about 6 to 9 items fit in a 9-hour night. Linux-only rounds (OQ-40) would roughly double that.
+  - **You:** every item ends as a review packet, so your review time may be the real limit.
+- **What would firm it up:** the weekly % that `/usage` shows. If you add it to OQ-38, with roughly what we did that week, I can turn it into a better number before the pilot. Either way, the pilot measures each one (Phase 11).
+
+**Turning usage down if it's needed, cheapest first.** Each is a setting in `Workflow.md`:
+1. smaller items;
+2. Sonnet at medium effort for builds that follow a clear plan;
+3. Opus's review at medium effort for small diffs;
+4. fewer captures for items that don't touch the UI.
 
 ### Not for the streams: Chrome and cloud containers
 **Claude in Chrome** is the wrong tool overnight:
@@ -1316,6 +1389,11 @@ Mason- I was curious if, besides the second machine idea, it might be cost effec
 
 **So:** Phase 11 records how long items wait on the queue, and how much of that is Linux gates. Phase 11's decision is then between nothing, a second machine and an EC2 build agent, with the numbers.
 Mason- I'm getting curious about running and building tests on windows. I started out writing this by hand and found Visual Studio my preferred editor and a light years better debugger. I also have found Visual Studios C++ compiler way easier to figure out the compiler errors, especially for templates. I also have really enjoyed the Visual Studio GIT support. But I just don't write code that much anymore / at all. I barely look at the diffs ever. I haven't used the debugger in several months. I don't want to kill Windows support so it would be nice to run the Windows build / test once a day to make sure it is an option, but I think having every item do a Windows build / test is just wasting resources at this time. The only issue is that I currently database helper, unit tests, test helper, and the server for both knotty yoga and community finder from Visual Studio so I would need easy commands that leave a docker container with the built servers and scripts to easily run all of the above to a docker container to test my flows locally. This seems pretty easy. What do you think? The video players would remain Windows things.
+- → Plan: **I think it's right, and it's a big saving.** It's now **OQ-40**, with the details:
+  - **Time:** a Windows round (an incremental build and 13.4 minutes of tests, about 16 minutes or more) is over half of each item's 30-minute gate round. Without it, an item's gates take about 12 minutes, and the queue carries about twice as many items a night.
+  - **The risk:** a Windows-only break shows up the next morning, not in the item. My notes list several: `windef.h`'s macro names (`far`, `DELETE`, `IN`…), `crow::HTTPMethod` casing, `_putenv_s` with an empty value, header order. Most can become house rules (D19.3.1) that catch them in seconds on every item, on any platform.
+  - **Your Docker commands:** a few TypeScript commands (`wst dev …`) that build from your checkout in the Linux build containers we already have, then run the database helper, the tests, the test helper and both servers in containers, with the ports your `ng serve` proxy expects.
+  - **A bonus:** the slots' walkthrough servers would run in containers too, so the firewall prompts go away for good.
 
 ### Also found: `claude plugin eval` could replace most of `eval`
 Claude Code's plugin evals run each case in fresh `claude -p` sessions, 3 times by default, plus a run without the plugin for comparison. Its graders are free (patterns, tools used, tool order, files) or a judge model. That's most of what Phase 9's `eval` part (about 150 lines) was going to do.
@@ -1340,7 +1418,7 @@ In layer order, lowest first:
 - **Phase 10.3:** your step, linking the Console organization and making the key.
 - **The pilot (Phase 11)** runs all of it, and records what each check found, what you'd have found yourself, and what it missed.
 
-## D19 Research and brainstorm: more ways to check the system and add value *(12/10, your request in OQ-26; OQ-34 to OQ-37 open)*
+## D19 Research and brainstorm: more ways to check the system and add value *(12/10, your request in OQ-26; OQ-34 to OQ-37 decided 12/10, all A; your comments answered in 0.28)*
 **What you asked** (OQ-26, twice):
 - research libraries and tools that do a specialised job without a model;
 - brainstorm other ways to validate the system or add value, getting creative since it runs overnight.
@@ -1361,25 +1439,29 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Would catch here:** controls the Tab key never reaches, focus you can't see, focus traps in dialogs, and what a screen reader announces changing without anyone noticing.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.3, before the pilot (OQ-34 A).
 
 #### D19.1.2 Text at 200% *(Yes, 6d)*
 - **Tool:** the page with its root font size doubled, at 390 px.
 - **Would catch here:** labels and buttons that clip when someone uses large text on their phone (WCAG's resize-text rule).
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.3, before the pilot (OQ-34 A).
 
 #### D19.1.3 Time zone and language *(Yes, 6d)*
 - **Tool:** Playwright's `timezoneId` and `locale`.
 - **Would catch here:** a member booking from another time zone sees the wrong class time; dates in another format. The wall-clock bugs in my notes came from here.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.3, before the pilot (OQ-34 A).
 
-#### D19.1.4 Real phones *(your call, OQ-37)*
+#### D19.1.4 Real phones *(not yet: OQ-37 A)*
 - **Tool:** BrowserStack or LambdaTest real-device clouds (paid).
 - **Would catch here:** what WebKit on Windows still misses: real iOS Safari, real Android Chrome, real keyboards and notches.
 - **Tokens:** none.
 - **My take:** I'd wait until the pilot shows WebKit missing something.
 - Mason- This sounds good.
+- → Plan: **Decided: not yet** (OQ-37 A). The pilot records any bug you find on your own phone that the captures missed; that's the evidence for paying later.
 
 #### D19.1.5 Firefox *(later)*
 - **Tool:** Playwright's Firefox.
@@ -1393,12 +1475,14 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Would catch here:** a class booked over capacity, a paid purchase with no payment row, an entitlement count that doesn't add up, orphan rows. The pages can look right while the data is wrong.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.2, before the pilot (OQ-34 A).
 
 #### D19.2.2 Races on the things that matter *(Yes, 6d)*
 - **Tool:** a small script firing 20 requests at once (or k6).
 - **Would catch here:** two members getting the last spot; a double charge from two Pay presses with different keys; two admins saving one product. A studio's worst bugs are these.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.2, before the pilot (OQ-34 A).
 
 #### D19.2.3 API fuzzing *(Yes, 6d, in TypeScript)*
 - **Tool:** a TypeScript fuzzer (fast-check) over the route census's list, each route as each role, with hostile JSON bodies.
@@ -1406,31 +1490,36 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Tokens:** none.
 - **My take:** Schemathesis does this best, but it needs an OpenAPI description we don't have. Schemathesis if the video API doc ever becomes OpenAPI.
 - Mason- Is the OpenAPI description something we could do? Would it be worth the effort?
+- → Plan: **Its own question now: OQ-41.** In short: yes, it's doable, and the biggest payoff isn't the fuzzing. It's a typed client for the UI, generated from the description, which would end the hand-written field mapping in `ServerAccessNetwork` (a mistake that has bitten us before). It's a project of its own, so I'd do it after the pilot.
 
 #### D19.2.4 Property-based tests in C++ *(Yes, 6d, on a few functions)*
 - **Tool:** RapidCheck, which plugs into Google Test (`RC_GTEST_PROP`), added through Conan or FetchContent.
 - **Would catch here:** thousands of generated cases for pure logic: proration, money arithmetic, `FormatString`, stepping dates across DST, JSON round trips. That includes the "0002 becomes 2" bug in my notes.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.1, before the pilot (OQ-34 A).
 
 #### D19.2.5 Fuzzing the parsers *(Yes, 6d, weekly)*
 - **Tool:** libFuzzer, in the Linux sanitizer build, beside the sanitizers.
 - **Would catch here:** crashes in the JSON wrapper, cookie and query parsing, and `FormatString` on hostile input.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.1, before the pilot (OQ-34 A).
 
 #### D19.2.6 Network faults *(Yes, 6d, weekly)*
 - **Tool:** Toxiproxy (a Docker image) between the server and Postgres, and the Square sandbox.
 - **Would catch here:** the database dropping mid-request, or Square answering slowly: does a purchase end half-written?
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.2, before the pilot (OQ-34 A).
 
-#### D19.2.7 Soak test *(later, after the pilot)*
+#### D19.2.7 Soak test *(after the pilot: Phase 13)*
 - **Tool:** k6 for an hour against a slot's server.
 - **Would catch here:** memory that grows and never comes back, and pages that slow down over time.
 - **Tokens:** none.
 - **My take:** the machine's time is better spent on correctness first.
 - Mason- Very interested in this even if after the pilot.
+- → Plan: **Decided: yes, after the pilot,** in a new **Phase 13 (After the pilot)**, so it's written down and doesn't get lost.
 
 #### D19.2.8 Migration safety *(later)*
 - **Tool:** squawk (a Postgres migration linter), and a schema comparison of a fresh install against a migrated one.
@@ -1451,6 +1540,7 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Tokens:** none.
 - **My take:** these are the mistakes that keep coming back, caught in seconds instead of in review. §2b adds to them from your tweaks.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.1, before the pilot (OQ-34 A).
 
 #### D19.3.2 Untested changed lines *(Yes, 6d)*
 - **Tool:** coverage (llvm-cov on Linux, Karma's own coverage), compared with the diff. diff-cover does this, but it's Python, so a short TypeScript version.
@@ -1458,18 +1548,21 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Tokens:** none.
 - **My take:** the validator wants an explanation in the note for untested changed lines, rather than failing outright.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.1, before the pilot (OQ-34 A).
 
 #### D19.3.3 Dead code *(Yes, 6d, weekly, report only)*
 - **Tool:** knip for the UI.
 - **Would catch here:** exports nothing uses, left behind by refactors.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.1, before the pilot (OQ-34 A).
 
 #### D19.3.4 Bundle size *(Yes, 6d)*
 - **Tool:** Angular's build budgets.
 - **Would catch here:** a dependency that doubles what a phone downloads.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.1, before the pilot (OQ-34 A).
 
 #### D19.3.5 Docs that drifted *(Yes, 6d, weekly)*
 - **Tool:** a script comparing CLAUDE.md's env-var table with the code's reads, `ui/CLAUDE.md`'s route table with `app.routes.ts`, and my notes' file and function names with the code.
@@ -1477,40 +1570,46 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Tokens:** none.
 - **My take:** a drifted line becomes a finding.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.1, before the pilot (OQ-34 A).
 
-#### D19.3.6 Dependency rehearsal *(later)*
+#### D19.3.6 Dependency rehearsal *(Yes, 6d, weekly, report only; was later)*
 - **Tool:** a weekly scratch branch with each dependency's latest patch release, through the gates.
 - **Would catch here:** updates that break, found before they're urgent. The Angular 22 and Node upgrade could be rehearsed the same way.
 - **Tokens:** none.
 - **My take:** report only, in *Night report*, with no work items unless you ask.
 - Mason- Let's do it!
+- → Plan: **Decided: yes, before the pilot** (it was *later*): weekly and report only, a new checkbox in 6d.1.
 
 ### D19.4 Running the business
-#### D19.4.1 Watching the live site *(your call, OQ-35)*
+#### D19.4.1 Watching the live site *(Yes: OQ-35 A, 6d.3)*
 - **Tool:** a nightly visit to the public pages, signed out and read-only.
 - **Would catch here:** production problems before a customer finds them: is it up, are there console errors, when does the certificate expire, is the sitemap valid.
 - **Tokens:** none.
 - **My take:** D8 forbids anything against production, so this needs your exception.
 - Mason- Let's do it! You have my grant for your exception for this.
+- → Plan: **Decided: yes** (OQ-35 A). D8 now names it as the one exception to "nothing against production", the guard allows exactly its addresses for this one script (7.4), and 6d.3 builds it.
 
-#### D19.4.2 Backup restore drill *(your call, OQ-36)*
+#### D19.4.2 Backup restore drill *(no: OQ-36 A)*
 - **Tool:** restore the latest production backup into a `stream_*` database and run the walkthrough on it.
 - **Would catch here:** backups that don't restore, found before the day you need one.
 - **Tokens:** none.
 - **My take:** it puts real customer data on this machine, and needs AWS access.
 - Mason- This feels like it would violate privacy rules.
+- → Plan: **Agreed: no** (OQ-36 A). Real members' data stays off this machine. A restore drill belongs on AWS, where the data already lives, which makes it a candidate for `Deploying to AWS.md`, not this plan.
 
 #### D19.4.3 The morning summary shows, not just counts *(Yes, 6d)*
 - **Tool:** the 9 AM summary includes the night's top three findings, with a screenshot each.
 - **Would catch here:** nothing new; you see what matters without opening notes.
 - **Tokens:** a little.
 - Mason- Let's do it! I like the idea.
+- → Plan: **Decided: yes,** Phase 6d.3, before the pilot (OQ-34 A).
 
-#### D19.4.4 Real users' friction *(no)*
+#### D19.4.4 Real users' friction *(its own plan doc: Analytics)*
 - **Tool:** analytics on the live site.
 - **Would catch here:** where real members give up.
 - **My take:** there's no analytics on the site, and adding it is a product decision, not a check.
 - Mason- Can you add a stub document with my template to the vault for analytics? I don't want to drop this. It would be nice to create the document, put this info in it, and a work item in this document to add some kind of auto validation of analytics as a recurring job as part of that process.
+- → Plan: **Done (0.28):** a new stub plan doc, [[Analytics]], from your Claude template. It has this idea, the questions it raises (which tool, consent, what to measure), and a phase for a recurring check that analytics is still recording. Nothing in this plan waits on it.
 
 ### D19.5 Platform, not Knotty Yoga *(12/10: your note under D18's points; all Yes, 6d.4)*
 **Your rule:** this is a platform. Nothing about one studio belongs in the code: not its styling, not its fonts, not its words. Each studio's look and text come from its data, which the admin console changes.
@@ -1526,12 +1625,14 @@ The running check catches what source rules miss: a value built up in TypeScript
 - **On the pages:** after each step, every element with an inline `style` is listed. Those set by Angular Material or the CDK (overlays, ripples) are allowed by name; anything else is a finding.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.4, before the pilot (OQ-34 A).
 
 #### D19.5.2 Fonts, weights and text formatting only from the theme *(your second point)*
 - **In the source:** stylelint with the `stylelint-declaration-strict-value` plugin. In SCSS, `font-family`, `font-weight`, `font-size`, `line-height`, `letter-spacing`, `text-transform` and every colour must be a `var(--…)` from the Site Theme, never a literal. The few literal values allowed (`inherit`, `0`) are listed.
 - **On the pages:** under the second studio's theme, every visible text element's computed font family, weight and size must be one the theme defines. A text element still in our font, or in a weight the theme doesn't have, names its element and the CSS rule that set it. The same goes for colours outside the theme's palette.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.4, before the pilot (OQ-34 A).
 
 #### D19.5.3 No studio text in the code *(your third point)*
 - **In the source:** "Knotty Yoga", "knottyyoga", our address, phone number and email, and the studio's own phrases, are refused in templates, TypeScript, C++ email templates and SCSS. They're allowed only in seed data and tests. The list of phrases lives in the repo note, for you to add to.
@@ -1539,18 +1640,21 @@ The running check catches what source rules miss: a value built up in TypeScript
 - **Text that's the same for both studios:** the walkthrough runs as both studios, and every bit of text that's identical on both is listed per page. Most of it is rightly platform text ("Sign in", "Book"). One batched Haiku request per walkthrough reads the list and flags anything that sounds like one studio's own voice (a welcome line, a policy, a description). Each flag is a finding, to move into a site setting.
 - **Tokens:** a little (that one request).
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.4, before the pilot (OQ-34 A).
 
 #### D19.5.4 Other studios' themes *(Yes, 6d)*
 - **Tool:** the walkthrough's public and checkout pages under three more test Site Themes: other fonts and colours, a very long studio name, a tall logo.
 - **Would catch here:** contrast that fails in another palette, and layouts that only work with our name's length.
 - **Tokens:** some (§1b looks at them).
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.4, before the pilot (OQ-34 A).
 
 #### D19.5.5 Two studios, one database *(Yes, 6d, in the permission matrix)*
 - **Tool:** the permission matrix (6b.1) with two sites: site A's member asking for site B's ids, and the `X-Honuware-Site` header changed.
 - **Would catch here:** one studio's members or data showing on another's site: the worst possible bug for a multi-studio platform.
 - **Tokens:** none.
 - Mason- Let's do it!
+- → Plan: **Decided: yes,** Phase 6d.4, before the pilot (OQ-34 A).
 
 **In `Design rules.md` too:** your three points become rules there (6c.1), so the design stage checks them by eye, and §2b can add to them.
 
@@ -2100,6 +2204,11 @@ Today's route census (Beta 12.2) sends every route signed out and requires a 401
 ### 6b.4 Every walkthrough step checks itself *(workstation_tools: `packet\walkthrough-kit.mjs`)*
 - [ ] **Layout:** the mobile audit's checks (`ui\e2e\mobile-audit\layout-checks.ts`: overlap, cramped text, overflow, clipping), loaded from the repo under test when it has them.
 - [ ] **Accessibility:** `@axe-core/playwright` on each step.
+- [ ] **LayoutLens** *(0.28, your note under P4)*:
+  - installed and pinned in `workstation_tools\checks\python\` (its own virtual environment and a requirements file; no Python of ours);
+  - its keyless layout checks, through its pytest plugin, on each step's page at the phone and desktop sizes. Never its model checks;
+  - its findings go into the step's line, marked as LayoutLens's;
+  - the kit's self-test page (below) checks that it runs and reports.
 - [ ] **Errors:** console errors, uncaught exceptions, failed requests and server errors. A step lists the ones it expects; anything else is a finding.
 - [ ] **Speed:** requests slower than one second, listed, not failed.
 - [ ] **Every width, two engines:** the audit's seven sizes from `viewports.ts`, plus 320 px, a phone on its side and 2560 px; the iPhone and iPad sizes in WebKit too. 15 captures a step.
@@ -2189,7 +2298,7 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 - C4 *(judge)* Four written tweaks through §2b's prompt are sorted right: a one-off, a design rule, a house rule and a workflow change. One that contradicts an existing rule says so.
 - C5 *(you)* You've edited `Design rules.md` and `Personas.md` and ticked here: - [ ]
 
-## Phase 6d — More checks from the research *(D19; before the pilot unless OQ-34 says otherwise)*
+## Phase 6d — More checks from the research *(D19; before the pilot: OQ-34 A)*
 The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except the themes, which §1b looks at, and the platform-text request (6d.4). Lowest layers first: the C++ libraries, then the app's server, then the UI, then the checks that drive the running site.
 
 ### 6d.1 The code's own checks *(server_components; knottyyoga; communityfinder; workstation_tools)*
@@ -2203,6 +2312,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] **libFuzzer** targets for the JSON wrapper, cookie and query parsing, and `FormatString`, in the weekly sanitizer build (6b.5).
 - [ ] **knip** and the Angular **bundle budgets**, in the UI gate (budgets) and weekly (knip, report only).
 - [ ] **Drifted docs:** the env-var table, the route table and my notes' file and function names, compared with the code weekly. `ui/CLAUDE.md`'s stale route table is the first finding.
+- [ ] **Dependency rehearsal** *(D19.3.6, 0.28: was later)*: weekly, a scratch branch with each dependency's latest patch release, through the gates. Report only, in *Night report*, with no work items unless you ask.
 
 ### 6d.2 The data and the server under stress *(knottyyoga; workstation_tools)*
 - [ ] **Data health:** invariant queries in knottyyoga's repo note (capacity, payments, entitlements, orphans), run after every walkthrough, break-it and explore run. A broken invariant is a bug finding, replayed like any other.
@@ -2215,6 +2325,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] **Text at 200%,** at 390 px, on every step.
 - [ ] **Time zone and language:** the walkthrough once more in another time zone and the `en-GB` locale. Dates and class times must read correctly.
 - [ ] **The 9 AM summary** includes the night's top three findings, with a screenshot each.
+- [ ] **The live site, read-only** *(D19.4.1, OQ-35 A)*: nightly, signed out, GET requests only, to the public pages (about 20 a night). It checks the site is up, the console has no errors, the certificate isn't about to expire and the sitemap is valid. A failure tells you at once, outside quiet hours. The guard rule allowing exactly these addresses, for this script alone, is in 7.4.
 
 ### 6d.4 Platform, not Knotty Yoga *(D19.5, 0.27; knottyyoga: seed data for scratch databases, repo note; workstation_tools: the kit)*
 - [ ] **The made-up second studio:** seed data for scratch databases only. Its own name, contact details and text in every site setting, and a Site Theme whose fonts, weights and colours are each easy to tell from ours. The walkthrough runs once as it, after the normal run.
@@ -2270,6 +2381,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 ### 7.4 `guard`
 - [ ] Rules read from the table. It refuses everything if they can't be read, and records each verdict.
 - [ ] *(D18)* 6c.4's rules: tests that a break-it or explore session can't reach another address, the web or live Square, or read the credit key.
+- [ ] *(OQ-35 A, 0.28)* The live-site exception: only the 6d.3 script may reach production, only its listed public addresses, and only with GET. Tests: the script's own requests pass; a POST, an `/api/` address, or the same address from any other session is refused.
 
 ### 7.5 `validator`
 - [ ] Command, trace and judge checks.
@@ -2291,7 +2403,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
   - an extra unpushed commit on `master`;
   - a non-fast-forward.
   With everything in order, exactly the merge commit arrives.
-- C6 *(command)* *(D18)* `recordFinding` refuses a second open finding with the same fingerprint. The guard refuses each of 6c.4's cases.
+- C6 *(command)* *(D18)* `recordFinding` refuses a second open finding with the same fingerprint. The guard refuses each of 6c.4's cases. *(0.28)* It allows the live-site script's GETs to its listed addresses, and refuses a POST from it, an `/api/` address, and the same addresses from any other session.
 
 ## Phase 8 — Running: sessions, tick, queue, notify *(D17)*
 ### 8.1 `sessions`
@@ -2394,7 +2506,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - C2 *(command)* No PowerShell is left except `gate.ps1`'s shim, and nothing in the repos or my notes names a removed script.
 - C3 *(command)* The tick has run for a day from log-on with nothing queued, and started no dispatcher session.
 
-## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24; after Phases 6b and 6c, OQ-32; and after 6d unless OQ-34 says otherwise)*
+## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24; after Phases 6b and 6c, OQ-32; and after 6d, OQ-34 A)*
 - [ ] Two Knotty Yoga streams: Beta feedback 12.4f (a refused signup gets a code) and 12.4a (Manage Products' own endpoints), D7's first pair since 12/8. The rest of Phase 11 and 13.1, the pair first planned, were built by hand first.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
@@ -2415,7 +2527,8 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
   - ***Opportunities for improvement* (§2b):** how many proposals each item made, and how many you accepted;
   - **the platform checks (6d.4):** what they found in today's code;
   - **break it,** per item: findings, how many reproduced, how many were fixed in the item and how many became work items, and whether you agreed with each call;
-  - **the step checks:** what they flagged, and how much of it was real;
+  - **the step checks:** what they flagged, and how much of it was real. *(0.28)* LayoutLens separately: what it found that our own checks didn't;
+  - *(0.28)* **your plan, per item:** each stage's reported cost, so OQ-38's items-a-day estimate becomes a measurement;
   - **the model review of every screenshot (§1b):** what it found that the scripts didn't, its false alarms, its cost per item, and whether it had to step down;
   - **phones:** any bug you found on your own phone that the 15 captures missed (OQ-37's evidence);
   - **Phase 6d's checks:** findings from each;
@@ -2436,12 +2549,33 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] The queue sends Linux jobs there.
 - [ ] *Or, if Phase 11 chose EC2 (0.27):* a spot instance with the build images and its own cache volumes, started by the queue only while Linux jobs wait, and stopped when they're done. Never the production server.
 
+## Phase 13 — After the pilot *(0.28: D19 ideas you want kept, for after Phase 11)*
+### 13.1 Soak test *(D19.2.7: "very interested, even if after the pilot")*
+- [ ] k6 against a slot's server for an hour, on a lived-in `stream_*` database, with a mix of the walkthroughs' requests: browsing, signing in, booking, buying in the Square sandbox.
+- [ ] The server's memory and each route's response times recorded every minute. A memory curve that keeps climbing, or a route that slows down over the hour, is a finding.
+- [ ] Weekly, at the lowest priority in the queue, after the night checks. Report in *Night report*.
+
+### 13.2 OpenAPI *(only if OQ-41 says so)*
+- [ ] Planned in its own doc first, as OQ-41's answer says.
+
+**Done when**
+- C1 *(command)* A soak run finishes on a scratch database, and its report has the memory curve and each route's times.
+- C2 *(command)* A planted leak (a cache that never evicts, on a test-only build) shows as a climbing memory curve and is reported as a finding.
+- C3 *(judge)* The first real run's findings are listed here: fixed, made a work item, or explained.
+
 # Open questions
 
-Waiting on you: OQ-34 to OQ-37, from D19's research, and OQ-38, the monthly budget (new in 0.27). The research and my take on each idea are in **D19**.
+**Waiting on you (0.28): everything from your 12/10 comments that needs more discussion is here, OQ-38 to OQ-42.** Each one points back to the comment it came from, and each has my recommendation.
+- **OQ-38:** Max or Ultra, now with how many items a day each could carry.
+- **OQ-39:** when in the month to spend the API credit.
+- **OQ-40:** Windows once a day instead of in every item, with Docker commands for your own runs.
+- **OQ-41:** an OpenAPI description of the server's API.
+- **OQ-42:** Anthropic's `frontend-design` skill and the `design-review` agent: use them, or borrow from them.
+
+OQ-34 to OQ-37 (all A) are under *Resolved questions*.
 
 **OQ-38. How much to spend each month on checking?** *(D18, What it costs a month; your note under §3)* Your 100 USD Max plan comes with 100 USD of API credit a month; Ultra (200 USD) comes with 200. Everything paid from the credit now fits inside it by design.
-- **A, stay on Max** *(my recommendation)*:
+- **A, stay on Max for now** *(my recommendation; 0.28: with a rule for when to switch)*:
   - every item gets Haiku on every capture, Sonnet on the phone captures of the steps it changed, an Opus design review, triage and §2b's proposals, about 1 USD an item;
   - about one explore run a night;
   - it steps down only in a month with more than about 60 items, and tells you;
@@ -2451,35 +2585,68 @@ Waiting on you: OQ-34 to OQ-37, from D19's research, and OQ-38, the monthly budg
   - with it: Sonnet on every capture, not just phones (about 0.75 USD more an item), and about three explore runs a night;
   - 100 USD a month more than A.
   - Mason- How many items can I do a month / day with each? I'd really like to get a lot of things done. The no five hour window sounds appealing. Especially if I've flooded you with work I want to get done overnight.
+  - → Plan: **My best estimate, from your own last two weeks** (D18, *Costs, with your own numbers*):
+    - **Max:** roughly **2 to 4 phase-sized items a day** from the streams, on top of your own sessions with me. On a busy night, the five-hour limit could stop both streams until its reset.
+    - **Ultra:** roughly **twice that**, and nothing overnight waits on a five-hour reset. That's the case where you've flooded me with work.
+    - **The checking doesn't change the count** on either. The credit only sets how closely each item is checked.
+    - **The machine and your review time** may limit before either plan does: about 6 to 9 items a night with Windows in every item, roughly twice that without (OQ-40).
+  - → Plan: **What would firm it up, and when to switch:**
+    - **Your step:** type `/usage` in Claude Code and add its weekly % here, with what we did this week. Last week your plan carried about 1,840 USD of work at list price; the % tells me how much room was left.
+    - **The rule I'd use:** stay on Max through Phases 6 to 10, which are mostly you and me, as now. Switch to Ultra for the pilot month if your own sessions already use more than about half the weekly limit, or if the pilot's first week shows the streams waiting on a limit most nights. It's month to month.
 
-**OQ-34. Does Phase 6d come before the pilot too?** *(D19, Phase 6d)* 6d is D19's "Yes" ideas: house rules as checks, untested changed lines, RapidCheck, data health, the race tests, the API fuzzer, network faults, keyboard and large-text passes, time zones, other studios' themes, two studios in one database, and a better morning summary.
-- **A, yes, all before the pilot** *(my recommendation, since you chose this for D18)*: the pilot tests everything at once. It comes later, maybe a week, since most of these are small scripts.
-- **B, only the house rules and data health before; the rest after.** Those two help every item the pilot builds. The others mostly find old bugs, which they can do any time.
-- **C, all of it after the pilot.**
-- Mason- A
+**OQ-39. When in the month should the API credit be spent?** *(D18, Paying for it; your note under P5)* The credit expires monthly, and spending it never relieves your plan's limits, since the two are separate pools (*Costs, with your own numbers*). So the only aim is to use all of it without running out early.
+- **A, evenly through the month, with leftovers spent at the end** *(my recommendation; what 0.27 built)*:
+  - each share is spent no faster than the month's elapsed fraction of it;
+  - in the last three days, whatever is left of the per-item share moves to explore;
+  - *new:* while your plan is waiting on its limit overnight, the slots it frees may run explore on the credit, still paced. Idle time then turns into checking instead of nothing.
+  - **Good:** never runs dry mid-month, and nothing is wasted.
+- **B, all at the start:** spend freely from the 1st until it's gone.
+  - **Good:** simplest, and certain to be used.
+  - **Weak:** most months the second half has no model checks at all, and items reach you without their screenshot review and design stage (OQ-31).
+- **C, a quarter each week,** with each week's leftovers carried into the next.
+  - **Good:** a middle way.
+  - **Weak:** a busy week steps down early while money sits unused for later weeks.
 
-**OQ-35. May a nightly script visit the live site?** *(D19, the platform)* D8 forbids anything against production. This would be one exception.
-- **A, yes, read-only** *(my recommendation)*:
-  - signed out, GET requests only, to the public pages;
-  - it checks the site is up, the console has no errors, the certificate isn't about to expire and the sitemap is valid;
-  - about 20 requests a night;
-  - the guard allows exactly those addresses, for this one script, and nothing else to production.
-- **B, no:** production stays entirely off limits, as D8 says.
-- Mason- A
+**OQ-40. Windows builds and tests once a day instead of in every item?** *(D18, EC2 for the builds; your note there)* Your idea: Linux only in each item; a daily Windows build and test run so Windows stays an option; and easy Docker commands for your own runs of the database helper, unit tests, test helper and both servers. The video players stay Windows.
+- **A, yes, as you describe** *(my recommendation)*:
+  - **Per item:** the Linux gate and Karma on Linux only. Each gate round drops from about 30 minutes to about 12, so the queue carries about twice as many items a night.
+  - **Once a day:** knottyyoga, CommunityFinder and honuware built and tested on Windows from `master`, at the lowest priority, overnight. A failure becomes a work item at `2 High` and is in the 9 AM summary, since it's what you'd open in Visual Studio.
+  - **The Windows traps I know** become house rules (D19.3.1), so most are caught in every item anyway: `windef.h`'s macro names, `crow::HTTPMethod` casing, `_putenv_s` with an empty value.
+  - **The slots' walkthrough servers** run from the Linux build, in containers. That also ends the Windows firewall prompts.
+  - **Your commands**, in TypeScript (`wst dev …`): build your checkout in the Linux build containers we already have (warm caches), then:
+    - `dev db` resets your local database with the database helper (yours to run; the guard still refuses it to every stream, D8);
+    - `dev test` runs the unit tests;
+    - `dev helper` runs the test helper with whatever you pass it;
+    - `dev up` starts both servers on the ports your `ng serve` proxy expects.
+    
+    Each prints what it ran, so nothing is hidden. Visual Studio still opens and builds everything on Windows whenever you want it.
+  - **Weak:** a Windows-only break is found the next morning, not in the item; the house rules catch most. Debugging in a container means gdb, not Visual Studio's debugger, unless you build on Windows for that session.
+  - Built as a new phase before the pilot, once you've answered.
+- **B, as A, but Windows weekly, not daily.** Less machine time; a break can sit for days.
+- **C, keep Windows in every item,** as now.
+- **And your flows:** is that list complete? Anything you run from Visual Studio besides the database helper, unit tests, test helper and the two servers?
 
-**OQ-36. A backup restore drill?** *(D19, the platform)* Restore the latest production backup into a scratch database here and run the walkthrough on it, to prove the backups work.
-- **A, no, for now** *(my recommendation)*: it puts real members' names, emails and purchases on this machine, and needs AWS access, which D8 forbids. Better done on AWS as part of the deploy plan.
-- **B, yes, monthly:** with the data scrubbed (names, emails and card details replaced) before anything else touches it, and the scratch database dropped afterwards.
-- Mason- A
+**OQ-41. An OpenAPI description of the server's API?** *(D19.2.3; your note there)* An OpenAPI description is a file listing every route, who may call it, and the exact shape of what it takes and returns.
+- **What it would buy:**
+  - **Schemathesis,** the best API fuzzer, which uses the shapes to build hostile requests that get further than random JSON;
+  - **a typed client for the UI, generated from the file.** `ServerAccessNetwork` maps fields by hand today, and a field added on the server but not mapped has already caused bugs (my notes). That's the biggest payoff;
+  - **documentation** for the video platform's API partners, which that plan needs anyway.
+- **What it costs:** the routes are easy (the route census already lists them), but each route's request and response shapes are written by hand in C++ today, with no schema to read. A first draft can be inferred from real traffic: the walkthroughs' recorded requests run through a third-party tool, then corrected by hand. Then a check in the gate that keeps the file and the code in step. Days of work, not hours, and its own plan.
+- **A, yes, after the pilot, as its own plan doc** *(my recommendation)*: start with the video API, which needs a public description anyway, then the rest. Phase 13.2 holds its place.
+- **B, yes, now,** in Phase 6d. The pilot gets later.
+- **C, no:** fast-check's fuzzer (6d.2) is enough.
 
-**OQ-37. Paying for real phones?** *(D19, mobile)* BrowserStack and LambdaTest rent time on real iPhones and Android phones by monthly subscription. Playwright runs against them.
-- **A, not yet** *(my recommendation)*: WebKit (D18 §1) gets much of the way for nothing. The pilot records any bug you find on your own phone that the captures missed, and that's the evidence for paying.
-- **B, yes, now:** the nightly crawl and the checkout steps run on two real iPhones and an Android phone too.
-- Mason- A
+**OQ-42. `frontend-design` and `design-review`: use them, or borrow from them?** *(D18, P3; your note there)*
+- **A, borrow, don't install** *(my recommendation)*:
+  - `design-review`'s checklist (interaction, responsiveness, visual polish, accessibility, robustness, content) goes into `Design rules.md`;
+  - `frontend-design`'s parts on layout, spacing and the empty, loading and error states go in too;
+  - our design stage stays one batched request, inside the credit.
+- **B, A, plus `frontend-design` in the build stage** for new pages. **Weak:** it pushes distinctive fonts and colours, against D19.5's rule that they come only from the studio's theme. Every page would need its advice overridden.
+- **C, install both as they are.** **Weak:** `design-review` drives a live browser over many turns, on your plan, in every item, and can't be batched.
 
 # Resolved questions
 
-OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9; OQ-26 answered 12/10 (your friend's review); OQ-29 to OQ-33 answered 12/10.
+OQ-1 to OQ-9 answered 12/5/2026; OQ-10 to OQ-13 answered 12/7 (your comments, moved here from D11 on 12/8); OQ-14 to OQ-20 answered 12/8; OQ-21 to OQ-25, OQ-27 and OQ-28 answered 12/9; OQ-26 answered 12/10 (your friend's review); OQ-29 to OQ-33 answered 12/10; OQ-34 to OQ-37 answered 12/10 (all A).
 
 **OQ-1. Who merges a branch into `master`?** *(D6)*
 - A (default): after you approve the review note, I merge locally, rerun the gates on the merged tree, and tell you it's ready; you push.
@@ -2859,7 +3026,52 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
     - `Personas.md` is yours to edit when it's drafted (6c.1).
   - *Changed 12/10 (0.27, your pushback in D18 §3):* 4 runs at 5 USD was 600 USD a month against a 100 USD credit, my mistake. Now about one run a night at 1.50 USD and 40 turns, paced from a 30 USD monthly share. You also added an eighth persona, a service provider.
 
+**OQ-34. Does Phase 6d come before the pilot too?** *(D19, Phase 6d)* 6d is D19's "Yes" ideas: house rules as checks, untested changed lines, RapidCheck, data health, the race tests, the API fuzzer, network faults, keyboard and large-text passes, time zones, other studios' themes, two studios in one database, and a better morning summary.
+- **A, yes, all before the pilot** *(my recommendation, since you chose this for D18)*: the pilot tests everything at once. It comes later, maybe a week, since most of these are small scripts.
+- **B, only the house rules and data health before; the rest after.** Those two help every item the pilot builds. The others mostly find old bugs, which they can do any time.
+- **C, all of it after the pilot.**
+- Mason- A
+- → Plan: **Decided: A.** All of Phase 6d comes before the pilot, and the pilot (Phase 11) follows it. Your D19 "Let's do it!" notes also moved dependency rehearsal (D19.3.6) into 6d.1, and the soak test (D19.2.7) into a new Phase 13 after the pilot.
+
+**OQ-35. May a nightly script visit the live site?** *(D19, the platform)* D8 forbids anything against production. This would be one exception.
+- **A, yes, read-only** *(my recommendation)*:
+  - signed out, GET requests only, to the public pages;
+  - it checks the site is up, the console has no errors, the certificate isn't about to expire and the sitemap is valid;
+  - about 20 requests a night;
+  - the guard allows exactly those addresses, for this one script, and nothing else to production.
+- **B, no:** production stays entirely off limits, as D8 says.
+- Mason- A
+- → Plan: **Decided: A.** D8 names it as its one exception, 6d.3 builds the script, and 7.4's guard rule allows exactly its addresses, for it alone, with tests that anything else is refused.
+
+**OQ-36. A backup restore drill?** *(D19, the platform)* Restore the latest production backup into a scratch database here and run the walkthrough on it, to prove the backups work.
+- **A, no, for now** *(my recommendation)*: it puts real members' names, emails and purchases on this machine, and needs AWS access, which D8 forbids. Better done on AWS as part of the deploy plan.
+- **B, yes, monthly:** with the data scrubbed (names, emails and card details replaced) before anything else touches it, and the scratch database dropped afterwards.
+- Mason- A
+- → Plan: **Decided: A.** No production data on this machine, as your D19.4.2 note says. A drill belongs on AWS, as a candidate for the deploy plan.
+
+**OQ-37. Paying for real phones?** *(D19, mobile)* BrowserStack and LambdaTest rent time on real iPhones and Android phones by monthly subscription. Playwright runs against them.
+- **A, not yet** *(my recommendation)*: WebKit (D18 §1) gets much of the way for nothing. The pilot records any bug you find on your own phone that the captures missed, and that's the evidence for paying.
+- **B, yes, now:** the nightly crawl and the checkout steps run on two real iPhones and an Android phone too.
+- Mason- A
+- → Plan: **Decided: A.** No subscription. The pilot records phone bugs the captures missed (Phase 11), and that evidence comes back to you.
+
 # Version history
+- **0.28 (12/10/2026):** Your answers to OQ-34 to OQ-37 (all A), and your comments in D18 and D19. Each comment has a "→ Plan" line under it. What needs more discussion is now OQ-38 to OQ-42.
+  - **New open questions:**
+    - **OQ-39:** when in the month to spend the credit;
+    - **OQ-40:** Windows once a day instead of in every item, plus Docker commands for your own runs;
+    - **OQ-41:** an OpenAPI description;
+    - **OQ-42:** `frontend-design` and `design-review`.
+    
+    OQ-38 stays open, with items-a-day estimates for Max and Ultra and a rule for when to switch.
+  - **Costs, with your own numbers:** a new subsection under D18's *Paying for it*, measured from your session logs. About 1,840 USD of work at list price in the week of 12/1, about 120 USD a phase. It covers how the plan's limits and the credit work, and how many items a day to expect.
+  - **Decided and built into the phases:**
+    - LayoutLens's keyless checks in 6b.4 (third-party Python is fine; we write none);
+    - the live-site check in D8, 6d.3 and 7.4 (OQ-35);
+    - dependency rehearsal in 6d.1;
+    - the soak test in a new Phase 13, after the pilot;
+    - break it writes a test plan per persona first (§3).
+  - **New doc:** `Analytics.md`, a stub from your Claude template (D19.4.4).
 - **0.27 (12/10/2026):** Your ten comments in D18 and D19, each answered with a "→ Plan" line under it.
   - **Tables flattened** into subsections, for your comments:
     - D18 *His points, checked*: P1 to P6;

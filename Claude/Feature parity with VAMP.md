@@ -308,8 +308,8 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** an account balance that members can top up, shown on the dashboard.
 - **We have:** vouchers and store credit, but no running balance.
 - **Suggested:** P3. One "credit" ledger per member, shown on My Account.
-- **Support?** Mason- I don't mind this idea tbh. I was toying with the idea of putting credits into a balance (like $2) for when a drive brings a carpool of 2 or more. 
-- **Priority?** Mason-
+- **Support?** Mason- I don't mind this idea tbh. I was toying with the idea of putting credits into a balance (like $2) for when a drive brings a carpool of 2 or more. This could be something that just adds to that balance. For memberships, they would automatically pull from this first before charging the remaining balance to the card. A lot of companies grant a Stay Fit benefit that people could just buy that dollar value into this pre paid account.
+- **Priority?** Mason- P1
 
 ### G8. Planned absences and make-ups (R7, R8, A7, I5, U3)
 - **VAMP:** a member reports an absence ahead of time and earns a make-up credit. Staff can grant credits, and members spend them on another class.
@@ -317,7 +317,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:**
   - P2 if G4 or G6 is chosen, since make-ups matter when classes are paid for one by one or by term.
   - P4 under unlimited memberships, where anyone can book another class anyway.
-- **Support?** Mason-
+- **Support?** Mason- For our membership based classes, this isn't an issue. We could kind of do this today tbh by granting a voucher with a limited product that it can be used for. I feel like supporting it would just be making that more automatic with the value of the slot of a class instance they are missing converted into a voucher for that product type. The support is there... it's more plumbing it into the system and adding a field on the product on whether this is supported, having an option in the UI for a customer to request this and some approval queue by staff to grant it OR making it somethin g
 - **Priority?** Mason-
 
 ### G9. Multi-track workshop events (R13)
