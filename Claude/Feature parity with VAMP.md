@@ -415,21 +415,21 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** cheaper per class when buying more; cheaper per extra family member.
 - **We have:** family-tier memberships only.
 - **Suggested:** P3, with G2.
-- **Support?** Mason- I have family and couples memberships already. 
+- **Support?** Mason- I have family and couples memberships already. For punch card support, we can price larger punch cards lower which accomplishes this so I don't see this as anything separate that we need to do.
 - **Priority?** Mason-
 
 ### G23. Sliding-scale prices (M15)
 - **VAMP:** a suggested price the buyer can change.
 - **We have:** nothing.
 - **Suggested:** P3, as a "pay what you can" option on a product, with a floor. It suits community and scholarship classes.
-- **Support?** Mason-
+- **Support?** Mason- I don't plan to do this and the legality is pretty iffy.
 - **Priority?** Mason-
 
 ### G24. Donations (M16)
 - **VAMP:** on its roadmap, not shipped.
 - **We have:** nothing.
 - **Suggested:** P4. A donation product plus a year-end receipt.
-- **Support?** Mason-
+- **Support?** Mason- For a for profit business, this seems a bit weird.
 - **Priority?** Mason-
 
 ### G25. Accounting and registration reports (Rp1, Rp4)
