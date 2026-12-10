@@ -1142,6 +1142,7 @@ D18 answered part of it: the night checks, Mailpit, `claude plugin eval`. This i
 - **No:** with the reason.
 
 **What I looked for:** tools that check one thing well and cheaply, and kinds of failure this code has actually had. The second came from my notes: about 70 gotchas, most of them bugs I made once and could make again.
+Mason- Like my above note, can you rewrite these as subsections with bulletted items? It's way easer for me to add comments to a subsection than rows in a table. After you do this, can you list the sections for me to go back and rereview by section name / number and title so I don't skip going back through the document to comment on these flattened tables?
 
 ### Mobile, beyond D18 §1
 | Idea | Tool | What it would catch here | Tokens | My take |
