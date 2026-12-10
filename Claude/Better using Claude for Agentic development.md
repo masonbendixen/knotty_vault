@@ -981,7 +981,7 @@ Between the walkthrough and *For you*:
 A defect goes back for one round of fixes and a new walkthrough of the steps it touched. Then the item goes to you, with any defect still open listed.
 
 It's a judgment, so a model does it. But it sees perhaps a dozen screenshots, not every page.
-Mason- It would be nice to build the list of things to look for iteratively. I feel like every time I've had you reformat something, it should be captured and seen if there is a generic concept and rule that can be applied going forward. It might b
+Mason- It would be nice to build the list of things to look for iteratively. I feel like every time I've had you reformat something, it should be captured and seen if there is a generic concept and rule that can be applied going forward. It might be nice to have some kind of Opportunity for improvement section in a review packet that enumerates the changes I requested and feedback I gave during the completion and review of that feature that can drive adding to this set of design principles as well as a vehicle for improving this agentic flow platform as a whole.
 
 ### 3. Breaking it: in every item, and in explore runs
 Breaking things happens in two places *(12/10: your OQ-29 answer, which talks about findings in "the feature you are implementing")*:
@@ -995,6 +995,7 @@ Breaking things happens in two places *(12/10: your OQ-29 answer, which talks ab
 
 **Explore runs are a new kind of work item, `explore`, at priority `5 Someday`.** D14's picking order means it runs only in a slot nothing else can use, mostly overnight, so it never delays real work.
 - **How many a night** (OQ-33, decided): up to 4, each capped at 5 USD and 100 turns, with the personas taking turns. That's at most 20 USD a night from the credit. Both numbers are settings in `Workflow.md`, for the pilot to tune.
+- Mason- Wait... 4 a day with up to $5 each? Um... that's $20/day and $600 a month. This is too expensive. Wouldn't this blow bast my API credit budget? This gets back to the general question: I'm on the $100/mo plan. I am okay upgrading to $200/mo but I'd like to review anything that is clearly going to blow past that. I'm not opposed to spending money 
 
 **One explore run** (the break-it stage works the same way, aimed at the item's changes):
 - a fresh `stream_*` database, either blank (where the onboarding dead ends live) or lived-in (many rows, long names, a few months of bookings);
