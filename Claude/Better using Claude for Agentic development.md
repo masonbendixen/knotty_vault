@@ -1324,6 +1324,7 @@ Mason- I'm really unsure about costs. Can you explain to me if I will need more 
   
   So long sessions cost the most: one session that ran for days came to about 1,570 USD by itself.
 - **I found no usage-limit stop in the logs,** but they may not record one. `/usage` in Claude Code shows how much of this week's limit you've used.
+- Mason- So should I restart sessions more often? I suppose that moving to this system with constant fresh sessions will help this a lot. I just need to be dilligent about killing claude windows and restarting often when working interactively.
 
 **How the limits work** *(your question under P5)*:
 - **Your plan (Max, 100 USD):** a five-hour limit and a weekly limit, each five times Pro's.
