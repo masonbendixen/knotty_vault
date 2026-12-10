@@ -1476,6 +1476,18 @@ Most of the work happens here: everything the agents follow and the kernel reads
 # Open questions
 
 **OQ-26. What did your friend suggest?** He was going to review this today. If his system does any of these differently, it's cheapest to change course before Phase 6 starts:
+- He said there is a Chrome extension by Anthropic I should look at and that it does some things better than playwright
+- He does break it tests for the user
+	- Be a hostile user with an account on the system
+	- Have it find items and generate bug reports and schedule them to be fixed
+	- Find friction points
+	- Find where a normal person might get stuck
+	- Caught a lot of dead ends
+- He has a design agent check designs
+- He has playwright do screen shots and then invokes some Python script library (can you investigate) that validates the UI.
+	- He said doing it with a script saves token costs
+- He said our Claude max accounts grant access to API credits that we can
+
 - how he records runs;
 - how he tests agents' behaviour;
 - how he keeps state;
