@@ -394,28 +394,28 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** PayPal, Stripe, Authorize.Net.
 - **We have:** Square only.
 - **Suggested:** P4 for Knotty Yoga. For selling the platform, a processor abstraction with Stripe as the second processor matters more (P3).
-- **Support?** Mason- Stripe seems high priority (and I might want to do it too). Figure out if stripe has some sort of embeddable payment control like Square has. That made integrating it REALLY easy. Check on their sandbox support as well. Check PayPal and Authorize.n
-- **Priority?** Mason-
+- **Support?** Mason- Stripe seems high priority (and I might want to do it too). Figure out if stripe has some sort of embeddable payment control like Square has. That made integrating it REALLY easy. Check on their sandbox support as well. Check PayPal and Authorize.net as well. I'm open to supporting any of them that aren't a ton of work to support but Stripe is high priority.
+- **Priority?** Mason- Stripe P2. Others, P3.
 
 ### G20. Passing card fees on to the customer (M9)
 - **VAMP:** an optional service charge equal to the processor fee.
 - **We have:** nothing.
 - **Suggested:** P4. Card surcharges have state-by-state rules.
-- **Support?** Mason-
+- **Support?** Mason- Nope. I think that this is tacky.
 - **Priority?** Mason-
 
 ### G21. Staff and instructor discounts (M10)
 - **VAMP:** a discount by role.
 - **We have:** comps, applied by hand.
 - **Suggested:** P3. A discount rule attached to a role.
-- **Support?** Mason-
+- **Support?** Mason- We have separate priced by permission that can be associated with a role. I think this might be easier to accomplish that way. I don't want to do a blanket XXX percentage for staff and instructors for things for which there is an actual cost like massage. I'm also more likely to give discounts on memberships and things like that versus things like a guest instructor that I need to pay their cost.
 - **Priority?** Mason-
 
 ### G22. Bulk and sibling discounts (M12, M13)
 - **VAMP:** cheaper per class when buying more; cheaper per extra family member.
 - **We have:** family-tier memberships only.
 - **Suggested:** P3, with G2.
-- **Support?** Mason-
+- **Support?** Mason- I have family and couples memberships already. 
 - **Priority?** Mason-
 
 ### G23. Sliding-scale prices (M15)
