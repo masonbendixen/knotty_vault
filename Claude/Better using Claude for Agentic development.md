@@ -1498,17 +1498,19 @@ Mason- Like my above note, can you rewrite these as subsections with bulletted i
 - **Would catch here:** backups that don't restore, found before the day you need one.
 - **Tokens:** none.
 - **My take:** it puts real customer data on this machine, and needs AWS access.
-- Mason- This feels like it would 
+- Mason- This feels like it would violate privacy rules.
 
 #### D19.4.3 The morning summary shows, not just counts *(Yes, 6d)*
 - **Tool:** the 9 AM summary includes the night's top three findings, with a screenshot each.
 - **Would catch here:** nothing new; you see what matters without opening notes.
 - **Tokens:** a little.
+- Mason- Let's do it! I like the idea.
 
 #### D19.4.4 Real users' friction *(no)*
 - **Tool:** analytics on the live site.
 - **Would catch here:** where real members give up.
 - **My take:** there's no analytics on the site, and adding it is a product decision, not a check.
+- Mason- Can you add a stub document with my template to the vault for analytics? I don't want to drop this. It would be nice to create the document, put this info in it, and a work item in this document to add some kind of auto validation of analytics as a recurring job as part of that process.
 
 ### D19.5 Platform, not Knotty Yoga *(12/10: your note under D18's points; all Yes, 6d.4)*
 **Your rule:** this is a platform. Nothing about one studio belongs in the code: not its styling, not its fonts, not its words. Each studio's look and text come from its data, which the admin console changes.
@@ -1523,27 +1525,32 @@ The running check catches what source rules miss: a value built up in TypeScript
 - **In the source:** no `style="…"` attribute and no `[style.x]` binding in a template, no `<style>` block, no inline `styles:` in a component. A short allow-list for the few places a value must be computed (a progress bar's width, say), each with a reason.
 - **On the pages:** after each step, every element with an inline `style` is listed. Those set by Angular Material or the CDK (overlays, ripples) are allowed by name; anything else is a finding.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.5.2 Fonts, weights and text formatting only from the theme *(your second point)*
 - **In the source:** stylelint with the `stylelint-declaration-strict-value` plugin. In SCSS, `font-family`, `font-weight`, `font-size`, `line-height`, `letter-spacing`, `text-transform` and every colour must be a `var(--…)` from the Site Theme, never a literal. The few literal values allowed (`inherit`, `0`) are listed.
 - **On the pages:** under the second studio's theme, every visible text element's computed font family, weight and size must be one the theme defines. A text element still in our font, or in a weight the theme doesn't have, names its element and the CSS rule that set it. The same goes for colours outside the theme's palette.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 #### D19.5.3 No studio text in the code *(your third point)*
 - **In the source:** "Knotty Yoga", "knottyyoga", our address, phone number and email, and the studio's own phrases, are refused in templates, TypeScript, C++ email templates and SCSS. They're allowed only in seed data and tests. The list of phrases lives in the repo note, for you to add to.
 - **On the pages and emails:** run as the second studio, any of those phrases anywhere on a page or in an email is a finding.
 - **Text that's the same for both studios:** the walkthrough runs as both studios, and every bit of text that's identical on both is listed per page. Most of it is rightly platform text ("Sign in", "Book"). One batched Haiku request per walkthrough reads the list and flags anything that sounds like one studio's own voice (a welcome line, a policy, a description). Each flag is a finding, to move into a site setting.
 - **Tokens:** a little (that one request).
+- Mason- Let's do it!
 
 #### D19.5.4 Other studios' themes *(Yes, 6d)*
 - **Tool:** the walkthrough's public and checkout pages under three more test Site Themes: other fonts and colours, a very long studio name, a tall logo.
 - **Would catch here:** contrast that fails in another palette, and layouts that only work with our name's length.
 - **Tokens:** some (§1b looks at them).
+- Mason- Let's do it!
 
 #### D19.5.5 Two studios, one database *(Yes, 6d, in the permission matrix)*
 - **Tool:** the permission matrix (6b.1) with two sites: site A's member asking for site B's ids, and the `X-Honuware-Site` header changed.
 - **Would catch here:** one studio's members or data showing on another's site: the worst possible bug for a multi-studio platform.
 - **Tokens:** none.
+- Mason- Let's do it!
 
 **In `Design rules.md` too:** your three points become rules there (6c.1), so the design stage checks them by eye, and §2b can add to them.
 
