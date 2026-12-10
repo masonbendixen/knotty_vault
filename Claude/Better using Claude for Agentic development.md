@@ -431,7 +431,7 @@ It's written at the merge, not before, because your tweaks can change things up 
 | Breaking an item, and explore runs *(D18)* | Sonnet | high | Following a persona and inventing ways in; every bug is replayed by a script, so a wrong report costs nothing. |
 | Design review of the screenshots *(D18)* | Fable | high | D12's planned Fable trial. Opus if it disappoints. |
 | Triage: is a finding part of the item, and is it big? *(D18)* | Sonnet | high | It decides what gets fixed now and what becomes a work item, by written rules. |
-| Sorting the screenshots a script flagged *(D18)* | Haiku, through the Batches API | low | Many small calls at half price, overnight. |
+| Reviewing every screenshot, the recording's frames and the words *(D18 §1b)* | Sonnet, through the Batches API | medium | You asked for the most checking the credit allows. Haiku first, then Sonnet, only if the credit runs short. |
 | `Queue.md`, the 9 AM summary, reading a failed gate's log | Haiku | low | Short, well-defined, and wrong answers are obvious. |
 | A merge or rebase with no conflicts, moving notes, media clean-up | none | | A script does it; no model needed. |
 
@@ -879,9 +879,12 @@ In `workstation_tools\`:
 
 D17's rule gets one more line:
 
-> **Scripts find, models judge.**
+> **Scripts check everything, and models look at everything too.**
 
-A script checks every screenshot, request and page for free. A model reads only what a script flagged, plus the few things that need judgment: whether a design is right, and what a hostile user would try next. That's his token saving, applied everywhere.
+*Changed 12/10 (your direction, 0.26):* this was "Scripts find, models judge". A model then saw only what a script flagged, which was the friend's token saving. You'd rather have as much checking as possible, unless tokens become the limit, especially on phones.
+- **A script** checks every screenshot, request and page, for free.
+- **A model also looks at every screenshot, at every width** (§1b). It isn't limited to what a script flagged, because a script can only find what someone thought to write a check for.
+- **If the credit runs short,** the model review steps down automatically, as §1b says, and you're told. It never just stops.
 
 ### His points, checked *(12/10, against Anthropic's docs and support pages)*
 | His point | What's true | What I suggest |
@@ -900,8 +903,20 @@ The walkthrough kit (`packet\walkthrough-kit.mjs`) takes a screenshot at each st
 - **Accessibility:** axe-core (`@axe-core/playwright`): contrast, missing labels, focus order.
 - **Errors:** console errors, uncaught exceptions, failed requests and server errors (each step lists the ones it expects).
 - **Speed:** requests slower than a second, listed, not failed.
-- **Phone width:** every step is also captured at 390 px, not only desktop.
-- **What changed:** a pixel comparison with the same step on the item's base, where the base has a run. Only changed screenshots go to a model (§2).
+- **Every width, two engines** *(12/10: more on phones)*. Every step is captured at every size below, not only desktop.
+  - The mobile audit's seven sizes (`viewports.ts`): 360, 375, 390 and 430 px phones, a tablet each way, and desktop.
+  - Plus 320 px (the narrowest WCAG asks for), a phone on its side (844 × 390), and a 2560 px wide screen.
+  - The iPhone and iPad sizes also run in **WebKit**, Safari's engine. Today they run in Chromium with an iPhone label, which misses Safari's own bugs: date fields, sticky bars, the `100vh` jump.
+  - That's 15 captures a step.
+- **Phone-only checks** on each phone capture:
+  - tap targets under 44 px (`--touch-target-min`);
+  - inputs under 16 px, which make iOS zoom;
+  - a button whose centre is covered by something else, such as the sticky action bar or a toast;
+  - layout shift while the page loads;
+  - what desktop shows that the phone doesn't (the audit's `compare-desktop`);
+  - the keyboard: with the window cut to half height, as an open keyboard leaves it, the focused field and the main action must still be visible.
+- **Slow phone:** checkout and booking steps run once more at 390 px with a slow 4G connection and a slowed CPU. That catches spinners that never end, buttons that can be pressed twice, and content that jumps.
+- **What changed:** a pixel comparison with the same step on the item's base, where the base has a run. Changed screenshots are marked for the model review (§1b) and the design stage (§2), so they look hardest there.
 
 These results go into the Walkthrough section, one line per step. The validator fails the stage on an unexpected server error or console error, and on a layout or accessibility finding that isn't explained.
 
@@ -909,12 +924,33 @@ These results go into the Walkthrough section, one line per step. The validator 
 - checks that no `{placeholder}` is left and that every link opens;
 - puts a screenshot of each email in the packet.
 
-Email then drops out of *How to try it yourself*.
+Email then drops out of *How to try it yourself*. Each email is also screenshotted at 320 px, as a phone's mail app shows it, and goes to the model review with the pages.
+
+### 1b. A model looks at every screenshot too *(12/10: your direction)*
+After the scripts, **every capture of every step goes to a model,** with:
+- the step and its Expect line;
+- what the scripts found on it, so the model confirms or dismisses those and looks for what they can't see;
+- numbered boxes drawn over each button, link and field. Research on models checking screenshots ("Set-of-Marks") found this makes their findings name the element, not "something near the top".
+
+It asks: is anything broken, cut off, overlapping, unreadable, misaligned, confusing, or different from what the step expects? Especially on phones. Its findings go into the step's line, beside the scripts'.
+
+**Also:**
+- **The recording:** at each step, frames from the moment after the click, to catch what a final screenshot misses (a flash of unstyled page, an error toast that vanishes, a spinner that blinks).
+- **The words:** all visible text on the pages the item changed, and its emails, read for clarity, consistency and typos. It also watches for "Knotty Yoga" leaking into what should be studio data.
+
+**Who and how:** Sonnet, through the Message Batches API, paid with the credit. Batches cost half and usually finish within an hour, which is fine since nothing waits on it overnight. The design stage (§2) then judges the whole: consistency across pages, and the rules.
+
+**What it costs:** a 20-step walkthrough is about 300 captures. At roughly 2,000 to 3,000 tokens an image, that's close to a million input tokens per item, before the frames. The pilot measures the real figure in dollars. **When the credit runs short,** it steps down in this order, and the 9 AM summary says which step it's on:
+1. a capture that's pixel-identical to one a model already passed (the same step on the base) isn't sent again;
+2. Haiku looks at everything first, and Sonnet only at what Haiku or a script flagged;
+3. phones and desktop only, with the in-between sizes left to the scripts.
+
+The order and the credit threshold for each step are settings in `Workflow.md`.
 
 ### 2. A design stage
 Between the walkthrough and *For you*:
 - **Model:** Fable, high effort. D12 wanted to try Fable on one design item, and this is that try. Opus if Fable disappoints.
-- **What it reads:** the screenshots a script marked as changed, at both widths, the phase's plan text, and `Design rules.md`.
+- **What it reads:** the screenshots a script marked as changed (at every width, as contact sheets: one image per step with all its sizes side by side), §1b's findings, the phase's plan text, and `Design rules.md`.
 - **What it doesn't read:** the code and the hand-over, for the same reason the code review doesn't (D13).
 
 **`Design rules.md`:** I'd draft it from what you've already told me, then you edit it. That covers:
@@ -1038,7 +1074,7 @@ Run through the build queue at the lowest priority, so they only use time nothin
   Your weekly limit then goes to building, and the month's credit to checking.
 - **The key is set only for those sessions.** With `ANTHROPIC_API_KEY` set, Claude Code uses the key instead of your plan. So it's never set globally (like `CLAUDE_CODE_EFFORT_LEVEL`, D12), and it isn't stored in the vault or the run records.
 - **The tick keeps count** of the month's credit spend in `Status.md`. **When the credit runs out, the checking sessions wait until it renews** (OQ-31, decided: A); building carries on with your plan. An item waiting on its break-it or design stage then goes to you without it, and the note says so.
-- **Batches at half price:** the screenshot triage (§1's flagged steps, for a cheap model to sort) can go through the Message Batches API, which costs half and usually finishes within an hour, fine overnight. That's a small script, about 60 lines, in the kernel.
+- **Batches at half price:** §1b's model review of every screenshot goes through the Message Batches API, which costs half and usually finishes within an hour, fine overnight. That's a small script in the kernel, about 100 lines with the step-down rules.
 
 ### Not for the streams: Chrome and cloud containers
 **Claude in Chrome** is the wrong tool overnight:
@@ -1617,7 +1653,10 @@ Today's route census (Beta 12.2) sends every route signed out and requires a 401
 - [ ] **Accessibility:** `@axe-core/playwright` on each step.
 - [ ] **Errors:** console errors, uncaught exceptions, failed requests and server errors. A step lists the ones it expects; anything else is a finding.
 - [ ] **Speed:** requests slower than one second, listed, not failed.
-- [ ] **Phone width:** each step also captured at 390 px.
+- [ ] **Every width, two engines:** the audit's seven sizes from `viewports.ts`, plus 320 px, a phone on its side and 2560 px; the iPhone and iPad sizes in WebKit too. 15 captures a step.
+- [ ] **Phone-only checks** (D18 §1): tap targets, input font size, covered buttons, layout shift, desktop-only content, and the half-height keyboard.
+- [ ] **Slow phone:** checkout and booking steps at 390 px on a slow 4G connection with a slowed CPU.
+- [ ] **For the model review (§1b):** numbered boxes over each interactive element on a copy of each capture, frames from the recording after each click, the visible text of the changed pages, and a contact sheet per step.
 - [ ] **What changed:** a pixel comparison with the same step on the item's base, where the base has a run. Changed screenshots are marked for the design stage.
 - [ ] **Email:** each email the step sent, read from Mailpit's API. The kit checks that no `{placeholder}` is left and that every link opens, then screenshots the email for the packet.
 - [ ] **Spelling:** cspell over the UI strings and email templates the item changed, with a word list per repo for studio and product names.
@@ -1672,7 +1711,8 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 - [ ] **Break it:** the item's changed pages, endpoints and emails from its diff against its base; personas 2, 3 and 6; the Playwright CLI; a replay script per bug; the turn cap.
 - [ ] **Explore:** the same, for one persona against `master`, on a blank or lived-in database.
 - [ ] **Triage:** OQ-29's rules, "part of the item" and "significant", as numbered rules with checks. It writes the finding's decision with `recordDecision`, and makes work items with `createTask` at the kind's priority.
-- [ ] **Design:** reads the marked screenshots at both widths, the phase's plan text and `Design rules.md`. Writes defects (each naming its rule) and suggestions as checkboxes.
+- [ ] **Screenshot review (§1b):** one capture, its step, its Expect line and the scripts' findings in; findings naming the numbered element out. Also versions for the recording's frames and for the words.
+- [ ] **Design:** reads the contact sheets of the changed steps, §1b's findings, the phase's plan text and `Design rules.md`. Writes defects (each naming its rule) and suggestions as checkboxes.
 - [ ] **The fix and review prompts** take a break-it or design finding as input. The review of a break-it fix reads only the fix's commits.
 - [ ] Each ends with a **Done when** block, as in Phase 6.
 
