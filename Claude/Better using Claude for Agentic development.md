@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/10/2026
-Version: 0.26
+Version: 0.27
 tags: 
 ---
 # Overview
@@ -64,6 +64,13 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **A model now looks at every screenshot too,** not only what a script flagged (D18 §1b). It steps down automatically only if the credit runs short.
 - **Every walkthrough step is captured 15 ways:** ten sizes from 320 px to 2560 px, and the iPhone and iPad sizes in Safari's engine too. There are also phone-only checks and a slow-phone pass.
 - **D19 is the research and brainstorm you asked for:** about 30 ideas, each with what it would catch in this code and my take. Phase 6d builds the ones I'd do. OQ-34 to OQ-37 are the ones that are yours to decide.
+
+**12/10, your comments (0.27).** Each has a "→ Plan" line under it saying where it went.
+- **It all fits the 100 USD credit now.** My 4 explore runs a night would have cost 600 USD a month. Now it's about one a night, the credit is split into monthly shares, break it runs on your plan, Haiku does the bulk of the screenshot reviews, and Fable is gone. OQ-38 asks whether you'd spend more (D18, *What it costs a month*).
+- **Batches for everything that's one question,** with your queue: stages wait on a batch, and the tick moves them on.
+- **Platform, not Knotty Yoga** (D19.5, Phase 6d.4): your three checks, in the source and on the pages run as a made-up studio.
+- **Learning from your tweaks** (D18 §2b), **"seen before"** (§1c), **a service-provider persona**, and **EC2** as an option in Phase 11's machine decision.
+- **Tables flattened** into subsections in D18 and D19, for your comments.
 
 # How the work flows today
 
@@ -434,9 +441,10 @@ It's written at the merge, not before, because your tweaks can change things up 
 | The walkthrough run and the review packet | Sonnet | medium | Following a script, then **looking** at every screenshot. |
 | A merge, rebase or restack (D15) with conflicts | Sonnet | high | See below. |
 | Breaking an item, and explore runs *(D18)* | Sonnet | high | Following a persona and inventing ways in; every bug is replayed by a script, so a wrong report costs nothing. |
-| Design review of the screenshots *(D18)* | Fable | high | D12's planned Fable trial. Opus if it disappoints. |
+| Design review of the screenshots *(D18)* | Opus, one batched request | medium | *Changed 12/10 (0.27):* was Fable. Judging contact sheets against written rules doesn't need Fable, at twice Opus's price. |
 | Triage: is a finding part of the item, and is it big? *(D18)* | Sonnet | high | It decides what gets fixed now and what becomes a work item, by written rules. |
-| Reviewing every screenshot, the recording's frames and the words *(D18 §1b)* | Sonnet, through the Batches API | medium | You asked for the most checking the credit allows. Haiku first, then Sonnet, only if the credit runs short. |
+| Reviewing every screenshot, the recording's frames and the words *(D18 §1b)* | Haiku on every capture; Sonnet on the phone captures of changed steps and on anything flagged. Both through the Batches API | medium | You asked for the most checking the credit allows. *Changed 12/10 (0.27):* Haiku 5.5 costs a twentieth of Sonnet, so it takes the bulk, inside the monthly budget (D18, *What it costs a month*). |
+| Sorting your tweaks into proposed rules *(D18 §2b)* | Sonnet, one batched request | medium | Your feedback, weighed as possible design rules, house rules or workflow changes. You decide each. |
 | `Queue.md`, the 9 AM summary, reading a failed gate's log | Haiku | low | Short, well-defined, and wrong answers are obvious. |
 | A merge or rebase with no conflicts, moving notes, media clean-up | none | | A script does it; no model needed. |
 
@@ -444,7 +452,7 @@ It's written at the merge, not before, because your tweaks can change things up 
 - **Merges aren't Haiku work here.** A clean merge needs no model at all, since the script merges and reruns the gates. A conflicted one is in a hot file (`create_database.cpp`'s registration lists, migrations, `ServerAccessNetwork`), where a wrong resolution compiles and passes until an admin page or a migration breaks. That needs Sonnet, and Opus reviews the result if a hot file was touched. Haiku gets the bookkeeping instead.
 - **Opus reviews; it doesn't wait.** The review is a stage of the same work item (Sonnet writes, Opus reviews, Sonnet fixes; D13), not a separate work item, so it keeps the item's slot. It reads code rather than building it, so it doesn't use the build queue either.
 
-**Measured in the pilot** (Phase 11): which model did each task, what Opus's review found that Sonnet's tests didn't, and how many of your tweaks traced back to each. If Sonnet's code keeps drawing the same review findings, those become notes or CLAUDE.md rules first, and Opus for the code second. Fable is also available; I'd try it on one design item in the pilot rather than guess where it fits.
+**Measured in the pilot** (Phase 11): which model did each task, what Opus's review found that Sonnet's tests didn't, and how many of your tweaks traced back to each. If Sonnet's code keeps drawing the same review findings, those become notes or CLAUDE.md rules first, and Opus for the code second. *Changed 12/10 (0.27):* Fable isn't used anywhere. You judged it overkill for the design stage, and nothing else here needs it at twice Opus's price.
 
 ## D13 A clean context for every phase and every stage *(decided: your 12/7 request)*
 **Every phase starts in a new session, and so does every stage within it.** Nothing is carried over in memory: each session starts from files, and writes what the next one needs back to files. (A stage interrupted by a restart resumes its own conversation, D11; that's still the same stage.)
@@ -462,8 +470,8 @@ It's written at the merge, not before, because your tweaks can change things up 
 | Restack, when needed | Sonnet, high | the new base and the branch | the rebased branch, its gates; back to stage 2 if code changed (D15) |
 
 *12/10 (D18):* two more stages come between the walkthrough (4) and `For you\`, each in its own session:
-- **4a. Break it:** Sonnet, high. Hostile and careless personas against the pages and endpoints the item changed. Findings in the item are fixed on its branch, with a review of just the fix (OQ-29).
-- **4b. Design:** Fable, high. Judges the changed screenshots against `Design rules.md`. A defect goes back for one round of fixes (OQ-30).
+- **4a. Break it:** Sonnet, high, on your plan (0.27). Hostile and careless personas against the pages and endpoints the item changed. Findings in the item are fixed on its branch, with a review of just the fix (OQ-29).
+- **4b. Design:** Opus, medium, as one batched request (0.27; was Fable). Judges the changed screenshots against `Design rules.md`. A defect goes back for one round of fixes (OQ-30).
 
 Neither reads the hand-over, for the same reason the review doesn't.
 
@@ -1207,14 +1215,66 @@ Run through the build queue at the lowest priority, so they only use time nothin
 
 **What I suggest:**
 - `sessions` gives each kind of session a *pays with* setting in `Workflow.md`:
-  - **plan** for the stages that build: build, fix, walkthrough, tweaks, merge;
-  - **credit** for the checking sessions: explore, design, triage, the judge, the 9 AM summary.
+  - **plan** for the stages that build: build, fix, walkthrough, **break it** *(moved 12/10, 0.27)*, tweaks, merge;
+  - **credit** for the checking: the screenshot reviews, design, triage, *Opportunities for improvement*, explore, the judge, the 9 AM summary.
   
   Your weekly limit then goes to building, and the month's credit to checking.
 - **The key is set only for those sessions.** With `ANTHROPIC_API_KEY` set, Claude Code uses the key instead of your plan. So it's never set globally (like `CLAUDE_CODE_EFFORT_LEVEL`, D12), and it isn't stored in the vault or the run records.
 - **The tick keeps count** of the month's credit spend in `Status.md`. **When the credit runs out, the checking sessions wait until it renews** (OQ-31, decided: A); building carries on with your plan. An item waiting on its break-it or design stage then goes to you without it, and the note says so.
-- **Batches at half price:** §1b's model review of every screenshot goes through the Message Batches API, which costs half and usually finishes within an hour, fine overnight. That's a small script in the kernel, about 100 lines with the step-down rules.
+- **Batches at half price:** every check that's one question goes through the Message Batches API, which costs half and usually finishes within an hour, fine overnight (*Batches: everything that's one question*, below).
 - Mason- Is there anything else we can do as batches to save on costs? If we are running overnight, it seems like a lot of stuff could be run as batches even though it does mean things might need to go into a queue (new one?) that some timer periodically checks to see if all the batches it is dependent on have completed.
+  - → Plan: **Yes, done (0.27):** everything that's a single question now goes through batches, and your queue is how it works: a stage can wait on a batch, and the tick moves it on when the batch is done. See *Batches: everything that's one question*, just below.
+
+#### What it costs a month *(12/10, 0.27: your budget note under §3)*
+**Prices** (per million tokens, input and output; batches half of these):
+- Haiku 5.5: 0.10 and 0.50;
+- Sonnet 5.5: 2 and 10;
+- Opus 5.5: 4 and 20;
+- Fable 5.2: 8 and 40 (no longer used).
+
+**The month's 100 USD credit, in shares** (settings in `Workflow.md`):
+- **Per-item checks, 60 USD.** About 1 USD an item, so about 60 items a month, two a day:
+  - §1b's screenshots, frames and words: 0.40;
+  - design: 0.20, plus a recheck after a fix round;
+  - triage: about 1 cent a finding;
+  - *Opportunities for improvement*: 3 cents.
+- **Explore, 30 USD.** About one run a night at up to 1.50 USD, paced (§3).
+- **Daily, 5 USD.** The 9 AM summary and the night report (Haiku), and duplicate-finding checks.
+- **Kept back, 5 USD.** Resends, and a month with more items than expected.
+
+**How it's held to that:**
+- the tick counts each share's spend in `Status.md`, from each session's and batch's reported cost;
+- **per-item checks** step down as §1b says when their share runs ahead of the month, never stopping outright until the whole credit is spent;
+- **explore** is paced (§3), and gets what the per-item share hasn't used in the month's last three days;
+- **when the whole credit is spent,** the checking waits until it renews (OQ-31), and the 9 AM summary says so.
+
+**These are estimates,** from the prices and token counts, not measurements. The pilot records the real cost of each kind of check (Phase 11), and the shares are tuned from that. The tick stops credit sessions at 100 USD. As a second guard, the Console organization gets no card and no automatic top-up (10.3), so it has nothing to spend beyond the credit.
+
+**Off the credit:** building, review, fixes, the walkthrough and break it use your plan's weekly limit, as today. The pilot also records how close the plan came to its limit (OQ-38).
+
+#### Batches: everything that's one question *(12/10, 0.27: your note above)*
+**What goes through batches** (one request in, one answer out, no tools, and nothing waits on it this minute):
+- §1b: every capture, the recording's frames, the words;
+- the design stage (§2), now one request with the contact sheets;
+- triage of each finding (§3);
+- *Opportunities for improvement* (§2b);
+- the duplicate check: is a new finding the same as an open one, beyond its fingerprint;
+- the night report's summary, and the 9 AM summary (sent at 7 so it's back by 9);
+- the judge's verdicts in the workflow tests (Phase 9).
+
+**What can't** (each needs many turns with tools, where every turn depends on the last, so an hour's wait per turn would make it days):
+- build, review, fix, walkthrough, break it, explore, merge, and the dispatcher.
+
+**Prompt caching stacks on top:** each kind of request starts with the same instructions and, for design, the same `Design rules.md`. Cached, that part costs a tenth. So the fixed text goes first in every request, and the item's own material after it.
+
+**The queue you described:**
+- a stage that sends a batch moves to **waiting on batch**, with the batch's id on the item note;
+- **`Status.md` lists the open batches,** with what waits on each;
+- **the tick checks them** every ten minutes, collects the answers, writes them where they go, and moves each waiting stage on;
+- **an item waiting on several batches** (screenshots, then design) moves on only when all of them are in;
+- a batch not back in 24 hours (Anthropic's limit) is sent once more. If that fails too, the stage goes on without it, and the note says so.
+
+It's the kernel's `batch` part (8.5), not a separate queue, because the tick already runs every minute and already knows which stage each item is in.
 
 ### Not for the streams: Chrome and cloud containers
 **Claude in Chrome** is the wrong tool overnight:
@@ -1232,6 +1292,21 @@ Playwright's browsers are empty, one per slot, scriptable, and record video. Chr
 
 A knottyyoga Linux gate there would take hours, not 7 minutes. D9's answer stands: if the pilot shows the queue is the bottleneck, a Linux box here beats the cloud. Cloud sessions might suit honuware's GitHub work later. I'd revisit after the pilot.
 Mason- I was curious if, besides the second machine idea, it might be cost effective to run this on EC2? I'm not sure if it would overwhelm it, but I have a VERY underutilized EC2 machine running my server that I could possibly use (though that would take away from the webserver but that might not be that expensive). Or provision another EC2 instance to dedicate to this. Then I could have docker containers with a warm cache of all the conan stuff prebuilt and possibly even warm cache the build for incremental builds.
+- → Plan: **Not the production server; a separate EC2 instance maybe, after the pilot (0.27).** Details in *EC2 for the builds* just below. Phase 11's machine decision now weighs EC2 beside a second machine.
+
+#### EC2 for the builds *(12/10: your question)*
+**The production server: no.**
+- It's idle most of the time, but a knottyyoga Linux gate uses every core it gets and several GB of memory for minutes at a time. Two heavy jobs at once have already run this 64 GB machine out of memory. On the studio's server, the members would feel it, and a build that ran it out of memory could stop the site.
+- D8 keeps every session off production. A build agent there would mean my sessions sending code to, and running it on, the machine that serves the studio.
+- If it's a burstable instance (the `t` sizes), its CPU is throttled once its credits run out, so a build would be slow as well.
+
+**A separate EC2 instance: possible, but probably not worth it yet.**
+- **It wouldn't be faster.** The warm cache you describe exists here already: the Conan packages live in a Docker volume (`honuware-conan2`), and each repo's build has its own volume, so builds are incremental. A warm Linux gate is about 7 minutes, and more than 5 of those are the 6,300 tests running, which only more cores would shorten. A 16-core instance has fewer cores than this machine.
+- **It only helps the Linux gates.** The Windows gate (about 16 minutes) needs Visual Studio and Windows, and the walkthroughs need a slot's server, browser and database, here.
+- **It costs every month:** a 16-core compute instance is roughly 0.70 USD an hour on demand, so 8 hours a night is about 170 USD a month, or perhaps 60 as spot (cheaper, but it can be taken back mid-build). A second machine costs once.
+- **Where it would win:** if the pilot shows the queue is the bottleneck, and the Linux gates are most of the queue. Then a spot instance started only while the queue is long could take Linux jobs. The queue sends them over SSH with `rsync`, and the instance's own volumes keep its caches warm.
+
+**So:** Phase 11 records how long items wait on the queue, and how much of that is Linux gates. Phase 11's decision is then between nothing, a second machine and an EC2 build agent, with the numbers.
 
 ### Also found: `claude plugin eval` could replace most of `eval`
 Claude Code's plugin evals run each case in fresh `claude -p` sessions, 3 times by default, plus a run without the plugin for comparison. Its graders are free (patterns, tools used, tool order, files) or a judge model. That's most of what Phase 9's `eval` part (about 150 lines) was going to do.
@@ -1247,10 +1322,11 @@ In layer order, lowest first:
 - **Phase 6c, the checking stages in Markdown:**
   - `Design rules.md` and `Personas.md`, which I draft and you edit;
   - the break-it, design, explore and triage stages in `Workflow.md` and `state.md`, with their prompts, templates and views;
+  - *Opportunities for improvement* and *Proposed rules* (§2b);
   - the guard rules that keep the hostile persona local.
 - **Phases 7 to 9, the kernel's share:**
-  - the parts are recording findings by fingerprint, replaying them, paying with the credit, counting it, scheduling explore runs and night checks, and the batch triage;
-  - about 250 more lines, so the kernel is about 1,650;
+  - the parts are recording findings by fingerprint, replaying them, paying with the credit, counting it by share and pacing it, scheduling explore runs and night checks, and the batches with the stages that wait on them;
+  - about 400 more lines, so the kernel is about 1,800 *(was 250 and 1,650 before 0.27's budget and batch queue)*;
   - scenarios 14 to 20 in Phase 9.
 - **Phase 10.3:** your step, linking the Console organization and making the key.
 - **The pilot (Phase 11)** runs all of it, and records what each check found, what you'd have found yourself, and what it missed.
@@ -1268,47 +1344,180 @@ D18 answered part of it: the night checks, Mailpit, `claude plugin eval`. This i
 
 **What I looked for:** tools that check one thing well and cheaply, and kinds of failure this code has actually had. The second came from my notes: about 70 gotchas, most of them bugs I made once and could make again.
 Mason- Like my above note, can you rewrite these as subsections with bulletted items? It's way easer for me to add comments to a subsection than rows in a table. After you do this, can you list the sections for me to go back and rereview by section name / number and title so I don't skip going back through the document to comment on these flattened tables?
+- → Plan: **Done (0.27):** every idea is its own subsection, D19.1.1 to D19.5.5, with the verdict in its title. D19.5 is new: your platform checks. The list of sections to review is in my reply, and in the version history under 0.27.
 
-### Mobile, beyond D18 §1
-| Idea | Tool | What it would catch here | Tokens | My take |
-|---|---|---|---|---|
-| Keyboard-only and screen-reader pass | Playwright's ARIA snapshot (`toMatchAriaSnapshot`), plus a Tab-through script | Controls the Tab key never reaches, focus you can't see, focus traps in dialogs, and what a screen reader would announce changing without anyone noticing | None | **Yes, 6d** |
-| Text at 200% | The page with its root font size doubled, at 390 px | Labels and buttons that clip when someone uses large text on their phone (WCAG's resize-text rule) | None | **Yes, 6d** |
-| Time zone and language | Playwright's `timezoneId` and `locale` | A member booking from another time zone sees the wrong class time; dates in another format. The wall-clock bugs in my notes came from here. | None | **Yes, 6d** |
-| Real phones | BrowserStack or LambdaTest real-device clouds (paid) | What WebKit on Windows still misses: real iOS Safari, real Android Chrome, real keyboards and notches | None | **Your call (OQ-37).** I'd wait until the pilot shows WebKit missing something |
-| Firefox | Playwright's Firefox | Firefox-only layout bugs | None | **Later.** Few phones use it; add it to the night crawl only |
+### D19.1 Mobile, beyond D18 §1
+#### D19.1.1 Keyboard-only and screen-reader pass *(Yes, 6d)*
+- **Tool:** Playwright's ARIA snapshot (`toMatchAriaSnapshot`), plus a Tab-through script.
+- **Would catch here:** controls the Tab key never reaches, focus you can't see, focus traps in dialogs, and what a screen reader announces changing without anyone noticing.
+- **Tokens:** none.
 
-### The server, its data and its API
-| Idea | Tool | What it would catch here | Tokens | My take |
-|---|---|---|---|---|
-| **Data health after every run** | SQL invariant queries in a repo note, run after each walkthrough, break-it and explore run | A class booked over capacity, a paid purchase with no payment row, an entitlement count that doesn't add up, orphan rows. The pages can look right while the data is wrong. | None | **Yes, 6d.** One of the most valuable here |
-| **Races on the things that matter** | A small script firing 20 requests at once (or k6) | Two members getting the last spot; a double charge from two Pay presses with different keys; two admins saving one product. A studio's worst bugs are these. | None | **Yes, 6d** |
-| API fuzzing | A TypeScript fuzzer (fast-check) over the route census's list, each route as each role, with hostile JSON bodies | A 500, a crash or a hang from a body nobody wrote a test for. Schemathesis does this best, but it needs an OpenAPI description we don't have. | None | **Yes, 6d,** in TypeScript. Schemathesis if the video API doc ever becomes OpenAPI |
-| Property-based tests in C++ | RapidCheck, which plugs into Google Test (`RC_GTEST_PROP`) | Thousands of generated cases for pure logic: proration, money arithmetic, `FormatString`, stepping dates across DST, JSON round trips. That includes the "0002 becomes 2" bug in my notes. | None | **Yes, 6d,** on those few functions. Added through Conan or FetchContent |
-| Fuzzing the parsers | libFuzzer, in the Linux sanitizer build | Crashes in the JSON wrapper, cookie and query parsing, and `FormatString` on hostile input | None | **Yes, 6d,** weekly beside the sanitizers |
-| Network faults | Toxiproxy (a Docker image) between the server and Postgres, and the Square sandbox | The database dropping mid-request, or Square answering slowly: does a purchase end half-written? | None | **Yes, 6d,** weekly |
-| Soak test | k6 for an hour against a slot's server | Memory that grows and never comes back, and pages that slow down over time | None | **Later,** after the pilot. The machine's time is better spent on correctness first |
-| Migration safety | squawk (a Postgres migration linter), and a schema comparison of a fresh install against a migrated one | Migrations that lock tables, and drift between the two paths | None | **Later:** there's no migration work now (fresh installs only). Turned on with the first new migration |
+#### D19.1.2 Text at 200% *(Yes, 6d)*
+- **Tool:** the page with its root font size doubled, at 390 px.
+- **Would catch here:** labels and buttons that clip when someone uses large text on their phone (WCAG's resize-text rule).
+- **Tokens:** none.
 
-### The code itself
-| Idea | Tool | What it would catch here | Tokens | My take |
-|---|---|---|---|---|
-| **House rules as checks** | semgrep rules for TypeScript and SCSS, and a small regex checker in TypeScript for the C++ (semgrep's C++ support is weaker) | CLAUDE.md's rules and my gotcha notes, checked on every change instead of by the review. For example: `ErrorResponse::ServerError`; an email body without `NormalizeCrLf`; `HTTPMethod::POST`; identifiers named `far`, `near` or `small`; an inline Angular template; a raw colour, size or font family in SCSS; a raw `@media`; "Knotty Yoga" in UI or email text; an outbound HTTP call with no timeout; SQL in `business_logic/`; a `*_test.cpp` missing from CMakeLists. Each rule names the note it comes from. | None | **Yes, 6d. My first pick.** These are the mistakes that keep coming back, caught in seconds instead of in review |
-| Untested changed lines | Coverage (llvm-cov on Linux, Karma's own coverage), compared with the diff. diff-cover does this; it's Python, so a short TypeScript version | New code with no test reaching it. Your rule is that every change ships with tests. | None | **Yes, 6d.** The validator wants an explanation in the note for untested changed lines, rather than failing outright |
-| Dead code | knip for the UI | Exports nothing uses, left behind by refactors | None | **Yes, 6d,** weekly, report only |
-| Bundle size | Angular's build budgets | A dependency that doubles what a phone downloads | None | **Yes, 6d** |
-| Docs that drifted | A script comparing CLAUDE.md's env-var table with the code's reads, `ui/CLAUDE.md`'s route table with `app.routes.ts`, and my notes' file and function names with the code | Instructions that send me, or you, the wrong way. `ui/CLAUDE.md`'s route table is already out of date (`/my/account`, `/shop`). | None | **Yes, 6d,** weekly. A drifted line becomes a finding |
-| Dependency rehearsal | A weekly scratch branch with each dependency's latest patch release, through the gates | Updates that break, found before they're urgent. The Angular 22 and Node upgrade could be rehearsed the same way. | None | **Later.** Report only, in *Night report*, with no work items unless you ask |
+#### D19.1.3 Time zone and language *(Yes, 6d)*
+- **Tool:** Playwright's `timezoneId` and `locale`.
+- **Would catch here:** a member booking from another time zone sees the wrong class time; dates in another format. The wall-clock bugs in my notes came from here.
+- **Tokens:** none.
 
-### The platform and the business
-| Idea | Tool | What it would catch here | Tokens | My take |
-|---|---|---|---|---|
-| **Other studios' themes** | The walkthrough's public and checkout pages under three test Site Themes: other fonts and colours, a very long studio name, a tall logo | Anything hard-coded to Knotty Yoga, contrast that fails in another palette, layouts that only work with our name length. You've said this is a platform. | Some (§1b looks at them) | **Yes, 6d** |
-| **Two studios, one database** | The permission matrix (6b.1) with two sites: site A's member asking for site B's ids, and the `X-Honuware-Site` header changed | One studio's members or data showing on another's site: the worst possible bug for a multi-studio platform | None | **Yes, 6d,** as part of the matrix |
-| Watching the live site | A nightly visit to the public pages, signed out and read-only: is it up, are there console errors, when does the certificate expire, is the sitemap valid | Production problems before a customer finds them | None | **Your call (OQ-35).** D8 forbids anything against production, so this needs your exception |
-| Backup restore drill | Restore the latest production backup into a `stream_*` database and run the walkthrough on it | Backups that don't restore, found before the day you need one | None | **Your call (OQ-36):** real customer data on this machine, and AWS access |
-| The morning summary shows, not just counts | The 9 AM summary includes the night's top three findings, with a screenshot each | You see what matters without opening notes | A little | **Yes, 6d** |
-| Real users' friction | Analytics on the live site | Where real members give up | None | **No:** there's no analytics on the site, and adding it is a product decision, not a check |
+#### D19.1.4 Real phones *(your call, OQ-37)*
+- **Tool:** BrowserStack or LambdaTest real-device clouds (paid).
+- **Would catch here:** what WebKit on Windows still misses: real iOS Safari, real Android Chrome, real keyboards and notches.
+- **Tokens:** none.
+- **My take:** I'd wait until the pilot shows WebKit missing something.
+
+#### D19.1.5 Firefox *(later)*
+- **Tool:** Playwright's Firefox.
+- **Would catch here:** Firefox-only layout bugs.
+- **Tokens:** none.
+- **My take:** few phones use it; add it to the night crawl only.
+
+### D19.2 The server, its data and its API
+#### D19.2.1 Data health after every run *(Yes, 6d; one of the most valuable here)*
+- **Tool:** SQL invariant queries in a repo note, run after each walkthrough, break-it and explore run.
+- **Would catch here:** a class booked over capacity, a paid purchase with no payment row, an entitlement count that doesn't add up, orphan rows. The pages can look right while the data is wrong.
+- **Tokens:** none.
+
+#### D19.2.2 Races on the things that matter *(Yes, 6d)*
+- **Tool:** a small script firing 20 requests at once (or k6).
+- **Would catch here:** two members getting the last spot; a double charge from two Pay presses with different keys; two admins saving one product. A studio's worst bugs are these.
+- **Tokens:** none.
+
+#### D19.2.3 API fuzzing *(Yes, 6d, in TypeScript)*
+- **Tool:** a TypeScript fuzzer (fast-check) over the route census's list, each route as each role, with hostile JSON bodies.
+- **Would catch here:** a 500, a crash or a hang from a body nobody wrote a test for.
+- **Tokens:** none.
+- **My take:** Schemathesis does this best, but it needs an OpenAPI description we don't have. Schemathesis if the video API doc ever becomes OpenAPI.
+
+#### D19.2.4 Property-based tests in C++ *(Yes, 6d, on a few functions)*
+- **Tool:** RapidCheck, which plugs into Google Test (`RC_GTEST_PROP`), added through Conan or FetchContent.
+- **Would catch here:** thousands of generated cases for pure logic: proration, money arithmetic, `FormatString`, stepping dates across DST, JSON round trips. That includes the "0002 becomes 2" bug in my notes.
+- **Tokens:** none.
+
+#### D19.2.5 Fuzzing the parsers *(Yes, 6d, weekly)*
+- **Tool:** libFuzzer, in the Linux sanitizer build, beside the sanitizers.
+- **Would catch here:** crashes in the JSON wrapper, cookie and query parsing, and `FormatString` on hostile input.
+- **Tokens:** none.
+
+#### D19.2.6 Network faults *(Yes, 6d, weekly)*
+- **Tool:** Toxiproxy (a Docker image) between the server and Postgres, and the Square sandbox.
+- **Would catch here:** the database dropping mid-request, or Square answering slowly: does a purchase end half-written?
+- **Tokens:** none.
+
+#### D19.2.7 Soak test *(later, after the pilot)*
+- **Tool:** k6 for an hour against a slot's server.
+- **Would catch here:** memory that grows and never comes back, and pages that slow down over time.
+- **Tokens:** none.
+- **My take:** the machine's time is better spent on correctness first.
+
+#### D19.2.8 Migration safety *(later)*
+- **Tool:** squawk (a Postgres migration linter), and a schema comparison of a fresh install against a migrated one.
+- **Would catch here:** migrations that lock tables, and drift between the two paths.
+- **Tokens:** none.
+- **My take:** there's no migration work now (fresh installs only). Turned on with the first new migration.
+
+### D19.3 The code itself
+#### D19.3.1 House rules as checks *(Yes, 6d; my first pick)*
+- **Tool:** semgrep rules for TypeScript and SCSS, and a small regex checker in TypeScript for the C++ (semgrep's C++ support is weaker).
+- **Would catch here:** CLAUDE.md's rules and my gotcha notes, checked on every change instead of by the review. Each rule names the note it comes from. For example:
+  - `ErrorResponse::ServerError`; `HTTPMethod::POST`; an email body without `NormalizeCrLf`;
+  - identifiers named `far`, `near` or `small`;
+  - an inline Angular template; a raw `@media`;
+  - an outbound HTTP call with no timeout; SQL in `business_logic/`;
+  - a `*_test.cpp` missing from CMakeLists;
+  - and the platform rules in D19.5.
+- **Tokens:** none.
+- **My take:** these are the mistakes that keep coming back, caught in seconds instead of in review. §2b adds to them from your tweaks.
+
+#### D19.3.2 Untested changed lines *(Yes, 6d)*
+- **Tool:** coverage (llvm-cov on Linux, Karma's own coverage), compared with the diff. diff-cover does this, but it's Python, so a short TypeScript version.
+- **Would catch here:** new code with no test reaching it. Your rule is that every change ships with tests.
+- **Tokens:** none.
+- **My take:** the validator wants an explanation in the note for untested changed lines, rather than failing outright.
+
+#### D19.3.3 Dead code *(Yes, 6d, weekly, report only)*
+- **Tool:** knip for the UI.
+- **Would catch here:** exports nothing uses, left behind by refactors.
+- **Tokens:** none.
+
+#### D19.3.4 Bundle size *(Yes, 6d)*
+- **Tool:** Angular's build budgets.
+- **Would catch here:** a dependency that doubles what a phone downloads.
+- **Tokens:** none.
+
+#### D19.3.5 Docs that drifted *(Yes, 6d, weekly)*
+- **Tool:** a script comparing CLAUDE.md's env-var table with the code's reads, `ui/CLAUDE.md`'s route table with `app.routes.ts`, and my notes' file and function names with the code.
+- **Would catch here:** instructions that send me, or you, the wrong way. `ui/CLAUDE.md`'s route table is already out of date (`/my/account`, `/shop`).
+- **Tokens:** none.
+- **My take:** a drifted line becomes a finding.
+
+#### D19.3.6 Dependency rehearsal *(later)*
+- **Tool:** a weekly scratch branch with each dependency's latest patch release, through the gates.
+- **Would catch here:** updates that break, found before they're urgent. The Angular 22 and Node upgrade could be rehearsed the same way.
+- **Tokens:** none.
+- **My take:** report only, in *Night report*, with no work items unless you ask.
+
+### D19.4 Running the business
+#### D19.4.1 Watching the live site *(your call, OQ-35)*
+- **Tool:** a nightly visit to the public pages, signed out and read-only.
+- **Would catch here:** production problems before a customer finds them: is it up, are there console errors, when does the certificate expire, is the sitemap valid.
+- **Tokens:** none.
+- **My take:** D8 forbids anything against production, so this needs your exception.
+
+#### D19.4.2 Backup restore drill *(your call, OQ-36)*
+- **Tool:** restore the latest production backup into a `stream_*` database and run the walkthrough on it.
+- **Would catch here:** backups that don't restore, found before the day you need one.
+- **Tokens:** none.
+- **My take:** it puts real customer data on this machine, and needs AWS access.
+
+#### D19.4.3 The morning summary shows, not just counts *(Yes, 6d)*
+- **Tool:** the 9 AM summary includes the night's top three findings, with a screenshot each.
+- **Would catch here:** nothing new; you see what matters without opening notes.
+- **Tokens:** a little.
+
+#### D19.4.4 Real users' friction *(no)*
+- **Tool:** analytics on the live site.
+- **Would catch here:** where real members give up.
+- **My take:** there's no analytics on the site, and adding it is a product decision, not a check.
+
+### D19.5 Platform, not Knotty Yoga *(12/10: your note under D18's points; all Yes, 6d.4)*
+**Your rule:** this is a platform. Nothing about one studio belongs in the code: not its styling, not its fonts, not its words. Each studio's look and text come from its data, which the admin console changes.
+
+**How it's checked, two ways:**
+- **in the source:** rules that fail the gate on a hard-coded value (part of D19.3.1's house rules);
+- **on the running pages:** the walkthrough run once more as a **made-up second studio**. It has its own name ("Zebra Lotus Wellness", say), contact details, and text in every site setting. Its Site Theme has its own fonts, weights and colours, each easy to tell apart from ours. Anything on screen that still looks or reads like Knotty Yoga came from the code.
+
+The running check catches what source rules miss: a value built up in TypeScript, a default that never got its setting, a Material style nobody overrode.
+
+#### D19.5.1 No styling in the HTML *(your first point)*
+- **In the source:** no `style="…"` attribute and no `[style.x]` binding in a template, no `<style>` block, no inline `styles:` in a component. A short allow-list for the few places a value must be computed (a progress bar's width, say), each with a reason.
+- **On the pages:** after each step, every element with an inline `style` is listed. Those set by Angular Material or the CDK (overlays, ripples) are allowed by name; anything else is a finding.
+- **Tokens:** none.
+
+#### D19.5.2 Fonts, weights and text formatting only from the theme *(your second point)*
+- **In the source:** stylelint with the `stylelint-declaration-strict-value` plugin. In SCSS, `font-family`, `font-weight`, `font-size`, `line-height`, `letter-spacing`, `text-transform` and every colour must be a `var(--…)` from the Site Theme, never a literal. The few literal values allowed (`inherit`, `0`) are listed.
+- **On the pages:** under the second studio's theme, every visible text element's computed font family, weight and size must be one the theme defines. A text element still in our font, or in a weight the theme doesn't have, names its element and the CSS rule that set it. The same goes for colours outside the theme's palette.
+- **Tokens:** none.
+
+#### D19.5.3 No studio text in the code *(your third point)*
+- **In the source:** "Knotty Yoga", "knottyyoga", our address, phone number and email, and the studio's own phrases, are refused in templates, TypeScript, C++ email templates and SCSS. They're allowed only in seed data and tests. The list of phrases lives in the repo note, for you to add to.
+- **On the pages and emails:** run as the second studio, any of those phrases anywhere on a page or in an email is a finding.
+- **Text that's the same for both studios:** the walkthrough runs as both studios, and every bit of text that's identical on both is listed per page. Most of it is rightly platform text ("Sign in", "Book"). One batched Haiku request per walkthrough reads the list and flags anything that sounds like one studio's own voice (a welcome line, a policy, a description). Each flag is a finding, to move into a site setting.
+- **Tokens:** a little (that one request).
+
+#### D19.5.4 Other studios' themes *(Yes, 6d)*
+- **Tool:** the walkthrough's public and checkout pages under three more test Site Themes: other fonts and colours, a very long studio name, a tall logo.
+- **Would catch here:** contrast that fails in another palette, and layouts that only work with our name's length.
+- **Tokens:** some (§1b looks at them).
+
+#### D19.5.5 Two studios, one database *(Yes, 6d, in the permission matrix)*
+- **Tool:** the permission matrix (6b.1) with two sites: site A's member asking for site B's ids, and the `X-Honuware-Site` header changed.
+- **Would catch here:** one studio's members or data showing on another's site: the worst possible bug for a multi-studio platform.
+- **Tokens:** none.
+
+**In `Design rules.md` too:** your three points become rules there (6c.1), so the design stage checks them by eye, and §2b can add to them.
 
 ### Considered and left out
 - **Visual comparison services** (Percy, Applitools, Chromatic): paid, and Playwright's own screenshot comparison plus §1b does the same here.
@@ -1862,7 +2071,8 @@ Today's route census (Beta 12.2) sends every route signed out and requires a 401
 - [ ] **Phone-only checks** (D18 §1): tap targets, input font size, covered buttons, layout shift, desktop-only content, and the half-height keyboard.
 - [ ] **Slow phone:** checkout and booking steps at 390 px on a slow 4G connection with a slowed CPU.
 - [ ] **For the model review (§1b):** numbered boxes over each interactive element on a copy of each capture, frames from the recording after each click, the visible text of the changed pages, and a contact sheet per step.
-- [ ] **What changed:** a pixel comparison with the same step on the item's base, where the base has a run. Changed screenshots are marked for the design stage.
+- [ ] **What changed:** a pixel comparison with the same step, size and engine in the baselines (§1c), with a small tolerance for anti-aliasing. Changed screenshots are marked for §1b and the design stage.
+- [ ] **Baselines and "seen before"** (§1c): each capture's hash; `Baselines\seen.md` read to mark captures a model already passed, so they aren't sent again; on merge, the item's captures replace the baselines for its steps. Tests: an identical capture is skipped and gets its earlier findings; one pixel different is sent; a hash with an open finding is sent.
 - [ ] **Email:** each email the step sent, read from Mailpit's API. The kit checks that no `{placeholder}` is left and that every link opens, then screenshots the email for the packet.
 - [ ] **Spelling:** cspell over the UI strings and email templates the item changed, with a word list per repo for studio and product names.
 - [ ] The Walkthrough section's format example (`templates\sections\`) gains one line per step for these results, and lists the facts the validator checks.
@@ -1893,36 +2103,42 @@ Each check becomes a row in its repo note's gate table: its command, how often i
 Like Phase 6: written down and reviewed by you before the kernel runs it. Everything goes in `workstation_tools\workflow\`.
 
 ### 6c.1 `Design rules.md` and `Personas.md`
-- [ ] **`Design rules.md`,** drafted from your saved feedback (D18 §2's list) plus `frontend-design`'s floor. Each rule is numbered, says what breaks it, and gives an example from a past tweak where there is one.
-- [ ] **`Personas.md`:** the seven personas (D18 §3), each with goals, the data it starts from (blank or lived-in), and what counts as a finding.
+- [ ] **`Design rules.md`,** drafted from your saved feedback (D18 §2's list) plus `frontend-design`'s floor, and your three platform rules (D19.5: no styling in HTML, fonts and text formatting only from the theme, no studio text in the code). Each rule is numbered, says what breaks it, and gives an example from a past tweak where there is one.
+- [ ] **`Personas.md`:** the eight personas (D18 §3, the service provider added 0.27), each with goals, the data it starts from (blank or lived-in), and what counts as a finding. For persona 8, what counts as a *gap* (a missing feature) rather than a bug.
+- [ ] **`Proposed rules.md`** (D18 §2b): empty, with its format example; the first run reads the Beta feedback doc's tweaks.
 - [ ] Both stay yours to edit. A change to either reruns scenarios 14 and 18.
 
 ### 6c.2 The definitions
 - [ ] **`Workflow.md`:**
   - the new stages: `breakit`, `breakit-fix` with its review, `design`, `design-fix`, `explore` and `triage`. Each gets its model by full ID, effort, settings file, closer, caps and a **pays with** column (plan or credit; D18, *Paying for it*);
   - the order: walkthrough, then break it, then design, then `For you`. An item that changes nothing a user can reach skips break it;
-  - the explore settings: runs a night, spend and turns per run, the persona rotation;
+  - the explore settings: spend and turns per run (1.50 USD, 40), the pacing rule, the persona rotation;
   - new budgets:
     - break-it fix rounds per item: 1, plus its review rounds;
     - design fix rounds per item: 1;
     - new work items from findings per night: 10;
-    - the credit: the monthly amount, its renewal date, and that checking waits when it's spent.
+    - the credit: the monthly amount, its renewal date, **its shares** (per-item checks 60, explore 30, daily 5, kept back 5; D18 *What it costs a month*), the step-down thresholds, and that checking waits when it's spent;
+  - break it **pays with the plan**; design, triage, the screenshot reviews and §2b's sorting are **batch** requests paid with the credit.
 - [ ] **`state.md`:**
   - the `explore` work-item kind;
   - the *Finding* note's properties: fingerprint, kind (security, bug, friction, dead end, design), persona, page, replay script, `reproduced`, related item, decision, and the work item it became;
-  - the new statuses and stage changes, including "credit spent".
+  - the new statuses and stage changes, including "credit spent" and **"waiting on batch"** (D18, *Batches*);
+  - the *Gap* note (persona 8's missing features), which never becomes a work item by itself.
 
 ### 6c.3 The prompts
 - [ ] **Break it:** the item's changed pages, endpoints and emails from its diff against its base; personas 2, 3 and 6; the Playwright CLI; a replay script per bug; the turn cap.
 - [ ] **Explore:** the same, for one persona against `master`, on a blank or lived-in database.
 - [ ] **Triage:** OQ-29's rules, "part of the item" and "significant", as numbered rules with checks. It writes the finding's decision with `recordDecision`, and makes work items with `createTask` at the kind's priority.
-- [ ] **Screenshot review (§1b):** one capture, its step, its Expect line and the scripts' findings in; findings naming the numbered element out. Also versions for the recording's frames and for the words.
-- [ ] **Design:** reads the contact sheets of the changed steps, §1b's findings, the phase's plan text and `Design rules.md`. Writes defects (each naming its rule) and suggestions as checkboxes.
+- [ ] **Screenshot review (§1b):** one capture, its step, its Expect line and the scripts' findings in; findings naming the numbered element out. A Haiku version and a Sonnet version, and versions for the recording's frames and for the words. The fixed instructions come first, so they're cached.
+- [ ] **Design:** one batched Opus request with the contact sheets of the changed steps, §1b's findings, the phase's plan text and `Design rules.md` (first, cached). Writes defects (each naming its rule) and suggestions as checkboxes.
+- [ ] **Opportunities for improvement (§2b):** one batched Sonnet request with the item note's section, `Design rules.md`, the house rules and the *Proposed rules* already decided. Sorts each entry and writes proposals, noting any that contradict an existing rule.
+- [ ] **Platform text (D19.5.3):** one batched Haiku request with the text both studios showed, flagging what sounds like one studio's own voice.
 - [ ] **The fix and review prompts** take a break-it or design finding as input. The review of a break-it fix reads only the fix's commits.
 - [ ] Each ends with a **Done when** block, as in Phase 6.
 
 ### 6c.4 Templates, views and guard rules
-- [ ] Format examples for the item note's new sections, *Break it* and *Design*, and for a *Finding* note and *Night report*.
+- [ ] Format examples for the item note's new sections, *Break it*, *Design* and *Opportunities for improvement*, and for a *Finding* note, a *Gap* note, *Proposed rules* and *Night report*.
+- [ ] The stages that record your tweaks (walkthrough fixes, your tweaks, the merge) add each to *Opportunities for improvement* as they go.
 - [ ] `Findings.base`: open findings by kind and page, and what became of each. *For you* shows an item's design suggestions.
 - [ ] Guard rules for the break-it and explore sessions (D18 §3):
   - the browser and requests reach only `localhost` on the slot's ports;
@@ -1935,10 +2151,11 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 - C1 *(command, by hand now)* Every new stage in `Workflow.md` has a prompt, a model by full ID, a settings file, caps, a closer and a pays-with.
 - C2 *(command)* Phase 6's check script finds every new rule with a check, and every new criterion with a kind.
 - C3 *(judge)* Six written cases (in `evals\`) through the triage prompt's rules give OQ-29's answer: in the item and small, in the item and significant, outside the item, a security finding, an explore finding, and a finding that didn't reproduce.
-- C4 *(you)* You've edited `Design rules.md` and `Personas.md` and ticked here: - [ ]
+- C4 *(judge)* Four written tweaks through §2b's prompt are sorted right: a one-off, a design rule, a house rule and a workflow change. One that contradicts an existing rule says so.
+- C5 *(you)* You've edited `Design rules.md` and `Personas.md` and ticked here: - [ ]
 
 ## Phase 6d — More checks from the research *(D19; before the pilot unless OQ-34 says otherwise)*
-The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except the themes, which §1b looks at. Lowest layers first: the C++ libraries, then the app's server, then the UI, then the checks that drive the running site.
+The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except the themes, which §1b looks at, and the platform-text request (6d.4). Lowest layers first: the C++ libraries, then the app's server, then the UI, then the checks that drive the running site.
 
 ### 6d.1 The code's own checks *(server_components; knottyyoga; communityfinder; workstation_tools)*
 - [ ] **House rules:**
@@ -1958,13 +2175,27 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] **The API fuzzer:** fast-check over the route census's list, each route as each role, with hostile JSON. A 500, a crash or a hang is a finding.
 - [ ] **Network faults:** Toxiproxy between a slot's server and Postgres, and Square's sandbox. Dropped and slow connections during a purchase and a booking, then the data health queries.
 
-### 6d.3 The site, the platform and the morning *(workstation_tools: the kit; knottyyoga: test themes)*
+### 6d.3 The site and the morning *(workstation_tools: the kit)*
 - [ ] **Keyboard and screen reader:** an ARIA snapshot per step, compared with the base, and a Tab-through script that reaches every control with focus visible and no traps.
 - [ ] **Text at 200%,** at 390 px, on every step.
 - [ ] **Time zone and language:** the walkthrough once more in another time zone and the `en-GB` locale. Dates and class times must read correctly.
-- [ ] **Three test Site Themes** (other fonts and colours, a long studio name, a tall logo) as seed data for scratch databases only. The public and checkout steps run under each, and §1b reviews them.
-- [ ] **Two studios:** the permission matrix (6b.1) with a second site in one database. Site A's member asking for site B's ids, and a changed `X-Honuware-Site` header, must get nothing of B's.
 - [ ] **The 9 AM summary** includes the night's top three findings, with a screenshot each.
+
+### 6d.4 Platform, not Knotty Yoga *(D19.5, 0.27; knottyyoga: seed data for scratch databases, repo note; workstation_tools: the kit)*
+- [ ] **The made-up second studio:** seed data for scratch databases only. Its own name, contact details and text in every site setting, and a Site Theme whose fonts, weights and colours are each easy to tell from ours. The walkthrough runs once as it, after the normal run.
+- [ ] **No styling in the HTML** (D19.5.1):
+  - the house rule refusing `style=`, `[style.x]`, `<style>` and inline `styles:`, with its allow-list, each entry with a reason;
+  - the kit lists elements with an inline `style` after each step, with Material's and the CDK's allowed by name.
+- [ ] **Theme-only fonts, weights, text formatting and colours** (D19.5.2):
+  - stylelint with `stylelint-declaration-strict-value` in the UI gate, for those properties in SCSS;
+  - the kit compares each visible text element's computed font family, weight, size and colour with the second studio's theme, and names the element and CSS rule for any that differ.
+- [ ] **No studio text** (D19.5.3):
+  - the phrase list in knottyyoga's repo note; the house rule refusing them outside seed data and tests;
+  - the kit searches every page and email of the second studio's run for them;
+  - the text identical across both studios' runs, listed per page, and the Haiku request that flags studio-sounding text.
+- [ ] **The first full run's findings,** each fixed, made a work item, or explained here. Today's code will have some; they're the point.
+- [ ] **Three more test Site Themes** (D19.5.4: other fonts and colours, a long studio name, a tall logo) as seed data for scratch databases only. The public and checkout steps run under each, and §1b reviews them.
+- [ ] **Two studios** (D19.5.5): the permission matrix (6b.1) with a second site in one database. Site A's member asking for site B's ids, and a changed `X-Honuware-Site` header, must get nothing of B's.
 
 **Done when**
 - C1 *(command)* The Windows and Linux gates pass in every repo touched, with counts written here.
@@ -1973,7 +2204,8 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
   - a booking query with no capacity check loses the race test, and the data health queries report it;
   - a route that returns 500 on an empty body is found by the fuzzer;
   - a hard-coded brand colour fails under a test theme;
-  - a site-B row reachable from site A fails the two-studio matrix.
+  - a site-B row reachable from site A fails the two-studio matrix;
+  - *(6d.4)* each of these is caught twice, once in the source and once on the page: a `style="margin-top: 8px"` in a template; a literal `font-weight: 600` in SCSS; "Knotty Yoga" typed into a template. A welcome sentence hard-coded in a template is flagged by the platform-text request.
 - C4 *(command)* A RapidCheck property fails on a planted proration bug and shrinks it to a small case.
 - C5 *(judge)* Every finding from the first runs is listed here: fixed, made a work item, or explained.
 
@@ -2034,6 +2266,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] Its output in the run folder.
 - [ ] Resuming after a restart.
 - [ ] *(D18, OQ-31)* **Pays with:**
+  - break it is a plan session (0.27);
   - a credit session gets `ANTHROPIC_API_KEY` from a file in your profile, outside every repo and vault (`%USERPROFILE%\.wst\credit_key`);
   - every other session runs with the variable removed, so it uses your plan;
   - the key never appears in a prompt, a run record or a note.
@@ -2047,10 +2280,12 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] Media clean-up.
 - [ ] Back after a restart.
 - [ ] *(D18)* The credit:
-  - the month's spend in `Status.md`;
-  - once it's spent, no credit session starts until the renewal date;
-  - an item that reaches break it or design then goes to you without that stage, and its note says why.
-- [ ] *(D18)* Explore runs: when a slot is idle, an `explore` item for the next persona in turn, up to the night's limit.
+  - the month's spend in `Status.md`, **by share** (0.27);
+  - per-item checks step down (§1b's order) when their share runs ahead of the month's elapsed fraction;
+  - in the month's last three days, what's left of the per-item share moves to explore;
+  - once the whole credit is spent, no credit session or batch starts until the renewal date;
+  - an item that reaches design or the screenshot review then goes to you without it, and its note says why.
+- [ ] *(D18)* Explore runs: when a slot is idle, an `explore` item for the next persona in turn, **only if the explore share spent so far is within the month's elapsed fraction of it** (0.27; replaces "up to the night's limit").
 - [ ] *(D18)* Night checks: each queued at its interval, at the lowest priority.
 
 ### 8.3 `queue`
@@ -2067,10 +2302,12 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] Once only, quiet hours, ntfy and desktop.
 - [ ] *(D18)* A security finding tells you at once, outside quiet hours.
 
-### 8.5 `batch` *(D18 §1b)*
-- [ ] Sends every capture, frame set and page's words from a walkthrough to Sonnet through the Message Batches API, paid with the credit. It picks up the results on a later tick, and writes them to each step's line.
-- [ ] The step-down when the credit runs short, in `Workflow.md`'s order: skip identical captures, then Haiku first, then phones and desktop only. Each step down is recorded in `Status.md` and named in the 9 AM summary.
-- [ ] Tests: with the credit count at each threshold, the right step is used. An item's design stage waits for its batch. About 100 lines.
+### 8.5 `batch` *(D18 §1b and its Batches section; widened 0.27)*
+- [ ] **Sending:** every one-question request a stage asks for, through the Message Batches API, paid with the credit: §1b's captures (Haiku on all that aren't seen before, Sonnet on the phone captures of changed steps and anything flagged), frames and words; design; triage; §2b's sorting; duplicate checks; the platform-text request; the summaries. The fixed instructions first in each, marked for caching.
+- [ ] **The waiting stages:** a stage that sends a batch moves to "waiting on batch", with the batch id on the note and in `Status.md`'s open-batch list. The tick checks open batches every ten minutes, writes the answers where they go, and moves a stage on once every batch it waits on is in. A batch not back in 24 hours is sent once more; then the stage goes on without it, and the note says so.
+- [ ] **The step-down** when the per-item share runs ahead, in `Workflow.md`'s order: Sonnet only on flagged, then Haiku on phones and desktop only, then design on Sonnet. Each step down is recorded in `Status.md` and named in the 9 AM summary.
+- [ ] **The "seen before" record:** a capture whose hash `Baselines\seen.md` has with no open finding isn't sent; a passed one is added (§1c).
+- [ ] Tests: with each share's count at each threshold, the right step is used; an item waiting on two batches moves on only when both are in; an expired batch is resent once, then skipped with a note; a seen-before capture isn't sent. About 180 lines.
 
 **Done when**
 - C1 *(command)* The vitest suite passes on Windows and Linux.
@@ -2080,6 +2317,8 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - C5 *(command)* *(D18)* On the scratch world:
   - a credit session's environment has the key, and a build session's hasn't;
   - with the month's count set past the credit, the tick starts no credit session, and still starts a build;
+  - *(0.27)* with the explore share ahead of the month's pace, no explore run starts, and per-item checks still do;
+  - *(0.27)* a design stage waiting on a planted batch moves on only after the batch's answers are written;
   - `wst replay` marks a planted bug `reproduced`, and a non-bug `not reproduced`.
 
 ## Phase 9 — Workflow tests *(D17)*
@@ -2113,7 +2352,7 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 - [ ] **Your step:** register the tick, with Autologon and the BIOS setting as D11 planned. I'll give you the exact steps.
 - [ ] Check with `powercfg` that the machine never sleeps on mains power (OQ-28). You think it's already set.
 - [ ] `glab` installed and signed in for knottyyoga's GitLab, and `gh` for the GitHub repos, so the `ci` stage can read pipelines. If it needs your sign-in, that's your step.
-- [ ] **Your step (OQ-31):** link a Console organization to your Max plan (one only, and you can't change it yourself), then create an API key in it. I'll put it in `%USERPROFILE%\.wst\credit_key` and set the credit's amount and renewal date in `Workflow.md`. Until then, every session uses your plan, and explore runs don't start.
+- [ ] **Your step (OQ-31):** link a Console organization to your Max plan (one only, and you can't change it yourself), then create an API key in it. Add no card and no automatic top-up there, so it can't spend beyond the credit (0.27). I'll put it in `%USERPROFILE%\.wst\credit_key` and set the credit's amount and renewal date in `Workflow.md`. Until then, every session uses your plan, and explore runs don't start.
 
 **Done when**
 - C1 *(judge)* Each difference between the two in 10.1 is explained in this phase or fixed.
@@ -2137,7 +2376,9 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
   - the dispatcher's choices you'd have made differently;
   - what each stage cost.
 - [ ] Also record (D18, OQ-32):
-  - **the design stage:** what it found, what you'd have found yourself, and what it missed. This decides whether Fable keeps it;
+  - **the design stage:** what it found, what you'd have found yourself, and what it missed. This decides whether Opus is enough for it (0.27: Fable is out);
+  - ***Opportunities for improvement* (§2b):** how many proposals each item made, and how many you accepted;
+  - **the platform checks (6d.4):** what they found in today's code;
   - **break it,** per item: findings, how many reproduced, how many were fixed in the item and how many became work items, and whether you agreed with each call;
   - **the step checks:** what they flagged, and how much of it was real;
   - **the model review of every screenshot (§1b):** what it found that the scripts didn't, its false alarms, its cost per item, and whether it had to step down;
@@ -2145,21 +2386,35 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
   - **Phase 6d's checks:** findings from each;
   - **explore runs:** how many nights had idle slots, runs per night, findings, and the new work items they made;
   - **the night checks:** findings from each;
-  - **the credit:** spend per kind of session, and whether it lasted the month.
-- [ ] Decide whether a second machine is necessary (D9).
+  - **the credit:** spend per share and per kind of check, against D18's estimates; whether it lasted the month; and every step-down. This is OQ-38's evidence;
+  - **your plan:** how close the weekly limit came, now that break it runs on it;
+  - **the queue:** how much of each item's wait was Linux gates (for the EC2 question, D18).
+- [ ] Decide whether a second machine, or an EC2 build agent, is necessary (D9; D18, *EC2 for the builds*).
 
 **Done when**
 - C1 *(command)* Both items are merged, or dropped with a reason, and each has a completion summary in Beta feedback.
 - C2 *(judge)* Every measure above is written in this phase, the D18 ones included.
-- C3 *(you)* You've decided on a second machine: - [ ]
+- C3 *(you)* You've decided on a second machine or an EC2 build agent, or neither: - [ ]
 
 ## Phase 12 — The second machine *(was Phase 7; only if Phase 11 says it's necessary)*
 - [ ] Buy, set up Docker and the build images, register it as a runner.
 - [ ] The queue sends Linux jobs there.
+- [ ] *Or, if Phase 11 chose EC2 (0.27):* a spot instance with the build images and its own cache volumes, started by the queue only while Linux jobs wait, and stopped when they're done. Never the production server.
 
 # Open questions
 
-Waiting on you: OQ-34 to OQ-37, from D19's research. The research and my take on each idea are in **D19**. These four are the parts only you can decide.
+Waiting on you: OQ-34 to OQ-37, from D19's research, and OQ-38, the monthly budget (new in 0.27). The research and my take on each idea are in **D19**.
+
+**OQ-38. How much to spend each month on checking?** *(D18, What it costs a month; your note under §3)* Your 100 USD Max plan comes with 100 USD of API credit a month; Ultra (200 USD) comes with 200. Everything paid from the credit now fits inside it by design.
+- **A, stay on Max** *(my recommendation)*:
+  - every item gets Haiku on every capture, Sonnet on the phone captures of the steps it changed, an Opus design review, triage and §2b's proposals, about 1 USD an item;
+  - about one explore run a night;
+  - it steps down only in a month with more than about 60 items, and tells you;
+  - after the pilot, its numbers (Phase 11: the credit, your plan's weekly limit, the step-downs) come back to you, to say whether B is worth it. Better evidence than my estimates.
+- **B, move to Ultra now:**
+  - 200 USD a month of credit, and twice the weekly building limit with no five-hour window (OQ-25);
+  - with it: Sonnet on every capture, not just phones (about 0.75 USD more an item), and about three explore runs a night;
+  - 100 USD a month more than A.
 
 **OQ-34. Does Phase 6d come before the pilot too?** *(D19, Phase 6d)* 6d is D19's "Yes" ideas: house rules as checks, untested changed lines, RapidCheck, data health, the race tests, the API fuzzer, network faults, keyboard and large-text passes, time zones, other studios' themes, two studios in one database, and a better morning summary.
 - **A, yes, all before the pilot** *(my recommendation, since you chose this for D18)*: the pilot tests everything at once. It comes later, maybe a week, since most of these are small scripts.
@@ -2534,6 +2789,7 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
   - The checking sessions (break it, design, explore, triage, the judge, the 9 AM summary, batch sorting) pay with the credit. Building stays on your plan (8.1).
   - When the credit is spent, they wait until it renews. An item reaching break it or design then goes to you without that stage, and its note says so (8.2).
   - Your step is in 10.3.
+  - *Changed 12/10 (0.27, your budget note in D18 §3):* break it moved to your plan, since it needs tools and can't be batched. The credit is now split into shares with pacing, so it lasts the month (D18, *What it costs a month*). OQ-38 asks whether to spend more.
 
 **OQ-32. When should the new checks be built?** *(D18, Where it goes)*
 - **A, the cheap parts now, the rest after the pilot** *(my recommendation)*:
@@ -2561,8 +2817,28 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
     - up to 4 runs a night, each capped at 5 USD and 100 turns, with the personas taking turns: at most 20 USD a night from the credit. Both numbers are in `Workflow.md`, for the pilot to tune;
     - I added an **instructor** (checking a roster, covering a class) as a seventh persona;
     - `Personas.md` is yours to edit when it's drafted (6c.1).
+  - *Changed 12/10 (0.27, your pushback in D18 §3):* 4 runs at 5 USD was 600 USD a month against a 100 USD credit, my mistake. Now about one run a night at 1.50 USD and 40 turns, paced from a 30 USD monthly share. You also added an eighth persona, a service provider.
 
 # Version history
+- **0.27 (12/10/2026):** Your ten comments in D18 and D19, each answered with a "→ Plan" line under it.
+  - **Tables flattened** into subsections, for your comments:
+    - D18 *His points, checked*: P1 to P6;
+    - D18 §4 *Night checks*: N1 to N11 (not asked, same reason);
+    - D19: D19.1.1 to D19.4.4, plus the new D19.5.
+  - **Platform, not Knotty Yoga:** new D19.5 and Phase 6d.4. Checks in the source and on the running pages, run as a made-up second studio, for no styling in HTML, theme-only fonts and text formatting, and no studio text. The three are also rules in `Design rules.md`.
+  - **Cost:**
+    - explore was 4 runs at 5 USD a night, 600 USD a month against a 100 USD credit, my mistake. Now about one run a night at 1.50 USD, paced;
+    - the credit is split into shares that fit the month (D18, *What it costs a month*);
+    - break it moves to your plan;
+    - Haiku 5.5 reviews every capture, and Sonnet the phone captures of changed steps and anything flagged;
+    - Fable is out: the design stage is one batched Opus request;
+    - **new OQ-38:** stay on Max or move to Ultra.
+  - **Batches:** everything that's one question goes through them, with stages that wait on a batch and a tick that moves them on (D18, *Batches*; 8.5).
+  - **"Seen before":** new §1c. One baseline image per step, size and engine, and a permanent record of every capture a model passed, so unchanged captures are never paid for twice.
+  - **Learning from your tweaks:** new §2b, *Opportunities for improvement* in every item note, sorted into proposed design rules, house rules and workflow changes for you to accept.
+  - **Persona 8,** the service provider, with missing features collected as *gaps*, not work items.
+  - **EC2:** not the production server; a spot build agent is an option in Phase 11's machine decision, beside a second machine.
+  - Phases 6b.4, 6c, 6d, 8.1, 8.2, 8.5, 10.3, 11 and 12 follow. The kernel's D18 share is about 400 lines (was 250).
 - **0.26 (12/10/2026):** Your two asks: models and scripts both check the screenshots, and the research and brainstorm as a discussion in the doc.
   - **D18's rule changes** to "scripts check everything, and models look at everything too".
     - New **§1b:** Sonnet, through batches, reviews every capture, frames from the recording, and the words of the changed pages and emails. It steps down only when the credit runs short.

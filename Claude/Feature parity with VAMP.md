@@ -287,15 +287,15 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** a term (session) groups classes. Students pay tuition for the whole term, either up front or monthly. Late joiners are pro-rated. Holiday breaks are set per term.
 - **We have:** memberships and class series. A class series is a mini-term for a single class.
 - **Suggested:** P3. This is the biggest item on the list: a new billing model next to memberships. Payment plans (M7) belong with it.
-- **Support?** Mason- The supporting late joins with a pro-rating is a good idea even for what we already have. We should do that. We should have a setting for a product and then for the instance (ie. it might be turned off but then mid session, the instructor concludes they could handle more people) on if it allows pro-rating and I have no interest in doing payment plans at this time.
+- **Support?** Mason- The supporting late joins with a pro-rating is a good idea even for what we already have. We should do that. We should have a setting for a product and then for the instance (ie. it might be turned off but then mid session, the instructor concludes they could handle more people) on if it allows pro-rating and then a way for a staff member in the staff portal to be able to manually add a student to an in progress class pro-rated. I have no interest in doing payment plans at this time.
 - **Priority?** Mason- No payment plan. P3 for the prorated in session class series.
 
 ### G5. Paid drop-ins (R2, hybrid R3)
 - **VAMP:** pay for one class.
 - **We have:** nothing. **Conflicts with an earlier decision:** paid drop-ins were rejected in `Classes, schedules, and attendance.md` (members just come).
 - **Suggested:** P4, built as a studio setting.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Yes, we should add an allows dropins property on a class instance for it's given slots and allow the configuration of a price separate from the per slot price used to calculate the price of the series as a whole (ie. because we calculate the series price by totalling the per slot price times the number of slots to form the price of the series, we might want to charge more if done drop-in and this should be per permission level)
+- **Priority?** Mason- P4
 
 ### G6. Punchcards, pointcards and class packs (M2, M3, M4)
 - **VAMP:** an N-class card, or points spent on classes that cost different amounts.
