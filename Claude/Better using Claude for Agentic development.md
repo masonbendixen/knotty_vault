@@ -1674,6 +1674,7 @@ Most of the work happens here: everything the agents follow and the kernel reads
   - a suggestion is a checkbox in the note, and ticking it makes it one of your tweaks.
 - **B, everything is listed for you,** and nothing is fixed until you tick it. One more round trip through you per item.
 - **And `Design rules.md`:** I draft it from your saved feedback (D18 §2's list), and you edit it. Anything you'd add now? Your eye for wording, layout, the look of the studio pages: whatever you most often send back as a tweak.
+- Mason- Let's go with A
 
 **OQ-31. Paying with the plan's API credit?** *(D18, Paying for it)* Your step either way: link a Console organization to your Max plan (one only, and you can't change it yourself), then create a key for me to store.
 - **A, the checking sessions use the credit; when it runs out, they wait for next month** *(my recommendation)*. Your weekly limit stays for building, and the credit is spent first, since it expires each month anyway.
