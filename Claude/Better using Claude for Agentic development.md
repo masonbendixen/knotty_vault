@@ -926,6 +926,7 @@ Mason- Can you rewrite this not as a table but as subsections maybe with bullets
   - The likeliest match is Anthropic's `webapp-testing` skill: Python Playwright scripts that the agent runs without reading them.
   - LayoutLens is a Python library with a no-model tier for overlap, clipping and contrast.
 - **What I suggest:** **we already have the no-model part**, in TypeScript: the mobile audit's layout checks (overlap, cramped text, overflow, clipping) in `ui\e2e\mobile-audit\`. §1 runs them, plus axe-core, on every walkthrough step. No Python, per your TypeScript rule.
+- Mason- I'm okay running third party Python scripts that are useful. I just don't want us to create any new Python. LayoutLens seems like a useful thing to incorporate. Especially since it costs no tokens. No reason not to run it.
 
 #### P5. Our Max accounts include API credits we can use
 - **What's true:** **true, and I was wrong on 12/9.**
@@ -933,6 +934,7 @@ Mason- Can you rewrite this not as a table but as subsections maybe with bullets
   - With an API key from the Console organization you link to the plan, it pays for `claude -p` runs and the Message Batches API.
   - Interactive Claude Code sessions don't count.
 - **What I suggest:** the checking that's one question at a time (screenshots, design, triage) spends the credit, not your weekly limit, inside a monthly budget (*Paying for it*, OQ-31, OQ-38).
+- Mason- I like the idea of using the credits first since they don't roll over to help lighten the load on the weekly limits. How do the limits work? Would it make sense to stagger the API usage to each week but still trying to fully consume it or just start using it first at the start of the month to make sure it gets used? If there are daily, weekly, or even 5 hour window limits, it
 
 #### P6. Builds and tests in Docker containers at Anthropic
 - **What's true:** **partly.**
