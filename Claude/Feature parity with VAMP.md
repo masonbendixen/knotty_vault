@@ -301,14 +301,14 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** an N-class card, or points spent on classes that cost different amounts.
 - **We have:** nothing. **Conflicts with an earlier decision:** class packs were rejected.
 - **Suggested:** P4. If chosen, build it as a new entitlement type with a count that booking spends.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- I would like to add support for this despite not really wanting to use this for Knotty Yoga (yet). I was already thinking of having the platinum membership grant some flexible use points that could be used for the rock climbing wall, open gym, and swimming. This could fit within this framework (or should)
+- **Priority?** Mason- Let's go with P2 since I already wanted to do something like this for platinum membership features for that monthly membership. The only thing is that we need to have a valid by that expires so I can tether the platinum membership points to the month the membership is valid.
 
 ### G7. Prepaid account balance on the dashboard (M1, U1)
 - **VAMP:** an account balance that members can top up, shown on the dashboard.
 - **We have:** vouchers and store credit, but no running balance.
 - **Suggested:** P3. One "credit" ledger per member, shown on My Account.
-- **Support?** Mason-
+- **Support?** Mason- I don't mind this idea tbh. I was toying with the idea of putting credits into a balance (like $2) for when a drive brings a carpool of 2 or more. 
 - **Priority?** Mason-
 
 ### G8. Planned absences and make-ups (R7, R8, A7, I5, U3)
