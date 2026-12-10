@@ -2615,7 +2615,7 @@ OQ-34 to OQ-37 (all A) are under *Resolved questions*.
 - **C, a quarter each week,** with each week's leftovers carried into the next.
   - **Good:** a middle way.
   - **Weak:** a busy week steps down early while money sits unused for later weeks.
-  - Mason- Let's go with a modified A. Let's 
+  - Mason- Let's go with a modified A. As the month progresses, track what was not used an increase the budgetted usage evenly over the remaining time in the month until we aggressively use it the last week. I'd like to maximize the usage.
 
 **OQ-40. Windows builds and tests once a day instead of in every item?** *(D18, EC2 for the builds; your note there)* Your idea: Linux only in each item; a daily Windows build and test run so Windows stays an option; and easy Docker commands for your own runs of the database helper, unit tests, test helper and both servers. The video players stay Windows.
 - **A, yes, as you describe** *(my recommendation)*:
