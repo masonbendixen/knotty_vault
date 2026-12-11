@@ -486,8 +486,8 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** studios define curricula of skills per discipline and level. Instructors mark progress, and students see what's next.
 - **We have:** skill *levels*, granted as a whole.
 - **Suggested:** P2. Individual skills under each level, instructor check-offs from the class roster, and progress on My Skills. Granting a level could follow when its skills are complete.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Sure. I suppose having skills that build on each (a skill requiring a sill?)
+- **Priority?** Mason- P2
 
 ## 7. Implementation plan
 
