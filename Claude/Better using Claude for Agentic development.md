@@ -2528,23 +2528,30 @@ Your idea (D18, *EC2 for the builds*): each item's gates run on Linux only, Wind
 - [ ] Phase 11 records how much queue time per item this saved.
 
 ### 6e.3 The slots' servers in containers *(workstation_tools: slots; knottyyoga and communityfinder: `server/docker/`)*
-- [ ] Each slot gets its own Linux build volume per repo (`<repo>-linux-build-<slot>`), so its builds stay incremental (D1), and its own scratch database (`stream_*`, as now).
-- [ ] The slot's server runs from that volume, in the repo's build image, on the shared Docker network. Inside the container it listens on every address; Docker publishes it on `127.0.0.1` at the slot's port from `stream.json`. The walkthrough kit, `ng serve`'s proxy and Mailpit see no difference.
-- [ ] No server program runs on Windows from a slot, so the firewall never asks again. `HONUWARE_BIND_ADDRESS` stays for your own Windows runs.
-- [ ] Two slots' servers and builds at once stay inside D2's memory caps. A Linux job needs up to 6 GB (0.2).
+- [x] Each slot gets its own Linux build volume per repo (`<repo>-linux-build-<slot>`), so its builds stay incremental (D1), and its own scratch database (`stream_*`, as now).
+  - *As built:* the slot's pinned Linux gate volume (`knottyyoga-linux-build-pinned-a`, `-b`) is the one its server runs from, so the gate's build is the server's.
+- [x] The slot's server runs from that volume, in the repo's build image, on the shared Docker network. Inside the container it listens on every address; Docker publishes it on `127.0.0.1` at the slot's port from `stream.json`. The walkthrough kit, `ng serve`'s proxy and Mailpit see no difference.
+  - *As built:* `streams\slot-server.mts`: `database` (drops and re-creates only `stream_*`, then `--install_schema` with scratch passwords), `start`, `scheduler`, `stop`, `helper`, `logs`. The server is capped at 2 GB, and a caller's `HONUWARE_TEST_CLOCK` is passed on. Mailpit joins `knotty-net`, and the server reaches it as `mailpit-<slot>:1025`. `walkthrough.ps1` is now one-line calls to it; `Walkthrough.psm1` and its tests are gone. The queue doesn't wait for the slot's own containers (`mailpit-*`, `wst-server-*`, `wst-scheduler-*`, `wst-scratch-*`).
+- [x] No server program runs on Windows from a slot, so the firewall never asks again. `HONUWARE_BIND_ADDRESS` stays for your own Windows runs.
+- [x] Two slots' servers and builds at once stay inside D2's memory caps. A Linux job needs up to 6 GB (0.2).
+  - *As built:* each slot's server is capped at 2 GB; builds still go through the queue one at a time.
 
 ### 6e.4 Your commands: `wst dev` *(workstation_tools: `dev\`, TypeScript)*
 Small TypeScript commands, run with Node, from your own checkouts. They never touch a slot or a worktree. Each prints the Docker command it runs, so nothing is hidden, and each goes through the build queue at your priority (1), so it never runs beside a heavy job.
-- [ ] **For each app** (`knottyyoga`, `communityfinder`), each part on its own:
+*As built:* `dev\` (`dev.mts`, `apps.mts`, `docker.mts`, `secrets.mts`, `queue.mts`, `linux\build.sh`, `linux\run.sh`). You type `wst dev …` from any folder: `workstation_tools\wst.cmd`, with a one-line forwarder in `%APPDATA%\npm` (on your PATH). It refuses to run in a slot or worktree, and the guard (`dispatch\hooks\guard.ps1`) refuses it to streams. Secrets are passed by name only (`-e NAME`), and anything a program prints has them replaced by `***`. `build`, `db`, `test` and `helper` hold a queue turn at priority 1. Also `--dry-run`, `--port`, and `--db-host`, `--db-port`, `--db-network` (to point at another Postgres). The volumes `knottyyoga-linux-build-dev`, `communityfinder-linux-build-dev` and `honuware-linux-build-dev` are built and ready.
+- [x] **For each app** (`knottyyoga`, `communityfinder`), each part on its own:
   - `wst dev <app> build`: builds every program (server, database helper, test helper, tests) from your checkout, in the app's build image, in its own volume (`<app>-linux-build-dev`). It uses the pinned honuware, like your Windows tree. Add `--local-honuware` for your `server_components` checkout, with a separate volume, so the setting never sticks (my notes on the pinned check);
   - `wst dev <app> db`: the database helper against your local database. For knottyyoga, `--recreate_database`. For CommunityFinder, `--recreate_database` then `--populate_sample_data` (your note). Its secrets come from the same local file Visual Studio uses (`launch_defaults.local.json`) and are passed to the container, never printed. Yours alone: the guard still refuses it to every stream (D8);
   - `wst dev <app> test`: the unit tests, with an optional test filter passed through;
   - `wst dev <app> helper …`: the test helper, with whatever you pass it;
   - `wst dev <app> server`: the server in the background, on its usual port (knottyyoga 18080, CommunityFinder 18081, so both can run at once and your `ng serve` proxies work unchanged). Also `wst dev <app> stop` and `wst dev <app> logs`.
-- [ ] **For honuware:** `wst dev honuware test`.
-- [ ] `wst dev` with no arguments lists every command with one line on what it does.
-- [ ] Tests (vitest): the Docker command built for each part and app; CommunityFinder's `db` runs both steps in order; no secret appears in the printed command or the output; `--local-honuware` uses its own volume.
-- [ ] Both CLAUDE.md files' *Common Commands* gain the `wst dev` lines beside the Visual Studio ones. You commit.
+- [x] **For honuware:** `wst dev honuware test`.
+  - *As built:* C4's run used a filter that matched no test; a full run afterwards (12/11): 2,185 passed, the same as honuware 6a252e5's Linux gate.
+- [x] `wst dev` with no arguments lists every command with one line on what it does.
+- [x] Tests (vitest): the Docker command built for each part and app; CommunityFinder's `db` runs both steps in order; no secret appears in the printed command or the output; `--local-honuware` uses its own volume.
+  - *As built:* `node --test` rather than vitest, like the rest of workstation_tools: `dev\tests\dev.test.mts`, 15.
+- [x] Both CLAUDE.md files' *Common Commands* gain the `wst dev` lines beside the Visual Studio ones. You commit.
+  - *As built:* knottyyoga's gains a *Backend in Linux containers: `wst dev`* section; CommunityFinder's gains a *Common Commands* section (it had none).
 
 **Done when**
 - C1 *(command)* Each 6e.1 rule fires on its planted example and not on the right form.
@@ -2552,6 +2559,8 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
 - C3 *(command)* A walkthrough runs in slot `a` with its server in a container, and every step passes as it did with the Windows server. No knottyyoga or CommunityFinder program was started on Windows.
 - C4 *(command)* From clean volumes, every `wst dev` part runs for both apps: CommunityFinder's database has its sample data afterwards; both servers answer `/api/health` at once on 18080 and 18081; and `ng serve` in each UI reaches its server.
 - C5 *(you)* You've run your usual flow with the commands, and ticked here, or written what to change: - [ ]
+- *Results (12/11):* **C1** passes (6e.1). **C2** passes: `gate.ps1 ky-item -Stream wt\ky\a` ran two gates, "knottyyoga Linux (pinned 727986b): 6363 passed" and "knottyyoga ui Linux: 5352 passed", no Windows step. On a scratch branch with `constexpr int far = 1;` added to `studio_timezone.cpp`, `nightly\windows.mts` against a scratch work vault made *Windows nightly knottyyoga 2026-12-11* at `2 High` with both MSVC errors (C3837, C2513) and the commit since the last green night, its *Night report* line, and a held notification. **C3** passes: slot a's server in `wst-server-ky-a` on a blank `stream_ky_a`, with the 12/9 packet-trial walkthrough: 14 steps, 17 of 17 Expects held, the same as the 12/9 Windows run, and no knottyyoga or CommunityFinder program on Windows throughout. **C4** passes: from absent volumes (about 24 and 8 minutes to build), `db`, `test`, `helper` and `server` for both apps against a throwaway Postgres (`wst-scratch-pg` on its own network, never yours; removed afterwards). CommunityFinder's database had its 28 sample events; both servers answered `/api/health` at once on 18080 and 18081; `ng serve -c development` in each UI (4200, 4201) reached its server. The filtered test runs passed 3 and 7.
+  - **Left over:** the scratch branch `claude/ky/scratch-night-c2` in knottyyoga, for you to delete (`git branch -D claude/ky/scratch-night-c2`).
 
 ## Phase 7 — The kernel: vault, state, guard, validator *(D17)*
 ### 7.1 The project
