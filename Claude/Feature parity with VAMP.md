@@ -450,21 +450,21 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **VAMP:** an instructor or admin writes one email to a class's roster.
 - **We have:** nothing; there's no bulk or marketing email at all.
 - **Suggested:** P1. It's small, and needed whenever a class moves rooms or an instructor is late. It would also start a later marketing-email feature.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- I like this a lot
+- **Priority?** Mason- P1
 
 ### G28. Sign in with Google (U7)
 - **VAMP:** Google sign-in.
 - **We have:** email and password only.
 - **Suggested:** P3. This goes in honuware's auth component, so every tenant gets it.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- How much work is this? Not opposed. Is Google the main one to support? Would Microsoft be useful and how hard is it? Being in the Seattle area, I have a lot of Microsoft people.
+- **Priority?** Mason- P3
 
 ### G29. Add to Home Screen (U6)
 - **VAMP:** supported.
 - **We have:** an apple-touch-icon, but no web app manifest.
 - **Suggested:** P2. It's small: a manifest built per tenant (name, icons, theme colour), served by the server like robots.txt.
-- **Support?** Mason-
+- **Support?** Mason- What would this buy us? Would it work on Android?
 - **Priority?** Mason-
 
 ### G30. Show and event tickets (O2)
@@ -472,15 +472,15 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **We have:** member bookings for paid events.
 - **Missing:** guest checkout without an account, ticket types (adult, child), a ticket email with a code, and a door check-in list.
 - **Suggested:** P3. Student showcases are common in circus schools.
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- This seems useful.
+- **Priority?** Mason- P3
 
 ### G31. Merchandise with inventory (O3)
 - **VAMP:** merchandise sales with stock counts.
 - **We have:** nothing.
 - **Suggested:** P3. Physical products with stock, plus pickup at the studio (no shipping).
-- **Support?** Mason-
-- **Priority?** Mason-
+- **Support?** Mason- Good for the platform even if I don't use it.
+- **Priority?** Mason- P3
 
 ### G32. Curriculum and skill progress, like VAST (O4)
 - **VAMP:** studios define curricula of skills per discipline and level. Instructors mark progress, and students see what's next.

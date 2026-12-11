@@ -2212,31 +2212,45 @@ Today's route census (Beta 12.2) sends every route signed out and requires a 401
 - [ ] The **clock edges** night check (§4) runs those through the build queue weekly.
 
 ### 6b.3 Mailpit for each slot *(workstation_tools: slots; knottyyoga: config only)*
-- [ ] A Mailpit container per slot, on the slot's ports (D1's table), started with the walkthrough's server and stopped with it.
-- [ ] The walkthrough's scratch database points `mail_server_name` and its port at Mailpit, with a placeholder mail password so the server starts (CLAUDE.md, `HONUWARE_MAIL_APP_PASSWORD`).
+- [x] A Mailpit container per slot, on the slot's ports (D1's table), started with the walkthrough's server and stopped with it.
+  - *As built (12/10):* `streams\slot-mail.mts` (`start`, `stop`, `secrets`, `ports`), called by one line each in `walkthrough.ps1 -Server`, `-Stop` and `-Database`. Container `mailpit-<slot>` from the pinned `axllent/mailpit:v1.34.1`. D1 already had the ports: slot a mail 1125 and web 8125, slot b 1225 and 8225, published on `127.0.0.1` only. One Mailpit per slot, shared by every repo in the slot.
+- [x] The walkthrough's scratch database points `mail_server_name` and its port at Mailpit, with a placeholder mail password so the server starts (CLAUDE.md, `HONUWARE_MAIL_APP_PASSWORD`).
   - If the mail helper insists on TLS, Mailpit runs with its own certificate.
-- [ ] The guard allows mail to the slot's Mailpit port on `localhost` only. Every other mail host stays refused, as now.
+  - *As built:* set through the app's test helper (`set_secret`): `mail_server_name`, `mail_server_port`, `mail_server_method=login` and the placeholder password. The mail helper (mailio, method `login`) connects in plain text and does `AUTH LOGIN`, so no certificate is needed: Mailpit runs with `MP_SMTP_AUTH_ACCEPT_ANY=1` and `MP_SMTP_AUTH_ALLOW_INSECURE=1`. Checked with a hand-written SMTP login of the same kind; **not yet** with the real server sending through it (no slot server was started).
+- [x] The guard allows mail to the slot's Mailpit port on `localhost` only. Every other mail host stays refused, as now.
+  - *As built:* G20 in `guard.md` (6c.4), with `{mailpit_port}` filled from the session's `stream.json`. Mailpit's web API on 8125/8225 is HTTP, not mail, and stays allowed.
 
 ### 6b.4 Every walkthrough step checks itself *(workstation_tools: `packet\walkthrough-kit.mjs`)*
-- [ ] **Layout:** the mobile audit's checks (`ui\e2e\mobile-audit\layout-checks.ts`: overlap, cramped text, overflow, clipping), loaded from the repo under test when it has them.
-- [ ] **Accessibility:** `@axe-core/playwright` on each step.
-- [ ] **LayoutLens** *(0.28, your note under P4)*:
+*As built (12/10), for the whole of 6b.4:* TypeScript in `packet\checks\*.mts`, run by Node 22 with `--experimental-strip-types` (no build step). The kit loads them only when `startWalkthrough` is given `checks`, so a walkthrough without them runs as before. `packet.ps1` now runs the walkthrough script and `record.mjs` with that flag and sets `WALK_CHECKS`, `WALK_SLOT` and `WALK_REPO`; `checksFromEnvironment()` (`env.mts`) builds the option from them. Packages come from the repo under test: knottyyoga `ui` gained `@axe-core/playwright` and `cspell` 9 (10 needs Node 22.18) as devDependencies, and Playwright's WebKit was installed. Tests: `node --test` 29 new (`checks` 22, `self-test` 2, `slot-mail` 5), and `Packet.Tests.ps1` 19 passed. **Not yet:** a real walkthrough with `checks:` against a slot's server; and `Packet.psm1` doesn't yet write the new per-step lines into the note (the template describes them).
+- [x] **Layout:** the mobile audit's checks (`ui\e2e\mobile-audit\layout-checks.ts`: overlap, cramped text, overflow, clipping), loaded from the repo under test when it has them.
+  - *As built:* `repo-modules.mts` loads the repo's `layout-checks.ts` and `viewports.ts`, stripping their types with `node:module`, and runs them in the page.
+- [x] **Accessibility:** `@axe-core/playwright` on each step. *(`axe.mts`)*
+- [x] **LayoutLens** *(0.28, your note under P4)*:
   - installed and pinned in `workstation_tools\checks\python\` (its own virtual environment and a requirements file; no Python of ours);
   - its keyless layout checks, through its pytest plugin, on each step's page at the phone and desktop sizes. Never its model checks;
   - its findings go into the step's line, marked as LayoutLens's;
   - the kit's self-test page (below) checks that it runs and reports.
-- [ ] **Errors:** console errors, uncaught exceptions, failed requests and server errors. A step lists the ones it expects; anything else is a finding.
-- [ ] **Speed:** requests slower than one second, listed, not failed.
-- [ ] **Every width, two engines:** the audit's seven sizes from `viewports.ts`, plus 320 px, a phone on its side and 2560 px; the iPhone and iPad sizes in WebKit too. 15 captures a step.
-- [ ] **Phone-only checks** (D18 §1): tap targets, input font size, covered buttons, layout shift, desktop-only content, and the half-height keyboard.
-- [ ] **Slow phone:** checkout and booking steps at 390 px on a slow 4G connection with a slowed CPU.
-- [ ] **For the model review (§1b):** numbered boxes over each interactive element on a copy of each capture, frames from the recording after each click, the visible text of the changed pages, and a contact sheet per step.
-- [ ] **What changed:** a pixel comparison with the same step, size and engine in the baselines (§1c), with a small tolerance for anti-aliasing. Changed screenshots are marked for §1b and the design stage.
-- [ ] **Baselines and "seen before"** (§1c): each capture's hash; `Baselines\seen.md` read to mark captures a model already passed, so they aren't sent again; on merge, the item's captures replace the baselines for its steps. Tests: an identical capture is skipped and gets its earlier findings; one pixel different is sent; a hash with an open finding is sent.
-- [ ] **Email:** each email the step sent, read from Mailpit's API. The kit checks that no `{placeholder}` is left and that every link opens, then screenshots the email for the packet.
-- [ ] **Spelling:** cspell over the UI strings and email templates the item changed, with a word list per repo for studio and product names.
-- [ ] The Walkthrough section's format example (`templates\sections\`) gains one line per step for these results, and lists the facts the validator checks.
-- [ ] A self-test page with one planted fault of each kind, and a clean page, as the kit's own tests.
+  - *As built:* `layoutlens.mts` runs its command line (`--layout deterministic --output json`, not the pytest plugin: same checks, simpler to drive) on a snapshot of the page, at `mobile` and `desktop`. A test pins that no model mode is ever asked for. On the self-test it reported 7 candidates on the faults page and none on the clean one. Web fonts served from another origin may not load in its snapshot.
+- [x] **Errors:** console errors, uncaught exceptions, failed requests and server errors. A step lists the ones it expects; anything else is a finding.
+  - *As built:* `watch.mts`; `walk.step(..., { expected })`. A 4xx answer counts as a warning, a 5xx as a finding.
+- [x] **Speed:** requests slower than one second, listed, not failed. *(`watch.mts`)*
+- [x] **Every width, two engines:** the audit's seven sizes from `viewports.ts`, plus 320 px, a phone on its side and 2560 px; the iPhone and iPad sizes in WebKit too. 15 captures a step.
+  - *As built:* `sizes.mts`, `capture.mts`: 10 in Chromium and 5 in WebKit. Each size opens a signed-in copy of the page from the cookies and local storage, so state held only in the page's memory isn't carried over.
+- [x] **Phone-only checks** (D18 §1): tap targets, input font size, covered buttons, layout shift, desktop-only content, and the half-height keyboard.
+  - *As built:* `page-checks.mts`, with tap targets and input size from the repo's layout checks. Tap targets are checked at every touch size (13 of 15, as the audit does); input size and covered buttons at phone sizes (9 of 15). Desktop-only content is listed as information.
+- [x] **Slow phone:** checkout and booking steps at 390 px on a slow 4G connection with a slowed CPU.
+  - *As built:* `slow-phone.mts`, for steps marked `slowPhone: true`: Chrome's slow 4G and a 4× slower CPU. It loads and measures; it doesn't press anything.
+- [x] **For the model review (§1b):** numbered boxes over each interactive element on a copy of each capture, frames from the recording after each click, the visible text of the changed pages, and a contact sheet per step.
+  - *As built:* `review.mts` (`*.marked.png` with a marks file, page text, contact sheet); `record.mjs` cuts the frames before the raw videos are deleted. **Not yet** tested end to end on a real recording.
+- [x] **What changed:** a pixel comparison with the same step, size and engine in the baselines (§1c), with a small tolerance for anti-aliasing. Changed screenshots are marked for §1b and the design stage. *(`baselines.mts`)*
+- [x] **Baselines and "seen before"** (§1c): each capture's hash; `Baselines\seen.md` read to mark captures a model already passed, so they aren't sent again; on merge, the item's captures replace the baselines for its steps. Tests: an identical capture is skipped and gets its earlier findings; one pixel different is sent; a hash with an open finding is sent.
+  - *As built:* `baselines.mts`, with `cli.mts promote-baselines | to-send | record-seen` for the merge stage; the three tests named here pass. Baselines are keyed `<repo>\<walkthrough>\<step>`, so a walkthrough script passes a stable name (the default, the item's name, would never match across items). A line in `seen.md`: `sha256:<hash> | model | date | passed/noted/open | findings`.
+- [x] **Email:** each email the step sent, read from Mailpit's API. The kit checks that no `{placeholder}` is left and that every link opens, then screenshots the email for the packet. *(`email.mts`, at 320 px)*
+- [x] **Spelling:** cspell over the UI strings and email templates the item changed, with a word list per repo for studio and product names. *(`spelling.mts`; word lists in `checks\words\<repo>.txt`)*
+- [x] The Walkthrough section's format example (`templates\sections\`) gains one line per step for these results, and lists the facts the validator checks.
+  - *As built:* `workflow\templates\sections\walkthrough.md`: a `- Checks:` line per step, the email screenshot and spelling lines, and the facts the validator counts again.
+- [x] A self-test page with one planted fault of each kind, and a clean page, as the kit's own tests.
+  - *As built:* `packet\self-test\site.mts` and `run.mts` (`node --no-warnings --experimental-strip-types packet/self-test/run.mts`). Result, C3: every planted fault reported at every size where it shows, in both engines, and nothing where it doesn't; the clean page, no findings over 15 captures. Overlap, the unlabelled button, the console error, the server error and the slow request: all 15 captures. The 30 px tap target: the 13 touch sizes. The 14 px input and the covered button: the 9 phone sizes. The email's `{placeholder}` and dead link: reported for the step.
 
 ### 6b.5 Night checks *(workstation_tools: `checks\`; repo notes' gate tables)*
 Each check becomes a row in its repo note's gate table: its command, how often it runs, and how its output is read. Each writes one line to a *Night report* note in the work vault. Until the tick schedules them (8.2), each runs once by hand through `gate.ps1`.
@@ -2263,13 +2277,17 @@ Each check becomes a row in its repo note's gate table: its command, how often i
 Like Phase 6: written down and reviewed by you before the kernel runs it. Everything goes in `workstation_tools\workflow\`.
 
 ### 6c.1 `Design rules.md` and `Personas.md`
-- [ ] **`Design rules.md`,** drafted from your saved feedback (D18 §2's list) plus `frontend-design`'s floor, *(OQ-42 A, 0.29)* `design-review`'s checklist (interaction, responsiveness, visual polish, accessibility, robustness, content) and `frontend-design`'s parts on layout, spacing and the empty, loading and error states, each rule marked with where it came from. Nothing about fonts or colours comes across. Also your three platform rules (D19.5: no styling in HTML, fonts and text formatting only from the theme, no studio text in the code). Each rule is numbered, says what breaks it, and gives an example from a past tweak where there is one.
-- [ ] **`Personas.md`:** the eight personas (D18 §3, the service provider added 0.27), each with goals, the data it starts from (blank or lived-in), and what counts as a finding. For persona 8, what counts as a *gap* (a missing feature) rather than a bug.
-- [ ] **`Proposed rules.md`** (D18 §2b): empty, with its format example; the first run reads the Beta feedback doc's tweaks.
-- [ ] Both stay yours to edit. A change to either reruns scenarios 14 and 18.
+*As built (12/10), for the whole of 6c:* in `workstation_tools\workflow\`, no code. The things I made up while writing it, for you to check: the `wst check …` subcommands the Done when blocks call (`review-answer`, `design-answer`, `sorting-answer`, `triage-answer`, `opportunities`, `cache-order`), the `WST_CHECK` mechanism, the repo properties `lived_in_data` and `live_site_pages`, and `wst replay --finding … --commit …` for an item made from a finding. Phase 7 builds them. The Playwright CLI's command name (`playwright-cli`) isn't checked yet.
+- [x] **`Design rules.md`,** drafted from your saved feedback (D18 §2's list) plus `frontend-design`'s floor, *(OQ-42 A, 0.29)* `design-review`'s checklist (interaction, responsiveness, visual polish, accessibility, robustness, content) and `frontend-design`'s parts on layout, spacing and the empty, loading and error states, each rule marked with where it came from. Nothing about fonts or colours comes across. Also your three platform rules (D19.5: no styling in HTML, fonts and text formatting only from the theme, no studio text in the code). Each rule is numbered, says what breaks it, and gives an example from a past tweak where there is one.
+  - *As built:* 45 rules. DR1 to DR3 are the platform rules; DR4 to DR18 come from your feedback and the Beta feedback tweaks; DR19 to DR40 are the review checklist; DR41 to DR45 are layout, spacing and the empty, loading and error states. None chooses a font or a colour.
+- [x] **`Personas.md`:** the eight personas (D18 §3, the service provider added 0.27), each with goals, the data it starts from (blank or lived-in), and what counts as a finding. For persona 8, what counts as a *gap* (a missing feature) rather than a bug.
+  - *As built:* break it uses personas 2, 3 and 6; explore takes all eight in turn.
+- [x] **`Proposed rules.md`** (D18 §2b): empty, with its format example; the first run reads the Beta feedback doc's tweaks.
+- [x] Both stay yours to edit. A change to either reruns scenarios 14 and 18.
+  - *As built:* a note at the top of each says so. **Not yet:** scenarios 14 and 18 themselves aren't in `evals\scenarios\`; only the case files they'll use (6c's C3 and C4) are written.
 
 ### 6c.2 The definitions
-- [ ] **`Workflow.md`:**
+- [x] **`Workflow.md`:**
   - the new stages: `breakit`, `breakit-fix` with its review, `design`, `design-fix`, `explore` and `triage`. Each gets its model by full ID, effort, settings file, closer, caps and a **pays with** column (plan or credit; D18, *Paying for it*);
   - the order: walkthrough, then break it, then design, then `For you`. An item that changes nothing a user can reach skips break it;
   - the explore settings: spend and turns per run (1.50 USD, 40), the pacing rule, the persona rotation;
@@ -2279,33 +2297,38 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
     - new work items from findings per night: 10;
     - the credit: the monthly amount, its renewal date, **its shares** (per-item checks 60, explore 30, daily 5, kept back 5; D18 *What it costs a month*), the step-down thresholds, and that checking waits when it's spent;
   - break it **pays with the plan**; design, triage, the screenshot reviews and §2b's sorting are **batch** requests paid with the credit.
-- [ ] **`state.md`:**
+  - *As built:* a *Pays with* column on the stages and sessions tables, the seven new stages, and new sections: *Batch requests*, *Findings*, *Explore* and *The credit* (P1 to P7: the shares, OQ-39's catch-up pacing and the last seven days, the step-down 0 to 3). Also the `waiting-batch` state, the security finding's exception to quiet hours, and the new placeholders. Running out of break-it or design budget doesn't hold an item: its findings stay open and listed.
+- [x] **`state.md`:**
   - the `explore` work-item kind;
   - the *Finding* note's properties: fingerprint, kind (security, bug, friction, dead end, design), persona, page, replay script, `reproduced`, related item, decision, and the work item it became;
   - the new statuses and stage changes, including "credit spent" and **"waiting on batch"** (D18, *Batches*);
   - the *Gap* note (persona 8's missing features), which never becomes a work item by itself.
+  - *As built:* also *Night report* (one note a night), `Gaps.md` (one note), the *Proposed rules* note, and the credit's properties on `Status.md`.
 
 ### 6c.3 The prompts
-- [ ] **Break it:** the item's changed pages, endpoints and emails from its diff against its base; personas 2, 3 and 6; the Playwright CLI; a replay script per bug; the turn cap.
-- [ ] **Explore:** the same, for one persona against `master`, on a blank or lived-in database.
-- [ ] **Triage:** OQ-29's rules, "part of the item" and "significant", as numbered rules with checks. It writes the finding's decision with `recordDecision`, and makes work items with `createTask` at the kind's priority.
-- [ ] **Screenshot review (§1b):** one capture, its step, its Expect line and the scripts' findings in; findings naming the numbered element out. A Haiku version and a Sonnet version, and versions for the recording's frames and for the words. The fixed instructions come first, so they're cached.
-- [ ] **Design:** one batched Opus request with the contact sheets of the changed steps, §1b's findings, the phase's plan text and `Design rules.md` (first, cached). Writes defects (each naming its rule) and suggestions as checkboxes.
-- [ ] **Opportunities for improvement (§2b):** one batched Sonnet request with the item note's section, `Design rules.md`, the house rules and the *Proposed rules* already decided. Sorts each entry and writes proposals, noting any that contradict an existing rule.
-- [ ] **Platform text (D19.5.3):** one batched Haiku request with the text both studios showed, flagging what sounds like one studio's own voice.
-- [ ] **The fix and review prompts** take a break-it or design finding as input. The review of a break-it fix reads only the fix's commits.
-- [ ] Each ends with a **Done when** block, as in Phase 6.
+*As built:* 13 new prompts in `prompts\`: `breakit`, `explore`, `triage`, `screenshot-haiku`, `screenshot-sonnet`, `frames`, `words`, `design`, `opportunities`, `platform-text`, `breakit-fix`, `breakit-review` and `design-fix`, with a new `settings\hostile.json` for break it and explore. Break it and explore can't read the work vault: they write files, and the closer copies them in. Triage is a batch request with no tools; the kernel runs the `wst` calls in its answer, and it checks for a duplicate finding too. `build.md` gained what to do with an item made from a finding: the finding note is the plan, and its replay script becomes the regression test (build.R5, C10).
+- [x] **Break it:** the item's changed pages, endpoints and emails from its diff against its base; personas 2, 3 and 6; the Playwright CLI; a replay script per bug; the turn cap.
+- [x] **Explore:** the same, for one persona against `master`, on a blank or lived-in database.
+- [x] **Triage:** OQ-29's rules, "part of the item" and "significant", as numbered rules with checks. It writes the finding's decision with `recordDecision`, and makes work items with `createTask` at the kind's priority.
+- [x] **Screenshot review (§1b):** one capture, its step, its Expect line and the scripts' findings in; findings naming the numbered element out. A Haiku version and a Sonnet version, and versions for the recording's frames and for the words. The fixed instructions come first, so they're cached.
+- [x] **Design:** one batched Opus request with the contact sheets of the changed steps, §1b's findings, the phase's plan text and `Design rules.md` (first, cached). Writes defects (each naming its rule) and suggestions as checkboxes.
+- [x] **Opportunities for improvement (§2b):** one batched Sonnet request with the item note's section, `Design rules.md`, the house rules and the *Proposed rules* already decided. Sorts each entry and writes proposals, noting any that contradict an existing rule.
+- [x] **Platform text (D19.5.3):** one batched Haiku request with the text both studios showed, flagging what sounds like one studio's own voice.
+- [x] **The fix and review prompts** take a break-it or design finding as input. The review of a break-it fix reads only the fix's commits.
+- [x] Each ends with a **Done when** block, as in Phase 6.
 
 ### 6c.4 Templates, views and guard rules
-- [ ] Format examples for the item note's new sections, *Break it*, *Design* and *Opportunities for improvement*, and for a *Finding* note, a *Gap* note, *Proposed rules* and *Night report*.
-- [ ] The stages that record your tweaks (walkthrough fixes, your tweaks, the merge) add each to *Opportunities for improvement* as they go.
-- [ ] `Findings.base`: open findings by kind and page, and what became of each. *For you* shows an item's design suggestions.
-- [ ] Guard rules for the break-it and explore sessions (D18 §3):
+- [x] Format examples for the item note's new sections, *Break it*, *Design* and *Opportunities for improvement*, and for a *Finding* note, a *Gap* note, *Proposed rules* and *Night report*.
+- [x] The stages that record your tweaks (walkthrough fixes, your tweaks, the merge) add each to *Opportunities for improvement* as they go.
+- [x] `Findings.base`: open findings by kind and page, and what became of each. *For you* shows an item's design suggestions.
+- [x] Guard rules for the break-it and explore sessions (D18 §3):
   - the browser and requests reach only `localhost` on the slot's ports;
   - no web access;
   - Square sandbox only;
   - nothing may read the credit key's file.
-- [ ] Settings files for the new stages.
+- [x] Settings files for the new stages.
+- *As built (6c.4):* seven format examples in `templates\sections\` (`break-it`, `design`, `opportunities-for-improvement`, `finding-note`, `gap-note`, `proposed-rules`, `night-report`); the tweak lines in `walkthrough.md`, `tweaks.md` and `merge.md`; `views\Findings.base` with four views, and *For you* with design-suggestion and open-problem columns; guard rules G20 (mail only to the slot's Mailpit), G21 (only the slot's own ports), G22 (no downloads), G23 (Square sandbox only), G24 (nothing reads the credit key, the `.wst` folder or the environment), and E1, the live-site check's exception (OQ-35). `.wst` is denied in five settings files.
+- *Results (12/10):* C1: checked by hand, every new stage has all six. C2: the check script, now kept as `checks\workflow-rules\check.mts` with 7 tests, reads 78 files: **clean**. C3: `evals\triage-cases.md`, the six cases plus a duplicate, each walked through triage's rules to OQ-29's answer. C4: `evals\sorting-cases.md`, the four tweaks plus one contradicting DR6 (a back link at the bottom of a page), each sorted right. C5 is yours.
 
 **Done when**
 - C1 *(command, by hand now)* Every new stage in `Workflow.md` has a prompt, a model by full ID, a settings file, caps, a closer and a pays-with.
@@ -2318,17 +2341,50 @@ Like Phase 6: written down and reviewed by you before the kernel runs it. Everyt
 The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except the themes, which §1b looks at, and the platform-text request (6d.4). Lowest layers first: the C++ libraries, then the app's server, then the UI, then the checks that drive the running site.
 
 ### 6d.1 The code's own checks *(server_components; knottyyoga; communityfinder; workstation_tools)*
-- [ ] **House rules:**
+*As built (12/10):* in `workstation_tools\checks\`, TypeScript run with `node --experimental-strip-types --no-warnings`. All of `checks\`'s tests: 119 passed (`node --experimental-strip-types --no-warnings --test "checks/**/tests/*.test.mts"`). Nothing here is wired into a stage or a weekly run yet: that's the kernel's (Phase 7) and the tick's (8.2).
+- [x] **House rules:**
   - semgrep rules for the TypeScript and SCSS, and a regex checker in TypeScript for the C++. Each rule names the CLAUDE.md line or note it comes from;
   - a rule with no source isn't added, and a note that no longer applies takes its rule with it;
   - its own tests: each rule fires on a planted example and stays quiet on the right form;
   - run on the changed files in every build stage, and on everything weekly.
+  - *As built:* `checks\house-rules\check.mts --repo <dir> [--all | --changed <base> | --files …] [--semgrep]`, one line a finding (`file:line rule-id message (source)`), exit 1 on any. 28 regex rules in `rules.mts` and 15 semgrep rules (TypeScript, HTML, SCSS), run from semgrep's Docker image (it has no Windows build). A test fails if a rule has no source. `--changed` reports only lines the diff added or changed, so today's old findings don't fail every item; the weekly sweep sees them all. The studio phrase list is `studio-phrases.txt` until knottyyoga's repo note has one; exceptions are in `allowlist.json`, each with a reason.
+  - Rules I left out because a pattern can't check them reliably: where `ThreadPool::Shutdown` goes, synchronous SQL before `Queue`, collection order in tests, CITEXT comparisons, mocking `SquarePaymentService` in specs, and the typed Unicode escape (`ng lint` catches that one).
+  - **The first full sweep** (knottyyoga, server_components, communityfinder, honuware-web-components): 4,779 findings. What becomes of them is under *First findings* below.
 - [ ] **Untested changed lines:** coverage from the Linux gate (llvm-cov) and from Karma, compared with the item's diff by a short TypeScript script. The walkthrough section lists any untested changed lines, and the validator wants an explanation for each.
+  - *As built:* `checks\untested-lines\untested.mts --repo <dir> --base <ref> --lcov <file>…` lists changed lines with no hits, and changed files the coverage never saw; 8 tests. Karma now also writes `coverage/ui/lcov.info` (`karma.conf.js`). **Not yet:** the Linux gate's coverage build (clang `-fprofile-instr-generate -fcoverage-mapping`, then `llvm-profdata merge` and `llvm-cov export -format=lcov`; the steps are in the script's header), and the walkthrough section's line and the validator's check.
 - [ ] **RapidCheck** in the test build (through Conan if it's there, FetchContent if not), with properties for: proration, money arithmetic, `FormatString`, stepping dates across DST, and JSON round trips, leading zeros included.
 - [ ] **libFuzzer** targets for the JSON wrapper, cookie and query parsing, and `FormatString`, in the weekly sanitizer build (6b.5).
-- [ ] **knip** and the Angular **bundle budgets**, in the UI gate (budgets) and weekly (knip, report only).
-- [ ] **Drifted docs:** the env-var table, the route table and my notes' file and function names, compared with the code weekly. `ui/CLAUDE.md`'s stale route table is the first finding.
-- [ ] **Dependency rehearsal** *(D19.3.6, 0.28: was later)*: weekly, a scratch branch with each dependency's latest patch release, through the gates. Report only, in *Night report*, with no work items unless you ask.
+- [x] **knip** and the Angular **bundle budgets**, in the UI gate (budgets) and weekly (knip, report only).
+  - *As built:* `ui\knip.jsonc` and `npm run knip` (report only). Its first run: 8 unused files (among them `error.interceptor.ts`, `square-config.ts`, `room-occupancy-badge.component.ts`), 1 unused dependency, 6 unused devDependencies, 33 unused exports and 102 unused exported types.
+  - The budgets in `angular.json` were loose: today's first load is 1.48 MB, already over the old 1 MB warning, and six components were over the 4 kB style warning. Now just above today's sizes: first load 1.55 MB warning, 1.65 MB error; any one script 950 kB / 1 MB (the largest lazy chunk is 928 kB); a component's styles 7.5 kB / 8 kB (the largest is 7.33 kB, `product-detail`). A production build with them gives no warnings.
+- [x] **Drifted docs:** the env-var table, the route table and my notes' file and function names, compared with the code weekly. `ui/CLAUDE.md`'s stale route table is the first finding.
+  - *As built:* `checks\docs-drift\drift.mts [env] [routes] [notes]`; 10 tests. First run:
+    - routes: `/admin/products` (`ui/CLAUDE.md`) no longer exists, and about 14 route areas aren't in the table, `/manage` (49 routes) the biggest;
+    - env vars: 23 read but not documented: 5 in knottyyoga's CLAUDE.md (`HONUWARE_TENANT_MODE`, `HONUWARE_CONTROL_DB_NAME`, `HONUWARE_FIXED_SITE_KEY`, `HONUWARE_SEED_IMAGE_DIR`, and a legacy `KNOTTYYOGA_*` pair), the rest in CommunityFinder's. None documented but unread;
+    - my notes: 7 names that no longer exist (`CMakeSettings.json`, `build_and_test.sh`, `EnsureSchemaMigrationsTable`, `goClasses`, `PopulateProviderSchedule`, `get_upcoming_series_runs_test.cpp`, `intro-workshops.ts`).
+- [x] **Dependency rehearsal** *(D19.3.6, 0.28: was later)*: weekly, a scratch branch with each dependency's latest patch release, through the gates. Report only, in *Night report*, with no work items unless you ask.
+  - *As built:* `checks\dependency-rehearsal\rehearse.mts --repo <dir> [--package-dir ui] [--run "<gate>"]`: a scratch worktree and branch, each plain or `^`/`~` dependency moved to the latest patch of its version, the report, then both removed. A test checks your checkout is untouched; 7 tests. Not run against the gates yet.
+- [x] **stylelint** (6d.4's source side, done here): `ui\stylelint.config.mjs` and `npm run lint:styles`, with `stylelint-declaration-strict-value` on font family, weight, size, line height, letter spacing, text transform and the colour properties, and no hex, named or `rgb`/`hsl` colours or `font` shorthand anywhere. `_tokens.scss` and the Material theme file are where the literals belong, so they're skipped. First run: 159 problems in 201 files (text transform 43, line height 39, font size 35, letter spacing 15, named colours 13, the rest few). Not in the UI gate yet.
+#### First findings of the house-rule sweep *(12/10; for C2 and C5)*
+Counts are knottyyoga / server_components / communityfinder / web components. What becomes of each: a **work item** (to be made when the work vault takes findings, Phase 7), **renamed in bulk** (one mechanical work item per repo), or **explained**.
+1. **Outbound calls with no timeout** (4, server_components): the scheduler's `api_client.cpp` (2) and `square_client.cpp` (2). A hung call holds a thread. → work item, `2 High`.
+2. **Sources missing from a CMakeLists** (5: knottyyoga 4, CommunityFinder 1), e.g. `refund_reasons.h`. → work item, small.
+3. **gtest fixtures** (23, knottyyoga), e.g. `product_prices_test.cpp`. → work item.
+4. **Mail sent from endpoints** (34: knottyyoga 32, CommunityFinder 2), e.g. `admin_promote_waitlist.cpp`. → work item per area, moving it into business logic.
+5. **SQL in endpoints** (263) **and business logic** (about 245 each for calls and text). Migrations are allowed to; the rest isn't. → one work item per repo to sort them, then one per area.
+6. **`ToJson` helpers in endpoints** (49, CommunityFinder). → work item.
+7. **Studio text in code** (62: 43 / 18 / 1), e.g. `app_ical_config.h`, `app_database_config.h`. Some is the app's own config, which is allowed. → 6d.4's first run sorts them.
+8. **Inline styles** (`style=` 35, `[style.x]` 29) and **raw Tailwind colour ramps** (473, e.g. `text-gray-500`). → 6d.4's first run.
+9. **`HTTPMethod::GET`-style spellings** (908: 765 / 143). → renamed in bulk.
+10. **`…Kv` names** (2,305: 2,097 / 198 / 10). Only the naming rule. → renamed in bulk, lowest priority.
+11. **A string compared with `"true"` for a bool** (59: 43 / 8 / 8). → work item: Postgres gives `t`, so some of these may be wrong today.
+12. **Raw media queries in SCSS** (13: CommunityFinder 9, web components 4). → work item.
+13. **`if errorlevel 1` in `.cmd` files** (9, three in each app and honuware). → work item, small: it misses ninja's −1.
+14. **Inline templates and styles in components** (7 and 4), e.g. `room-occupancy-badge` (also unused, per knip). → work item.
+15. **Tests that create standard tables** (4, server_components), e.g. `get_row_test.cpp`. → work item.
+16. **A deprecated colour alias** (1, `_mat-spinner.scss`). → work item, small.
+
+- **Files changed in knottyyoga `ui\` (6b.4 and 6d.1; you commit):** `angular.json`, `karma.conf.js`, `package.json` (`@axe-core/playwright`, `cspell`, stylelint and its plugin, knip; the `lint:styles` and `knip` scripts), `package-lock.json`, `stylelint.config.mjs` and `knip.jsonc` (new).
 
 ### 6d.2 The data and the server under stress *(knottyyoga; workstation_tools)*
 - [ ] **Data health:** invariant queries in knottyyoga's repo note (capacity, payments, entitlements, orphans), run after every walkthrough, break-it and explore run. A broken invariant is a bug finding, replayed like any other.
@@ -2375,11 +2431,12 @@ The ideas marked **Yes, 6d** in D19. None needs the kernel or a model, except th
 Your idea (D18, *EC2 for the builds*): each item's gates run on Linux only, Windows builds and tests once a night so it stays an option, and you get commands to run what you run from Visual Studio today in containers. The video players stay Windows. Lowest layers first: the rules that catch Windows breaks early, then the gates, then the slots, then your commands.
 
 ### 6e.1 Windows traps as house rules *(workstation_tools: the house-rule checker, 6d.1; server_components; knottyyoga; communityfinder)*
-- [ ] Rules in the C++ checker for the Windows-only breaks in my notes, each naming its note:
+- [x] Rules in the C++ checker for the Windows-only breaks in my notes, each naming its note:
   - identifiers that `windef.h` turns into macros (`far`, `near`, `DELETE`, `IN`, `OUT`, `small` and the rest of the note's list);
   - `crow::HTTPMethod` written in any case but PascalCase;
   - `_putenv_s` with an empty value, which removes the variable on Windows.
-- [ ] Each fires on a planted example and stays quiet on the right form (6d.1's own tests). They run in every item on Linux, so these breaks are caught before Windows ever sees them.
+  - *As built (12/10):* `cpp-windef-macro-identifier` (all nine names in the note), `cpp-crow-httpmethod-case` and `cpp-putenv-empty-value` (quiet when an `unsetenv` is beside it: that's the Windows half of removing a variable). First sweep: no `windef.h` names and no empty `_putenv_s`, but **908** `HTTPMethod::GET`/`POST`/`PUT` (knottyyoga 765, server_components 143). They compile today; your note says they break when the include order changes. In an item, only the lines it changes are checked.
+- [x] Each fires on a planted example and stays quiet on the right form (6d.1's own tests). They run in every item on Linux, so these breaks are caught before Windows ever sees them. *(The tests pass; running in every item waits on the kernel.)*
 
 ### 6e.2 The gates *(the repo notes' gate tables; workstation_tools: `checks\`)*
 - [ ] **In every item:** the Linux gate (tests, plus every program built, as today) and the UI's tests on Linux. The Windows rows move out of the per-item table.
