@@ -38,12 +38,13 @@ The plan has currently been:
 I am thinking of adding:
 
 - Knotty Yoga Elite
-	- ???/mo (help me out here)
+	- $800/mo (help me out here)
 	- Includes Knotty Yoga Platinum benefits
 	- Includes one massage a month (has to be booked that month with no rollover)
 	- Includes four spa visits a month (no rollover)
 	- Includes one personal training session a week (no rollover)
-	- Knotty Yoga platinum is $300, massage is generally base rate $160 with therapist pay of $80, Personal training is base rate of $100/hr with pay of $60/hr. The spa benefit is generally $60 per session. So fixed cost of $60 week times 4 plus the $80 for massage so $320 fixed cost just in service provider pay. The fixed cost of $320 plus the included $300 platinum membership plus the value of the four spa visits ($60 base price). Even valuing the included sp
+	- Knotty Yoga platinum is $300, massage is generally base rate $160 with therapist pay of $80, Personal training is base rate of $100/hr with pay of $60/hr. The spa benefit is generally $60 per session. So fixed cost of $60 week times 4 plus the $80 for massage so $320 fixed cost just in service provider pay. The fixed cost of $320 plus the included $300 platinum membership plus the value of the four spa visits ($60 base price). Even valuing the included spa visits at $30, that is basically $710. I should make some profit above the cost of the therapists and trainers so I'm thinking that $800 but I think that might be low.
+	- I'm thinking I could cap this at 10 people. This would be an additional 20 hours of week of work but it would be $96,000 of gross revenue and .
 
 - Knotty Yoga Concierge
 	- ???/mo (I'm thinking $1,500/mo)

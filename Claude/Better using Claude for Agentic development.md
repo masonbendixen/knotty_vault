@@ -2518,10 +2518,13 @@ Your idea (D18, *EC2 for the builds*): each item's gates run on Linux only, Wind
 - [x] Each fires on a planted example and stays quiet on the right form (6d.1's own tests). They run in every item on Linux, so these breaks are caught before Windows ever sees them. *(The tests pass; running in every item waits on the kernel.)*
 
 ### 6e.2 The gates *(the repo notes' gate tables; workstation_tools: `checks\`)*
-- [ ] **In every item:** the Linux gate (tests, plus every program built, as today) and the UI's tests on Linux. The Windows rows move out of the per-item table.
-- [ ] **Nightly, on `master`:** knottyyoga, CommunityFinder and honuware built and tested on Windows, and the UI's tests on Windows, at the lowest priority in the queue, one after another.
+*As built (12/11, workstation_tools aec5ebe), for the whole of 6e.2 to 6e.4:* node tests 29 (`dev` 15, `slot-server` 7, `nightly` 7); Pester 388 for all of workstation_tools.
+- [x] **In every item:** the Linux gate (tests, plus every program built, as today) and the UI's tests on Linux. The Windows rows move out of the per-item table.
+  - *As built:* new groups in `GateJobs.psm1`: `ky-item`, `cf-item`, `hw-item`, `hwui-item`, Linux only. The four repo notes' `gates:` now name them; their Windows rows moved to a *Nightly on Windows* table. The old groups stay, so `gate.ps1 ky` still runs all four by hand.
+- [x] **Nightly, on `master`:** knottyyoga, CommunityFinder and honuware built and tested on Windows, and the UI's tests on Windows, at the lowest priority in the queue, one after another.
   - A failure becomes a work item at `2 High`, with the failing test or compiler error and the commits since the last green night, and it's in the 9 AM summary.
   - A night skipped because nothing merged says so in *Night report*.
+  - *As built:* `nightly\windows.mts` and `work-item.mts`, group `nightly-win` (`hw-win`, `ky-win`, `ky-ui-win`, `cf-win`, `cf-ui-win`, `hwui-win`), at priority 5 in `wt\<short>\night` worktrees (`npm ci` when the lock file changed). A failure's work item carries the MSVC errors or failing tests and the commits since the last green night, with a held notification; if the last one is still open it doesn't make a second. Its state is in `%LOCALAPPDATA%\workstation_tools\nightly\windows.json`. **Not yet:** scheduling it (the tick, 8.2).
 - [ ] Phase 11 records how much queue time per item this saved.
 
 ### 6e.3 The slots' servers in containers *(workstation_tools: slots; knottyyoga and communityfinder: `server/docker/`)*
