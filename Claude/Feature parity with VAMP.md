@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/11/2026
-Version: 0.3
+Version: 0.4
 tags: 
 ---
 # Overview
@@ -19,10 +19,15 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/11/2026, v0.3):** you answered all 32 items in section 6. Each answer now has a decided note under it.
-- **Section 6b** answers the questions you asked in those answers: Smartwaiver's cost and its alternatives, Stripe and the other processors, Google and Microsoft sign-in, and Add to Home Screen.
+**Status (12/11/2026, v0.4):** you answered OQ-1 to OQ-5. They're under *Resolved questions*, each with a decided note. **Nothing is waiting on you, and every phase can start.**
+- **Section 6b** answers the questions you asked in your section 6 answers: Smartwaiver's cost and its alternatives, Stripe and the other processors, Google and Microsoft sign-in, and Add to Home Screen.
 - **Section 7** is the implementation plan: 31 phases in priority order, with the P1 work first, starting with waivers.
-- **Waiting on you:** OQ-2 to OQ-5, plus OQ-1 from before. Each has a default, and no P1 phase waits on any of them except Phase 1, which waits on OQ-2 and OQ-3.
+- **Where your answers went:**
+  - OQ-2 and OQ-3 (waivers): Phase 1 builds our own waiver. Your 20-year-old waiver is updated in the new **1.7**, with a list of what changed and why.
+  - OQ-4: Add to Home Screen stays P2 (Phase 16).
+  - OQ-5: each studio pastes in its own Stripe keys; no Stripe Connect (Phase 13).
+  - OQ-1: no VAMP demo. The three unconfirmed VAMP features stay unconfirmed, and nothing in the plan needed them confirmed.
+- **Your one step:** read the waiver draft in 1.7 before you turn on **Require a signed waiver**. Since the original is 20 years old, a lawyer's look is worth it.
 
 ## 1. What VAMP is
 
@@ -36,7 +41,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 - the two official feature pages (versatilearts.net/vamp-software and vamptastic.wixsite.com/vamp), read 12/9/2026
 - the Versatile Arts "Latest updates" page (the 2020 changes for online classes)
 
-The pages are undated and may be stale. Three items appear only in a search summary of a secondary page and are marked *(unconfirmed)*: studio rental bookings, equipment/resource tracking, and an embeddable calendar.
+The pages are undated and may be stale. Three items appear only in a search summary of a secondary page and are marked *(unconfirmed)*: studio rental bookings, equipment/resource tracking, and an embeddable calendar. They stay unconfirmed, because we're not asking VAMP for a demo (OQ-1). The plan builds them anyway, so it doesn't matter.
 
 **How our side was checked:** I went through the code (UI routes, server endpoints and business logic, honuware components) and the design docs in this vault. Each "we have it" below names a file.
 
@@ -271,7 +276,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P1, option (a). For aerial and acro this is a liability basic.
 - **Support?** Mason- Yes! Let's do it. Can you check what the costs are for SmartWaiver integration and if there are other alternatives?
 - **Priority?** Mason- This is high(est) priority.
-- → Plan: **Decided: Yes, P1, first of everything (Phase 1).** It's built as option (a), our own e-signed waiver, unless OQ-2 says otherwise. The costs and alternatives you asked about are in 6b.1: Smartwaiver is about \$19 to \$199 a month for each studio, and our own costs nothing and is legally sound if it keeps the right record. Your waiver text and the health note are OQ-3.
+- → Plan: **Decided: Yes, P1, first of everything (Phase 1).** It's built as option (a), our own e-signed waiver, which OQ-2 confirmed. The costs and alternatives you asked about are in 6b.1: Smartwaiver is about \$19 to \$199 a month for each studio, and our own costs nothing and is legally sound if it keeps the right record. Your waiver text (OQ-3) is updated in Phase 1.7.
 
 ### G2. Dependents, minors and a family dashboard (U4, partly R10)
 - **VAMP:** linked family accounts and a single family dashboard.
@@ -449,7 +454,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - → Plan: **Decided: Stripe P2 (Phase 13); PayPal and Authorize.Net P3 (Phase 26).**
   - Your questions are answered in 6b.2. Yes: Stripe's Payment Element is the same kind of embedded card form as Square's. Its sandbox is better than Square's.
   - Phase 13 first puts a processor interface in front of Square, then adds Stripe. Each studio picks one processor.
-  - Whether the platform takes a cut of each payment through Stripe Connect is OQ-5.
+  - No Stripe Connect: each studio pastes in its own Stripe keys, as with Square today (OQ-5).
 
 ### G20. Passing card fees on to the customer (M9)
 - **VAMP:** an optional service charge equal to the processor fee.
@@ -539,7 +544,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
   - On iPhone, adding it to the Home Screen is the only way to get notifications later.
   - It's about a day's work.
 
-  **Priority still open as OQ-4** (default P2, Phase 16).
+  **Decided in OQ-4: Yes, P2 (Phase 16).**
 
 ### G30. Show and event tickets (O2)
 - **VAMP:** ticket sales.
@@ -573,7 +578,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 
 Checked 12/11 against the vendors' own pages where they could be fetched. Prices marked *(unconfirmed)* came from search snippets or third-party listings, because the vendor's page refused automated reads. The effort estimates are mine.
 
-### 6b.1 Waivers: what Smartwaiver costs, the alternatives, and building our own *(G1; recommendation: our own, OQ-2)*
+### 6b.1 Waivers: what Smartwaiver costs, the alternatives, and building our own *(G1; decided: our own, OQ-2)*
 
 **Smartwaiver** *(unconfirmed: smartwaiver.com/pricing refused the fetch)*
 - **Plans:** Basic about \$19 a month (up to 100 signed waivers a month), Starter \$55 (300), Premium \$199 (2,500), with 15% off yearly. Third-party listings disagree by a few dollars.
@@ -596,7 +601,7 @@ Checked 12/11 against the vendors' own pages where they could be fetched. Prices
 
   A separate "I agree to sign electronically" step isn't strictly required for a waiver, but it's common practice, so Phase 1 includes it.
 - **Minors** (only matters for G2): whether a parent's signature can waive a child's claim depends on the state. Florida and New Jersey say no for commercial activities; Minnesota says yes. Gross negligence can't be waived anywhere.
-- **The text itself** should be your lawyer's, which is OQ-3.
+- **The text itself** is the studio's. Knotty Yoga's is your lawyer's original, updated in Phase 1.7 (OQ-3).
 
 **My recommendation: build our own (option a).** It costs studios nothing extra, works the same for every tenant, and keeps the record in our database next to the booking it gates. Smartwaiver's extras (a kiosk app, ID photos) aren't things you've asked for. If a studio already uses Smartwaiver, a "use Smartwaiver instead" setting could come later, reusing Phase 1's gate.
 
@@ -614,7 +619,7 @@ Checked 12/11 against the vendors' own pages where they could be fetched. Prices
 - **Price (US):** 2.9% + 30 cents per card payment; +1.5% for international cards.
 - **No C++ library.** It's a plain REST API with form-encoded requests, called through our `HttpClient` the way Square is.
 - **Effort, my estimate:** 2 to 3 days to put a processor interface in front of Square without changing behaviour, then 4 to 5 days for Stripe (client, webhooks, card form, walkthrough).
-- **Several studios:** either each studio pastes in its own keys (today's Square model), or the platform uses **Stripe Connect**, which onboards each studio under the platform. Connect lets the platform take a fee on each payment. That's OQ-5.
+- **Several studios:** either each studio pastes in its own keys (today's Square model), or the platform uses **Stripe Connect**, which onboards each studio under the platform. Connect lets the platform take a fee on each payment. OQ-5 chose each studio's own keys.
 
 **PayPal**
 - PayPal's **Card Fields** are embedded card fields. Saved cards ("vaulting") use two kinds of token. The sandbox can force declines.
@@ -642,7 +647,7 @@ Checked 12/11 against the vendors' own pages where they could be fetched. Prices
 - **Approvals:** your steps, both free. Google's "brand verification" lets the consent screen show the platform's name and logo. Sign-in alone needs no full review. Microsoft's "publisher verification" needs a free Partner Center account.
 - **Apple:** Sign in with Apple is required only in App Store apps. A website doesn't need it.
 
-### 6b.4 Add to Home Screen: what it buys, and Android *(G29; priority is OQ-4)*
+### 6b.4 Add to Home Screen: what it buys, and Android *(G29; P2, OQ-4)*
 
 - **What it buys:**
   - the studio's icon on the phone's home screen;
@@ -671,7 +676,7 @@ Checked 12/11 against the vendors' own pages where they could be fetched. Prices
 
 ### Phase 1 — Waivers and release forms *(G1)*
 
-**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: OQ-2 (built as option a unless it says otherwise), OQ-3 (the waiver text, before you turn it on)
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: nothing (OQ-2 and OQ-3 are decided; you publish the waiver text from 1.7 before you turn the setting on)
 
 A studio setting, **Require a signed waiver**, is off by default. When it's on, nobody books or checks in without having signed the current waiver.
 
@@ -685,7 +690,7 @@ A studio setting, **Require a signed waiver**, is off by default. When it's on, 
   - `signed_name`: the name exactly as typed;
   - `consented_to_electronic`, `signed_us`, `ip_address`, `user_agent`;
   - `staff_device_person_id`: the staff member whose device was used, or null when the person signed on their own.
-- [ ] `person_emergency_contacts` (`person_id`, `name`, `phone`, `relationship`, `updated_us`) and `person_health_notes` (`person_id`, `note`, `updated_us`). Which of these the form asks for is OQ-3.
+- [ ] `person_emergency_contacts` (`person_id`, `name`, `phone`, `relationship`, `updated_us`) and `person_health_notes` (`person_id`, `note`, `updated_us`). The form asks for both (OQ-3): the emergency contact is required, the health note optional.
 - [ ] Register the tables in `create_database.cpp`: top-level admin tables with friendly names. They're admin-only, and no page writes them through the generic CRUD endpoints.
 
 #### 1.2 Table helpers
@@ -720,7 +725,7 @@ A studio setting, **Require a signed waiver**, is off by default. When it's on, 
 #### 1.5 UI
 - [ ] A **Sign the waiver** page with:
   - the waiver text;
-  - the emergency contact and the health note (OQ-3);
+  - the emergency contact (name and phone, required) and "Injuries or conditions your instructors should know about" (optional);
   - **I agree to sign electronically**;
   - the full name, typed;
   - **Sign**.
@@ -739,10 +744,45 @@ A studio setting, **Require a signed waiver**, is off by default. When it's on, 
 
 #### 1.6 Walkthrough
 - [ ] On a blank database, run through Playwright:
+  - 1.7's text, published from Manage ▸ Waiver, shown on **Sign the waiver** with its bold notice and numbered items;
   - a booking refused before signing;
   - signing, and the copy arriving at the local mail sink;
   - a re-sign after a new version;
   - a staff-device signature at check-in.
+
+#### 1.7 Knotty Yoga's waiver text *(OQ-2, OQ-3)*
+
+The waiver is studio data. It's written in Manage ▸ Waiver and never put in the code, so each studio has its own. Below is your lawyer's waiver (`C:\Users\mason\Documents\Waiver.docx`), updated for signing online. *This isn't legal advice.*
+
+**What changed, and why**
+1. **"including but limited to" is now "including but not limited to".** The original's typo says the opposite of what was meant, and it narrows the indemnity.
+2. **It now has an actual release (item 4) that names the studio's own negligence, and a notice at the top saying so.** The original has assumption of risk and an indemnity, but never plainly says "I give up my claims". Washington courts read releases strictly against the business. They've refused ones that were hard to see or unclear about what was given up.
+3. **"All purchases at Knotty Yoga are final. There are no refunds." is gone.** The site refunds by its cancellation-policy windows, so the waiver would contradict what the site does. Refund terms belong in the cancellation policy, which buyers see at checkout.
+4. **The date blank and the parent/guardian line are gone.**
+   - The signature record keeps the exact time it was signed.
+   - Knotty Yoga is 18 and over, which item 7 now states. In Washington a parent's signature can't give up a child's claim anyway (as I understand it, *Scott v. Pacific West Mountain Resort*, 1992), so a studio with children (Phase 25) needs its own text from a lawyer.
+5. **The activities and their risks are named,** instead of "KY". A release holds up better when it says what it covers.
+6. **New:** your health and emergency care, Washington law, the rest standing if one part fails, and the electronic signature.
+7. **One voice:** "I" throughout, instead of a mix of "the undersigned", "his/her" and "I".
+
+**The draft**
+
+> **Knotty Yoga LLC: Release of Liability, Assumption of Risk and Indemnity**
+>
+> **Please read this carefully. By signing it, you give up legal rights, including the right to sue Knotty Yoga LLC for injuries caused by its negligence.**
+>
+> 1. **The activities.** I want to take part in classes, workshops, open practice and other activities at Knotty Yoga LLC, including acrobatic yoga, partner acrobatics and related movement practices ("the activities").
+> 2. **The risks.** I understand that the activities are physically demanding and hazardous, and can cause serious bodily injury, including sprains, broken bones, head, neck and spinal injuries, paralysis, and death. The risks include falling; being dropped; landing on or colliding with other people, mats and equipment; mistakes by partners, spotters and instructors; and overexertion.
+> 3. **I take part voluntarily, and I assume all of these risks,** known and unknown, even when they arise from the negligence of the people released below.
+> 4. **Release.** I release Knotty Yoga LLC and its owners, officers, employees, instructors, contractors, agents and assigns ("the released parties") from all claims and demands arising out of my participation in the activities or my presence at the studio, **including claims caused by the negligence of the released parties.**
+> 5. **Indemnity.** I will indemnify and hold harmless the released parties from all claims and demands, including but not limited to monetary damages of all types, court costs, medical fees and attorney's fees, arising out of my participation in the activities.
+> 6. **My health.** I'm responsible for knowing whether I'm fit to take part. I'll tell my instructor about any injury or condition that could affect me, follow my instructors' directions, and stop if I feel pain or feel unsafe. If I need emergency care, I authorize Knotty Yoga LLC to call for it, at my expense.
+> 7. **Age.** I am 18 or older.
+> 8. **This agreement** is governed by the laws of the State of Washington. If a court finds any part of it unenforceable, the rest still applies. It binds me, my heirs, executors and assigns.
+> 9. **Signing.** I have read this agreement, I understand it, and I sign it voluntarily. Typing my name and selecting **Sign** is my signature, and it's as binding as one in ink.
+
+- [ ] **Your step:** read the draft and change anything you want. Since the original is 20 years old, a lawyer's look is worth it.
+- [ ] **Your step, after Phase 1 lands:** paste it into Manage ▸ Waiver, publish it, then turn on **Require a signed waiver**.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates passed on the branch's last commit.
@@ -1135,7 +1175,7 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
 
 ### Phase 13 — A second payment processor: Stripe *(G19)*
 
-**Touches:** repos: server_components (`honuware_square` becomes a processor interface; a new `honuware_stripe`), knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app (the `saved_cards` columns) · depends on: OQ-5
+**Touches:** repos: server_components (`honuware_square` becomes a processor interface; a new `honuware_stripe`), knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app (the `saved_cards` columns) · depends on: nothing (OQ-5: each studio's own keys, no Connect)
 
 - [ ] 13.1 **The processor interface.** No behaviour changes in this step.
   - `Payments::ProcessorClient` covers creating payments and customers, saving and listing cards, disabling a card, and refunds. Square becomes one implementation of it.
@@ -1147,7 +1187,7 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
   - SetupIntents to save cards, and off-session PaymentIntents for renewals;
   - a webhook endpoint that checks the `Stripe-Signature`;
   - `TestStripeClient`, with its own tests.
-- [ ] 13.3 **Settings:** a studio setting, `payment_processor` (`square` or `stripe`). The keys live in `config_secrets`, encrypted.
+- [ ] 13.3 **Settings:** a studio setting, `payment_processor` (`square` or `stripe`). Each studio pastes in its own Stripe keys and webhook signing secret, as with Square today (OQ-5); no Stripe Connect. The keys live in `config_secrets`, encrypted.
 - [ ] 13.4 **UI:** one card-form interface, with a Square version and a Stripe Payment Element version. Checkout and **Save card** use whichever processor the studio has. Specs.
 - [ ] 13.5 **Walkthrough** in a Stripe sandbox, including card 4000 0000 0000 0341 for a declined renewal.
 
@@ -1203,7 +1243,7 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
 - C3 *(command)* The latest walkthrough run's Expects all held.
 - C4 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
-### Phase 16 — Add to Home Screen *(G29; its priority is OQ-4)*
+### Phase 16 — Add to Home Screen *(G29; P2, OQ-4)*
 
 **Touches:** repos: server_components (platform branding), knottyyoga (`index.html`) · hot files: none · migration: none · depends on: nothing
 
@@ -1423,16 +1463,20 @@ These are written as outlines. Each gets full subsections, and a fuller Done whe
 
 ## Open questions
 
-Waiting on you: OQ-1 to OQ-5. Each has a default, so nothing stops if you'd rather not answer.
+Nothing is waiting on you.
+
+## Resolved questions
 
 - **OQ-1. Can you get VAMP demo access?** VAMP offers a free trial (vamp.versatilearts.net/vamp/account_req.php). Signing up needs a studio's contact details, which I won't send. If you can get a trial or a demo, three things are worth checking: whether B2, B4 and B5 exist, how pointcards price classes, and what the family dashboard shows.
 - Mason- I would have to provide my information. I know here. I'm not sure how well she would respond to me working on this so I would rather not.
+- → Plan: **Decided: no demo.** B2, B4 and B5 stay marked *(unconfirmed)* in section 1, but they're planned anyway (Phases 11, 20 and 29), so nothing waits on them. Points (Phase 9) and the family dashboard (Phase 25) are built to our own design rather than copied from VAMP's.
 
 - **OQ-2. Waivers: our own, or Smartwaiver?** *(G1, Phase 1; the research is 6b.1)*
   - **A (default, my recommendation):** our own e-signed waiver. Nothing extra for studios to pay, and the same for every tenant.
   - **B:** Smartwaiver for every studio, about \$19 to \$199 a month each, plus an account per studio.
   - **C:** A first, with a "use Smartwaiver instead" studio setting added later for studios that already have it.
   - Mason- If you think you can implement this for me, I'd love to have this not be an added cost. I have a waiver text that is twenty years old that was written by a lawyer but I'm happy to go give you it or have you just come up with something.
+- → Plan: **Decided: A, our own e-signed waiver (Phase 1).** It's no extra cost to any studio. I started from your lawyer's text rather than writing a new one; the update is in Phase 1.7 (see OQ-3).
 
 - **OQ-3. Your waiver text, and what the form collects.** *(Phase 1)*
   - **Text:** Phase 1 ships with an empty waiver that the studio writes in Manage ▸ Waiver. Knotty Yoga needs your text, ideally reviewed by a lawyer, before you turn the setting on. Do you have one already?
@@ -1442,17 +1486,26 @@ Waiting on you: OQ-1 to OQ-5. Each has a default, so nothing stops if you'd rath
 
     Say if you'd rather not keep health information at all. In that case the form asks only for the emergency contact.
     - Mason- It's at C:\Users\mason\Documents\Waiver.docx
+    - → Plan: **Decided: your waiver, updated, and the default fields.**
+      - **Text:** Phase 1.7 has the update, with what changed and why. The biggest changes: a typo ("including but limited to") that narrowed the indemnity, a release that names negligence, and dropping "no refunds", which the site's cancellation policy contradicts. Your step is to read it, ideally with a lawyer, then publish it from Manage ▸ Waiver once Phase 1 lands.
+      - **Fields:** you didn't object to the health note, so the form asks for an emergency contact (required) and the health note (optional), as in 1.1 and 1.5.
 
 - **OQ-4. Add to Home Screen: which priority?** *(G29, Phase 16; the research is 6b.4)* Default P2: it's about a day's work, and it's what notifications on iPhone would need later.
 - Mason- P2 sounds fine.
+- → Plan: **Decided: P2 (Phase 16).** Nothing changes in the plan.
 
 - **OQ-5. Stripe for several studios: each studio's own keys, or Stripe Connect?** *(G19, Phase 13; the research is 6b.2)*
   - **A (default):** each studio pastes in its own Stripe keys, as with Square today. It's the simplest, and the platform earns nothing per payment.
   - **B:** Stripe Connect. Studios sign up for Stripe through the platform, and the platform can take a fee on each payment, which Stripe collects for it. It's more work: onboarding and the connected-account calls, perhaps 3 to 4 more days. It's also a pricing decision for selling the platform.
   - Mason- A
+  - → Plan: **Decided: A, each studio's own keys.** Phase 13 no longer depends on anything, and 13.3 says each studio pastes in its keys and webhook secret. Connect could still come later if you decide to charge per payment when selling the platform.
 
 ## Version history
 
+- **0.4 (12/11/2026):** decided notes under your answers to OQ-1 to OQ-5, which moved to the new *Resolved questions*; nothing is open.
+  - New Phase 1.7: your waiver, updated for signing online, with what changed and why. The 1.6 walkthrough now shows it.
+  - Phase 1's and Phase 13's Touches lines no longer wait on a question; 13.3 says each studio uses its own Stripe keys.
+  - The status line, section 1, G1, G19, G29 and 6b now point at the decisions.
 - **0.3 (12/11/2026):** decided notes under all 32 answers in section 6.
   - Added 6b, research on the questions in your answers.
   - Wrote section 7: 31 phases, each with a Touches line and a Done when block. The P1 phases are Phases 1–7, with waivers first.
