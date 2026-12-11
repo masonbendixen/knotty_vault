@@ -93,7 +93,7 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
   - a new guard rule, G25: no session runs `wst dev`;
   - G3 is fixed: it let `DROP DATABASE IF EXISTS knottyyoga` through.
 - **Flagged:** the kernel is about 4,700 lines, not D17's 1,400 (the reasons, and where to cut if you want it smaller, are at the top of Phase 7).
-- **For you:** nothing to do. Committed in workstation_tools as `a764be6` on `master`, not pushed. `wst` with no arguments lists every command. A Git Bash `wst` now sits beside `wst.cmd`, in the repo and in `%APPDATA%\npm`, because sessions run their commands in Git Bash.
+- **For you:** nothing to do. Committed in workstation_tools as `a764be6` on `master` and pushed. `wst` with no arguments lists every command. A Git Bash `wst` now sits beside `wst.cmd`, in the repo and in `%APPDATA%\npm`, because sessions run their commands in Git Bash.
 
 # How the work flows today
 
