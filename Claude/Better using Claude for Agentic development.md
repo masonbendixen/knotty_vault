@@ -203,7 +203,7 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
 | knottyyoga walkthrough `ng serve` | 4300 | 4310 | 4320 |
 | CommunityFinder server | 18081 | 18181 | 18281 |
 | CommunityFinder `ng serve` | 4201 | 4211 | 4221 |
-| Mailpit, mail in and web page *(D18)* | none: your mail goes out as today | 1125, 8125 | 1225, 8225 |
+| Mailpit, mail in and web page *(D18; moved 12/11)* | none: your mail goes out as today | 21125, 28125 | 21225, 28225 |
 | Walkthrough database | `knottyyoga` (yours) | `stream_ky_a` | `stream_ky_b` |
 | Linux build volumes | `knottyyoga-linux-build`, `-pinned` | the same names ending `-a` | ending `-b` |
 | honuware worktree it builds against | `source\repos\server_components` | `wt\hw\a` | `wt\hw\b` |
@@ -212,6 +212,7 @@ From Claude Code's documentation, checked 12/5/2026. Items marked *unconfirmed* 
 - **One Postgres container for everyone.** Each slot gets its own databases, all named `stream_…` so that D8 lets streams drop only those.
 - **The test databases** (`test_knottyyoga_windows` / `_linux`) can stay shared, because the build queue runs one suite at a time and waits for a test run you start by hand. If the test code accepts a database name, each slot gets its own anyway (checked in 2.3), so a gate never depends on the queue for that.
 - **Everything that starts a server reads `stream.json`** (2.3): the server's port and listening address (`127.0.0.1`, so no firewall prompt), `ng serve`'s port and its proxy target, Playwright's base address, and the scheduler program's server address (it signs in to the server through `/api/login`).
+- **Ports Windows can take** *(12/11)*: this machine's dynamic port range is 1024 to 15000 (Windows' default starts at 49152), and Hyper-V reserves blocks of 100 from it at boot. On 12/11 it held 1031 to 1530 and 7904 to 8503, which took Mailpit's first ports (1125, 8125). Mailpit moved to 21125 and up. The `ng serve` ports (4200 to 4320) are in that range too and could be taken after any reboot. **Your step, once, in an admin PowerShell:** `netsh int ipv4 set dynamicport tcp start=49152 num=16384`, then restart. That puts the range back to Windows' default, above every port here.
 - **Migration numbers are reserved per work item,** because a branch outlives its slot. Reservations go in `workstation_tools\streams\reservations.json`, under the same kind of lock as the build queue. The number is freed if the item is dropped, and becomes permanent when it merges.
 - **Per-slot `node_modules`:** each worktree has its own `ui\node_modules`, installed by `npm ci` when the slot is made and again when `package-lock.json` changes.
 
@@ -2227,12 +2228,12 @@ Today's route census (Beta 12.2) sends every route signed out and requires a 401
 
 ### 6b.3 Mailpit for each slot *(workstation_tools: slots; knottyyoga: config only)*
 - [x] A Mailpit container per slot, on the slot's ports (D1's table), started with the walkthrough's server and stopped with it.
-  - *As built (12/10):* `streams\slot-mail.mts` (`start`, `stop`, `secrets`, `ports`), called by one line each in `walkthrough.ps1 -Server`, `-Stop` and `-Database`. Container `mailpit-<slot>` from the pinned `axllent/mailpit:v1.34.1`. D1 already had the ports: slot a mail 1125 and web 8125, slot b 1225 and 8225, published on `127.0.0.1` only. One Mailpit per slot, shared by every repo in the slot.
+  - *As built (12/10):* `streams\slot-mail.mts` (`start`, `stop`, `secrets`, `ports`), called by one line each in `walkthrough.ps1 -Server`, `-Stop` and `-Database`. Container `mailpit-<slot>` from the pinned `axllent/mailpit:v1.34.1`. D1 already had the ports: slot a mail 1125 and web 8125, slot b 1225 and 8225, published on `127.0.0.1` only. *(Moved 12/11 to 21125 and 28125, 21225 and 28225: Windows had reserved the old ones; see D1.)* One Mailpit per slot, shared by every repo in the slot.
 - [x] The walkthrough's scratch database points `mail_server_name` and its port at Mailpit, with a placeholder mail password so the server starts (CLAUDE.md, `HONUWARE_MAIL_APP_PASSWORD`).
   - If the mail helper insists on TLS, Mailpit runs with its own certificate.
   - *As built:* set through the app's test helper (`set_secret`): `mail_server_name`, `mail_server_port`, `mail_server_method=login` and the placeholder password. The mail helper (mailio, method `login`) connects in plain text and does `AUTH LOGIN`, so no certificate is needed: Mailpit runs with `MP_SMTP_AUTH_ACCEPT_ANY=1` and `MP_SMTP_AUTH_ALLOW_INSECURE=1`. Checked with a hand-written SMTP login of the same kind; **not yet** with the real server sending through it (no slot server was started).
 - [x] The guard allows mail to the slot's Mailpit port on `localhost` only. Every other mail host stays refused, as now.
-  - *As built:* G20 in `guard.md` (6c.4), with `{mailpit_port}` filled from the session's `stream.json`. Mailpit's web API on 8125/8225 is HTTP, not mail, and stays allowed.
+  - *As built:* G20 in `guard.md` (6c.4), with `{mailpit_port}` filled from the session's `stream.json`. Mailpit's web API on 28125/28225 is HTTP, not mail, and stays allowed.
 
 ### 6b.4 Every walkthrough step checks itself *(workstation_tools: `packet\walkthrough-kit.mjs`)*
 *As built (12/10), for the whole of 6b.4:* TypeScript in `packet\checks\*.mts`, run by Node 22 with `--experimental-strip-types` (no build step). The kit loads them only when `startWalkthrough` is given `checks`, so a walkthrough without them runs as before. `packet.ps1` now runs the walkthrough script and `record.mjs` with that flag and sets `WALK_CHECKS`, `WALK_SLOT` and `WALK_REPO`; `checksFromEnvironment()` (`env.mts`) builds the option from them. Packages come from the repo under test: knottyyoga `ui` gained `@axe-core/playwright` and `cspell` 9 (10 needs Node 22.18) as devDependencies, and Playwright's WebKit was installed. Tests: `node --test` 29 new (`checks` 22, `self-test` 2, `slot-mail` 5), and `Packet.Tests.ps1` 19 passed. **Not yet:** a real walkthrough with `checks:` against a slot's server; and `Packet.psm1` doesn't yet write the new per-step lines into the note (the template describes them).

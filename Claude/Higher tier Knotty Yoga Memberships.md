@@ -43,7 +43,7 @@ I am thinking of adding:
 	- Includes one massage a month (has to be booked that month with no rollover)
 	- Includes four spa visits a month (no rollover)
 	- Includes one personal training session a week (no rollover)
-	- 
+	- Knotty Yoga platinum is $300, massage is generally base rate $160 with therapist pay of $80, Personal training is base rate of $100/hr with pay of $60/hr. The spa benefit is generally $60 per session. So fixed cost of $60 week times 4 plus the $80 for massage so $320 fixed cost just in service provider pay. The fixed cost of $320 plus the included $300 platinum membership plus the value of the four spa visits ($60 base price). Even valuing the included sp
 
 - Knotty Yoga Concierge
 	- ???/mo (I'm thinking $1,500/mo)
