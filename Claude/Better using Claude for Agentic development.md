@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/11/2026
-Version: 0.30
+Version: 0.31
 tags: 
 ---
 # Overview
@@ -86,6 +86,14 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 
 **12/11: Phase 6e built (0.30).** Each item's gates now run on Linux only, and Windows builds and tests once a night. The slots' servers run in containers, and you have `wst dev` for both apps. C1 to C4 pass (results under 6e's **Done when**).
 - **For you:** try your usual flow with `wst dev` (build, db, test, server, then `ng serve`), then tick the checkbox at the end of Phase 6e's **Done when** ("You've run your usual flow with the commands"), or write what to change on the line below it. Note that `wst dev knottyyoga db` recreates your local database. Delete the scratch branch: `git branch -D claude/ky/scratch-night-c2`. *(Both apps committed and pushed 12/11: knottyyoga 94d20ab1, CommunityFinder a272dbb.)*
+
+**12/11, later: Phase 7 built, the kernel (0.31).** `wst` now does everything D17 gives it except what Phases 8.1 to 8.6 build. Those commands answer with their phase number. C1 to C6 pass, C4 with real Haiku sessions (results under Phase 7's **Done when**).
+- **What changed in the workflow folder:**
+  - 50 Done when lines were rewritten so the kernel can run them, and a new condition, `only: green`, was added;
+  - a new guard rule, G25: no session runs `wst dev`;
+  - G3 is fixed: it let `DROP DATABASE IF EXISTS knottyyoga` through.
+- **Flagged:** the kernel is about 4,700 lines, not D17's 1,400 (the reasons, and where to cut if you want it smaller, are at the top of Phase 7).
+- **For you:** nothing to do. `wst` with no arguments lists every command. A Git Bash `wst` now sits beside `wst.cmd`, in the repo and in `%APPDATA%\npm`, because sessions run their commands in Git Bash.
 
 # How the work flows today
 
@@ -2566,39 +2574,45 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
   - **Left over:** the scratch branch `claude/ky/scratch-night-c2` in knottyyoga, for you to delete (`git branch -D claude/ky/scratch-night-c2`).
 
 ## Phase 7 — The kernel: vault, state, guard, validator *(D17)*
+*As built (12/11), in `workstation_tools\core\`. Three ways it differs from D17 as written:*
+- *It runs from its TypeScript source* (`node --experimental-strip-types core\src\wst.ts`, which `wst.cmd` and a new Git Bash `wst` call), *not from a `dist\` build.* `tsc` only checks types, so there's no build step to forget.
+- *It's about 4,700 lines, not 1,650 (D17's 1,400 plus D18's 250).* The biggest parts: the 25 `wst check`s that the Done when lines run (620 lines), the commands (550), and the vault (480). The tests are another 1,300. Growth flagged, as you asked after OQ-21: none of it decides anything (it reads Markdown, refuses and counts), but it is more code to read than D17 promised. If you'd rather it be smaller, the checks are the place to cut: several could become the stage's own judge criteria.
+- *What later phases build answers with that phase's number* instead of "unknown": `wst replay` and its check (8.3); `sendBatch`, `submitDesign`, `submitTriage`, the review, design, sorting and triage answer checks, and the cache-order check (8.5); `tick` (8.2); `sendSummary` and the summary-line check (8.4, which also sends what the kernel writes to `outbox.jsonl`); `eval` (8.6). Starting sessions is 8.1; until then, whatever starts a session calls `wst sessionEnded` when it ends. `wst gate` still forwards to `gate.ps1`.
+
 ### 7.1 The project
-- [ ] `core\` with TypeScript, `tsc`, vitest and a YAML library. Two gates in the build queue, Windows and a Linux container.
+- [x] `core\` with TypeScript, `tsc`, vitest and a YAML library. Two gates in the build queue, Windows and a Linux container. *As built: `yaml` for properties. Gates `tools-core-win` and `tools-core-linux` (group `tools-core`; `tools-item` is the Linux one, in the workstation_tools repo note's `gates`); the Linux one runs `queue\linux\tools_core_gate.sh` in `node:22-bookworm`.*
 
 ### 7.2 `vault`
-- [ ] Note properties, changed a line at a time.
-- [ ] Sections.
-- [ ] The lock, and writing through a temporary file and a rename.
-- [ ] `Workflow.md`'s tables, with errors that name the line.
+- [x] Note properties, changed a line at a time. *As built: every other line is left byte for byte, including comments and Windows line endings; a note with merge conflict markers in its properties is refused.*
+- [x] Sections.
+- [x] The lock, and writing through a temporary file and a rename. *As built: one lock file, re-entrant, taken over from a holder that died; a write is refused if the note changed since it was read.*
+- [x] `Workflow.md`'s tables, with errors that name the line. *As built: `Workflow.md`, `state.md` and `guard.md` all read this way; a column out of order or a short row stops the kernel with `file:line`.*
 
 ### 7.3 `state`
-- [ ] The `wst` commands in D17's table.
-- [ ] Claims in `holds`.
-- [ ] Stage changes as `state.md` allows them.
-- [ ] Attempts and budgets.
-- [ ] The owner check.
-- [ ] The push in `submitMerge` (OQ-27):
+- [x] The `wst` commands in D17's table. *As built: `dispatchAgent`, `claim`, `release`, `recordDecision`, `escalateToHuman`, `report`, `getTaskStatus`, `listTasks`, `getGateResults`, `requeue`, `sessionEnded`, `createTask`, `recordFinding`, `pause`/`resume`, every closer in `Workflow.md` § Closers, `wst check`, and `wst hook guard`, `stop` and `stop-failure`. Exit codes: 0 done, 1 refused, 2 not a command, 3 the night cap held a finding. The read-only ones take no lock.*
+- [x] Claims in `holds`.
+- [x] Stage changes as `state.md` allows them. *As built: the kernel's own copy of § Transitions is compared with the table, cell for cell, before every write; any difference stops it.*
+- [x] Attempts and budgets. *As built: a refused closer and a session that ends without its closer each count an attempt (§ Budgets); a judge's fail sends the stage back once, a second blocks. The budgets start again at each new stage.*
+- [x] The owner check. *As built: each write is checked against `state.md`'s owner and values; at a closer, the note's properties and sections are compared with the stage's starting copy, and the plan doc with D5's rule (the phase's own section, plus one added list line).*
+- [x] The push in `submitMerge` (OQ-27):
   - only the merge commit the gates passed on, and only with sign-off ticked;
   - never with force, and never a tag;
   - held, and asks you, if `origin/master..<commit>` holds anything that isn't the item's, or the remote refuses.
-- [ ] *(D18)* `recordFinding`: makes a *Finding* note, and refuses a fingerprint that's already open.
-- [ ] *(D18)* `createTask` from a finding: the kind's priority, links both ways, and the nightly cap on new items.
+  - *As built: "the item's" is the merge's second side, plus fix-ups on top of the merge. A commit on master's side that the remote lacks (your own, or one the branch was cut on) holds the push. git never prompts for a password here, and the push gives up after two minutes.*
+- [x] *(D18)* `recordFinding`: makes a *Finding* note, and refuses a fingerprint that's already open.
+- [x] *(D18)* `createTask` from a finding: the kind's priority, links both ways, and the nightly cap on new items. *As built: a bug or security finding becomes a work item only once its replay says `reproduced` (7.5's rule, enforced here). Until `wst replay` exists (8.3), such findings stay open; a security finding still tells you the moment it's recorded.*
 
 ### 7.4 `guard`
-- [ ] Rules read from the table. It refuses everything if they can't be read, and records each verdict.
-- [ ] *(D18)* 6c.4's rules: tests that a break-it or explore session can't reach another address, the web or live Square, or read the credit key.
-- [ ] *(OQ-35 A, 0.28)* The live-site exception: only the 6d.3 script may reach production, only its listed public addresses, and only with GET. Tests: the script's own requests pass; a POST, an `/api/` address, or the same address from any other session is refused.
+- [x] Rules read from the table. It refuses everything if they can't be read, and records each verdict. *As built: it also refuses everything when a pattern doesn't compile, has a placeholder it can't fill, or the slot's `stream.json` can't be read. Verdicts go to the run's `hooks.jsonl`. Added **G25**: no session runs `wst dev` (it would rebuild your own volumes and database). Fixed G3, which let `DROP DATABASE IF EXISTS knottyyoga` through.*
+- [x] *(D18)* 6c.4's rules: tests that a break-it or explore session can't reach another address, the web or live Square, or read the credit key.
+- [x] *(OQ-35 A, 0.28)* The live-site exception: only the 6d.3 script may reach production, only its listed public addresses, and only with GET. Tests: the script's own requests pass; a POST, an `/api/` address, or the same address from any other session is refused. *As built: also refused are `-XPOST`, `--request=…`, `--json`, `-d…`, wget's `--post-data` and `--method`, and PowerShell's `-Method:Post`.*
 
 ### 7.5 `validator`
-- [ ] Command, trace and judge checks.
-- [ ] The `Stop` hook.
-- [ ] The section check against the stage's starting copy.
-- [ ] The rule test: every prompt rule has a check.
-- [ ] *(D18)* The walkthrough's step checks (6b.4):
+- [x] Command, trace and judge checks. *As built: 50 Done when lines in the prompts were rewritten so each one is in the grammar (the criteria file's header): a command criterion is backticked `git` or `wst` commands, each with `prints`, `prints nothing` or `fails`. A new condition, `only: green`, is for `submitCi --state green`. The judge is `claude -p` with the Sessions table's model and only Read, Grep and Glob.*
+- [x] The `Stop` hook. *As built: it keeps a stage going, listing the unmet criteria and the closer to call. It lets the session stop when the stage isn't running, or the item is waiting for your decision or blocked.*
+- [x] The section check against the stage's starting copy.
+- [x] The rule test: every prompt rule has a check. *As built: `wst check rules`. It also checks that each rule's cited criterion exists, every criterion is in the grammar, and each runs only `git` or `wst` commands and checks that exist. `checks\workflow-rules\check.mts` now calls it.*
+- [x] *(D18)* The walkthrough's step checks (6b.4):
   - the stage fails on an unexpected server or console error, and on a layout or accessibility finding with no explanation in the note;
   - a bug finding counts only with a replay result of `reproduced`.
 
@@ -2614,6 +2628,15 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
   - a non-fast-forward.
   With everything in order, exactly the merge commit arrives.
 - C6 *(command)* *(D18)* `recordFinding` refuses a second open finding with the same fingerprint. The guard refuses each of 6c.4's cases. *(0.28)* It allows the live-site script's GETs to its listed addresses, and refuses a POST from it, an `/api/` address, and the same addresses from any other session.
+- *Results (12/11):*
+  - **C1** passes: `gate.ps1 tools-core` printed "workstation_tools kernel Windows: 236 passed" and "workstation_tools kernel Linux: 236 passed".
+  - **C2** passes (`concurrency.test.ts`): 20 `wst dispatchAgent` processes at once, for items sharing two hot files and two slots. Exactly two started, one in each slot, each holding one hot file. The other 18 were refused with "No free slot" or "… holds the hot file …", and all 20 notes still read as YAML.
+  - **C3** passes (`guard.test.ts`): every Refuses example in `guard.md` (G1 to G25) is refused in a stage the rule applies to, and every Allows example passes its rule. It refuses everything when `guard.md` is missing, a pattern doesn't compile, or `stream.json` can't be read.
+  - **C4** passes, with real Haiku sessions (`core\scripts\stop-hook-live.ts`, 4 cents for all three runs). A session told only its work tried to stop after editing. The Stop hook blocked it, listing three unmet criteria (uncommitted, the commit's subject, the file at `HEAD`); it then committed "Greet the studio", called `wst requestReview` itself, and the item went to review. A session with a criterion it couldn't meet stopped at its turn cap (`error_max_turns`), and the kernel counted one attempt for it. It had already counted one for its refused closer, so it ended on 2 of 3, as § Budgets says. Two things the first run taught me:
+    - Haiku put a prompt that said "then stop" ahead of the hook. A stage's prompt has to say its Done when decides when it's finished, as every stage prompt already does.
+    - Claude Code ends a session itself after about nine Stop-hook blocks in a row, so a stuck session ends and counts an attempt rather than looping.
+  - **C5** passes (`push.test.ts`, against a scratch bare remote). The push is held, and the remote unchanged, for each of: no sign-off; gates missing or failed on the commit; your unpushed commit on master (both beside the branch and under it); a non-fast-forward; and `HEAD` not a merge of the branch. With everything in order, the remote's master is exactly the merge commit, with no tag. Fix-ups on top of the merge go with it.
+  - **C6** passes (`kernel.test.ts`, `guard.test.ts`). A second finding with the same fingerprint is refused. Break it and explore can't reach another slot's port, the web, a git remote, live Square, the credit key or the environment. The live-site check's GETs to its listed pages pass. A POST in any of seven spellings is refused, and so is a body, an `/api/` page (even a listed one), a page not listed, and the same GET from a stage or from no check.
 
 ## Phase 8 — Running: sessions, tick, queue, notify *(D17)*
 ### 8.1 `sessions`
