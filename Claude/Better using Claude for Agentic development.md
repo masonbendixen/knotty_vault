@@ -85,7 +85,7 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **Your sessions:** `/clear` when you switch tasks (under *Costs, with your own numbers*).
 
 **12/11: Phase 6e built (0.30).** Each item's gates now run on Linux only, and Windows builds and tests once a night. The slots' servers run in containers, and you have `wst dev` for both apps. C1 to C4 pass (results under 6e's **Done when**).
-- **For you:** try your usual flow with `wst dev` (build, db, test, server, then `ng serve`), then tick the checkbox at the end of Phase 6e's **Done when** ("You've run your usual flow with the commands"), or write what to change on the line below it. Note that `wst dev knottyyoga db` recreates your local database. Delete the scratch branch: `git branch -D claude/ky/scratch-night-c2`. Commit both apps' CLAUDE.md changes.
+- **For you:** try your usual flow with `wst dev` (build, db, test, server, then `ng serve`), then tick the checkbox at the end of Phase 6e's **Done when** ("You've run your usual flow with the commands"), or write what to change on the line below it. Note that `wst dev knottyyoga db` recreates your local database. Delete the scratch branch: `git branch -D claude/ky/scratch-night-c2`. *(Both apps committed and pushed 12/11: knottyyoga 94d20ab1, CommunityFinder a272dbb.)*
 
 # How the work flows today
 
