@@ -2223,7 +2223,7 @@ Today's route census (Beta 12.2) sends every route signed out and requires a 401
   - *As built:* 11 `ClockTest.*`; `ServerConfigTest.ProdWithTheTestClockSetThrows` and `DevWithTheTestClockSetPasses`; `ScopedTestClock` in honuware's testing library, with its own tests. knottyyoga's `endpoints/clock_edge_test.cpp`: 15 tests, a booking, `send_event_reminders` and `run_billing` at each of the five edges, in Los Angeles time. **The filter: `ClockEdgeTest.*`.**
   - **Found and fixed:** reminder emails gave the class's date and time in UTC. They now use the facility's time zone (`EmailGivesTheFacilitysLocalTime`).
   - **The same UTC slip, not fixed yet** (→ one work item): `payment_helper.cpp` 836–838, `class_series_helper.cpp` 699–700 and 855, `session_cancellation_helper.cpp` 82–83, `entitlement_expiring_notification.cpp` 90, `voucher_expiry_notification.cpp` 128.
-- [ ] The **clock edges** night check (§4) runs those through the build queue weekly. *(Its filter is ready; it's a 6b.5 row.)*
+- [x] The **clock edges** night check (§4) runs those through the build queue weekly. *(Gate `night-clock-edges`, 6b.5; first run 15 passed.)*
 
 ### 6b.3 Mailpit for each slot *(workstation_tools: slots; knottyyoga: config only)*
 - [x] A Mailpit container per slot, on the slot's ports (D1's table), started with the walkthrough's server and stopped with it.
@@ -2268,18 +2268,48 @@ Today's route census (Beta 12.2) sends every route signed out and requires a 401
 
 ### 6b.5 Night checks *(workstation_tools: `checks\`; repo notes' gate tables)*
 Each check becomes a row in its repo note's gate table: its command, how often it runs, and how its output is read. Each writes one line to a *Night report* note in the work vault. Until the tick schedules them (8.2), each runs once by hand through `gate.ps1`.
-- [ ] **Monkey crawl:** a Playwright script that clicks everything and fills forms with bad input, with some responses made slow or failing. Finds console errors, server errors, blank pages, and pages with no way back.
-- [ ] **Tests in random order:** `--gtest_shuffle --gtest_repeat=3`, and Karma in random order.
+*As built (12/10), for the whole of 6b.5 and 6d.2:* each check is a folder in `workstation_tools\checks\` (TypeScript) and a gate `night-<name>` in `queue\GateJobs.psm1`; `gate.ps1 night` runs all 13 one after another. `gate.ps1` and `GateResults.psm1` write each run's line to `Agent Work\Night reports\<date>.md`; the first runs are in `2026-12-10.md`. The rows are in `Agent Work\Repos\knottyyoga.md` under *Night checks*, with the 17 data-health queries and the public-pages budget. How often, until 8.2 decides: monkey crawl nightly, mutation after each merge, the rest weekly. The checks that need a running site use slot b: its own Linux build (`knottyyoga-linux-build-pinned-b`), its own `stream_ky_b` database, and the server in a container (`wst-server-ky-b` on `127.0.0.1:18280`, 2 GB), started by `checks\shared\slot.mts`. Slow queries add a private `pgstat-b` (Postgres 13.1 with `pg_stat_statements`), network faults a `toxiproxy-b` (2.12.0, its API on `127.0.0.1:8574`). Every request closes its connection, because Crow drops idle ones. Tests: `node --test` 195 passed; Pester 388 passed.
+- [x] **Monkey crawl:** a Playwright script that clicks everything and fills forms with bad input, with some responses made slow or failing. Finds console errors, server errors, blank pages, and pages with no way back.
+  - *As built:* `checks\monkey-crawl\`, gate `night-monkey-crawl`, each persona in turn. Each error names the address that failed. The signed-out 401 from `/api/me` and `/api/remember` is expected and ignored (with a test). First run: 75 pages, 45 console errors, 3 blank pages, no server errors.
+- [x] **Tests in random order:** `--gtest_shuffle --gtest_repeat=3`, and Karma in random order.
+  - *As built:* `night-random-cpp` (in `queue\linux\app_gate.sh`) and `night-random-ui` (`queue\linux\karma-random.conf.js`). Karma: 5,352 specs passed over seeds 19169 and 60836. C++: 4 tests failed across 3 seeds (findings below).
 - [x] **Sanitizers:** a Linux AddressSanitizer and UndefinedBehaviorSanitizer build of the tests, in its own Docker volume.
   - *As built (12/10):* gates `hw-asan` and `ky-asan` (`gate.ps1 -Gates hw-asan`), from `queue\linux\sanitizer.Dockerfile` and `sanitizer_gate.sh`: clang 19, ASan and UBSan, volumes `honuware-linux-build-asan` and `knottyyoga-linux-build-asan`. With `-Stream` and `honuwareCoDev`, `ky-asan` builds against a local honuware. ASan keeps going after each error, so one run lists them all. `hw-asan` also runs the four libFuzzer targets for 60 s each (6d.1). **Not yet:** in the weekly group, and no CommunityFinder sanitizer gate.
   - *First run:* ASan found two reads past the end of a string literal in honuware's tests (`site_fonts_test.cpp` said 26 bytes for a 22-byte literal; `site_font_face_test.cpp` likewise, and its `"\x01binary"` held the wrong byte because the hex escape swallows the `b`). UBSan found two tests passing out-of-range enum values (999, −1); `DatabaseTypes` and `MailAuthMethod` now have a fixed `int` type. All fixed in honuware 6a252e5. Second run: honuware 2,185 passed, knottyyoga 6,454 passed, nothing reported.
-- [ ] **Static checks:** clang-tidy and cppcheck on changed C++, semgrep, gitleaks, `npm audit`, and trivy on the release image.
-- [ ] **Passive security scan:** OWASP ZAP's baseline scan against a slot's server.
-- [ ] **Slow queries:** `pg_stat_statements` on the walkthroughs' scratch databases. The ten slowest queries, compared with last week.
-- [ ] **Public pages:** Lighthouse on the public pages, against a budget in the repo note.
-- [ ] **Mutation:** Stryker on the UI files a merged item changed. The C++ mutation runs exist already.
-- [ ] **Clock edges:** from 6b.2.
-- [ ] The first run of each, with what it found listed here. Each finding is fixed, made a work item, or explained.
+- [x] **Static checks:** clang-tidy and cppcheck on changed C++, semgrep, gitleaks, `npm audit`, and trivy on the release image.
+  - *As built:* `checks\static-checks\`, gate `night-static`. clang-tidy skips `_test.cpp` (it had no gtest include path, so it reported 4 false errors). The house-rule sweep (6d.1) runs here too; its first run set a baseline of 4,208, so only new ones fail.
+- [x] **Passive security scan:** OWASP ZAP's baseline scan against a slot's server.
+  - *As built:* `checks\passive-scan\`, gate `night-passive-scan`. First run: 193 requests, no high alerts, 1 medium, 1 low.
+- [x] **Slow queries:** `pg_stat_statements` on the walkthroughs' scratch databases. The ten slowest queries, compared with last week.
+  - *As built:* `checks\slow-queries\`, gate `night-slow-queries`, against `pgstat-b`. It saves a snapshot to compare with next week. First run: the slowest averages 0.744 ms.
+- [x] **Public pages:** Lighthouse on the public pages, against a budget in the repo note.
+  - *As built:* `checks\public-pages\`, gate `night-public-pages`, headless Chromium on Lighthouse's mobile settings. The UI is served gzipped, as CloudFront serves it (without it, the scores were 10 points lower). Six pages. The budget, set just under the first real run: performance 40, accessibility 95, best practices 90, SEO 90.
+- [x] **Mutation:** Stryker on the UI files a merged item changed. The C++ mutation runs exist already.
+  - *As built:* `checks\mutation\`, gate `night-mutation`; the files come from `--files` or `NIGHT_MUTATION_FILES`. Stryker and TypeScript are installed in `checks\mutation\tool` (not npx's cache). It uses Stryker's Karma runner, with type checks off for the mutated file, and a mutant that breaks the build counts as killed. The command runner gave a false 0%: it can't switch mutants inside a browser page. First run: `cancel-warning.ts` 90.2% (41 mutants, 4 survived). **Not yet:** a real merge's files.
+- [x] **Clock edges:** from 6b.2. *(`night-clock-edges`: 15 passed.)*
+- [x] The first run of each, with what it found listed here. Each finding is fixed, made a work item, or explained.
+  - *As built:* every check above and in 6d.2 has run once through `gate.ps1` and written its line, except the Square sandbox parts of 6d.2. The sanitizers ran as `hw-asan` and `ky-asan`, their findings fixed (above). What the rest found is below.
+
+#### What the night checks found *(12/10; for C6 and 6d's C5)*
+None is a work item yet: the work vault takes findings in Phase 7. Each says what it should become; priorities are D14's.
+1. **Over-booking** (races): 20 members booking the last spot in a class of 1 left 4 holding it. The capacity check takes no row lock. → work item, `1 Urgent`. Replay: `checks\races\run.mts`.
+2. **A purchase paid twice** (races, data health): two vouchers applied at once to a 4,500-cent purchase applied 9,000. The "never overpaid" and "paid matches payments" queries report it. → work item, `1 Urgent`.
+3. **An empty-body POST hangs** (API fuzzer): `/api/login`, `/api/register`, `/api/verify`, `/api/add_item` and `/api/update_item` never answer (checked with curl: nothing after 8 seconds). The first three are open to anyone signed out, so each such request ties up a server thread. → work item, `1 Urgent`.
+4. **No database timeout** (network faults): during a slow or silent database, a booking and a payment get no answer in 20 seconds. → work item, `2 High`.
+5. **A database outage looks like being signed out** (network faults): on a reset connection, a database that's gone, or an answer cut off, a signed-in member gets 401. → work item, `2 High`. Data health stayed clean after every fault.
+6. **500s where a 400 belongs** (API fuzzer, 105 findings over 329 routes as 4 roles): malformed JSON (about 40 POST routes), an empty body (about 33, e.g. `PUT /api/manage/site_theme`), a `%` in a path (Crow's own handler, every route with a string parameter), and garbage `from` and `to` query values. → one work item, `2 High`.
+7. **A duplicate product code** (races): two admins creating the same code at once get a 500 and a 200; the second should get a 400. → work item, `2 High`. Two admins saving different fields of one product kept both: no finding.
+8. **Square sandbox token in the source** (gitleaks): `app_secret_values.cpp:68`, Debug builds only, labelled sandbox, from commit 2013bdf. It's in knottyyoga's private history only; honuware's public history doesn't have it. → explained; rotating it in Square's sandbox dashboard and leaving the Debug default empty would be tidier (your call). The other gitleaks hits (a generic-key pattern in specs, mocks and `crow_all.h`, plus honuware's `secret_values.cpp` in knottyyoga's history from before the split) are test strings → explained.
+9. **Tests that depend on order** (random order): `GetPageHeadTest.EachSiteGetsItsOwnTitle` fails under seed 49984. `AppSearchPagesTest.EachPublicPageNamesItselfInTheTab` leaves "Harbor Pilates Studio" settings behind. `SubscriptionHelperConcurrencyTest` and `ConcurrentSessionRequestsTest` leave committed rows in their own `test_*` databases, so a repeat fails on a duplicate email. → work item, `3 Normal`.
+10. **Avatars fail to load** (monkey crawl): `/api/get_scaled_photo/people/N/32/32` answers 400 for members and 404 for admins, on 21 of 75 pages. → work item, `3 Normal`.
+11. **Three pages blank when signed out** (monkey crawl): `/shop`, `/instructors`, `/classes/3`. → work item, `2 High` (a visitor sees nothing).
+12. **Slow on a phone** (public pages): performance 42 to 53; the main content takes 5.6 to 11.9 seconds on Lighthouse's slow-phone settings. → work item, `3 Normal`.
+13. **`Access-Control-Allow-Origin: *`** (passive scan, medium) on 5 routes, e.g. `/api/blog_posts/dates`. → work item, `3 Normal`. The low alert, a cookie without HttpOnly on `/api/login`, is the CSRF cookie, which the page must read → explained.
+14. **`bypassSecurityTrust`** (semgrep): `home-video-section.component.ts:65`. → work item, small: check the address can only be a video link the admin set.
+15. **npm audit:** 7 critical and 30 high, in the Angular tooling and its packages. **trivy** on `knottyyoga_server:latest`: 89 critical and 2,517 high, 2,282 of them with a fix. → two work items, `3 Normal`: upgrade the packages; rebuild the image on a current base.
+16. **cppcheck:** 103 warnings over 261 files. → one work item to sort them.
+17. **A column-metadata query on every request** (slow queries): 1,660 runs for 955 requests, each under a millisecond. → explained for now; worth caching if the database gets busy.
+18. **Mutation survivors:** 4 in `cancel-warning.ts` (logical, conditional and method-expression mutants, listed in the log). → work item, small: tests that kill them.
 
 **Done when**
 - C1 *(command)* The Windows and Linux gates pass in server_components, knottyyoga and communityfinder, with the counts written in this phase.
@@ -2289,6 +2319,7 @@ Each check becomes a row in its repo note's gate table: its command, how often i
 - C5 *(command)* Each night check has run once through `gate.ps1` and written its line in *Night report*.
 - C6 *(judge)* Every finding from those first runs is listed in 6b.5 with what became of it.
 - *Results so far (12/10):* **C1** honuware 0ac5261: Windows 2,164 passed, Linux 2,164 passed; its CI passed. knottyyoga pinned to 0ac5261: Windows 6,416 passed, Linux 6,416 passed. CommunityFinder pinned to 0ac5261: Windows 2,919 passed, Linux 2,919 passed. **C2** passes (the matrix's own tests above). **C3** passes (6b.4's self-test). **C4** passes (`ServerConfigTest.ProdWithTheTestClockSetThrows` and `ClockEdgeTest.*`). C5 and C6 wait for 6b.5.
+- *Results (12/10, 6b.5):* **C5** passes: each night check ran once through `gate.ps1` and wrote its line in `Night reports\2026-12-10.md` (the sanitizers ran as `hw-asan` and `ky-asan`, which don't write a night line yet). **C6** passes: every finding is under *What the night checks found*, with what becomes of it. **C1** again, after 6d's changes: honuware 6a252e5 2,185 on both; knottyyoga 6,454 on both; CommunityFinder 2,940 on both.
 - **For you to commit:** the knottyyoga and CommunityFinder server changes, with the commit messages I gave you in the chat on 12/10.
 
 ## Phase 6c — The checking stages, in Markdown *(D18 §2, §3; no code)*
@@ -2409,10 +2440,16 @@ Counts are knottyyoga / server_components / communityfinder / web components. Wh
 - **Files changed in knottyyoga `ui\` (6b.4 and 6d.1; you commit):** `angular.json`, `karma.conf.js`, `package.json` (`@axe-core/playwright`, `cspell`, stylelint and its plugin, knip; the `lint:styles` and `knip` scripts), `package-lock.json`, `stylelint.config.mjs` and `knip.jsonc` (new).
 
 ### 6d.2 The data and the server under stress *(knottyyoga; workstation_tools)*
-- [ ] **Data health:** invariant queries in knottyyoga's repo note (capacity, payments, entitlements, orphans), run after every walkthrough, break-it and explore run. A broken invariant is a bug finding, replayed like any other.
-- [ ] **Races:** scripts that fire many requests at once: the last spot in a class, Pay pressed twice with different keys, two admins saving one product. Each checks the data health queries afterwards.
-- [ ] **The API fuzzer:** fast-check over the route census's list, each route as each role, with hostile JSON. A 500, a crash or a hang is a finding.
+*As built (12/10):* see 6b.5's note; the findings are in its list.
+- [x] **Data health:** invariant queries in knottyyoga's repo note (capacity, payments, entitlements, orphans), run after every walkthrough, break-it and explore run. A broken invariant is a bug finding, replayed like any other.
+  - *As built:* 17 queries in the repo note, run by `checks\data-health\` (gate `night-data-health`). On the races' leftovers, 3 of 17 broke (findings 1 and 2). Running it after every walkthrough, break-it and explore run is the kernel's (Phase 7).
+- [x] **Races:** scripts that fire many requests at once: the last spot in a class, Pay pressed twice with different keys, two admins saving one product. Each checks the data health queries afterwards.
+  - *As built:* `checks\races\`, gate `night-races`. "Pay pressed twice" runs with two vouchers; **not yet** against Square's sandbox (below). All three lost (findings 1, 2 and 7).
+- [x] **The API fuzzer:** fast-check over the route census's list, each route as each role, with hostile JSON. A 500, a crash or a hang is a finding.
+  - *As built:* `checks\api-fuzzer\`, gate `night-api-fuzz`: 329 routes as 4 roles, 105 findings (94 server errors, 11 hangs; findings 3 and 6).
 - [ ] **Network faults:** Toxiproxy between a slot's server and Postgres, and Square's sandbox. Dropped and slow connections during a purchase and a booking, then the data health queries.
+  - *As built, the Postgres half:* `checks\network-faults\`, gate `night-network-faults`: 10 requests under 5 faults (connection reset, database gone, cut mid-answer, slow, silent), 10 problems (findings 4 and 5).
+  - **Not yet, the Square half** (and the races' pay-twice against Square): the sandbox credentials are only in your own database, and the server's Square address is fixed, so Toxiproxy can't sit in front of it. The pay-twice code is written and runs when `NIGHT_SQUARE_SANDBOX_TOKEN` and `NIGHT_SQUARE_LOCATION_ID` are set. → work item: make the Square address a setting.
 
 ### 6d.3 The site and the morning *(workstation_tools: the kit)*
 - [ ] **Keyboard and screen reader:** an ARIA snapshot per step, compared with the base, and a Tab-through script that reaches every control with focus visible and no traps.
@@ -2455,7 +2492,7 @@ Counts are knottyyoga / server_components / communityfinder / web components. Wh
   - *(6d.4)* each of these is caught twice, once in the source and once on the page: a `style="margin-top: 8px"` in a template; a literal `font-weight: 600` in SCSS; "Knotty Yoga" typed into a template. A welcome sentence hard-coded in a template is flagged by the platform-text request.
 - C4 *(command)* A RapidCheck property fails on a planted proration bug and shrinks it to a small case.
 - C5 *(judge)* Every finding from the first runs is listed here: fixed, made a work item, or explained.
-- *Results so far (12/10):* **C1** for the C++ side: the counts under 6d.4 above. **C3**, two of the planted faults so far: a hard-coded `#ED1C26` fails under the test theme (`test_studio_test.cpp`); a site-B row reachable from site A, and a route using the deployment's database, fail the two-studio matrix. **C4 passes:** `ProrateCents` rounding up (`+ daysInMonth` for `+ daysInMonth / 2`) failed `ProrateCentsIsTheNearestCent` on the first case, which was already the smallest (price 0, 28 days in the month, 1 day: a charge of 1 cent on a 0-cent price), so there was nothing left to shrink. 12 existing unit tests failed with it (e.g. `ProrateCents(16000, 15, 30)` gave 8001). The plant is out again.
+- *Results so far (12/10):* **C1** for the C++ side: the counts under 6d.4 above. **C3**, four of the planted faults so far: with the booking's capacity check removed (a scratch branch in slot b, reverted and deleted, nothing committed), all 20 members got the one seat, and the seats-within-capacity query reported it (32 booking unit tests failed too); a route answering 500 on an empty body is found by the fuzzer (`api-fuzzer\tests\fuzz.test.mts`, against a test double, and in the real findings); a hard-coded `#ED1C26` fails under the test theme (`test_studio_test.cpp`); a site-B row reachable from site A, and a route using the deployment's database, fail the two-studio matrix. **C4 passes:** `ProrateCents` rounding up (`+ daysInMonth` for `+ daysInMonth / 2`) failed `ProrateCentsIsTheNearestCent` on the first case, which was already the smallest (price 0, 28 days in the month, 1 day: a charge of 1 cent on a 0-cent price), so there was nothing left to shrink. 12 existing unit tests failed with it (e.g. `ProrateCents(16000, 15, 30)` gave 8001). The plant is out again.
 
 ## Phase 6e — Linux in every item, Windows nightly, and your Docker commands *(OQ-40 A, 0.29; before the pilot)*
 Your idea (D18, *EC2 for the builds*): each item's gates run on Linux only, Windows builds and tests once a night so it stays an option, and you get commands to run what you run from Visual Studio today in containers. The video players stay Windows. Lowest layers first: the rules that catch Windows breaks early, then the gates, then the slots, then your commands.
