@@ -1426,11 +1426,13 @@ These are written as outlines. Each gets full subsections, and a fuller Done whe
 Waiting on you: OQ-1 to OQ-5. Each has a default, so nothing stops if you'd rather not answer.
 
 - **OQ-1. Can you get VAMP demo access?** VAMP offers a free trial (vamp.versatilearts.net/vamp/account_req.php). Signing up needs a studio's contact details, which I won't send. If you can get a trial or a demo, three things are worth checking: whether B2, B4 and B5 exist, how pointcards price classes, and what the family dashboard shows.
+- Mason- I would have to provide my information. I know here. I'm not sure how well she would respond to me working on this so I would rather not.
 
 - **OQ-2. Waivers: our own, or Smartwaiver?** *(G1, Phase 1; the research is 6b.1)*
   - **A (default, my recommendation):** our own e-signed waiver. Nothing extra for studios to pay, and the same for every tenant.
   - **B:** Smartwaiver for every studio, about \$19 to \$199 a month each, plus an account per studio.
   - **C:** A first, with a "use Smartwaiver instead" studio setting added later for studios that already have it.
+  - Mason- If you think you can implement this for me, I'd love to have this not be an added cost. I have a waiver text that is twenty years old that was written by a lawyer but I'm happy to go give you it or have you just come up with something.
 
 - **OQ-3. Your waiver text, and what the form collects.** *(Phase 1)*
   - **Text:** Phase 1 ships with an empty waiver that the studio writes in Manage ▸ Waiver. Knotty Yoga needs your text, ideally reviewed by a lawyer, before you turn the setting on. Do you have one already?
