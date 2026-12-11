@@ -50,7 +50,7 @@ I am thinking of adding:
 	- Includes one massage / stretching session a week (four per month with no rollover)
 	- Includes two personal training sessions a week (no rollover)
 	- Includes unlimited spa access
-	- 
+	- Knotty Yoga platinum is $300, massage is generally base rate $160 with therapist pay of $80, Personal training is base rate of $100/hr with pay of $60/hr. I don't generally grant unlimited spa access. So fixed cost of $60 + $60 + $80 a week ($200) times 4 is $800 fixed cost just in service provider pay. I'm also thinking of initially capping this to 10 people since it will largely be Caleb and me providing the services initially so that is 30 hours a week of work. 
 
 Please create a plan with phases of implementation. Within each phase, please respect the layering of the system and start with the work in lower layers first. Please create checkboxes by work items and then check them off as you implement them. Within the subsections of each phase, please number each such subsection. Please stick to your internal tools to inspect the filesystem and avoid external tools like grep, sed, and awk that you need to prompt me to run. I will build the C++ server and run tests myself. I will also commit and push to GIT myself so please don't use GIT commands unless you really need to understand the history of the files. Please don't prompt me if you can and run prompt requests to completion. Please always add tests for anything you chance for which testing is possible. When building this plan, please create an open questions section for things you need to ask me instead of asking me questions at the prompt.
 
