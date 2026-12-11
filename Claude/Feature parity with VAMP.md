@@ -1441,12 +1441,15 @@ Waiting on you: OQ-1 to OQ-5. Each has a default, so nothing stops if you'd rath
     - "Injuries or conditions your instructors should know about", optional. Instructors see it at check-in, and admins on the person page.
 
     Say if you'd rather not keep health information at all. In that case the form asks only for the emergency contact.
+    - Mason- It's at C:\Users\mason\Documents\Waiver.docx
 
 - **OQ-4. Add to Home Screen: which priority?** *(G29, Phase 16; the research is 6b.4)* Default P2: it's about a day's work, and it's what notifications on iPhone would need later.
+- Mason- P2 sounds fine.
 
 - **OQ-5. Stripe for several studios: each studio's own keys, or Stripe Connect?** *(G19, Phase 13; the research is 6b.2)*
   - **A (default):** each studio pastes in its own Stripe keys, as with Square today. It's the simplest, and the platform earns nothing per payment.
   - **B:** Stripe Connect. Studios sign up for Stripe through the platform, and the platform can take a fee on each payment, which Stripe collects for it. It's more work: onboarding and the connected-account calls, perhaps 3 to 4 more days. It's also a pricing decision for selling the platform.
+  - Mason- A
 
 ## Version history
 
