@@ -2192,24 +2192,38 @@ These don't need the kernel, so they can be built beside Phase 7. In layer order
 
 ### 6b.1 The permission matrix *(server_components: testing; knottyyoga; communityfinder)*
 Today's route census (Beta 12.2) sends every route signed out and requires a 401 unless the route is on the reviewed public list. This extends it to every kind of caller.
-- [ ] In honuware's `route_census`: a **matrix row** per route, with what each caller should get: signed out, member, staff, admin, and a member using another member's ids. A route with no row fails the census, as an unlisted public route does today.
-- [ ] Probing as each caller: a test person per role, plus a second member who owns the rows. Each cell checks the answer: allowed, 401, 403, or 404 for someone else's row. A wrong answer fails, and names the route and the caller.
-- [ ] Rows for honuware's framework routes, registered by honuware, as the public list is.
-- [ ] Rows for knottyyoga's routes (about 30 in `web_app.cpp`), from a test file with a registrar.
+- [x] In honuware's `route_census`: a **matrix row** per route, with what each caller should get: signed out, member, staff, admin, and a member using another member's ids. A route with no row fails the census, as an unlisted public route does today.
+  - *As built (12/10, honuware 0ac5261):* a route with no row fails and prints a row to paste in. A row can carry a probe address (with a query) or a body, so a route that checks the request first still reaches its permission check. A **known-bug** mark keeps the census quiet while a route answers wrong, and fails once it answers right, so the mark comes off.
+- [x] Probing as each caller: a test person per role, plus a second member who owns the rows. Each cell checks the answer: allowed, 401, 403, or 404 for someone else's row. A wrong answer fails, and names the route and the caller.
+  - *As built:* for a route that names a member's row, the census also sends the owner's own request and fails if the owner is refused, so the other member's refusal proves something. **Not yet:** routes that take an id but filter by the signed-in person (`/api/me/template/entry/<int>`, `/api/me/template/exception/<int>/<int>`, `/api/me/signup_reminder`) aren't probed with another member's ids.
+- [x] Rows for honuware's framework routes, registered by honuware, as the public list is. *(about 60)*
+- [x] Rows for knottyyoga's routes (about 30 in `web_app.cpp`), from a test file with a registrar.
   - A new route needs its row, so the matrix row joins the route census in the hot-file list (D7, Phase 5).
-- [ ] CommunityFinder's rows, the same way.
-- [ ] Tests for the matrix itself: a planted route with no row fails, a planted admin route a member can reach fails, and a correct matrix passes.
+  - *As built:* `endpoints/app_permission_matrix_test.cpp`: 248 rows, 24 of them probed with another member's ids (far more than 30: every route counts). Staff is the instructor role, admin the admin role. `/api/provider/*` and `/api/staff/me/teaching_classes` stay open to any signed-in member: they return only the caller's own data, and the matrix says so beside them.
+- [x] CommunityFinder's rows, the same way. *(60 rows, 7 with another member's ids: submissions, flyers, claims, reports; staff is the curator role)*
+- [x] Tests for the matrix itself: a planted route with no row fails, a planted admin route a member can reach fails, and a correct matrix passes.
+  - *As built:* `RouteCensusMatrixTest.*`: `PlantedRouteWithNoRowFails`, `PlantedAdminRouteAMemberCanReachFails`, `PlantedRouteShowingAnotherMembersRowFails`, `OwnedRowTheOwnerCannotReachFails`, `KnownBugThatStillAnswersWrongIsQuiet`, `KnownBugThatAnswersRightFails`, `RowThatIsNotARouteFails`, `CorrectMatrixPasses`, and the real one, `EveryRouteAnswersEachCallerAsItsRowSays`.
+- **What the matrix found (knottyyoga; none lets a caller in):**
+  1. **Fixed:** cancelling or retrying billing on someone else's membership answered 400. Now 403 "Not your membership", like reading or changing one already did (`subscriptions.cpp`; new test `RetryBillingSomeoneElsesIsNotAuthorized`; `CancelSomeoneElsesSaysNotYourMembership` now expects 403 and still checks the wording says "membership", Beta 3.8).
+  2. **Known bug, 28 routes:** admin and staff routes that check the request before the permission, so a member gets 400 instead of 403. Admin POSTs: `create_recurring_sessions`, `class_schedule`, `class_schedule/<int>/slot`, `class_schedule_slot/<int>/co_instructors`, `class_series_instance`, `class_substitute`, `class_instance`, `class_tag`, `class/<int>/migrate_product`, `close_classes`, `person/<int>/cards`, `series/<int>/cancel`, `series/<int>/cancel_occurrence`, `subscriptions/<int>/extend_grace_period`, `subscriptions/<int>/change_product`, `specialty_cost`, `attendance_templates/person/<int>/entry`, `instructors`, `workshops`. Admin PUTs: `secrets/<string>`, `specialty_cost/<int>`, `class_series_instance/<int>`, `class/<int>/tags`, `class/<int>/prepares_for`. Staff POSTs: `checkin/ensure`, `create_quick_account`, `dropin_booking`, `upgrade_session/<int>`. → one work item: move each permission check ahead of the body checks.
+  3. **Known bug, 4 routes:** gift permissions refuse another member with 400 (the helper throws `invalid_argument`): DELETE `gift_permissions/<int>`, its `/accept` and `/deny`, and DELETE `gift_permission_invitations/<int>`. → work item.
+  4. **Explained:** other members' rows are refused with 403 on most routes and 404 on a few (`purchase_cancel`, `bookings/<int>/cancel_preview`, a membership's `change_preview` and `change_product`). Both keep the row private; the matrix records each route's answer.
 
 ### 6b.2 A test-only clock *(server_components: foundation; knottyyoga)*
-- [ ] Find every place the server, the scheduler and the database helper read the time. Route them through one function in honuware's foundation, if they don't already go through one.
-- [ ] `HONUWARE_TEST_CLOCK`: an ISO time. When it's set, the clock starts there and runs forward.
+- [x] Find every place the server, the scheduler and the database helper read the time. Route them through one function in honuware's foundation, if they don't already go through one.
+  - *As built (12/10, honuware 0ac5261):* `Util::NowUs()` in honuware's `foundation/util/clock.h`: the system clock plus an offset. In SQL, `now_us()` is `clock_timestamp()` plus the `honuware.clock_offset_us` setting, which every connection gets. Moved onto it: `get_admin_alerts_in_window`, device tokens, email verifications, sessions, and the instructor digest's send hour. **No SQL time reads are left in production code.** Log timestamps stay on the real clock on purpose. There's no migration for `now_us()`: an existing database gets it when its stored procedures are reinstalled (fresh installs only, as decided).
+- [x] `HONUWARE_TEST_CLOCK`: an ISO time. When it's set, the clock starts there and runs forward.
   - It's honoured only outside production mode. In production mode, a set value stops the server at startup, as a bad `HONUWARE_BIND_ADDRESS` does.
   - Added to the env-var table in CLAUDE.md.
-- [ ] Tests:
+  - *As built:* it needs a zone (`2027-03-14T01:59:00-08:00` or `…Z`). All four programs in each app (server, database helper, test helper, scheduler) call `Util::StartClockFromEnvironment()` first, so a walkthrough sets the same time on all four. A malformed value stops the program; `ServerConfig::ValidateProdEnvironment` refuses a set one. In both apps' CLAUDE.md.
+- [x] Tests:
   - the function, with the variable set, unset and malformed;
   - the production-mode refusal;
   - a booking, a scheduler run and a billing run at each edge: the switch to daylight saving time, the switch back, midnight, month end, and 29 February.
-- [ ] The **clock edges** night check (§4) runs those through the build queue weekly.
+  - *As built:* 11 `ClockTest.*`; `ServerConfigTest.ProdWithTheTestClockSetThrows` and `DevWithTheTestClockSetPasses`; `ScopedTestClock` in honuware's testing library, with its own tests. knottyyoga's `endpoints/clock_edge_test.cpp`: 15 tests, a booking, `send_event_reminders` and `run_billing` at each of the five edges, in Los Angeles time. **The filter: `ClockEdgeTest.*`.**
+  - **Found and fixed:** reminder emails gave the class's date and time in UTC. They now use the facility's time zone (`EmailGivesTheFacilitysLocalTime`).
+  - **The same UTC slip, not fixed yet** (→ one work item): `payment_helper.cpp` 836–838, `class_series_helper.cpp` 699–700 and 855, `session_cancellation_helper.cpp` 82–83, `entitlement_expiring_notification.cpp` 90, `voucher_expiry_notification.cpp` 128.
+- [ ] The **clock edges** night check (§4) runs those through the build queue weekly. *(Its filter is ready; it's a 6b.5 row.)*
 
 ### 6b.3 Mailpit for each slot *(workstation_tools: slots; knottyyoga: config only)*
 - [x] A Mailpit container per slot, on the slot's ports (D1's table), started with the walkthrough's server and stopped with it.
@@ -2272,6 +2286,8 @@ Each check becomes a row in its repo note's gate table: its command, how often i
 - C4 *(command)* With `HONUWARE_TEST_CLOCK` set in production mode, the server refuses to start. The clock tests pass at every edge.
 - C5 *(command)* Each night check has run once through `gate.ps1` and written its line in *Night report*.
 - C6 *(judge)* Every finding from those first runs is listed in 6b.5 with what became of it.
+- *Results so far (12/10):* **C1** honuware 0ac5261: Windows 2,164 passed, Linux 2,164 passed; its CI passed. knottyyoga pinned to 0ac5261: Windows 6,416 passed, Linux 6,416 passed. CommunityFinder pinned to 0ac5261: Windows 2,919 passed, Linux 2,919 passed. **C2** passes (the matrix's own tests above). **C3** passes (6b.4's self-test). **C4** passes (`ServerConfigTest.ProdWithTheTestClockSetThrows` and `ClockEdgeTest.*`). C5 and C6 wait for 6b.5.
+- **For you to commit:** the knottyyoga and CommunityFinder server changes, with the commit messages I gave you in the chat on 12/10.
 
 ## Phase 6c — The checking stages, in Markdown *(D18 §2, §3; no code)*
 Like Phase 6: written down and reviewed by you before the kernel runs it. Everything goes in `workstation_tools\workflow\`.
