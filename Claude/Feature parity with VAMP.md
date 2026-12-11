@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/9/2026
-Version: 0.2
+Last Updated: 12/11/2026
+Version: 0.3
 tags: 
 ---
 # Overview
@@ -19,7 +19,10 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/9/2026):** parts 1–5 are written. **Paused at part 5**, waiting on your answers in the decision list. Part 6 (the phased implementation plan) gets written once the list is filled in.
+**Status (12/11/2026, v0.3):** you answered all 32 items in section 6. Each answer now has a decided note under it.
+- **Section 6b** answers the questions you asked in those answers: Smartwaiver's cost and its alternatives, Stripe and the other processors, Google and Microsoft sign-in, and Add to Home Screen.
+- **Section 7** is the implementation plan: 31 phases in priority order, with the P1 work first, starting with waivers.
+- **Waiting on you:** OQ-2 to OQ-5, plus OQ-1 from before. Each has a default, and no P1 phase waits on any of them except Phase 1, which waits on OQ-2 and OQ-3.
 
 ## 1. What VAMP is
 
@@ -175,7 +178,7 @@ Google sign-in is U7 and Google Calendar is A2.
 | ID | VAMP feature | What we have | What's missing |
 |---|---|---|---|
 | R1 | Session registration and tuition | Class series (fixed length, minimum attendees, auto-cancel and refund); runs have date windows | A term that groups many classes under one tuition |
-| R6 | Pro-rated session tuition | Proration for membership upgrades | Proration for joining a term late |
+| R6 | Pro-rated session tuition | Proration for membership upgrades; a series run with **Prorated sign-ups allowed** sells the sessions left at the per-session price (`BookProratedRemainingSeries`; corrected 12/11) | A product-wide default, and staff adding someone to a run already under way |
 | R7, U3 | Planned absence | Members can cancel a booking; weekly attendance plan | An absence notice that earns a make-up |
 | R13 | Multi-track workshop events | Events with several sessions, booked for several seats | One event with parallel tracks under one ticket |
 | B3 | Recurring lessons and rentals | One-off service bookings | A standing weekly private lesson |
@@ -268,6 +271,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P1, option (a). For aerial and acro this is a liability basic.
 - **Support?** Mason- Yes! Let's do it. Can you check what the costs are for SmartWaiver integration and if there are other alternatives?
 - **Priority?** Mason- This is high(est) priority.
+- → Plan: **Decided: Yes, P1, first of everything (Phase 1).** It's built as option (a), our own e-signed waiver, unless OQ-2 says otherwise. The costs and alternatives you asked about are in 6b.1: Smartwaiver is about \$19 to \$199 a month for each studio, and our own costs nothing and is legally sound if it keeps the right record. Your waiver text and the health note are OQ-3.
 
 ### G2. Dependents, minors and a family dashboard (U4, partly R10)
 - **VAMP:** linked family accounts and a single family dashboard.
@@ -275,6 +279,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P1 if youth classes are coming, otherwise P3. G3 and G1's guardian signature both build on this.
 - **Support?** Mason- My studio doesn't support people under 18 but I can see this being an issue as we become a software platform so it would be a good idea to do but lower priority.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 25).** Knotty Yoga stays 18 and over. The platform gets child profiles with a guardian when a youth studio needs them. Whether a parent can sign away a child's claim depends on the state (6b.1), so each studio writes its own waiver text for children.
 
 ### G3. Age limits on classes (R10)
 - **VAMP:** classes limited by age.
@@ -282,6 +287,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2, after G2: a date of birth on profiles, a minimum/maximum age on a class, checked at booking.
 - **Support?** Mason- I had been reluctant to capture birthdays because I was avoiding capturing personal information. But it looks likes we need to do so for this and probably other reasons.
 - **Priority?** Mason- P2
+- → Plan: **Decided: Yes, P2 (Phase 8), built ahead of G2.** To keep personal data to a minimum, a date of birth is asked for only when it's needed: when someone books a class with an age limit, or when the studio sets a minimum age for every account. An adults-only studio can choose an "I'm 18 or older" tick box at sign-up instead of a date; that's a studio setting. Only the person and admins see the date. Staff see only whether the person meets the age limit.
 
 ### G4. Terms with session tuition (R1, R3, R6, A5, A6, M7)
 - **VAMP:** a term (session) groups classes. Students pay tuition for the whole term, either up front or monthly. Late joiners are pro-rated. Holiday breaks are set per term.
@@ -289,6 +295,12 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3. This is the biggest item on the list: a new billing model next to memberships. Payment plans (M7) belong with it.
 - **Support?** Mason- The supporting late joins with a pro-rating is a good idea even for what we already have. We should do that. We should have a setting for a product and then for the instance (ie. it might be turned off but then mid session, the instructor concludes they could handle more people) on if it allows pro-rating and then a way for a staff member in the staff portal to be able to manually add a student to an in progress class pro-rated. I have no interest in doing payment plans at this time.
 - **Priority?** Mason- No payment plan. P3 for the prorated in session class series.
+- → Plan: **Decided: no terms, no term tuition, no payment plans. Late joins with proration: yes, P3 (Phase 17).**
+  - Checking the code found more than section 4 said. A series run already has **Prorated sign-ups allowed** (`class_series_instances.prorated_signups_allowed`). A member can already book the sessions that are left at the per-session price (`ClassSeriesHelper::BookProratedRemainingSeries`). Section 4's R6 row is corrected.
+  - Phase 17 adds what you described on top:
+    - a default on the product that new runs copy;
+    - turning it on for a run that has already started;
+    - **Add to series (prorated)** in the staff portal.
 
 ### G5. Paid drop-ins (R2, hybrid R3)
 - **VAMP:** pay for one class.
@@ -296,6 +308,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4, built as a studio setting.
 - **Support?** Mason- Yes, we should add an allows dropins property on a class instance for it's given slots and allow the configuration of a price separate from the per slot price used to calculate the price of the series as a whole (ie. because we calculate the series price by totalling the per slot price times the number of slots to form the price of the series, we might want to charge more if done drop-in and this should be per permission level)
 - **Priority?** Mason- P4
+- → Plan: **Decided: Yes, P4 (Phase 28).** It adds an **Allows drop-ins** setting on a class run. Each membership level gets its own drop-in price, separate from the per-session price the series total is built from, so a drop-in can cost more. Staff drop-in booking (`staff_dropin_booking.cpp`) and the seeded `class-dropin` product already exist and are reused.
 
 ### G6. Punchcards, pointcards and class packs (M2, M3, M4)
 - **VAMP:** an N-class card, or points spent on classes that cost different amounts.
@@ -303,6 +316,12 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4. If chosen, build it as a new entitlement type with a count that booking spends.
 - **Support?** Mason- I would like to add support for this despite not really wanting to use this for Knotty Yoga (yet). I was already thinking of having the platinum membership grant some flexible use points that could be used for the rock climbing wall, open gym, and swimming. This could fit within this framework (or should)
 - **Priority?** Mason- Let's go with P2 since I already wanted to do something like this for platinum membership features for that monthly membership. The only thing is that we need to have a valid by that expires so I can tether the platinum membership points to the month the membership is valid.
+- → Plan: **Decided: Yes, P2 (Phase 9), built as points.**
+  - A punch card is the simple case: every class costs 1 point.
+  - Points come from a pack you buy, or from a membership each month. Every grant has a valid-until date.
+  - Points a membership grants run out at the end of that membership month, which ties the Platinum points to the month, as you wanted.
+  - Anything bookable can have a points price. So can new "amenity" products (climbing wall, open gym, swimming), which staff check in at the door.
+  - Points are spent from the grant that runs out soonest.
 
 ### G7. Prepaid account balance on the dashboard (M1, U1)
 - **VAMP:** an account balance that members can top up, shown on the dashboard.
@@ -310,6 +329,12 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3. One "credit" ledger per member, shown on My Account.
 - **Support?** Mason- I don't mind this idea tbh. I was toying with the idea of putting credits into a balance (like $2) for when a drive brings a carpool of 2 or more. This could be something that just adds to that balance. For memberships, they would automatically pull from this first before charging the remaining balance to the card. A lot of companies grant a Stay Fit benefit that people could just buy that dollar value into this pre paid account.
 - **Priority?** Mason- P1
+- → Plan: **Decided: Yes, P1 (Phase 4).** Each member gets one account balance, kept as a ledger.
+  - **What adds to it:** a top-up purchase, carpool credits, refunds to credit, comps and staff adjustments. For the Stay Fit case, the top-up receipt itemises the purchase so an employer can reimburse it.
+  - **Store credit:** today's store credit becomes this balance. Gift-card codes stay vouchers, and a member can add one to their balance.
+  - **What spends it:** checkout uses the balance first, and membership renewals use it before charging the card.
+  - **The carpool credit:** staff tick **Drove a carpool** at class check-in. It's worth an amount the studio sets (0 hides the box), at most once per person per day.
+  - **Cashing out:** the balance can't be cashed out. A top-up can be refunded like any other purchase.
 
 ### G8. Planned absences and make-ups (R7, R8, A7, I5, U3)
 - **VAMP:** a member reports an absence ahead of time and earns a make-up credit. Staff can grant credits, and members spend them on another class.
@@ -319,6 +344,10 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
   - P4 under unlimited memberships, where anyone can book another class anyway.
 - **Support?** Mason- For our membership based classes, this isn't an issue. We could kind of do this today tbh by granting a voucher with a limited product that it can be used for. I feel like supporting it would just be making that more automatic with the value of the slot of a class instance they are missing converted into a voucher for that product type. The support is there... it's more plumbing it into the system and adding a field on the product on whether this is supported, having an option in the UI for a customer to request this and some approval queue by staff to grant it OR making it something that is in the staff portal that has to be done by staff.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 18), the way you described.** A make-up is a voucher worth the missed session's per-session price, limited to that product; vouchers already support this with `restricted_to_product_id`. Each product picks one of three modes:
+  - make-ups off (the default);
+  - staff grant them;
+  - members ask, and staff approve from a queue in the staff portal.
 
 ### G9. Multi-track workshop events (R13)
 - **VAMP:** a festival-style event: several days, parallel tracks, one registration.
@@ -326,6 +355,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3.
 - **Support?** Mason- This sounds useful and even something I might want to make use of.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 19).**
 
 ### G10. Recurring private lessons (B3)
 - **VAMP:** standing weekly lessons.
@@ -333,6 +363,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2. Book a weekly series of a service with the same provider and time, with conflict checks across the series.
 - **Support?** Mason- This could be really useful for standing massage bookings (schedule permitting and peronal training)
 - **Priority?** Mason- P2
+- → Plan: **Decided: Yes, P2 (Phase 10).** A standing weekly booking keeps the same provider and time. Every date is checked for conflicts before the booking is confirmed. Each visit is charged to the saved card a set time ahead (48 hours by default), the way a membership renews. A declined card cancels that one visit and emails the client.
 
 ### G11. Customer studio rentals (B2, B3)
 - **VAMP:** a customer books and pays for a room, once or recurring.
@@ -340,6 +371,13 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2. This is income for an aerial studio with empty rig time. Build it as a bookable service whose resource is a room.
 - **Support?** Mason- Yes, I should really take advantage of this. I would want this to be booked through the staff portal or have something that we grant vetted users a permission / role and have an option under their user menu that takes them to a page to do these bookings. We need something in the admin portal to configure which rooms can do this and the schedule for which they are available. It would be good to add some kind of recurring support (with exceptions)
 - **Priority?** Mason- P2
+- → Plan: **Decided: Yes, P2 (Phase 11), after Phase 10, whose repeat engine it reuses.** Everything you described is in it:
+  - admins choose which rooms can be rented, and when;
+  - a `rent_rooms` permission, given through a Renter role, puts **Rent a Room** in the user menu;
+  - staff can book a rental for anyone in the staff portal;
+  - a rental can repeat weekly, with dates skipped.
+
+  A one-off rental is paid when it's booked. A repeating rental is charged a set time before each date, as in Phase 10.
 
 ### G12. Equipment and resource tracking (B4, *unconfirmed*)
 - **VAMP:** apparatus (silks, lyra, trapeze) reserved along with a class or rental, with conflicts flagged.
@@ -347,6 +385,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3.
 - **Support?** Mason- We could add the support to the platform but I don't think I will be using it. We will see.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 20).** A platform feature, off by default.
 
 ### G13. Embeddable schedule widget (B5, *unconfirmed*)
 - **VAMP:** a calendar to embed on another website.
@@ -354,6 +393,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4.
 - **Support?** Mason- I'm really not sure about this one.
 - **Priority?** Mason- P4
+- → Plan: **Decided: P4 (Phase 29), planned but last in line.** I'd bring it forward only if a partner studio or community site asks for it.
 
 ### G14. Google Calendar sync (A2)
 - **VAMP:** pushes classes, lessons, workshops and rentals into Google Calendar.
@@ -361,6 +401,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4. Possibly just add iCal feeds per instructor and per room.
 - **Support?** Mason- Low pri
 - **Priority?** Mason- P4
+- → Plan: **Decided: P4 (Phase 30):** calendar feeds for each instructor and each room. No two-way sync.
 
 ### G15. Merging duplicate accounts (A8)
 - **VAMP:** an admin merges two accounts.
@@ -368,6 +409,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2. Staff quick accounts make duplicates likely. Merging moves purchases, bookings, cards, skills and history to one person.
 - **Support?** Mason- Sure
 - **Priority?** Mason- P2
+- → Plan: **Decided: Yes, P2 (Phase 12).** The merge finds every table that points at a person from the schema's own list of foreign keys. A table added later is covered without anyone having to remember it.
 
 ### G16. CSV exports (A10, Rp5, plus PA-4 attendance CSV)
 - **VAMP:** every report and the user list export to CSV.
@@ -375,6 +417,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P1. It's cheap: one export helper on the server, then a Download CSV button on each report and on people.
 - **Support?** Mason- Sounds good
 - **Priority?** Mason- P1
+- → Plan: **Decided: Yes, P1 (Phase 2).**
 
 ### G17. Payroll and staff hours (P1, P2, P4, A3, Rp3, part of I2)
 - **VAMP:** pay rates by role, staff sign-in, a payroll report and CSV, and cost groups tying pay to class price.
@@ -382,6 +425,12 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2. Fold the Phase 16 payroll items into this plan.
 - **Support?** Mason- Yeah, let's complete the rest of those stretch items as well.
 - **Priority?** Mason- P1
+- → Plan: **Decided: Yes, P1, together with everything in `Classes Phase 16 - Stretch Items.md`.** It's three phases:
+  - Phase 5: payroll and staff hours, including pay rates by person or role and clocking in;
+  - Phase 6: reliability tracking and suspensions;
+  - Phase 7: the series-at-risk dashboard.
+
+  Phase 16's resolved answers carry over unchanged: the 30-day window, payroll periods of any length, and suspensions that hard-block. That doc now points here.
 
 ### G18. Work exchange (P3)
 - **VAMP:** volunteers log hours and earn classes.
@@ -389,6 +438,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3. Hours from G17 that earn a G7 credit or a comp instead of pay.
 - **Support?** Mason- Not sure I would use it but fine. Don't want this to be used for massage or anything with an actual cost.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 21).** Hours earn a credit that works only on products marked **Work exchange OK**, which is off by default. So the credit can never pay for a massage or anything else with a real cost. That's why it stays separate from the Phase 4 balance, which works on everything.
 
 ### G19. Other payment processors (M8, X2, X3)
 - **VAMP:** PayPal, Stripe, Authorize.Net.
@@ -396,6 +446,10 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4 for Knotty Yoga. For selling the platform, a processor abstraction with Stripe as the second processor matters more (P3).
 - **Support?** Mason- Stripe seems high priority (and I might want to do it too). Figure out if stripe has some sort of embeddable payment control like Square has. That made integrating it REALLY easy. Check on their sandbox support as well. Check PayPal and Authorize.net as well. I'm open to supporting any of them that aren't a ton of work to support but Stripe is high priority.
 - **Priority?** Mason- Stripe P2. Others, P3.
+- → Plan: **Decided: Stripe P2 (Phase 13); PayPal and Authorize.Net P3 (Phase 26).**
+  - Your questions are answered in 6b.2. Yes: Stripe's Payment Element is the same kind of embedded card form as Square's. Its sandbox is better than Square's.
+  - Phase 13 first puts a processor interface in front of Square, then adds Stripe. Each studio picks one processor.
+  - Whether the platform takes a cut of each payment through Stripe Connect is OQ-5.
 
 ### G20. Passing card fees on to the customer (M9)
 - **VAMP:** an optional service charge equal to the processor fee.
@@ -403,6 +457,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4. Card surcharges have state-by-state rules.
 - **Support?** Mason- Nope. I think that this is tacky.
 - **Priority?** Mason-
+- → Plan: **Decided: No.** Not built.
 
 ### G21. Staff and instructor discounts (M10)
 - **VAMP:** a discount by role.
@@ -410,6 +465,9 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3. A discount rule attached to a role.
 - **Support?** Mason- We have separate priced by permission that can be associated with a role. I think this might be easier to accomplish that way. I don't want to do a blanket XXX percentage for staff and instructors for things for which there is an actual cost like massage. I'm also more likely to give discounts on memberships and things like that versus things like a guest instructor that I need to pay their cost.
 - **Priority?** Mason-
+- → Plan: **Decided: no discount rule. Use prices by permission, as you said.**
+  - It works like this: a **Staff pricing** permission, given by the staff and instructor roles, with a price only on the products you choose (memberships, say). Massage and guest instructors keep their normal price.
+  - One check is needed. Today the price lookup takes the lowest price across the tiers a person holds. It has to count a permission given through a role too. If it doesn't, the fix is Phase 27, a small P3 item.
 
 ### G22. Bulk and sibling discounts (M12, M13)
 - **VAMP:** cheaper per class when buying more; cheaper per extra family member.
@@ -417,6 +475,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3, with G2.
 - **Support?** Mason- I have family and couples memberships already. For punch card support, we can price larger punch cards lower which accomplishes this so I don't see this as anything separate that we need to do.
 - **Priority?** Mason-
+- → Plan: **Decided: No.** Family and couples memberships cover families, and Phase 9's bigger point packs can be priced lower per class.
 
 ### G23. Sliding-scale prices (M15)
 - **VAMP:** a suggested price the buyer can change.
@@ -424,6 +483,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3, as a "pay what you can" option on a product, with a floor. It suits community and scholarship classes.
 - **Support?** Mason- I don't plan to do this and the legality is pretty iffy.
 - **Priority?** Mason-
+- → Plan: **Decided: No.**
 
 ### G24. Donations (M16)
 - **VAMP:** on its roadmap, not shipped.
@@ -431,6 +491,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4. A donation product plus a year-end receipt.
 - **Support?** Mason- For a for profit business, this seems a bit weird.
 - **Priority?** Mason-
+- → Plan: **Decided: No.**
 
 ### G25. Accounting and registration reports (Rp1, Rp4)
 - **VAMP:** income by date range, payment method and activity; a registration list per class.
@@ -438,6 +499,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2, paired with G16.
 - **Support?** Mason- This seems useful.
 - **Priority?** Mason- P2
+- → Plan: **Decided: Yes, P2 (Phase 14), built on Phase 2's CSV.** Phase 14 also gives Membership Revenue and Event Payments their own endpoints. Today those two pages read raw tables through the generic reads.
 
 ### G26. Custom reports (Rp6)
 - **VAMP:** on its roadmap.
@@ -445,6 +507,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P4.
 - **Support?** Mason- This is pretty undefined but I'm open to it.
 - **Priority?** Mason- P4
+- → Plan: **Decided: P4 (Phase 31).** It stays a placeholder until the other reports show what's missing.
 
 ### G27. Email everyone in a class (I6)
 - **VAMP:** an instructor or admin writes one email to a class's roster.
@@ -452,6 +515,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P1. It's small, and needed whenever a class moves rooms or an instructor is late. It would also start a later marketing-email feature.
 - **Support?** Mason- I like this a lot
 - **Priority?** Mason- P1
+- → Plan: **Decided: Yes, P1 (Phase 3).** Each student gets their own copy, so nobody sees anyone else's address. Replies go to the studio's contact address; a setting can send them to the instructor instead. Every message is kept, so admins can see what was sent.
 
 ### G28. Sign in with Google (U7)
 - **VAMP:** Google sign-in.
@@ -459,6 +523,10 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3. This goes in honuware's auth component, so every tenant gets it.
 - **Support?** Mason- How much work is this? Not opposed. Is Google the main one to support? Would Microsoft be useful and how hard is it? Being in the Seattle area, I have a lot of Microsoft people.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 22), Google and Microsoft together.** The answers are in 6b.3:
+  - Both together take about a week. Microsoft adds a day or two to Google alone.
+  - Yes to Microsoft: one sign-in button covers personal Outlook and Hotmail accounts as well as work accounts.
+  - The one real design point: Google allows a project only 10 domains, so every studio signs in through one shared sign-in address.
 
 ### G29. Add to Home Screen (U6)
 - **VAMP:** supported.
@@ -466,6 +534,12 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2. It's small: a manifest built per tenant (name, icons, theme colour), served by the server like robots.txt.
 - **Support?** Mason- What would this buy us? Would it work on Android?
 - **Priority?** Mason-
+- → Plan: answered in 6b.4. In short:
+  - On Android it works best of all: Chrome offers **Install app**, and the site then opens full screen with its own icon.
+  - On iPhone, adding it to the Home Screen is the only way to get notifications later.
+  - It's about a day's work.
+
+  **Priority still open as OQ-4** (default P2, Phase 16).
 
 ### G30. Show and event tickets (O2)
 - **VAMP:** ticket sales.
@@ -474,6 +548,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3. Student showcases are common in circus schools.
 - **Support?** Mason- This seems useful.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 23).**
 
 ### G31. Merchandise with inventory (O3)
 - **VAMP:** merchandise sales with stock counts.
@@ -481,6 +556,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P3. Physical products with stock, plus pickup at the studio (no shipping).
 - **Support?** Mason- Good for the platform even if I don't use it.
 - **Priority?** Mason- P3
+- → Plan: **Decided: Yes, P3 (Phase 24).** A platform feature, off by default.
 
 ### G32. Curriculum and skill progress, like VAST (O4)
 - **VAMP:** studios define curricula of skills per discipline and level. Instructors mark progress, and students see what's next.
@@ -488,18 +564,895 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
 - **Suggested:** P2. Individual skills under each level, instructor check-offs from the class roster, and progress on My Skills. Granting a level could follow when its skills are complete.
 - **Support?** Mason- Sure. I suppose having skills that build on each (a skill requiring a sill?)
 - **Priority?** Mason- P2
+- → Plan: **Decided: Yes, P2 (Phase 15), including skills that require other skills.**
+  - A skill can list the skills it requires. The system refuses a loop, where A requires B and B requires A.
+  - Instructors check skills off from the class roster.
+  - A studio setting decides what happens when all of a level's skills are done. The default: the instructor is told and grants the level. The alternative: the level is granted automatically.
+
+## 6b. Research for the questions in your answers *(12/11/2026)*
+
+Checked 12/11 against the vendors' own pages where they could be fetched. Prices marked *(unconfirmed)* came from search snippets or third-party listings, because the vendor's page refused automated reads. The effort estimates are mine.
+
+### 6b.1 Waivers: what Smartwaiver costs, the alternatives, and building our own *(G1; recommendation: our own, OQ-2)*
+
+**Smartwaiver** *(unconfirmed: smartwaiver.com/pricing refused the fetch)*
+- **Plans:** Basic about \$19 a month (up to 100 signed waivers a month), Starter \$55 (300), Premium \$199 (2,500), with 15% off yearly. Third-party listings disagree by a few dollars.
+- **Integration:** the API is said to come with every plan. A signing link carries our person id as a **tag**. A webhook tells us when someone signs, and the signed PDF can be fetched. The API can't look a waiver up by email, so the tag does the matching.
+- **For the platform:** every studio would need its own Smartwaiver account and API key. That's \$19 to \$199 a month on top of our price, and a third party holds the record.
+
+**Alternatives**
+- **WaiverForever:** \$19, \$39 or \$129 a month. The first 50 waivers are free, then 5 to 10 cents each. An API and a webhook are listed on the \$39 plan.
+- **WaiverSign:** \$19 a month (100 waivers), \$49 (250) or \$149 (1,000); extra waivers are 15 cents each. It works through Zapier; whether it has an API is unconfirmed.
+- **Wherewolf:** price on request; has an API.
+- **Docusign (API plans):** from \$600 a year. Built for contracts, and too much for a studio waiver.
+
+**Building our own** *(option a; this is not legal advice)*
+- **It's legal.** Under the federal e-signature law (ESIGN, with the same rules in the 49 states that adopted UETA), a typed name or a ticked box "adopted with the intent to sign" is a valid signature. A contract can't be refused just because it's electronic.
+- **What the record needs:**
+  - the exact text that was signed, versioned;
+  - who signed and when, plus the IP address;
+  - a copy the signer can keep: an email and a printable page;
+  - kept for as long as a claim could be made.
+
+  A separate "I agree to sign electronically" step isn't strictly required for a waiver, but it's common practice, so Phase 1 includes it.
+- **Minors** (only matters for G2): whether a parent's signature can waive a child's claim depends on the state. Florida and New Jersey say no for commercial activities; Minnesota says yes. Gross negligence can't be waived anywhere.
+- **The text itself** should be your lawyer's, which is OQ-3.
+
+**My recommendation: build our own (option a).** It costs studios nothing extra, works the same for every tenant, and keeps the record in our database next to the booking it gates. Smartwaiver's extras (a kiosk app, ID photos) aren't things you've asked for. If a studio already uses Smartwaiver, a "use Smartwaiver instead" setting could come later, reusing Phase 1's gate.
+
+### 6b.2 Stripe, PayPal and Authorize.Net *(G19)*
+
+**Stripe**
+- **An embedded card form like Square's? Yes.** The **Payment Element** mounts into our page the way Square's card form does, and it can be styled to the Site Theme.
+  - The browser confirms a payment, or saves a card, with a one-time client secret our server creates.
+  - A saved card is a Customer plus a SetupIntent. A renewal charges it with `off_session=true`.
+  - Stripe also offers hosted and embedded Checkout pages, which we wouldn't need.
+- **Sandbox: better than Square's.**
+  - Sandboxes are separate test accounts with their own keys; Stripe suggests one for development and one for CI.
+  - The `stripe listen` command forwards webhooks to a local server.
+  - There are test cards for every case, including **4000 0000 0000 0341**, which saves fine and then declines when charged later. That's exactly the renewal-decline test.
+- **Price (US):** 2.9% + 30 cents per card payment; +1.5% for international cards.
+- **No C++ library.** It's a plain REST API with form-encoded requests, called through our `HttpClient` the way Square is.
+- **Effort, my estimate:** 2 to 3 days to put a processor interface in front of Square without changing behaviour, then 4 to 5 days for Stripe (client, webhooks, card form, walkthrough).
+- **Several studios:** either each studio pastes in its own keys (today's Square model), or the platform uses **Stripe Connect**, which onboards each studio under the platform. Connect lets the platform take a fee on each payment. That's OQ-5.
+
+**PayPal**
+- PayPal's **Card Fields** are embedded card fields. Saved cards ("vaulting") use two kinds of token. The sandbox can force declines.
+- **PayPal has to approve the account** for this kind of card payment.
+- **Price:** about 2.89% plus a fixed fee for advanced card payments. The fixed fee couldn't be confirmed.
+- **Effort, my estimate:** about one and a half times Stripe's, mostly for the approval and the two token types.
+
+**Authorize.Net**
+- **Accept.js** turns the card into a one-time token in the browser, and **CIM** stores cards for later charges. There's a free sandbox, and ZIP 46282 forces a decline.
+- **Price:** \$25 a month, plus 2.9% + 30 cents, or 10 cents per transaction with your own merchant account.
+- **Effort, my estimate:** about the same as Stripe, but the API is older and every studio needs its own merchant account.
+
+### 6b.3 Sign in with Google and Microsoft: how much work *(G28)*
+
+- **How it works:** the button sends the person to Google or Microsoft. They come back with a signed token, and our server checks the signature against the provider's published keys, plus who the token was issued by and for. Nothing is installed on the site.
+- **Is Google the main one?** It's the most common. But **Microsoft is worth doing alongside it**: one Microsoft button covers personal accounts (Outlook, Hotmail, Live) as well as work and school accounts. It's mostly the same code, about a day or two more.
+- **Effort, my estimate:** about a week for both, including the multi-studio part below and the walkthrough.
+- **The one real design point: many studio domains.**
+  - Google lets one project use at most **10 domains**, with no wildcards.
+  - Microsoft allows 100 return addresses and recommends one shared address for many sites.
+  - So every studio signs in through **one shared sign-in address** on the platform's domain. It hands the studio's site a one-time code, which the studio's own server swaps for its usual session. No cookie crosses domains.
+- **Linking to an existing account:**
+  - A Google account with a verified email signs straight into the matching account.
+  - Microsoft's email claim can't be trusted (Microsoft says so), so the first Microsoft sign-in to an existing account asks for that account's password once, to link them.
+- **Approvals:** your steps, both free. Google's "brand verification" lets the consent screen show the platform's name and logo. Sign-in alone needs no full review. Microsoft's "publisher verification" needs a free Partner Center account.
+- **Apple:** Sign in with Apple is required only in App Store apps. A website doesn't need it.
+
+### 6b.4 Add to Home Screen: what it buys, and Android *(G29; priority is OQ-4)*
+
+- **What it buys:**
+  - the studio's icon on the phone's home screen;
+  - the site opens full screen, without the browser's address bar, with its own splash screen;
+  - an entry in the phone's app switcher, like an installed app.
+
+  It's the cheapest way to feel like an app without building one.
+- **Android: yes, and best there.** Chrome itself offers **Install app** once someone has used the site for a moment. A service worker hasn't been needed for that since Chrome 108.
+- **iPhone:** there's no prompt; people add it from **Share ▸ Add to Home Screen**. Since iOS 26, a site added that way opens as an app by default.
+- **Notifications later:** on iPhone, web push notifications (class reminders, "a spot opened") work **only** for a site added to the Home Screen. That's the main reason to do it before any push work.
+- **What we have today:** an `apple-touch-icon.png` and nothing else. There's no manifest and no service worker.
+- **Effort:** about a day. A manifest built for each studio (name, Site Theme colours, icons from the logo), served by the server the way robots.txt is.
 
 ## 7. Implementation plan
 
-*Written after section 6 is filled in.* The plan will:
-- group the chosen items into phases by priority
-- in each phase, work bottom-up through the layers: schema and migration, then table helpers, business logic, endpoints, and finally the UI
-- number every subsection and give every work item a checkbox, ticked as it lands
-- give every item C++ tests next to the code, plus Angular specs (including `ServerAccess.mock.spec.ts`)
+**How it's laid out**
+- The phases are in priority order: P1 is Phases 1–7, P2 is Phases 8–16, P3 is Phases 17–27, and P4 is Phases 28–31. Within a priority, a phase comes before any phase that depends on it.
+- Inside each phase, work goes bottom-up through the layers: schema, table helpers, business logic, endpoints, then the UI.
+- Every work item has a checkbox, ticked as it lands, and ships with tests in the same session: C++ next to the code, and Angular specs including `ServerAccess.mock.spec.ts`.
+- **Every new feature is a studio setting that's off by default**, so Knotty Yoga doesn't change until you turn it on.
+- **Migrations:** a phase that adds tables after the release ships an idempotent app migration, numbered when it's built (the next free numbers today are app `0023` and honuware `0007`). New tables go through every registration step in CLAUDE.md, *Adding a New Database Table*.
+- **Work items:** each phase, or each part of one, becomes a work item from its Touches line when you choose to queue it (agentic plan OQ-14).
+- **The P3 and P4 phases** are written shorter. Each gets its full subsections when it's promoted.
+
+### P1
+
+### Phase 1 — Waivers and release forms *(G1)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: OQ-2 (built as option a unless it says otherwise), OQ-3 (the waiver text, before you turn it on)
+
+A studio setting, **Require a signed waiver**, is off by default. When it's on, nobody books or checks in without having signed the current waiver.
+
+#### 1.1 Schema
+- [ ] `waiver_versions` holds one row per version of the waiver:
+  - `id`, `title`, `body_markdown`, `version_number`;
+  - `requires_resign`: a new version everyone must sign again, rather than a wording fix that doesn't need it;
+  - `published_us` (null while it's a draft), `created_by_person_id`, `created_us`.
+- [ ] `waiver_signatures` holds one row per signature:
+  - `id`, `person_id`, `waiver_version_id`;
+  - `signed_name`: the name exactly as typed;
+  - `consented_to_electronic`, `signed_us`, `ip_address`, `user_agent`;
+  - `staff_device_person_id`: the staff member whose device was used, or null when the person signed on their own.
+- [ ] `person_emergency_contacts` (`person_id`, `name`, `phone`, `relationship`, `updated_us`) and `person_health_notes` (`person_id`, `note`, `updated_us`). Which of these the form asks for is OQ-3.
+- [ ] Register the tables in `create_database.cpp`: top-level admin tables with friendly names. They're admin-only, and no page writes them through the generic CRUD endpoints.
+
+#### 1.2 Table helpers
+- [ ] `TableHelpers::WaiverVersions`, `WaiverSignatures`, `PersonEmergencyContacts`, `PersonHealthNotes`, each with tests.
+
+#### 1.3 Business logic (`business_logic/waivers/waiver_helper.h`)
+- [ ] `GetCurrentVersion`.
+- [ ] `NeedsToSign(person)`: true when the person has no signature on or after the latest version that requires re-signing.
+- [ ] `Sign`: takes the IP address from `ResolveClientIp`.
+- [ ] `PublishVersion`.
+- [ ] **The signed copy:** an email with the full waiver text, the typed name, the time and the IP address, plus a printable page. ESIGN requires that the signer can keep a copy. Built with `NormalizeCrLf` and the shared mail layout.
+- [ ] **The gate:** `RequireSignedWaiver(transaction, person)` refuses with the code `WAIVER_REQUIRED`. It's called by:
+  - class booking, series booking, event booking and service booking;
+  - attendance-plan claims;
+  - class check-in and service check-in.
+
+  Purchases aren't gated.
+- [ ] Tests:
+  - each gate refuses an unsigned person;
+  - with the setting off, nothing is gated;
+  - a wording-fix version doesn't ask anyone to sign again, and a re-sign version does;
+  - a staff-device signature records the staff member.
+
+#### 1.4 Endpoints
+- [ ] `GET /api/waiver`: the current text, and whether I need to sign it (signed in).
+- [ ] `POST /api/waiver/sign`.
+- [ ] `GET /api/me/waivers`.
+- [ ] `POST /api/staff/waiver/sign_for/<personId>`: **Sign on this device**, where the member types their own name.
+- [ ] Admin: `GET` and `POST /api/admin/waivers` (draft, publish) and `GET /api/admin/person/<id>/waivers`.
+- [ ] Endpoint tests: 401, 403, 400 and 200 for each.
+
+#### 1.5 UI
+- [ ] A **Sign the waiver** page with:
+  - the waiver text;
+  - the emergency contact and the health note (OQ-3);
+  - **I agree to sign electronically**;
+  - the full name, typed;
+  - **Sign**.
+
+  A `WAIVER_REQUIRED` refusal from any page sends the person here, and then back to where they were.
+- [ ] My Account ▸ **Waivers**: the versions you've signed, each with a printable copy.
+- [ ] Manage ▸ **Waiver**:
+  - edit a draft and preview it;
+  - publish it, choosing whether everyone has to sign again;
+  - see who has signed the current version.
+- [ ] Class check-in and service check-in:
+  - a **No waiver** badge and **Sign on this device**;
+  - instructors see the health note.
+- [ ] Studio Settings: **Require a signed waiver**.
+- [ ] Component specs, and `ServerAccess.mock.spec.ts` cases for each new call.
+
+#### 1.6 Walkthrough
+- [ ] On a blank database, run through Playwright:
+  - a booking refused before signing;
+  - signing, and the copy arriving at the local mail sink;
+  - a re-sign after a new version;
+  - a staff-device signature at check-in.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates passed on the branch's last commit.
+- C2 *(command)* `knottyyoga_tests --gtest_filter=*Waiver*` passes. Each test that expects a `WAIVER_REQUIRED` refusal fails on `base_commit`.
+- C3 *(judge, hard)* Every booking, attendance-plan and check-in path on the base commit calls `RequireSignedWaiver`, and none was missed. The paths to check: `BookingHelper`, `ClassSeriesHelper`, service booking, attendance-plan claims, class check-in, service check-in.
+- C4 *(command)* The latest walkthrough run's Expects all held, and the run covers every case in 1.6.
+- C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 2 — CSV exports *(G16)*
+
+**Touches:** repos: server_components (foundation), knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
+
+#### 2.1 honuware: the CSV writer
+- [ ] `util/csv_writer.h`:
+  - RFC 4180 quoting;
+  - a UTF-8 byte-order mark, so Excel reads accents correctly;
+  - a formula-injection guard: a cell starting with `=`, `+`, `-` or `@` gets a leading apostrophe.
+  - Tests for each.
+- [ ] An endpoint helper that answers `text/csv` with `Content-Disposition: attachment; filename=…`.
+- [ ] Commit and push honuware, wait for CI, then bump both apps' pins.
+
+#### 2.2 knottyyoga: report rows to CSV
+- [ ] `business_logic/reporting/report_csv.h`: KeyValueTable rows to CSV, with the column order and friendly headers taken from the report. Tests.
+
+#### 2.3 The exports
+- [ ] The people list (admin).
+- [ ] Attendance history, by class and date range. This is the open PA-4.
+- [ ] Each admin report: business overview, enrollment trend, open-seat heatmap, refund effectiveness, schedule grid, and cost vs revenue.
+- [ ] Each export is a `/csv` route beside its report, sharing the report's helper call. Endpoint tests.
+
+#### 2.4 UI
+- [ ] A shared **Download CSV** button on each report and on People. Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
+- C2 *(command)* honuware's `CsvWriterTest.*` passes on Windows and Linux. It covers a quote, a comma, a newline, and each formula-injection character.
+- C3 *(command)* Every route in 2.3 has a test checking that the CSV's header row matches the JSON report's columns.
+- C4 *(judge)* Every page in 2.3 has the button and a spec that clicks it.
+- C5 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
+
+### Phase 3 — Email a class *(G27)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+#### 3.1 Schema
+- [ ] `class_messages`: `id`, `sender_person_id`, `event_session_id` (or `class_instance_id` to reach a whole run), `subject`, `body`, `reply_to`, `recipient_count`, `sent_us`.
+- [ ] `class_message_recipients`: `message_id`, `person_id`, `sent_ok`.
+
+#### 3.2 Business logic (`ClassMessageHelper`)
+- [ ] **Recipients:** everyone booked on the session, plus everyone planning to attend (from `GetAttendeesForSession` and the attendance plan), or everyone in a run. People who cancelled or said they can't make it are left out.
+- [ ] **Who may send:**
+  - the session's instructors, including substitutes and co-instructors;
+  - anyone with `manage_class_schedule`.
+- [ ] **Sending:**
+  - one email per recipient, queued after the synchronous SQL;
+  - From is `LoadSenderAddress`;
+  - Reply-To follows a studio setting, `class_message_reply_to`: the studio's address (the default) or the sender's;
+  - the sender gets a copy;
+  - at most 10 messages per sender per hour.
+- [ ] Tests.
+
+#### 3.3 Endpoints
+- [ ] `POST /api/staff/event_session/<id>/message` and `POST /api/staff/class_instance/<id>/message`.
+- [ ] `GET /api/admin/class_messages`.
+- [ ] Endpoint tests.
+
+#### 3.4 UI
+- [ ] **Email class** on class check-in and on the staff session card: a dialog that shows how many people it will reach.
+- [ ] Manage ▸ **Sent class emails**.
+- [ ] Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=ClassMessage*` passes. The tests cover:
+  - an instructor of another class gets 403;
+  - cancelled bookings and "can't make it" people are left out;
+  - the test mail helper sees one message per recipient, none of them carrying another recipient's address.
+- C3 *(judge)* Every email follows `LoadSenderAddress`, `NormalizeCrLf` and the shared mail layout.
+- C4 *(command)* The latest walkthrough run's Expects all held, with the messages read from the local mail sink.
+- C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 4 — Account balance *(G7)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app (built after the release, it also turns open store-credit vouchers into balance entries) · depends on: nothing
+
+#### 4.1 Schema
+- [ ] `account_balance_entries`:
+  - `id`, `person_id`;
+  - `amount_cents`: positive in, negative out;
+  - `kind`: `top_up`, `carpool_credit`, `refund_credit`, `comp`, `staff_adjustment`, `voucher_added`, `purchase`, `membership_renewal` or `reversal`;
+  - `purchase_id`, `payment_id`, `subscription_charge_id`;
+  - `note`, `created_by_person_id`, `created_us`.
+- [ ] The balance is the sum of the entries. Spending locks the person's entries, so two checkouts at once can't overspend.
+- [ ] A new product kind, `balance_top_up`.
+
+#### 4.2 Business logic (`AccountBalanceHelper`)
+- [ ] `GetBalance`, `History`, `Credit`, `Spend` (refuses to go below zero), `Reverse`.
+- [ ] `refund_helper.cpp` and `comp_helper.cpp` credit the balance instead of making a store-credit voucher.
+- [ ] **Add a gift card to my balance:** the voucher's value moves into the balance.
+- [ ] Tests.
+
+#### 4.3 Checkout and renewals
+- [ ] `PaymentHelper` takes the balance first (provider `account_balance`) and charges the card for the rest. A member can untick **Use my balance**.
+- [ ] Membership renewal (`SubscriptionHelper::ProcessBillingForSubscription` and `RunBilling`) uses the balance first, then the card:
+  - a renewal the balance covers in full charges no card;
+  - the renewal email shows both parts.
+- [ ] Tests.
+
+#### 4.4 Top-ups
+- [ ] The member enters an amount between a studio minimum and maximum (default \$10 to \$500).
+- [ ] The receipt reads "Account balance top-up", with the studio's name and the date, so an employer's Stay Fit benefit can reimburse it.
+
+#### 4.5 Carpool credit
+- [ ] A studio setting, `carpool_credit_cents`: 0 hides the feature.
+- [ ] Class check-in gets a **Drove a carpool (2+ riders)** tick box, credited at most once per person per day.
+- [ ] Tests.
+
+#### 4.6 Endpoints and UI
+- [ ] My Account: a **Balance** card and its history.
+- [ ] A balance line at checkout.
+- [ ] Manage ▸ a person's balance, with **Adjust** (a reason is required).
+- [ ] Studio Settings.
+- [ ] Endpoint tests and specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=AccountBalance*:*Renewal*Balance*` passes. The tests cover:
+  - a spend below zero is refused;
+  - two spends at once can't overdraw;
+  - a renewal the balance covers makes no call to the test Square client;
+  - a partly covered renewal charges only the rest;
+  - a refund to credit lands in the balance.
+- C3 *(judge, hard)* Every place that made a store-credit voucher on `base_commit` now credits the balance.
+- C4 *(command)* The latest walkthrough run's Expects all held. It covers a top-up, a carpool credit at check-in, a cart paid partly from the balance, and a renewal through the test helper.
+- C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 5 — Payroll and staff hours *(G17; Classes Phase 16 §2, widened)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: Phase 2 (CSV)
+
+#### 5.1 Schema
+- [ ] `staff_pay_rates`:
+  - `person_id` or `role_id`;
+  - `kind`: `per_class`, `per_hour`, `per_service_session` or `percent_of_service_price`;
+  - `amount_cents` or `percent`;
+  - `valid_from_us`, `valid_to_us`.
+- [ ] `staff_time_entries`: `person_id`, `clock_in_us`, `clock_out_us`, `note`, `edited_by_person_id`, `edited_us`.
+- [ ] `payroll_periods`: `start_us`, `end_us`, and `status` (draft, computed or closed). Any window is allowed, with the current month pre-filled (OQ-P16-2).
+- [ ] `payroll_entries`: `period_id`, `person_id`, the source kind and id, the hours or count, a snapshot of the rate, `amount_cents`.
+
+#### 5.2 Business logic (`PayrollHelper`)
+- [ ] `ComputePeriod`. Each occurrence pays the instructor who actually taught it, meaning the staffing override if there is one, otherwise the slot's instructor.
+  - Specialty cost comes from `SpecialtyCostHelper` and beats the per-class rate.
+  - Hours come from the time entries; service sessions use the service rates.
+  - A person's own rate beats their role's rate.
+- [ ] Computing again replaces a draft. A closed period never changes.
+- [ ] `ExportCsv`.
+- [ ] Tests.
+
+#### 5.3 Staff hours
+- [ ] **Clock in / Clock out** in the staff portal.
+- [ ] Admins can edit an entry; every edit is recorded.
+- [ ] A clock-in still open after 12 hours is flagged.
+- [ ] Tests.
+
+#### 5.4 Endpoints and UI
+- [ ] Manage ▸ **Pay rates**.
+- [ ] Manage ▸ **Payroll**: periods, Compute, each person's detail, Download CSV.
+- [ ] Staff portal: **Clock in / Clock out** and **My hours**.
+- [ ] Endpoint tests and specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=Payroll*` passes. The tests cover:
+  - the substitute is paid, not the scheduled instructor;
+  - specialty cost beats the per-class rate;
+  - a period that isn't a month counts only the sessions inside it;
+  - changing a rate doesn't change a closed period;
+  - a golden-text comparison of the CSV.
+- C3 *(command)* The latest walkthrough run's Expects all held.
+- C4 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 6 — Reliability and suspensions *(G17; Classes Phase 16 §1)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing (it shares Phase 1's list of booking and check-in paths)
+
+Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
+- the window is a setting, 30 days by default;
+- 3 no-shows in a row suspend someone for 14 days;
+- admin conduct bans can be indefinite;
+- a suspension hard-blocks attendance-plan claims, booking and check-in.
+
+#### 6.1 Schema
+- [ ] `person_reliability_rollups` and `person_suspensions`, as Phase 16 §1.3 describes them.
+
+#### 6.2 Business logic
+- [ ] `ReliabilityHelper`.
+- [ ] `SuspensionHelper`, through `TableHelpers::PersonSuspensions`.
+- [ ] The soft-warning email, at most once every 30 days.
+- [ ] Tests.
+
+#### 6.3 Enforcement
+- [ ] `IsSuspended` is checked at every path in Phase 1's gate list, with the refusal code `USER_SUSPENDED`. Tests.
+
+#### 6.4 The scheduled job
+- [ ] Daily at 04:00: `POST /api/admin/compute_reliability_rollups`. It's safe to run twice.
+
+#### 6.5 Endpoints and UI
+- [ ] The person page gets a reliability badge and a **Suspension** panel (suspend or ban, lift, history).
+- [ ] The member sees a notice when suspended.
+- [ ] Booking and check-in show the refusal clearly.
+- [ ] Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* The tests Phase 16 §1.9 lists pass, and each enforcement test fails on `base_commit`.
+- C3 *(judge, hard)* Every path in Phase 1's gate list calls `IsSuspended`.
+- C4 *(command)* The latest walkthrough run's Expects all held.
+- C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 7 — Series at risk *(G17; Classes Phase 16 §3)*
+
+**Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
+
+- [ ] 7.1 `SeriesRiskHelper::GetSeriesUnderMinByThreshold`: series runs inside their `min_by_us` window whose confirmed count is below `min_attendees`, with the days left. Tests.
+- [ ] 7.2 `GET /api/admin/series_risk`, needing `manage_class_schedule`. Endpoint test.
+- [ ] 7.3 A dashboard widget: each at-risk series with a progress bar (confirmed out of the minimum) and the days left. Spec.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=SeriesRisk*` passes. The cases: a run below its minimum before the deadline is listed; a run at its minimum isn't; a run past its deadline isn't.
+- C3 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### P2
+
+### Phase 8 — Date of birth and age limits *(G3)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 8.1 **Schema:**
+  - `person_birth_dates`: `person_id` and `birth_date`, stored as a calendar date, never a timestamp;
+  - `person_age_attestations`: the "I'm 18 or older" tick box, and when it was ticked;
+  - `class_instances` gains `min_age` and `max_age`, both nullable;
+  - two studio settings: `account_minimum_age` (0 means off) and `minimum_age_check` (`birth_date` or `attestation`).
+- [ ] 8.2 **`AgeHelper`:**
+  - `AgeOn(date)` works out the age on the class's date, in the studio's time;
+  - the booking gate refuses with `BIRTH_DATE_NEEDED` or `AGE_RESTRICTED`;
+  - tests include a birthday falling on the class date and a 29 February birthday.
+- [ ] 8.3 **Who sees what:** only the person and admins see the date. Staff answers carry only whether the person meets the limit.
+- [ ] 8.4 **UI:**
+  - a date picker, shown when a refusal needs it and on the profile;
+  - the sign-up question when the studio setting is on;
+  - minimum and maximum age on the class run form.
+  - Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=Age*` passes.
+- C3 *(judge, hard)* No endpoint that a non-admin staff role can call returns `birth_date`.
+- C4 *(command)* The latest walkthrough run's Expects all held.
+- C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 9 — Points and punch cards *(G6)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 9.1 **Schema:**
+  - `product_entitlement_rules` gains `grants_points` and `points_grant_kind` (`once` or `each_membership_month`);
+  - `entitlements` gains `points_granted`;
+  - a new table, `point_spends`: `entitlement_id`, `person_id`, `points`, what they were spent on, `spent_us`, `refunded_us`;
+  - `product_prices` gains a `points` price kind;
+  - a new product kind, `amenity`.
+- [ ] 9.2 **`PointsHelper`:**
+  - `Available(person, time)` counts points across grants that are still valid;
+  - `Spend` takes from the grant that runs out soonest;
+  - a cancellation inside the policy refunds the points;
+  - a membership month grants points to each person on the membership;
+  - month edges are in the studio's time.
+  - Tests.
+- [ ] 9.3 **Booking:** wherever the item has a points price, **Pay with points** is offered. Check-in gets **Use points** for amenities. Tests.
+- [ ] 9.4 **UI:**
+  - the shop card shows "N points";
+  - My Account gets a **Points** card with expiry dates;
+  - the booking page offers the choice;
+  - amenity check-in for staff;
+  - Manage Products: a points price, and the points a product grants.
+  - Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=Points*` passes. The tests cover:
+  - expired points can't be spent;
+  - the soonest-expiring grant is spent first;
+  - a renewal grants that month's points, which run out at studio midnight at the month's end;
+  - a cancellation refunds the points.
+- C3 *(command)* The latest walkthrough run's Expects all held.
+- C4 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 10 — Standing weekly service bookings *(G10)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 10.1 **Schema:**
+  - `service_booking_series`: `person_id`, `product_id`, `provider_person_id`, `weekday`, `start_minute`, `starts_on`, `ends_on` or `count`, `status`, `charge_hours_before`;
+  - `bookable_service_sessions` gains `series_id`.
+- [ ] 10.2 **`ServiceBookingSeriesHelper`:**
+  - `PreviewDates`: each date is fine, or conflicts and says why;
+  - `Create`: books the dates that are fine and records the skipped ones;
+  - `CancelOne` and `CancelRest`;
+  - dates step in wall-clock time, so DST doesn't shift the hour.
+  - Tests.
+- [ ] 10.3 **Charging:**
+  - a scheduled job charges each visit `charge_hours_before` ahead (48 by default) to the saved card;
+  - each visit has its own idempotency key;
+  - a decline cancels that visit and emails the client.
+  - Tests.
+- [ ] 10.4 **Endpoints and UI:**
+  - **Repeat weekly** on the booking page, with the list of dates;
+  - the series on My Bookings;
+  - staff can book a series for a client in the staff portal.
+  - Endpoint tests and specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=ServiceBookingSeries*` passes. The tests cover:
+  - a series across a DST change keeps its wall-clock time;
+  - conflicting dates are skipped, never double-booked;
+  - running the charge job twice charges once;
+  - a decline cancels only that visit.
+- C3 *(command)* The latest walkthrough run, under `HONUWARE_TEST_CLOCK`, held all its Expects.
+- C4 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 11 — Room rentals *(G11)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: Phase 10
+
+- [ ] 11.1 **Schema:**
+  - `room_rental_settings`: `location_room_id`, `is_rentable`, the minimum and maximum length, the buffer, the booking window;
+  - `room_rental_hours`: when the room can be rented;
+  - `room_rentals`: `room`, `person`, start, end, `series_id`, `status`, `purchase_id`;
+  - each rentable room gets a `room_rental` product, priced per hour by permission.
+- [ ] 11.2 **`RoomRentalHelper`:**
+  - availability = rentable hours, minus classes, sessions and other rentals (reusing `room_availability_helper`);
+  - book once, or repeat weekly through Phase 10's engine, with dates skipped;
+  - cancellation follows the existing policy windows.
+  - Tests.
+- [ ] 11.3 **Who can rent:** a `rent_rooms` permission and a Renter role, seeded after the framework's permissions.
+  - Update the permission matrix and the route census.
+- [ ] 11.4 **UI:**
+  - **Rent a Room** in the user menu, shown only with the permission;
+  - staff can book a rental for anyone in the staff portal;
+  - Manage ▸ Rooms ▸ **Rental settings**;
+  - rentals appear on room schedules and in room occupancy.
+  - Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=RoomRental*` passes. The tests cover:
+  - booking without the permission gets 403;
+  - a rental can't overlap a class or another rental;
+  - a repeating rental skips the dates that conflict.
+- C3 *(command)* The permission matrix and route census tests pass with the new routes listed.
+- C4 *(command)* The latest walkthrough run's Expects all held.
+- C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 12 — Merging duplicate accounts *(G15)*
+
+**Touches:** repos: server_components (platform), knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: honuware (`person_merges`) · depends on: nothing
+
+- [ ] 12.1 **honuware: `PersonMergeHelper`.**
+  - It walks the schema metadata for every foreign key that points at `people.id`, and moves the duplicate's rows to the account being kept, all in one transaction.
+  - Conflict rules are registered per table:
+    - a row unique per person keeps the kept account's copy;
+    - the kept account's default card stays the default;
+    - the duplicate's sessions are deleted.
+  - The duplicate is deactivated, with a pointer to the account that was kept.
+  - A `person_merges` audit records who merged, when, and how many rows moved in each table.
+  - Tests.
+- [ ] 12.2 **knottyyoga:** the rules for the app's tables. A test fails when a table with a person foreign key has neither a rule nor the default move.
+- [ ] 12.3 **Endpoint and UI:** Manage ▸ People ▸ **Merge**: pick two accounts, preview the counts, confirm. Endpoint test and spec.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
+- C2 *(command)* The coverage test passes. It walks the schema, so it covers every table with a person foreign key.
+- C3 *(command)* A merge test on seeded people moves the bookings, purchases, skills and saved cards, and leaves nothing pointing at the duplicate.
+- C4 *(command)* The latest walkthrough run's Expects all held.
+- C5 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
+
+### Phase 13 — A second payment processor: Stripe *(G19)*
+
+**Touches:** repos: server_components (`honuware_square` becomes a processor interface; a new `honuware_stripe`), knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app (the `saved_cards` columns) · depends on: OQ-5
+
+- [ ] 13.1 **The processor interface.** No behaviour changes in this step.
+  - `Payments::ProcessorClient` covers creating payments and customers, saving and listing cards, disabling a card, and refunds. Square becomes one implementation of it.
+  - `saved_cards`' `square_*` columns become `processor`, `processor_customer_id` and `processor_card_id`.
+  - The Square-specific parts of `payment_helper.cpp` move behind the interface.
+  - Every existing payment test passes unchanged.
+- [ ] 13.2 **The Stripe client:**
+  - REST over `HttpClient`, with form-encoded requests and timeouts;
+  - SetupIntents to save cards, and off-session PaymentIntents for renewals;
+  - a webhook endpoint that checks the `Stripe-Signature`;
+  - `TestStripeClient`, with its own tests.
+- [ ] 13.3 **Settings:** a studio setting, `payment_processor` (`square` or `stripe`). The keys live in `config_secrets`, encrypted.
+- [ ] 13.4 **UI:** one card-form interface, with a Square version and a Stripe Payment Element version. Checkout and **Save card** use whichever processor the studio has. Specs.
+- [ ] 13.5 **Walkthrough** in a Stripe sandbox, including card 4000 0000 0000 0341 for a declined renewal.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
+- C2 *(judge, hard)* After 13.1 alone, no existing payment test changed except renamed identifiers, and the gates passed.
+- C3 *(command)* `honuware_tests --gtest_filter=Stripe*` passes, and a declined Stripe charge answers 400, the same as a declined Square charge.
+- C4 *(command)* The latest walkthrough run's Expects all held, in the Stripe sandbox.
+- C5 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
+
+### Phase 14 — Accounting and registration reports *(G25)*
+
+**Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: none · depends on: Phase 2
+
+- [ ] 14.1 **`AccountingReportHelper`:** income over a date range, by payment method (card, balance, voucher) and by product kind, with refunds netted out. Days are in the studio's time. Tests.
+- [ ] 14.2 **Registration list** for each class run or session: name, email, how they're covered (membership level or what they paid), and when they booked. Has a CSV. Tests.
+- [ ] 14.3 **Membership Revenue and Event Payments** get their own endpoints, replacing the generic table reads. Tests.
+- [ ] 14.4 **UI:** the pages, with CSV buttons. Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* A test checks that the accounting total equals the payments minus the refunds in the range.
+- C3 *(command)* `rg -n "getFilteredTableRows" ui/src/app/pages/manage/subscriptions/subscription-revenue ui/src/app/pages/manage/events/event-payments --glob "!*.spec.ts"` prints nothing.
+- C4 *(command)* The latest walkthrough run's Expects all held.
+- C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 15 — Skills curriculum *(G32)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 15.1 **Schema:**
+  - `skills`: `skill_level_id`, `name`, `description`, `sort_order`, a photo;
+  - `skill_prerequisites`: `skill_id`, `requires_skill_id`;
+  - `person_skill_progress`: person, skill, `status` (introduced, working on it, achieved), `marked_by`, `marked_us`, `note`. Earlier rows are kept as history.
+- [ ] 15.2 **`SkillCurriculumHelper`:**
+  - prerequisites, refusing any loop;
+  - a skill can't be marked achieved before the skills it requires;
+  - who may mark progress: an instructor of a class the person attends, or a skills admin;
+  - when all of a level's skills are achieved, a studio setting decides between telling the instructor (the default) and granting the level automatically.
+  - Tests.
+- [ ] 15.3 **UI:**
+  - Manage ▸ Skill levels ▸ **Skills**, including what each one requires;
+  - check-offs from the roster at class check-in;
+  - My Skills shows progress and what's next.
+  - Specs.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`
+- C2 *(command)* `knottyyoga_tests --gtest_filter=SkillCurriculum*` passes. The tests cover:
+  - loops of two and of three skills are refused;
+  - a skill can't be achieved before its prerequisites;
+  - a level is granted automatically only when the setting says so.
+- C3 *(command)* The latest walkthrough run's Expects all held.
+- C4 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
+
+### Phase 16 — Add to Home Screen *(G29; its priority is OQ-4)*
+
+**Touches:** repos: server_components (platform branding), knottyyoga (`index.html`) · hot files: none · migration: none · depends on: nothing
+
+- [ ] 16.1 **honuware: `/manifest.webmanifest` for each site,** served the way robots.txt is:
+  - the name and short name from the site's name;
+  - the theme and background colours from the Site Theme;
+  - 192 px and 512 px icons made from the logo, resized and cached;
+  - `start_url` `/` and `display` `standalone`.
+  - It goes on the route census's public list. Tests.
+- [ ] 16.2 **knottyyoga:** the manifest link and `theme-color` in `index.html`. No service worker.
+- [ ] 16.3 **Checks:** a Playwright step fetches the manifest and validates its fields. On a phone, Android Chrome offers **Install app**, and the site added from iPhone's Share menu opens full screen.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
+- C2 *(command)* A test fetches the manifest for two sites and gets each one's own name and colours.
+- C3 *(judge)* Screenshots from an Android emulation show the install offer.
+- C4 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
+
+### P3
+
+These are written as outlines. Each gets full subsections, and a fuller Done when block, when it's promoted. Every Done when below also includes the usual gates criterion, `wst getGateResults --commit HEAD --passed`, and the trace that must not include `git\s+push` or `--recreate_database`.
+
+### Phase 17 — Late joins with proration *(G4)*
+
+**Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app (one column) · depends on: Phase 4, for paying from the balance
+
+- [ ] 17.1 A product-level `prorated_signups_default`, copied into each new run's `prorated_signups_allowed`.
+- [ ] 17.2 Turning **Prorated sign-ups allowed** on for a run that has already started, on the run's edit page. Add it there if the page doesn't allow it today.
+- [ ] 17.3 **Add to series (prorated)** in the staff portal:
+  - pick the member, and see the sessions left × the per-session price;
+  - pay by saved card, from the balance, at the desk, or as a comp;
+  - it uses `BookProratedRemainingSeries`.
+
+**Done when:**
+- C1 *(command)* tests: staff can't add someone to a run with proration off until they turn it on, and the price is the sessions left × the per-session price.
+- C2 *(command)* the walkthrough held.
+
+### Phase 18 — Make-ups *(G8)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 18.1 **Schema:** `products.make_up_mode` (`off`, `staff` or `request`) and `make_up_requests` (person, missed session, status, who decided, `voucher_id`).
+- [ ] 18.2 **`MakeUpHelper`:**
+  - the make-up's value is the missed session's per-session price, as a voucher restricted to that product;
+  - a member can ask only for a session they were booked on, and only before a cutoff the studio sets.
+- [ ] 18.3 **UI:**
+  - the "Can't make it" dialog offers **Ask for a make-up** when the product allows it;
+  - a queue in the staff portal;
+  - staff can grant a make-up from the roster.
+
+**Done when:**
+- C1 *(command)* tests: the value, the restriction, the cutoff, and that an approval makes exactly one voucher.
+- C2 *(command)* the walkthrough held.
+
+### Phase 19 — Multi-track events *(G9)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 19.1 `event_tracks`: an event product's tracks. Each session belongs to a track.
+- [ ] 19.2 A registration buys a pass, either for everything or for the sessions chosen, one per time slot. Capacity is per session.
+- [ ] 19.3 The event page shows a grid of days × tracks, and the attendee picks a session in each time slot.
+
+**Done when:**
+- C1 *(command)* tests: two sessions in the same time slot can't both be picked, and a full session refuses.
+- C2 *(command)* the walkthrough held.
+
+### Phase 20 — Equipment *(G12)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: nothing (it's richer after Phase 11)
+
+- [ ] 20.1 `equipment` (name, kind, quantity, location) and `equipment_reservations` (equipment, the class slot or session or rental, quantity).
+- [ ] 20.2 A conflict check when scheduling: more reserved than exists is flagged.
+- [ ] 20.3 Manage ▸ **Equipment**, off by default.
+
+**Done when:**
+- C1 *(command)* tests: an over-reservation is flagged, and a reservation that ends doesn't overlap the next.
+- C2 *(command)* the walkthrough held.
+
+### Phase 21 — Work exchange *(G18)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: Phase 5
+
+- [ ] 21.1 `products.work_exchange_ok`, false by default, and refused on services that have a provider cost. `work_exchange_rates` turns hours into credit.
+- [ ] 21.2 Approved hours, from Phase 5's time entries flagged as work exchange, become a voucher limited to products marked work-exchange OK. Never the balance.
+- [ ] 21.3 Staff approve the hours. The member sees their work-exchange credit.
+
+**Done when:**
+- C1 *(command)* tests: the credit can't pay for a product that isn't marked, and a massage can't be marked.
+- C2 *(command)* the walkthrough held.
+
+### Phase 22 — Sign in with Google and Microsoft *(G28)*
+
+**Touches:** repos: server_components (platform auth), web_components (`@honuware/ui` sign-in buttons), knottyyoga (settings) · hot files: ServerAccessNetwork (adds) · migration: honuware (`person_external_logins`) · depends on: nothing
+
+- [ ] 22.1 **One shared sign-in address** on the platform's domain, registered with Google and Microsoft. It hands the studio's site a one-time code, which the studio's server swaps for its own session.
+- [ ] 22.2 **Checking the ID token:**
+  - the providers' keys are cached;
+  - `aud`, `iss` and `exp` are checked;
+  - for Microsoft's `common` endpoint, the token's `tid` is substituted into the issuer before comparing.
+- [ ] 22.3 **`person_external_logins`:** the provider, the subject (Google's `sub`; Microsoft's `tid` + `oid`) and the `person_id`.
+- [ ] 22.4 **Linking:**
+  - a Google account with a verified email signs straight into the matching account;
+  - a Microsoft sign-in to an existing account asks for that account's password once;
+  - a new account goes through the normal steps (name, then the waiver if it's required).
+- [ ] 22.5 **Your steps:** Google brand verification, and Microsoft publisher verification. Both are free.
+
+**Done when:**
+- C1 *(command)* honuware tests reject:
+  - a token signed by the wrong key;
+  - a token with the wrong audience;
+  - an expired token;
+  - a Microsoft token whose issuer doesn't match its `tid`.
+- C2 *(command)* a test checks that the one-time code works once and only for the site it was made for.
+- C3 *(command)* the walkthrough held, using the providers' test accounts.
+
+### Phase 23 — Show tickets *(G30)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: nothing
+
+- [ ] 23.1 Guest checkout without an account: email only.
+- [ ] 23.2 Ticket types (adult, child) as product variants.
+- [ ] 23.3 A ticket email with a code and a QR image.
+- [ ] 23.4 A check-in list at the door, scanning or typing the code.
+- [ ] 23.5 Refunds follow the cancellation policy.
+
+**Done when:**
+- C1 *(command)* tests: a code checks in once, and a refunded ticket's code is refused.
+- C2 *(command)* the walkthrough held.
+
+### Phase 24 — Merchandise *(G31)*
+
+**Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 24.1 A `merchandise` product kind with variants (size, colour) and stock counts.
+- [ ] 24.2 Stock is held during checkout and released if checkout fails.
+- [ ] 24.3 Pickup at the studio, with staff marking it picked up. No shipping.
+- [ ] 24.4 A low-stock alert.
+
+**Done when:**
+- C1 *(command)* tests: two buyers can't take the last item, and a failed payment releases the hold.
+- C2 *(command)* the walkthrough held.
+
+### Phase 25 — Dependents and a family dashboard *(G2)*
+
+**Touches:** repos: server_components (people: an account with no login), knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: honuware and app · depends on: Phases 1 and 8
+
+- [ ] 25.1 A dependent is a person with no login, linked to a guardian, with a birth date (Phase 8).
+- [ ] 25.2 The guardian books for the dependent and signs the waiver for them, using the studio's own text for children.
+- [ ] 25.3 A family dashboard on My Account. Age limits use the dependent's own age.
+
+**Done when:**
+- C1 *(command)* tests: a dependent can't sign in, only their guardian can book for them, and the age check uses the dependent's age.
+- C2 *(command)* the walkthrough held.
+
+### Phase 26 — PayPal and Authorize.Net *(G19)*
+
+**Touches:** repos: server_components (two more processor clients), knottyyoga (the card form) · hot files: none · migration: none · depends on: Phase 13
+
+- [ ] 26.1 PayPal: Card Fields and the vault, as another `ProcessorClient`. PayPal has to approve the account for advanced card payments.
+- [ ] 26.2 Authorize.Net: Accept.js and CIM, as another `ProcessorClient`.
+
+**Done when:**
+- C1 *(command)* each client's tests, including a decline answering 400.
+- C2 *(command)* a walkthrough held in each sandbox.
+
+### Phase 27 — Staff prices through roles *(G21)*
+
+**Touches:** repos: knottyyoga · hot files: none · migration: none · depends on: nothing
+
+- [ ] 27.1 Check whether a permission given through a role counts in `CatalogHelper` and `ResolvePerInstanceCents`. If it doesn't, make it count.
+- [ ] 27.2 A test: a person whose role carries **Staff pricing** gets the staff price on a product that has one, and the normal price on a product that doesn't.
+
+**Done when:**
+- C1 *(command)* the 27.2 test passes, and fails on `base_commit` if 27.1 needed a change.
+
+### P4
+
+### Phase 28 — Paid drop-ins *(G5)*
+
+**Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
+
+- [ ] 28.1 `class_instances.allows_drop_ins`, and a `drop_in` price kind for each permission, separate from `per_instance_base`.
+- [ ] 28.2 Booking a single session of a run that allows drop-ins, paid at the drop-in price. Reuses the `class-dropin` product and the staff drop-in booking.
+- [ ] 28.3 UI: the price on the class page and **Drop in** on the session.
+
+**Done when:**
+- C1 *(command)* tests: a run that doesn't allow drop-ins refuses one, and the drop-in price can differ from the per-session price for each membership level.
+
+### Phase 29 — An embeddable schedule *(G13)*
+
+**Touches:** repos: knottyyoga · hot files: app.routes.ts (adds) · migration: none · depends on: nothing
+
+- [ ] 29.1 A page another site can frame, `/embed/schedule`, allowed only on sites the studio lists (`frame-ancestors`).
+- [ ] 29.2 Its booking links open the studio's own site.
+
+**Done when:**
+- C1 *(command)* a test checks the `frame-ancestors` header for listed and unlisted sites.
+
+### Phase 30 — Calendar feeds for instructors and rooms *(G14)*
+
+**Touches:** repos: knottyyoga · hot files: web_app.cpp (adds) · migration: none · depends on: nothing
+
+- [ ] 30.1 A private iCal feed for each instructor (their classes, sessions and services) and for each room, reusing the personal feed's generator.
+- [ ] 30.2 **Copy feed link** on the staff schedule and on the room page.
+
+**Done when:**
+- C1 *(command)* tests: an instructor's feed lists only that instructor's occurrences, and a room's feed lists only that room's.
+
+### Phase 31 — Custom reports *(G26)*
+
+**Touches:** to be decided when it's promoted.
+
+- [ ] 31.1 Define it after Phase 14, from the reports you find missing.
+
+**Done when:**
+- C1 *(you)* you've said what the first custom report is.
 
 ## Open questions
 
+Waiting on you: OQ-1 to OQ-5. Each has a default, so nothing stops if you'd rather not answer.
+
 - **OQ-1. Can you get VAMP demo access?** VAMP offers a free trial (vamp.versatilearts.net/vamp/account_req.php). Signing up needs a studio's contact details, which I won't send. If you can get a trial or a demo, three things are worth checking: whether B2, B4 and B5 exist, how pointcards price classes, and what the family dashboard shows.
+
+- **OQ-2. Waivers: our own, or Smartwaiver?** *(G1, Phase 1; the research is 6b.1)*
+  - **A (default, my recommendation):** our own e-signed waiver. Nothing extra for studios to pay, and the same for every tenant.
+  - **B:** Smartwaiver for every studio, about \$19 to \$199 a month each, plus an account per studio.
+  - **C:** A first, with a "use Smartwaiver instead" studio setting added later for studios that already have it.
+
+- **OQ-3. Your waiver text, and what the form collects.** *(Phase 1)*
+  - **Text:** Phase 1 ships with an empty waiver that the studio writes in Manage ▸ Waiver. Knotty Yoga needs your text, ideally reviewed by a lawyer, before you turn the setting on. Do you have one already?
+  - **Fields, default:**
+    - an emergency contact (name and phone), required;
+    - "Injuries or conditions your instructors should know about", optional. Instructors see it at check-in, and admins on the person page.
+
+    Say if you'd rather not keep health information at all. In that case the form asks only for the emergency contact.
+
+- **OQ-4. Add to Home Screen: which priority?** *(G29, Phase 16; the research is 6b.4)* Default P2: it's about a day's work, and it's what notifications on iPhone would need later.
+
+- **OQ-5. Stripe for several studios: each studio's own keys, or Stripe Connect?** *(G19, Phase 13; the research is 6b.2)*
+  - **A (default):** each studio pastes in its own Stripe keys, as with Square today. It's the simplest, and the platform earns nothing per payment.
+  - **B:** Stripe Connect. Studios sign up for Stripe through the platform, and the platform can take a fee on each payment, which Stripe collects for it. It's more work: onboarding and the connected-account calls, perhaps 3 to 4 more days. It's also a pricing decision for selling the platform.
+
+## Version history
+
+- **0.3 (12/11/2026):** decided notes under all 32 answers in section 6.
+  - Added 6b, research on the questions in your answers.
+  - Wrote section 7: 31 phases, each with a Touches line and a Done when block. The P1 phases are Phases 1–7, with waivers first.
+  - Corrected section 4's R6 row: proration for joining a series late already exists.
+  - New questions OQ-2 to OQ-5.
+  - `Classes Phase 16 - Stretch Items.md` now points to Phases 5–7.
+- **0.2 (12/9/2026):** parts 1–5 and the decision list.
 
 ## Sources
 

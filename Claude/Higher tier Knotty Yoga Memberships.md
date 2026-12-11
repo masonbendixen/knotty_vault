@@ -18,10 +18,27 @@ The plan has currently been:
 - Knotty Yoga Silver
 	- $160/mo
 	- Includes all the beginner classes
-	- Moderate discount on specialty classes and massage
+	- Moderate discount on specialty classes and massage ($160 60min massage becomes $150)
 - Knotty Yoga Silver Partner Acro
 	- $200/mo (really targetting that $300 couple's membership)
-	- Includes a
+	- Includes all the beginner classes and the beginner partner acro classes
+	- Same as Silver otherwise
+- Knotty Yoga Gold
+	- $240/mo
+	- Includes all non specialty classes
+	- Heavier discounts on specialty classes and massage ($160 60min massage becomes $135)
+- Knotty Yoga Platinum
+	- $300/mo
+	- Includes the same classes as gold
+	- Heavier discounts on specialty classes and massage ($160 60min massage becomes $120)
+	- Discounts on spa
+	- Flex points that can be used for swimming, rock climbing wall, open gym, late night spa access
+	- Monthly Platinum member event
+
+I am thinking of adding:
+
+- Knotty Yoga Elite
+	- 
 
 Please create a plan with phases of implementation. Within each phase, please respect the layering of the system and start with the work in lower layers first. Please create checkboxes by work items and then check them off as you implement them. Within the subsections of each phase, please number each such subsection. Please stick to your internal tools to inspect the filesystem and avoid external tools like grep, sed, and awk that you need to prompt me to run. I will build the C++ server and run tests myself. I will also commit and push to GIT myself so please don't use GIT commands unless you really need to understand the history of the files. Please don't prompt me if you can and run prompt requests to completion. Please always add tests for anything you chance for which testing is possible. When building this plan, please create an open questions section for things you need to ask me instead of asking me questions at the prompt.
 

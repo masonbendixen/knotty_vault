@@ -39,6 +39,8 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 ## Phase Summary
 
+**12/11/2026: moved.** You asked for these items to be built as P1 in [[Feature parity with VAMP]] (its G17). They're now that plan's Phases 5 (payroll, widened to staff hours and pay rates by role), 6 (reliability and suspensions) and 7 (series at risk). The resolved answers below carry over unchanged. Ticks land there, not here.
+
 **Stretch / long-term.** Items that are valuable but not differentiators today. Each is an independent feature; promote individual items back to earlier phases if they become hot.
 
 Items from parent §5.5:
