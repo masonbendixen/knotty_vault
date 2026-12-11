@@ -1009,6 +1009,8 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
 
+> **12/11/2026:** [[Higher tier Knotty Yoga Memberships]] Phase 1 plans the grant-and-spend engine ("allowances": per-month counts spendable on a list of products, each at its own units). Whichever lands first builds the engine. If that phase lands first, 9.1–9.2 shrink to points prices and the amenity product kind on top of it.
+
 - [ ] 9.1 **Schema:**
   - `product_entitlement_rules` gains `grants_points` and `points_grant_kind` (`once` or `each_membership_month`);
   - `entitlements` gains `points_granted`;
