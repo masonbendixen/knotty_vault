@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/10/2026
-Version: 0.29
+Last Updated: 12/11/2026
+Version: 0.30
 tags: 
 ---
 # Overview
@@ -83,6 +83,9 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **Linux in every item, Windows nightly, and your `wst dev` commands** (OQ-40 A): a new **Phase 6e** before the pilot. Both apps, each part on its own; CommunityFinder's `db` also populates sample data. The slots' servers move into containers, which ends the firewall prompts.
 - **OpenAPI after the pilot,** as its own plan (OQ-41 A, Phase 13.2). **Design tools borrowed, not installed** (OQ-42 A, 6c.1).
 - **Your sessions:** `/clear` when you switch tasks (under *Costs, with your own numbers*).
+
+**12/11: Phase 6e built (0.30).** Each item's gates now run on Linux only, and Windows builds and tests once a night. The slots' servers run in containers, and you have `wst dev` for both apps. C1 to C4 pass (results under 6e's **Done when**).
+- **For you:** C5 (try your usual flow with `wst dev`, then tick it or write what to change). Delete the scratch branch: `git branch -D claude/ky/scratch-night-c2`. Commit both apps' CLAUDE.md changes.
 
 # How the work flows today
 
