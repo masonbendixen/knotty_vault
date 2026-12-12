@@ -2640,55 +2640,56 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
 
 ## Phase 8 — Running: sessions, tick, queue, notify *(D17)*
 ### 8.1 `sessions`
-- [ ] Starting `claude -p` with what `Workflow.md` sets for the stage, and `stream.json` from the slot note.
+- [x] Starting `claude -p` with what `Workflow.md` sets for the stage, and `stream.json` from the slot note. *As built: `core\src\sessions.ts`. The model, effort, turn cap and spend cap come from the Sessions table; the prompt as sent is kept in the run folder.*
   - With `--plugin-dir workflow` and `--settings`, and the filled-in prompt on stdin (6.5).
-- [ ] Only what a stage needs (6.5): start sessions with the narrowest `--setting-sources` that keeps sign-in working, and `--strict-mcp-config` with no MCP servers. Then repeat the 6.5 trial to see which of your own skills and agents a stage still sees.
-- [ ] Its output in the run folder.
-- [ ] Resuming after a restart.
-- [ ] *(D18, OQ-31)* **Pays with:**
+- [x] Only what a stage needs (6.5): start sessions with the narrowest `--setting-sources` that keeps sign-in working, and `--strict-mcp-config` with no MCP servers. Then repeat the 6.5 trial to see which of your own skills and agents a stage still sees. *As built: `--setting-sources local` keeps sign-in working. Repeated with Haiku (under 1 cent): your user-level agents, the `anthropic-skills` plugin and every MCP server are gone; the workflow plugin's skills and agents and Claude Code's built-in ones remain, since no setting removes those (`workflow\PLUGIN.md`).*
+- [x] Its output in the run folder. *As built: the `stream-json` output, `runner.json` (the process) and `session.json` (the id, for resuming).*
+- [x] Resuming after a restart. *As built: a session whose process is gone, with no result, is resumed with `--resume` and common.R16's words.*
+- [x] *(D18, OQ-31)* **Pays with:**
   - break it is a plan session (0.27);
   - a credit session gets `ANTHROPIC_API_KEY` from a file in your profile, outside every repo and vault (`%USERPROFILE%\.wst\credit_key`);
   - every other session runs with the variable removed, so it uses your plan;
   - the key never appears in a prompt, a run record or a note.
-- [ ] *(D18)* Each credit session's spend, from its `stream-json` result, added to the month's count.
+  - *As built: a credit session that may not start (the credit spent) falls back to your plan where the stage allows it (the summary), and is refused otherwise. A test runs a fake session and checks the key is in its environment and in no run file.*
+- [x] *(D18)* Each credit session's spend, from its `stream-json` result, added to the month's count. *As built: `core\src\credit.ts`; a cost is added once even if a tick is killed and rerun.*
 
 ### 8.2 `tick`
-- [ ] Runs every minute. The idle check is in code (OQ-22): a free slot with a ready item, a session that ended, or a property you write that changed since the last tick, compared with a fingerprint kept in `Status.md`. With none of these, it exits without starting a session. Otherwise it starts a fresh dispatcher session.
-- [ ] Keeps folders and the master list in step.
-- [ ] The usage limit, through the `StopFailure` hook.
-- [ ] Starts the 9 AM summary.
-- [ ] Media clean-up.
-- [ ] Back after a restart.
-- [ ] *(D18)* The credit:
+- [x] Runs every minute. The idle check is in code (OQ-22): a free slot with a ready item, a session that ended, or a property you write that changed since the last tick, compared with a fingerprint kept in `Status.md`. With none of these, it exits without starting a session. Otherwise it starts a fresh dispatcher session.
+- [x] Keeps folders and the master list in step.
+- [x] The usage limit, through the `StopFailure` hook.
+- [x] Starts the 9 AM summary.
+- [x] Media clean-up.
+- [x] Back after a restart. *As built: the tick saves what it has done before each thing it starts, so a tick killed at any point and run again starts nothing twice (C4 below).*
+- [x] *(D18)* The credit:
   - the month's spend in `Status.md`, **by share** (0.27);
   - *(0.29, OQ-39)* **catch-up pacing:** each day, each share's allowance is what's left of it divided by the days left in the month;
   - per-item checks step down (§1b's order) only when today's per-item allowance can't cover the day's expected checks;
   - in the month's last seven days, pacing stops: the kept-back 5 USD is released, per-item checks don't step down, and explore may spend everything except the per-item checks' projected need for the days left (their recent daily rate);
   - once the whole credit is spent, no credit session or batch starts until the renewal date;
   - an item that reaches design or the screenshot review then goes to you without it, and its note says why.
-- [ ] *(D18)* Explore runs: when a slot is idle, an `explore` item for the next persona in turn, **only if today's explore allowance has room** (0.29, OQ-39: catch-up pacing; no limit but the per-item reserve in the last seven days).
-- [ ] *(D18)* Night checks: each queued at its interval, at the lowest priority.
+- [x] *(D18)* Explore runs: when a slot is idle, an `explore` item for the next persona in turn, **only if today's explore allowance has room** (0.29, OQ-39: catch-up pacing; no limit but the per-item reserve in the last seven days).
+- [x] *(D18)* Night checks: each queued at its interval, at the lowest priority. *As built: the intervals are the repo notes' Night checks tables (`How often`).*
 
 ### 8.3 `queue`
-- [ ] Priority, moving up with age, the memory check, one heavy job at a time.
-- [ ] Runs gates from the repo notes' tables and reads counts with their patterns.
-- [ ] Records results against the item.
-- [ ] `gate.ps1` becomes a one-line shim.
-- [ ] *(D18)* `wst replay <finding>`:
+- [x] Priority, moving up with age, the memory check, one heavy job at a time. *As built: `core\src\queue.ts`. The lock is now a file naming the running job's process, not a Windows mutex; a job that dies leaves it to the next in line. The quiet-machine lists are read from `Workflow.md` § Build queue.*
+- [x] Runs gates from the repo notes' tables and reads counts with their patterns. *As built: `gatedefs.ts` and `gatelog.ts`; every GateResults fixture log was ported to the tests.*
+- [x] Records results against the item.
+- [x] `gate.ps1` becomes a one-line shim. *As built: `queue\BuildQueue.psm1` and `GateResults.psm1` and their Pester tests are removed; `wst dev` and the nightly Windows run use the new queue.*
+- [x] *(D18)* `wst replay <finding>`:
   - runs the finding's replay script on a fresh `stream_*` database, through the queue;
   - records `reproduced` or `not reproduced` on the finding;
   - not reproduced closes it.
 
 ### 8.4 `notify`
-- [ ] Once only, quiet hours, ntfy and desktop.
-- [ ] *(D18)* A security finding tells you at once, outside quiet hours.
+- [x] Once only, quiet hours, ntfy and desktop.
+- [x] *(D18)* A security finding tells you at once, outside quiet hours.
 
 ### 8.5 `batch` *(D18 §1b and its Batches section; widened 0.27)*
-- [ ] **Sending:** every one-question request a stage asks for, through the Message Batches API, paid with the credit: §1b's captures (Haiku on all that aren't seen before, Sonnet on the phone captures of changed steps and anything flagged), frames and words; design; triage; §2b's sorting; duplicate checks; the platform-text request; the summaries. The fixed instructions first in each, marked for caching.
-- [ ] **The waiting stages:** a stage that sends a batch moves to "waiting on batch", with the batch id on the note and in `Status.md`'s open-batch list. The tick checks open batches every ten minutes, writes the answers where they go, and moves a stage on once every batch it waits on is in. A batch not back in 24 hours is sent once more; then the stage goes on without it, and the note says so.
-- [ ] **The step-down** when today's per-item allowance can't cover the day's expected checks (catch-up pacing, 0.29), and never in the month's last seven days, in `Workflow.md`'s order: Sonnet only on flagged, then Haiku on phones and desktop only, then design on Sonnet. Each step down is recorded in `Status.md` and named in the 9 AM summary.
-- [ ] **The "seen before" record:** a capture whose hash `Baselines\seen.md` has with no open finding isn't sent; a passed one is added (§1c).
-- [ ] Tests: with each share's count at each threshold, the right step is used; an item waiting on two batches moves on only when both are in; an expired batch is resent once, then skipped with a note; a seen-before capture isn't sent. About 180 lines.
+- [x] **Sending:** every one-question request a stage asks for, through the Message Batches API, paid with the credit: §1b's captures (Haiku on all that aren't seen before, Sonnet on the phone captures of changed steps and anything flagged), frames and words; design; triage; §2b's sorting; duplicate checks; the platform-text request; the summaries. The fixed instructions first in each, marked for caching.
+- [x] **The waiting stages:** a stage that sends a batch moves to "waiting on batch", with the batch id on the note and in `Status.md`'s open-batch list. The tick checks open batches every ten minutes, writes the answers where they go, and moves a stage on once every batch it waits on is in. A batch not back in 24 hours is sent once more; then the stage goes on without it, and the note says so.
+- [x] **The step-down** when today's per-item allowance can't cover the day's expected checks (catch-up pacing, 0.29), and never in the month's last seven days, in `Workflow.md`'s order: Sonnet only on flagged, then Haiku on phones and desktop only, then design on Sonnet. Each step down is recorded in `Status.md` and named in the 9 AM summary.
+- [x] **The "seen before" record:** a capture whose hash `Baselines\seen.md` has with no open finding isn't sent; a passed one is added (§1c).
+- [x] Tests: with each share's count at each threshold, the right step is used; an item waiting on two batches moves on only when both are in; an expired batch is resent once, then skipped with a note; a seen-before capture isn't sent. About 180 lines. *As built: `batch.ts` is about 900 lines, not 180 (it builds each kind of request, reads the answers back into notes, and resends); the tests use a file stand-in for the Batches API.*
 
 **Done when**
 - C1 *(command)* The vitest suite passes on Windows and Linux.
