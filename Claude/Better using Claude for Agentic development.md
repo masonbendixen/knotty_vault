@@ -2703,6 +2703,31 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
   - *(0.29, OQ-39)* with the clock set to the 10th and none of the explore share spent yet, today's allowance is the whole share divided by the days left in the month; with the clock set to the 26th, explore runs until only the per-item checks' projected need for the remaining days is left, and the kept-back 5 USD is spendable;
   - *(0.27)* a design stage waiting on a planted batch moves on only after the batch's answers are written;
   - `wst replay` marks a planted bug `reproduced`, and a non-bug `not reproduced`.
+- *Results (12/11):*
+  - **C1** passes: `wst gate tools-core` printed "workstation_tools kernel Windows: 301 passed" and "workstation_tools kernel Linux: 301 passed". The first Linux run failed 2: the prompts write paths as `{run}\findings.md`, which only works on Windows. The kernel now fills a backslash after a placeholder with the platform's separator.
+  - **C2** passes (`item.test.ts`, about 25 s). One item, "Greeting 1", goes from Queued to Completed, with every `wst` call a real process run as its stage's session, and your own steps (the tweak line, `signed_off`) as edits to the note:
+    1. build, with `requestReview` refused once while the Linux gate failed (attempt 1 of 3), then accepted;
+    2. review with one finding, then fix;
+    3. walkthrough, then For you;
+    4. your tweak, the tweaks stage, then For you again;
+    5. sign-off, then merge: the scratch remote's master is exactly the merge commit;
+    6. `ci` green, completed.
+    After each move the note's folder and its `Work items.md` line are checked. At the end, `wst getTaskStatus --history` lists every dispatch and closer in order, the refused one included. Writing it found five kernel bugs, all fixed:
+    - `submitReview` never copied the findings into the note, so the fix stage's "every finding answered" check had nothing to check;
+    - every review was refused in a slot not made by `new_slot.ps1`, because `stream.json` showed in `git status` (the kernel now keeps it out, as `new_slot.ps1` does);
+    - every merge was refused by the merge-shape check, which took "master as it was" from the slot's HEAD, the branch tip the last stage left;
+    - the history listed stages by name, not in the order they ran;
+    - the sorting batch was queued on every merge, because the template's placeholder line counted as an entry.
+  - **C3** passes: on knottyyoga `94d20ab1`, `gate.ps1 ky-linux` (the old PowerShell queue) printed "knottyyoga Linux (pinned 6a252e5): 6454 passed" at 3:59 PM, and `wst gate ky-linux` printed the same line at 4:49 PM (5.7 and 5.6 minutes). Two `wst gate` runs started at once ran one after the other (`queue.test.ts`: start, end, start, end, and two lines in `results.log`).
+  - **C4** passes (`tick.test.ts`). Eight ticks killed at random points at 2:30 AM, then normal ticks: every note reads, exactly one explore item was made, and each night check started once. Five killed ticks at 10:00 AM: the summary started once, and nothing was sent twice. It found three bugs: the summary and night checks were recorded only after they started; a crashed dispatcher was never dispatched again; and the session grace period ran on the test clock.
+  - **C5** passes (`credit.test.ts`, `batch.test.ts`, `queue.test.ts`, `tick.test.ts`), each case as listed:
+    - a fake credit session (the summary) has the key in its environment, and a dispatcher session hasn't; the key is in no run file;
+    - with the credit spent, explore is refused, the summary falls back to your plan, and a build still starts on your plan;
+    - with today's explore allowance used, the tick says "no explore item: today's explore allowance (1.3636 USD) is used", and per-item checks still start;
+    - on the 10th, today's allowance is the share divided by 22 days; on the 26th, explore may spend down to the per-item reserve, and the kept-back 5 USD is in the allowance;
+    - a design stage waiting on two screenshot batches, then its design batch, moves on only once the answers are written;
+    - `wst replay` marks a planted bug `reproduced` and a non-bug `not reproduced`, which drops it.
+    Two date bugs found here, both fixed: date-only strings were read as UTC midnight, so the step-down's week and a completed item's month folder were a day off.
 
 ## Phase 9 — Workflow tests *(D17)*
 ### 9.1 `eval`
