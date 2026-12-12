@@ -106,7 +106,7 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
   - the review's findings never reached the note;
   - a credit session's key was inherited by everything the session started. No session's environment has the key now: Claude Code asks `wst creditKey` for it.
 - **Flagged:** Phase 8 is about 3,400 lines (the batches alone about 900, where 8.5 guessed 180); the kernel is now about 8,500 lines without its tests.
-- **For you:** nothing to do. Committed in workstation_tools as `38a0416` on `master`, not pushed. When you set up the credit (Phase 11), the first real credit session is the first test of the key helper with a real key.
+- **For you:** nothing to do. Committed in workstation_tools as `38a0416` on `master` and pushed. When you set up the credit (Phase 11), the first real credit session is the first test of the key helper with a real key.
 
 # How the work flows today
 
