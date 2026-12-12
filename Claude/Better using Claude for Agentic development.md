@@ -2650,7 +2650,7 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
   - a credit session gets `ANTHROPIC_API_KEY` from a file in your profile, outside every repo and vault (`%USERPROFILE%\.wst\credit_key`);
   - every other session runs with the variable removed, so it uses your plan;
   - the key never appears in a prompt, a run record or a note.
-  - *As built: a credit session that may not start (the credit spent) falls back to your plan where the stage allows it (the summary), and is refused otherwise. A test runs a fake session and checks the key is in its environment and in no run file.*
+  - *As built: no session's environment holds the key, not even a credit session's. Its claude asks `wst creditKey` for the key through Claude Code's `apiKeyHelper` setting, written into the run's `credit-settings.json` (the command, never the key). So nothing the session starts (a shell, a gate, a server) inherits it, and a command that prints the environment can't put it in the run record. The review of this phase found that the first version, with the key in the environment, allowed exactly that. Guard G24 now also refuses a session running `wst creditKey` itself, and `wst` never records that command's output. A credit session that may not start (the credit spent) falls back to your plan where the stage allows it (the summary), and is refused otherwise. Not yet tried with a real key: `%USERPROFILE%\.wst\credit_key` doesn't exist yet (Phase 11).*
 - [x] *(D18)* Each credit session's spend, from its `stream-json` result, added to the month's count. *As built: `core\src\credit.ts`; a cost is added once even if a tick is killed and rerun.*
 
 ### 8.2 `tick`
@@ -2704,7 +2704,7 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
   - *(0.27)* a design stage waiting on a planted batch moves on only after the batch's answers are written;
   - `wst replay` marks a planted bug `reproduced`, and a non-bug `not reproduced`.
 - *Results (12/11):*
-  - **C1** passes: `wst gate tools-core` printed "workstation_tools kernel Windows: 301 passed" and "workstation_tools kernel Linux: 301 passed". The first Linux run failed 2: the prompts write paths as `{run}\findings.md`, which only works on Windows. The kernel now fills a backslash after a placeholder with the platform's separator.
+  - **C1** passes: `wst gate tools-core` printed "workstation_tools kernel Windows: 306 passed" and "workstation_tools kernel Linux: 306 passed" (after the review's fixes, below). The Pester and node tests (`tests\run_tests.ps1`) pass too: 342. The first Linux run failed 2: the prompts write paths as `{run}\findings.md`, which only works on Windows. The kernel now fills a backslash after a placeholder with the platform's separator.
   - **C2** passes (`item.test.ts`, about 25 s). One item, "Greeting 1", goes from Queued to Completed, with every `wst` call a real process run as its stage's session, and your own steps (the tweak line, `signed_off`) as edits to the note:
     1. build, with `requestReview` refused once while the Linux gate failed (attempt 1 of 3), then accepted;
     2. review with one finding, then fix;
@@ -2721,13 +2721,21 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
   - **C3** passes: on knottyyoga `94d20ab1`, `gate.ps1 ky-linux` (the old PowerShell queue) printed "knottyyoga Linux (pinned 6a252e5): 6454 passed" at 3:59 PM, and `wst gate ky-linux` printed the same line at 4:49 PM (5.7 and 5.6 minutes). Two `wst gate` runs started at once ran one after the other (`queue.test.ts`: start, end, start, end, and two lines in `results.log`).
   - **C4** passes (`tick.test.ts`). Eight ticks killed at random points at 2:30 AM, then normal ticks: every note reads, exactly one explore item was made, and each night check started once. Five killed ticks at 10:00 AM: the summary started once, and nothing was sent twice. It found three bugs: the summary and night checks were recorded only after they started; a crashed dispatcher was never dispatched again; and the session grace period ran on the test clock.
   - **C5** passes (`credit.test.ts`, `batch.test.ts`, `queue.test.ts`, `tick.test.ts`), each case as listed:
-    - a fake credit session (the summary) has the key in its environment, and a dispatcher session hasn't; the key is in no run file;
+    - a fake credit session (the summary) gets the key from its `apiKeyHelper`, and a dispatcher session gets none; neither environment has it, nor does a program either one starts; the key is in no run file. *(Changed from `a credit session's environment has the key`, after the review below.)*
     - with the credit spent, explore is refused, the summary falls back to your plan, and a build still starts on your plan;
     - with today's explore allowance used, the tick says "no explore item: today's explore allowance (1.3636 USD) is used", and per-item checks still start;
     - on the 10th, today's allowance is the share divided by 22 days; on the 26th, explore may spend down to the per-item reserve, and the kept-back 5 USD is in the allowance;
     - a design stage waiting on two screenshot batches, then its design batch, moves on only once the answers are written;
     - `wst replay` marks a planted bug `reproduced` and a non-bug `not reproduced`, which drops it.
     Two date bugs found here, both fixed: date-only strings were read as UTC midnight, so the step-down's week and a completed item's month folder were a day off.
+  - **Review.** An independent review of the whole phase found six real problems, all fixed and tested:
+    1. a credit session's key was inherited by everything the session started (above: now `apiKeyHelper`);
+    2. a reused process id could jam the build queue or stop the tick for good: the queue's tickets, `running.json`, the tick's lock and a session's runner now record when their process started, and a live pid that started at another time isn't the owner; a tick lock older than 30 minutes is stale, and a stale one is renamed aside so only one tick takes it;
+    3. a session that ended any time before a recorded usage limit lifted was taken for one the limit stopped, and resumed: now only a session whose own `StopFailure` hook fired counts;
+    4. a tick stopped between sending a batch and recording it would send (and pay for) it again: a mark is written before sending, the API client never retries a batch it may already have made, and a request whose send was cut off isn't sent twice;
+    5. a resumed session's earlier result could be counted twice: only what the resumed run writes counts;
+    6. `gate.ps1` broke on lower-case parameters (`-stream`), the colon form (`-Priority:2`) and a switch before the gate names (`-NoWait ky`).
+    Two smaller ones were fixed as well: the replay and a held notification are now marked before they're started.
 
 ## Phase 9 — Workflow tests *(D17)*
 ### 9.1 `eval`
