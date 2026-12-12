@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/11/2026
-Version: 0.31
+Version: 0.32
 tags: 
 ---
 # Overview
@@ -94,6 +94,19 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
   - G3 is fixed: it let `DROP DATABASE IF EXISTS knottyyoga` through.
 - **Flagged:** the kernel is about 4,700 lines, not D17's 1,400 (the reasons, and where to cut if you want it smaller, are at the top of Phase 7).
 - **For you:** nothing to do. Committed in workstation_tools as `a764be6` on `master` and pushed. `wst` with no arguments lists every command. A Git Bash `wst` now sits beside `wst.cmd`, in the repo and in `%APPDATA%\npm`, because sessions run their commands in Git Bash.
+
+**12/11, evening: Phase 8 built, running it all (0.32).** The kernel now starts the sessions, runs the tick, the build queue, the notifications and the batches. `gate.ps1` is one line that runs `wst gate`, and the PowerShell queue is gone. Every **Done when** item passes (results under Phase 8's **Done when**):
+- the kernel's tests pass on Windows and Linux (307 each);
+- one item played through every stage on a scratch world, refused closer and push included;
+- `wst gate ky-linux` printed the same 6454 passed as the old `gate.ps1` on the same commit;
+- ticks killed at random points start nothing twice;
+- every credit case listed passes.
+- **Bugs the tests and the review found:** the tests found 12, and an independent review 6 more (plus two smaller), each fixed with a test. The worst:
+  - every review and every merge would have been refused;
+  - the review's findings never reached the note;
+  - a credit session's key was inherited by everything the session started. No session's environment has the key now: Claude Code asks `wst creditKey` for it.
+- **Flagged:** Phase 8 is about 3,400 lines (the batches alone about 900, where 8.5 guessed 180); the kernel is now about 8,500 lines without its tests.
+- **For you:** nothing to do. Committed in workstation_tools as `38a0416` on `master`, not pushed. When you set up the credit (Phase 11), the first real credit session is the first test of the key helper with a real key.
 
 # How the work flows today
 
@@ -2704,7 +2717,7 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
   - *(0.27)* a design stage waiting on a planted batch moves on only after the batch's answers are written;
   - `wst replay` marks a planted bug `reproduced`, and a non-bug `not reproduced`.
 - *Results (12/11):*
-  - **C1** passes: `wst gate tools-core` printed "workstation_tools kernel Windows: 306 passed" and "workstation_tools kernel Linux: 306 passed" (after the review's fixes, below). The Pester and node tests (`tests\run_tests.ps1`) pass too: 342. The first Linux run failed 2: the prompts write paths as `{run}\findings.md`, which only works on Windows. The kernel now fills a backslash after a placeholder with the platform's separator.
+  - **C1** passes: `wst gate tools-core` printed "workstation_tools kernel Windows: 307 passed" and "workstation_tools kernel Linux: 307 passed" (after the review's fixes, below). The Pester and node tests (`tests\run_tests.ps1`) pass too: 342. The first Linux run failed 2: the prompts write paths as `{run}\findings.md`, which only works on Windows. The kernel now fills a backslash after a placeholder with the platform's separator.
   - **C2** passes (`item.test.ts`, about 25 s). One item, "Greeting 1", goes from Queued to Completed, with every `wst` call a real process run as its stage's session, and your own steps (the tweak line, `signed_off`) as edits to the note:
     1. build, with `requestReview` refused once while the Linux gate failed (attempt 1 of 3), then accepted;
     2. review with one finding, then fix;
@@ -3359,6 +3372,7 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - → Plan: **Decided: A.** Neither is installed. When I draft `Design rules.md` (6c.1), it takes `design-review`'s checklist and `frontend-design`'s parts on layout, spacing and states, each rule marked with where it came from. Nothing about fonts or colours comes across, since those come from the theme (D19.5).
 
 # Version history
+- **0.32 (12/11/2026):** Phase 8 built: sessions, the tick, the build queue (`gate.ps1` is now a shim for `wst gate`), notifications and batches. Its checkboxes are ticked with *as built* notes and its **Done when** results are written in. One design change: a credit session gets the key through Claude Code's `apiKeyHelper` instead of its environment (8.1, *Pays with*).
 - **0.29 (12/10/2026):** Your answers to OQ-38 to OQ-42, and your new comments, each with a "→ Plan" line. All five move to *Resolved*, and none are open.
   - **Measured first:** from your `/usage` (39% of the week) and the logs, Max's week is about 2,100 USD of work at list price, and your own sessions use about 60% of it. That changed my OQ-38 recommendation to Ultra for the pilot month.
   - **OQ-38 B for the pilot month:** proration facts and the upgrade steps under OQ-38; a first checkbox in Phase 11.
