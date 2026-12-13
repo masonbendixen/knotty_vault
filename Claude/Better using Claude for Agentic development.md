@@ -130,7 +130,7 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
   2. Install `glab` and sign in to it and to `gh`.
   3. The Console organization and its API key (OQ-31).
   4. Commit the `CLAUDE.md` edits in knottyyoga, CommunityFinder, creator_studio and video_library (the stream git section now says the kernel pushes `master` after sign-off).
-  5. Push workstation_tools: I committed it, and haven't pushed.
+  5. Push workstation_tools: I committed it as `0ed807f` on `master`, and haven't pushed.
 
 # How the work flows today
 
@@ -2859,7 +2859,7 @@ In the scenarios' own checks:
 - [x] The `CLAUDE.md` files, my notes and the README point to `wst`. Their stream git sections say the kernel pushes `master` after sign-off (OQ-27). Outside streams, you still commit and push the apps.
   - *As built:* knottyyoga, CommunityFinder, creator_studio and video_library's `CLAUDE.md` (edited, **not committed**: yours to commit); workstation_tools' `CLAUDE.md` and `README.md` rewritten for the kernel; `workflow\` (prompts, section formats, skills, `PLUGIN.md`) and my notes. `workflow\PORTING.md` stays as the record of where each PowerShell function went.
 - [x] The `.ps1` and `.psm1` files and the Pester tests are removed; you commit.
-  - *As built:* 63 files: the ten root scripts, all of `dispatch\` (with its hooks and old prompts), `streams\*.psm1`, `queue\GateJobs.psm1`, `vault\setup_work_vault.ps1`, the Pester tests and the root `agents\`. Nothing on the machine used the old hooks, and no scheduled task named them. The node tests outside `core` (301) now run in `tools-core-win`; they stay off Linux, since four test Windows paths. I committed in workstation_tools (not pushed).
+  - *As built:* 63 files: the ten root scripts, all of `dispatch\` (with its hooks and old prompts), `streams\*.psm1`, `queue\GateJobs.psm1`, `vault\setup_work_vault.ps1`, the Pester tests and the root `agents\`. Nothing on the machine used the old hooks, and no scheduled task named them. The node tests outside `core` (301) now run in `tools-core-win`; they stay off Linux, since four test Windows paths. I committed in workstation_tools as `0ed807f` (not pushed).
 - [x] The vault takes the new files: `vault\template` and the live work vault get `workflow\templates\Work item.md` and `views\*.base`, in place of `Queue.md` and the old `Completed.base`. Also `Class\Work item.md`'s status list gets every status in `state.md`. Open each view and check it shows what `Queue.md` showed.
   - *As built:* `views\` has *For you*, *Queue*, *Completed* and *Findings*; `Agent Work.md` links them. `Class\Work item.md` lists all 14 statuses and all 18 stages. All 37 notes' properties read as YAML.
   - What `Queue.md` showed, and where it is now: what waits for you (packets, decisions, choices, blocked) is *For you*, oldest first; the hold, the usage limit, the repo notes' problems and what's held overnight are *Queue*'s *Machine* view, from `Status.md`; why the rest wait is *Queue*'s *Waiting* view, beside *Running*, *Blocked* and *Everything*.
@@ -2887,6 +2887,15 @@ In the scenarios' own checks:
 - C1 *(judge)* Each difference between the two in 10.1 is explained in this phase or fixed.
 - C2 *(command)* No PowerShell is left except `gate.ps1`'s shim, and nothing in the repos or my notes names a removed script.
 - C3 *(command)* The tick has run for a day from log-on with nothing queued, and started no dispatcher session.
+
+**Results (12/13)**
+
+1. **Each difference in 10.1 is explained or fixed: met.** Four differences, listed under 10.1: one fixed (the never-started item), three explained (the rejected base, where the prompt is right; a reporting difference; explore waiting on the credit).
+2. **No PowerShell left but the shim, and nothing names a removed script: met.**
+    - `gate.ps1` is the only `.ps1` in workstation_tools. (`notify.ts` writes a toast script to the state folder when it runs; that's generated, not kept.)
+    - A search for every removed name finds them only in `workflow\PORTING.md`, which is the record of where each went, and in old eval results. None are in the other repos, the work vault or my notes. Two `Queue.md` mentions in CommunityFinder's notes are about the Knotty Yoga vault's hand-made `Claude/Review/Queue.md`, a different file, so they stay.
+    - Gates: Windows 383 passed (plus the 301 node tests); Linux 383 passed.
+3. **The tick ran a day with nothing queued and started nothing: not yet.** It waits on your steps under 10.3. Once the tick is registered, I check its run records a day later.
 
 ## Phase 11 — Pilot *(was Phase 6; after Phase 10, OQ-24; after Phases 6b and 6c, OQ-32; and after 6d, OQ-34 A)*
 - [ ] **Your step, first (OQ-38, decided B for the pilot month):** move to Ultra the day the pilot starts. The steps and what proration means are under OQ-38 in *Resolved questions*. Tell me the new renewal date, and I'll set `Workflow.md`'s credit amount and renewal date from it and from the Console's balance.
