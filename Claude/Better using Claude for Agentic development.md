@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/12/2026
-Version: 0.33
+Last Updated: 12/13/2026
+Version: 0.34
 tags: 
 ---
 # Overview
@@ -120,6 +120,17 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **Flagged:** `core\src\eval\` is about 2,500 lines, and the kernel's top level about 8,300.
 - **Done 12/12:** the break-it and explore stages drive the page with `npx --no-install playwright-cli`, so `@playwright/cli@0.1.26` was added to knottyyoga's `ui`. It is committed in knottyyoga as `88648bb6` and pushed.
 - Committed in workstation_tools as `c0c86fb` on `master` and pushed 12/12.
+
+**12/13: Phase 10 switched over, except what needs you (0.34).** The PowerShell is gone: 63 files, leaving only `gate.ps1`'s one-line shim. The kernel and the Markdown workflow are all there is. Details under Phase 10.
+- **Side by side:** on a copy of the vault with 17 planted items, the dispatcher prompt and the old PowerShell planner start the same two items. Each other difference is explained under 10.1; the one real gap (an item that was never started) is fixed in the prompt and the kernel.
+- **Found and fixed on the way:** `wst check repos` didn't exist though three files named it (now built and run by the tick); the nightly Windows run wasn't scheduled (the tick starts it from 1 AM now); three skills named commands that don't exist; a bare agent name isn't found, so every prompt uses the full `wst-workflow:` name.
+- **The vault** has the views in `views\` in place of `Queue.md`, and the new work-item template and status list.
+- **For you** (the steps are under 10.3):
+  1. Autologon, the BIOS's power-on setting and `claude setup-token`, then ask me to register the tick. A day after that, I check that the tick ran with nothing queued and started no session.
+  2. Install `glab` and sign in to it and to `gh`.
+  3. The Console organization and its API key (OQ-31).
+  4. Commit the `CLAUDE.md` edits in knottyyoga, CommunityFinder, creator_studio and video_library (the stream git section now says the kernel pushes `master` after sign-off).
+  5. Push workstation_tools: I committed it, and haven't pushed.
 
 # How the work flows today
 
@@ -2561,7 +2572,7 @@ Your idea (D18, *EC2 for the builds*): each item's gates run on Linux only, Wind
 - [x] **Nightly, on `master`:** knottyyoga, CommunityFinder and honuware built and tested on Windows, and the UI's tests on Windows, at the lowest priority in the queue, one after another.
   - A failure becomes a work item at `2 High`, with the failing test or compiler error and the commits since the last green night, and it's in the 9 AM summary.
   - A night skipped because nothing merged says so in *Night report*.
-  - *As built:* `nightly\windows.mts` and `work-item.mts`, group `nightly-win` (`hw-win`, `ky-win`, `ky-ui-win`, `cf-win`, `cf-ui-win`, `hwui-win`), at priority 5 in `wt\<short>\night` worktrees (`npm ci` when the lock file changed). A failure's work item carries the MSVC errors or failing tests and the commits since the last green night, with a held notification; if the last one is still open it doesn't make a second. Its state is in `%LOCALAPPDATA%\workstation_tools\nightly\windows.json`. **Not yet:** scheduling it (the tick, 8.2).
+  - *As built:* `nightly\windows.mts` and `work-item.mts`, group `nightly-win` (`hw-win`, `ky-win`, `ky-ui-win`, `cf-win`, `cf-ui-win`, `hwui-win`), at priority 5 in `wt\<short>\night` worktrees (`npm ci` when the lock file changed). A failure's work item carries the MSVC errors or failing tests and the commits since the last green night, with a held notification; if the last one is still open it doesn't make a second. Its state is in `%LOCALAPPDATA%\workstation_tools\nightly\windows.json`. *Scheduled 12/13 (Phase 10):* the tick starts it once a night from 1 AM, and its notice goes through the kernel's outbox into the 9 AM summary.
 - [ ] Phase 11 records how much queue time per item this saved.
 
 ### 6e.3 The slots' servers in containers *(workstation_tools: slots; knottyyoga and communityfinder: `server/docker/`)*
@@ -2829,18 +2840,47 @@ In the scenarios' own checks:
 
 ## Phase 10 — Switch over *(D17)*
 ### 10.1 Side by side
-- [ ] The dispatcher prompt and the PowerShell planner are both given the real work vault. Every difference in what they'd start is explained here or fixed in the prompt.
+- [x] The dispatcher prompt and the PowerShell planner are both given the real work vault. Every difference in what they'd start is explained here or fixed in the prompt.
+  - *As built (12/13):* the real vault has no work items yet, so both say "nothing to do" there. To compare them on something, both were also given a **copy** of the vault with 17 planted items covering every case (a hot-file clash, a full machine, a stack, a rejected base, waiting on you, blocked, signed off, a paused project). `wst tick --dry-run` now runs the dispatcher session on a copy of the vault and reports what it would do; a dry run can't write to the real vault.
+  - **What both start, on the planted copy:** B in slot a and C in slot b. Same choice.
+  - **Differences, each explained or fixed:**
+    1. *J depends on K, which you rejected.* The PowerShell planner counted a rejected dependency as finished and would start J. The prompt blocks J, as D15 says (a rejected base sends what's above it back). **The prompt is right; no change.**
+    2. *N waits for your review.* The prompt records why N waits; the PowerShell planner left it off its list. **Only a difference in reporting.**
+    3. *Explore runs and night checks.* The PowerShell planner had neither. The tick reported no explore item because `Workflow.md`'s credit renewal day is empty (your OQ-31 step below). **Expected until the credit is set up.**
+    4. *An item that was never started* (no branch). The first dry runs tried to requeue it, and the kernel refused, since requeue is for an item with a branch. **Fixed:** the dispatcher prompt's R1 says what to do with one (record a decision), and the kernel's refusal says so too, with a test.
+  - Also fixed on the way: a repo note whose description broke its YAML (`Projects\workstation_tools.md`).
+- *Gaps found while checking, each fixed:*
+  - `wst check repos` was named by the `check-repo-notes` skill, `Workflow.md` and `state.md`, but didn't exist, and nothing wrote `repo_problems`. It is now `core\src\reponotes.ts` (unique short names, `stream_` database prefixes, known gates, a `## Git` section, the folder is the repo with the note's remote, and no two slots share a port, database or volume), with 7 tests. The tick runs it when a repo note changes and every 10 minutes, and keeps the answer in `Status.md`. Your real notes: no problems.
+  - The nightly Windows run (6e.2) is now started by the tick once a night from 1 AM, and its notice goes through the kernel's outbox like every other.
+  - Three skills named commands that don't exist (`wst explain`, `wst slot --register`, `wst --version`); each now uses what does.
+  - The eval worlds' ports were too close together for two slots in each of three repos; they're spaced 60 apart now.
 
 ### 10.2 Retire the PowerShell
-- [ ] The `CLAUDE.md` files, my notes and the README point to `wst`. Their stream git sections say the kernel pushes `master` after sign-off (OQ-27). Outside streams, you still commit and push the apps.
-- [ ] The `.ps1` and `.psm1` files and the Pester tests are removed; you commit.
-- [ ] The vault takes the new files: `vault\template` and the live work vault get `workflow\templates\Work item.md` and `views\*.base`, in place of `Queue.md` and the old `Completed.base`. Also `Class\Work item.md`'s status list gets every status in `state.md`. Open each view and check it shows what `Queue.md` showed.
-- [ ] The installed agent copies (`~\.claude\agents\`, from `install_agents.ps1`) are removed, so only the plugin's remain. Check a bare name (`gate-log-reader`) still finds `wst-workflow:gate-log-reader`. If it doesn't, the prompts use the full name (6.5).
+- [x] The `CLAUDE.md` files, my notes and the README point to `wst`. Their stream git sections say the kernel pushes `master` after sign-off (OQ-27). Outside streams, you still commit and push the apps.
+  - *As built:* knottyyoga, CommunityFinder, creator_studio and video_library's `CLAUDE.md` (edited, **not committed**: yours to commit); workstation_tools' `CLAUDE.md` and `README.md` rewritten for the kernel; `workflow\` (prompts, section formats, skills, `PLUGIN.md`) and my notes. `workflow\PORTING.md` stays as the record of where each PowerShell function went.
+- [x] The `.ps1` and `.psm1` files and the Pester tests are removed; you commit.
+  - *As built:* 63 files: the ten root scripts, all of `dispatch\` (with its hooks and old prompts), `streams\*.psm1`, `queue\GateJobs.psm1`, `vault\setup_work_vault.ps1`, the Pester tests and the root `agents\`. Nothing on the machine used the old hooks, and no scheduled task named them. The node tests outside `core` (301) now run in `tools-core-win`; they stay off Linux, since four test Windows paths. I committed in workstation_tools (not pushed).
+- [x] The vault takes the new files: `vault\template` and the live work vault get `workflow\templates\Work item.md` and `views\*.base`, in place of `Queue.md` and the old `Completed.base`. Also `Class\Work item.md`'s status list gets every status in `state.md`. Open each view and check it shows what `Queue.md` showed.
+  - *As built:* `views\` has *For you*, *Queue*, *Completed* and *Findings*; `Agent Work.md` links them. `Class\Work item.md` lists all 14 statuses and all 18 stages. All 37 notes' properties read as YAML.
+  - What `Queue.md` showed, and where it is now: what waits for you (packets, decisions, choices, blocked) is *For you*, oldest first; the hold, the usage limit, the repo notes' problems and what's held overnight are *Queue*'s *Machine* view, from `Status.md`; why the rest wait is *Queue*'s *Waiting* view, beside *Running*, *Blocked* and *Everything*.
+- [x] The installed agent copies (`~\.claude\agents\`, from `install_agents.ps1`) are removed, so only the plugin's remain. Check a bare name (`gate-log-reader`) still finds `wst-workflow:gate-log-reader`. If it doesn't, the prompts use the full name (6.5).
+  - *As built:* a bare name is **not** found ("Agent type 'gate-log-reader' not found", a Haiku session under the stages' settings, half a cent). Every prompt and section format now names them in full (`wst-workflow:gate-log-reader`).
 
 ### 10.3 Turn it on
 - [ ] **Your step:** register the tick, with Autologon and the BIOS setting as D11 planned. I'll give you the exact steps.
-- [ ] Check with `powercfg` that the machine never sleeps on mains power (OQ-28). You think it's already set.
+  - **Your steps,** in order (the `register-tick` skill does step 4 for you if you ask me):
+    1. **Autologon:** `winget install Microsoft.Sysinternals.Autologon`, run `autologon64.exe`, enter your password once (stored encrypted), and click Enable. As of 12/13 it's off.
+    2. **The BIOS:** "Restore on AC power loss" (or "AC back", "After power failure") set to "Power on".
+    3. **A long-lived Claude sign-in:** `claude setup-token`. An ordinary sign-in lapses after a few weeks, and the stages would stop with it.
+    4. **Register the tick:** ask me to "register the tick" (the `register-tick` skill makes the task `workstation_tools tick`, every minute and at log-on, with no window), or run that skill yourself.
+    5. Optional: Windows Update's active hours over the night, and phone notices (the ntfy app and `notify.json`, in the README).
+- [x] Check with `powercfg` that the machine never sleeps on mains power (OQ-28). You think it's already set.
+  - *As built (12/13):* on mains power, sleep after 0 (never) and hibernate after 0 (never), in the Balanced scheme.
 - [ ] `glab` installed and signed in for knottyyoga's GitLab, and `gh` for the GitHub repos, so the `ci` stage can read pipelines. If it needs your sign-in, that's your step.
+  - *12/13:* `gh` is installed but **not signed in**; `glab` **isn't installed**. **Your steps:**
+    1. `winget install GLab.GLab`, then in a new terminal `glab auth login` (gitlab.com, the knotty-yoga group).
+    2. `gh auth login` (github.com, the honuware repos).
+    3. Check: `glab auth status` and `gh auth status` both say you're signed in.
 - [ ] **Your step (OQ-31):** link a Console organization to your Max plan (one only, and you can't change it yourself), then create an API key in it. Add no card and no automatic top-up there, so it can't spend beyond the credit (0.27). I'll put it in `%USERPROFILE%\.wst\credit_key` and set the credit's amount and renewal date in `Workflow.md`. Until then, every session uses your plan, and explore runs don't start.
 
 **Done when**
