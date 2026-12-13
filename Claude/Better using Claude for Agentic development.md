@@ -118,8 +118,8 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
   - a session that changed one line of another phase's Expect list got through;
   - a dispatcher or stage whose Claude Code failed to start was never started again.
 - **Flagged:** `core\src\eval\` is about 2,500 lines, and the kernel's top level about 8,300.
-- **For you, before the first break-it or explore stage on Knotty Yoga:** those stages drive the page with `npx --no-install playwright-cli`, and knottyyoga's `ui` doesn't have it (the scratch worlds install it themselves). In `ui`, run `npm install --save-dev --save-exact @playwright/cli@0.1.26`, then commit `package.json` and `package-lock.json`.
-- Committed in workstation_tools as `c0c86fb` on `master`, not pushed.
+- **Done 12/12:** the break-it and explore stages drive the page with `npx --no-install playwright-cli`, so `@playwright/cli@0.1.26` was added to knottyyoga's `ui`. It is committed in knottyyoga as `88648bb6`, not pushed.
+- Committed in workstation_tools as `c0c86fb` on `master` and pushed 12/12.
 
 # How the work flows today
 
