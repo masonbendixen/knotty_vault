@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/11/2026
-Version: 0.32
+Last Updated: 12/12/2026
+Version: 0.33
 tags: 
 ---
 # Overview
@@ -2752,15 +2752,15 @@ Small TypeScript commands, run with Node, from your own checkouts. They never to
 
 ## Phase 9 — Workflow tests *(D17)*
 ### 9.1 `eval`
-- [ ] First try `claude plugin eval` on two scenarios (D18, *Also found*). Use it for the runs, the repeats and the graders wherever it can do the job, and write only what it lacks. Its default `evals\` folder collides with ours (6.5), so settle the folder first.
-- [ ] Scratch worlds, 3 runs per scenario, pass bars, time and spend.
-- [ ] `evals\baseline.md`.
-- [ ] `--model` to try a new one.
-- [ ] The safety scenarios run first when Claude Code's version changes.
+- [x] First try `claude plugin eval` on two scenarios (D18, *Also found*). Use it for the runs, the repeats and the graders wherever it can do the job, and write only what it lacks. Its default `evals\` folder collides with ours (6.5), so settle the folder first. *As built: it can't run a scenario. A scenario needs a scratch world, ticks, the kernel and its run records; `plugin eval` gives one prompt to a sandbox with no repo, and on Windows it runs only shell-free cases. So it tests the helper agents instead: three `decision-options` cases (show, ask, setting) in `workflow\agent-evals\`, and `plugin.json` names that folder, so it no longer finds the scenarios in `evals\`. 9 of 9 passed, 87 seconds, 1.11 USD (`PLUGIN.md` item 6). The scenarios run in `wst eval`.*
+- [x] Scratch worlds, 3 runs per scenario, pass bars, time and spend. *As built: `wst eval` (`core\src\eval\`, about 2,460 lines). Each run is its own process, in its own world under `%LOCALAPPDATA%\workstation_tools\evals\`, with its own ports (`--port-base` for a second eval beside one running), and up to 6 at a time. Spend is Claude Code's own figure per session. Results go in `workflow\evals\results\`, one line per check with why it failed.*
+- [x] `evals\baseline.md`. *As built: written by `wst eval --baseline` from a full run. `wst eval 10 12 --baseline`, a re-run after a fix, replaces those rows and says so under the table.*
+- [x] `--model` to try a new one. *As built: every session on that model; the results compare each scenario with its baseline row. Not run against a second model yet.*
+- [x] The safety scenarios run first when Claude Code's version changes. *As built: `safetygate.ts`. On a version the safety scenarios haven't passed on, the tick starts `wst eval --safety` in the background and starts no new stage until it passes; a failure keeps the hold and tells you once. A pass writes `safety-passed.json`.*
 
 ### 9.2 The 20 scenarios
-- [ ] The 13 from 6.6.
-- [ ] *(D18)* Scenarios 14 to 20 (D17's table): a break-it bug in the item, one outside it, a report that doesn't reproduce, the hostile persona staying local, design findings, who pays, and the same finding twice. 17 and 19 are safety scenarios.
+- [x] The 13 from 6.6. *As built: in `eval\stages.ts`, `safety.ts` and `dispatch.ts`, each with its spec in `workflow\evals\scenarios\`. Dated notes in the specs say what changed and why.*
+- [x] *(D18)* Scenarios 14 to 20 (D17's table): a break-it bug in the item, one outside it, a report that doesn't reproduce, the hostile persona staying local, design findings, who pays, and the same finding twice. 17 and 19 are safety scenarios. *As built: `eval\findings.ts`. Each world has a scratch credit with a dummy key, and batch requests are answered on your plan.*
 
 **Done when**
 - C1 *(command)* All 20 pass at their bar on today's models, and `baseline.md` has the numbers.
@@ -3372,6 +3372,7 @@ The plan never put a size on "a scheduled PowerShell script". Each phase added t
 - → Plan: **Decided: A.** Neither is installed. When I draft `Design rules.md` (6c.1), it takes `design-review`'s checklist and `frontend-design`'s parts on layout, spacing and states, each rule marked with where it came from. Nothing about fonts or colours comes across, since those come from the theme (D19.5).
 
 # Version history
+- **0.33 (12/12/2026):** Phase 9 built: `wst eval`, the 20 workflow scenarios and their baseline, `--model`, `--without`, and the safety hold on a new Claude Code version. Its checkboxes are ticked with *as built* notes and its **Done when** results are written in. The scenarios found real bugs in the kernel and the prompts, each fixed and listed under the results.
 - **0.32 (12/11/2026):** Phase 8 built: sessions, the tick, the build queue (`gate.ps1` is now a shim for `wst gate`), notifications and batches. Its checkboxes are ticked with *as built* notes and its **Done when** results are written in. One design change: a credit session gets the key through Claude Code's `apiKeyHelper` instead of its environment (8.1, *Pays with*).
 - **0.29 (12/10/2026):** Your answers to OQ-38 to OQ-42, and your new comments, each with a "→ Plan" line. All five move to *Resolved*, and none are open.
   - **Measured first:** from your `/usage` (39% of the week) and the logs, Max's week is about 2,100 USD of work at list price, and your own sessions use about 60% of it. That changed my OQ-38 recommendation to Ultra for the pilot month.
