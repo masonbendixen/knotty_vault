@@ -1010,10 +1010,16 @@ Each has a default, so nothing here blocks Monday.
 - **OQ-1. Your ages.** Past about 45 I'd use the gentler spacing in section 7.8. Default: the plan as written.
 	- Mason- I'm 51 and very active. Caleb is 37 and the same.
 - **OQ-2. Caleb's level.** The Overview describes yours. Is his handstand, split and pancake close to yours? Default: he runs the same week-1 tests and starts each ladder where his numbers put him.
-	- Mason- He
+	- Mason- We are about equivalent on handstands. He's MUCH lighter than me and has more flexible shoulders. I have a lot more strength, especially bent arm strength. I have a much better pancake. I'm a little better in splits.
 - **OQ-3. Tennis and acro.** Which days, how long, how hard, and in acro who bases? After tennis, how long does the reset last, and does it hit the split, the pancake or both? Default: sport on Saturday, and the rules in section 3.5.
+	- Mason- Both do tennis generally one day a week on a normal week. I base, he flies.
 - **OQ-4. Injuries, now or before.** Wrists, elbows, shoulders, the top of the hamstring, groin, low back. Any pinch at the front or side of the hip in a straddle? Default: none, and the pain rules as written.
+	- Mason- I have no injuries. He has a wrist injury and does handstands on small parallettes.
 - **OQ-5. The targets in section 1.4.** Do you accept them, or does the press come first? If the press matters more than the split, I'd drop the front split to one maintenance session and make Wednesday a third hard press day. That raises the odds a little. A floor press by March stays unlikely either way. Default: all three goals as written.
+	- Mason- I feel much closer to getting a split than a press handstand. Like I said, if I really warm up, I can do a split (barely)
 - **OQ-6. Split sides.** Both sides, or your better side first? Default: both trained and logged, and the better side is the one measured against the target.
+	- Mason- I've balanced them out so that they are close to the same. I want to move forward symmetrically. If I notice one is better than the other, I put extra time into the bad one. They have flipped back and forth and are now pretty equal.
 - **OQ-7. Time.** Can you do 80 to 90 minutes three days a week, and what time of day? Default: as written, at the same hour each day.
+	- Mason- I can do 80-90min three days a week for sure
 - **OQ-8. Equipment.** Do you have parallettes, a wedge, boxes of different heights, light plates or kettlebells, and sliders? Default: blocks, a chair or box, socks, a dowel and one 5 to 10 lb weight.
+	- Mason- I have paralletes of various heights, wedges, handstand blocks, firm mats of various sizes, dowels, and stuff like that. I also have crash mats, fr
