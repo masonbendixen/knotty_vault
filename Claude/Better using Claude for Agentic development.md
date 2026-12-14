@@ -126,11 +126,11 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **Found and fixed on the way:** `wst check repos` didn't exist though three files named it (now built and run by the tick); the nightly Windows run wasn't scheduled (the tick starts it from 1 AM now); three skills named commands that don't exist; a bare agent name isn't found, so every prompt uses the full `wst-workflow:` name.
 - **The vault** has the views in `views\` in place of `Queue.md`, and the new work-item template and status list.
 - **For you** (the steps are under 10.3):
-  1. Autologon, the BIOS's power-on setting and `claude setup-token`, then ask me to register the tick. A day after that, I check that the tick ran with nothing queued and started no session.
-  2. Install `glab` and sign in to it and to `gh`.
+  1. Autologon, the BIOS's power-on setting and `claude setup-token`, then ask me to register the tick. A day after that, I check that the tick ran with nothing queued and started no session. *12/14: all done but the BIOS setting; the tick runs since 12/13 5:42 PM.*
+  2. Install `glab` and sign in to it and to `gh`. *Done 12/14.*
   3. The Console organization and its API key (OQ-31).
-  4. Commit the `CLAUDE.md` edits in knottyyoga, CommunityFinder, creator_studio and video_library (the stream git section now says the kernel pushes `master` after sign-off).
-  5. Push workstation_tools: I committed it as `0ed807f` on `master`, and haven't pushed.
+  4. Commit the `CLAUDE.md` edits in knottyyoga, CommunityFinder, creator_studio and video_library (the stream git section now says the kernel pushes `master` after sign-off). *Done 12/14: I committed and pushed them when you asked. GitLab refused the stored sign-in, so git now signs in to gitlab.com through glab's.*
+  5. Push workstation_tools. *Done 12/14 (through `a2a114f`).*
 
 # How the work flows today
 
