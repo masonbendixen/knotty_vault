@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/13/2026
-Version: 0.1
+Version: 0.2
 tags: 
 ---
 # Overview
@@ -196,6 +196,8 @@ Each heading carries the verdict.
 - **Wrist minutes.** Log minutes on your hands each day: handstands, press drills, pike push-ups, and any acro where your hands carry weight. Don't raise the weekly total by more than about 10 to 15% over the week before. Hold it or cut it in weeks 4, 8 and 12. This is my rule. No tested progression exists.
 - **Same drills for four weeks.** Chelsea McKinney's press programme says to spend "4+ weeks on the same movements." Don't shop for new drills inside a phase.
 - **Film side-on** on every long day: one set of kick-ups and one press drill. Watch it together before the next set.
+- **Cold plunge:** not straight after Monday's or Friday's press work. Cold water right after strength training slightly blunts the gains.
+- **Protein:** about 0.7 g per lb of bodyweight a day (1.6 g per kg) is where the benefit for strength levels off.
 
 ### 3.5 Tennis and acro
 
@@ -823,6 +825,193 @@ One line a day, each:
 - Two hard days and one medium long day.
 - An easy week every third or fourth week.
 - Wrist minutes rising by 5 to 10% a week, not 10 to 15.
-- This is my adjustment. The stretching trials found that age didn't change the gains, but tendons adapt more slowly.
+- This is my adjustment, and a cautious one. The stretching trials found that age didn't change the gains. I found nothing on how age changes what wrists and tendons will tolerate.
 
 ## 8. The research
+
+### 8.1 How it was done, and its limits
+
+- Seven research passes ran side by side: press progressions; balance, line and wrists; the science of flexibility; front split; pancake and compression; soft-tissue tools and partner stretching; programming, recovery and injury. An eighth merged them into one cited report.
+- **Limits you should know about:**
+  - The search allowance ran out partway through most passes. Tom Merrick, Natalie Reckert, Jujimufu, GMB's programmes and the Reddit wikis weren't reached.
+  - Handstand Factory, GMB and PubMed Central blocked full reading. Findings from those are marked *(excerpt)*: they come from a search snippet or an abstract, not the whole page.
+  - Quotes came through an automated page reader. Treat them as close paraphrase.
+- The merged report, with every link and every drill table, is at `C:\Users\mason\AppData\Local\Temp\claude\s\148591960061\scratchpad\reports\Press handstand splits pancake training.md`. That's a temporary session folder, so say if you want it kept somewhere permanent.
+
+### 8.2 Press handstand
+
+- **Entry standard and length of the work:** [Handstand Factory, Press](https://handstandfactory.com/press/) (30 seconds freestanding; 12 to 18 months of programming). [Keep Pushing](https://handstandfactory.com/keep-pushing/) (20 seconds and a consistent kick-up; 7 to 12 months).
+- **"Stand on your hands for 30" first:** Mikael Kristiansen, [Handstandcast S1E23](https://handstandfactory.com/podcast/s1ep23-beyond-30-seconds/). The same episode gives 15 to 20 seconds for a good negative.
+- **"A year, a year and a half," and the order shoulders, spine, hips, legs:** Emmet Louis, [Handstandcast S1E5](https://handstandfactory.com/podcast/s1ep5-the-press-to-handstand/). Two automated summaries of this episode disagree on what it says about bent-arm pressing, so that point needs the transcript.
+- **The shoulders are the limit, and folding makes it cheaper:**
+  - [Mizutori et al. 2021](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253951): 59 gymnasts. The less skilled leaned further and used more shoulder effort.
+  - [Prassas, Kelley and Pike](https://ojs.ub.uni-konstanz.de/cpa/article/view/1528/1433): five gymnasts. Peak shoulder effort was 45% of planche strength in the best and 63% in the novice who failed after opening the hips early. None of them used all their passive hip range, and all rounded the low back.
+  - Both filmed pike-style presses by gymnasts. Applying them to an adult straddle press from the floor is a stretch of the evidence.
+- **"The shoulder angle should be the absolute last thing to break":** [Yuri Marmerstein](https://yurimarmerstein.squarespace.com/blog/2014/2/16/order-of-operations-in-press-handstand).
+- **Drills and doses:** [Frinksmovement's guide](https://www.gornation.com/blogs/news/guide-to-handstand-press) (press lean, wall press ladder, move up at 6 to 8 reps); [Chelsea McKinney's Press Handstand 101](https://marketplace.trainheroic.com/workout-plan/program/mckinney-program-1727221445) (wall tucks and straddles, 3 days a week, 4 or more weeks on the same movements); [GymnasticsHQ](https://gymnasticshq.com/press-handstand-workout-you-can-do-at-home/) (press walks); [Lost Art of Hand Balancing](https://lostartofhandbalancing.com/straight-arm-press/) and [Yoga International](https://yogainternational.com/article/view/handstand-press) (pressing from raised feet); [CrossFit](https://www.crossfit.com/essentials/the-straddle-press) (why the straddle is the easier press).
+- **Where the press sits:** Steven Low's [difficulty chart](https://www.calisthenics-101.co.uk/wp-content/uploads/2020/05/Overcoming-Gravity-2nd-Edition-Exercise-Charts.pdf) puts the freestanding handstand at level 4 to 5 and the straight-arm straddle press at 7, with the wall negative (5) and the raised press (6) between.
+- **Adult accounts (forum posts):** GymnasticBodies threads [8438](https://gymnasticbodies.com/forum/topic/8438-pike-and-pancake-compression), [9161](https://gymnasticbodies.com/forum/topic/9161-straddle-press-handstand-problems) and [9841](https://www.gymnasticbodies.com/forum/topic/9841-limiting-factor-on-straddle-press-solved).
+- **The one optimistic estimate** (3 to 6 months) assumes a 30-second handstand, comes from an article with no named coach, and gives 9 to 18 months from poor flexibility: [The Workout Mag](https://theworkoutmag.com/training-guide/press-handstand-form-guide-progressions).
+- **Not found:** a step-by-step spotting method, or any numeric standard for shoulder strength.
+
+### 8.3 Balance and kick-ups
+
+- **Balance comes from the wrists:** [Blenkinsop et al. 2017](https://doi.org/10.1098/rsos.161018) (the wrists do more than 75% of it). A [2025 review of 21 studies](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2025.1694648/full) adds that hips, shoulders and bent elbows come in when the wrists fail, and that closing the eyes makes it worse.
+- **2 to 4 months to reliable 10-second holds:** [Kyle Weiger](https://kyleweiger.com/wall-to-freestanding-handstand/).
+- **Kick-up technique, the push-off drill, bailing, and "quit if the skill work is deteriorating":** Steven Low, [here](https://www.artofmanliness.com/health-fitness/fitness/build-ability-full-handstand/) and [here](https://stevenlow.org/a-beginners-guide-to-overcoming-gravity/).
+- **Heel pulls, toe pulls, scissors:** [Ganbaru Method](https://join.ganbarumethod.com/handstand-drills-to-get-you-off-the-wall/).
+- **Kick Up Therapy and the 8-of-10 standard:** [Handstandcast S2E47](https://handstandfactory.com/podcast/s2ep47-the-kick-up/) *(excerpt)*.
+- **"Not a good idea" daily:** [Handstandcast S2E66](https://handstandfactory.com/podcast/s2ep66-training-volume/) *(excerpt; the episode match isn't confirmed)*.
+- **Which fall is which:** [The Hand that Balances](https://handstandfactory.com/articles/hand/) *(excerpt)*.
+- **Spread-out practice beats practice in one block:** [Casabona et al. 2018](https://doi.org/10.1038/s41598-018-26228-4).
+- **A 12-week adult handstand study that took a planned two-week break "without disrupting progress":** [Hänninen et al. 2025](https://jyx.jyu.fi/bitstreams/5e3ab27f-e0fa-4246-bd8a-b3fcd3712fa2/download) *(excerpt; the full text wasn't read)*.
+
+### 8.4 Shoulder line and wrists
+
+- **Shoulder drills and their doses** (butcher's block, nose-to-wall hold, lift-offs): a two-part coaching blog, [part 1](https://stretch-rayner.squarespace.com/tstm-blog/2023/10/23/are-tight-and-weak-shoulders-impact-your-handstands-part-1) and [part 2](https://stretch-rayner.squarespace.com/tstm-blog/2023/11/8/are-tight-and-weak-shoulders-impacting-your-handstands-part-2) *(excerpt; the author isn't confirmed and part 2 no longer loads)*.
+- **Cat and cow with raised hands, dolphin over downward dog:** [Antranik](https://antranik.org/opening-shoulders/).
+- **"Open your shoulders" is over-used, and ribs are often the issue:** [Handstandcast S2E45](https://handstandfactory.com/podcast/s2ep45-shoulders-in-the-handstand/) *(excerpt)*. **Adding weight at 6 to 8 reps:** [S2E73](https://handstandfactory.com/podcast/s2ep73-shoulder-flexibility/) *(excerpt)*.
+- **Long holds before strength work cost about 4.6%, short ones about 1.1%:** [Behm et al. 2016](https://pubmed.ncbi.nlm.nih.gov/26642915/) *(excerpt)*.
+- **Wrist pain in 56.7% of 321 adult practitioners, with no link to frequency, experience or warming up:** [Martonovich et al. 2025](https://www.mdpi.com/2411-5142/10/4/372). It's a self-report survey and didn't measure weekly hours, so it doesn't show that volume is harmless.
+- **Wrist routines:** [GMB](https://gmb.io/wrists/) *(excerpt; GMB says it has since updated the routine)*; [Handstand Factory, Grip](https://handstandfactory.com/grip/) *(excerpt)*.
+- **Not found:** any study that measured warm-up time as a result, or a tested rule for adding time on the hands.
+
+### 8.5 Front split
+
+- **Emmet Louis:** [Front Split](https://emmetlouis.com/knowledge-base/front-split/) (ten drills at 3 sets each), [Front Folding](https://emmetlouis.com/knowledge-base/emmets-blackboard/front-folding/) (stride-stance good morning, Jefferson curl, the 4-week checkpoint), [Loaded Stretching](https://emmetlouis.com/knowledge-base/emmets-blackboard/loaded-stretching/) (the loading rule).
+- **Dani Winks:** [why the rear hip matters](https://www.daniwinksflexibility.com/bendy-blog/stop-leaning-forwards-in-your-front-splits), [four active drills](https://www.daniwinksflexibility.com/bendy-blog/4-active-flexibility-drills-to-strengthen-your-front-splits), [is your split square](https://daniwinks.squarespace.com/bendy-blog/how-to-tell-if-your-split-is-square-the-butt-cheek-test-and-more), [the wall-supported split](https://www.daniwinksflexibility.com/bendy-blog/controlling-rouge-hips-keeping-your-hips-square-in-a-split), [how long it takes](https://daniwinks.squarespace.com/bendy-blog/how-long-does-it-take-to-do-the-splits), [cold versus warm](https://daniwinks.squarespace.com/bendy-blog/cold-vs-warm-flexibility-and-how-to-increase-cold-flexibility), [oversplit preparation](https://daniwinks.squarespace.com/bendy-blog/7-oversplit-preparation-drills-for-active-front-split-flexibility).
+- **Lattice:** [front split](https://latticetraining.com/blog/flexibility-for-climbers-improve-your-front-split) (couch stretch, lift-offs, measuring hip height).
+- **Kit Laughlin:** [one or two strong sessions a week, four days to recover](https://stretchtherapy.net/limbering-stretching-and-mobility/); [the tipping point](https://kitlaughlin.com/forums/index.php?/topic/1570-the-secrets-of-stretching/).
+- **Thomas Kurz:** [the dissent on hip extension and on partners](https://stadionbooks.com/errors-in-training-for-flexibility-in-sports-and-martial-arts/); [twice a week, after strength work](https://stadionbooks.com/?p=2716).
+- **Antranik:** [splits routine](https://antranik.org/splits/) (hip flexors over hamstrings; holds of 2 to 4 minutes).
+- **The order inside a hard session:** [The Pole PT](https://www.thepolept.com/strength-for-pole/splitty-and-strong-front-splits-for-pole/).
+- **How hard to contract:** [Feland and Marin 2004](https://pmc.ncbi.nlm.nih.gov/articles/PMC1724882) (72 men; 20%, 60% and 100% gained the same). A [2018 trial](https://www.jstage.jst.go.jp/article/jpts/30/8/30_JPTS-2018-152/_article) *(excerpt)* found the opposite. About half effort is the safe middle.
+- **One adult's account, 8 months to flat on one side:** [Straight Talking Fitness](https://straighttalkingfitness.com/2019/09/18/how-i-achieved-a-flat-front-split-as-an-adult-male/).
+
+### 8.6 Pancake and compression
+
+- **The pelvic tilt, and the no-push partner sequence:** [Stretch Therapy](https://stretchtherapy.net/the-pancake-reflections-on-mastering-the-essential-anterior-pelvic-tilt/).
+- **Lattice:** [pancake](https://www.latticetraining.com/blog/flexibility-for-climbers-improve-your-pancake) (the 45-degree rule, rocking pancake, seated good morning, the elbows-to-belly milestones).
+- **Dani Winks:** [pancake good mornings](https://www.daniwinksflexibility.com/bendy-blog/straddle-pancake-good-mornings), [contract-relax](https://www.daniwinksflexibility.com/bendy-blog/contract-relax-stretches-for-middle-splits), [six active drills](https://www.daniwinksflexibility.com/bendy-blog/6-active-flexibility-drills-for-a-flatter-straddle-pancake), [the hip pinch](https://www.daniwinksflexibility.com/bendy-blog/help-my-outer-hips-hurt-when-i-straddle).
+- **Emmet Louis:** [Middle Split](https://emmetlouis.com/knowledge-base/middle-split/) (horse stance squats, tailor's pose), [Pancake Routine](https://emmetlouis.com/knowledge-base/ballistic-pancake-stretching-routine/) (pulses).
+- **Compression:** Antranik on [why tight hamstrings brake the lift](https://antranik.org/?p=7242) and on [leg-lift progressions](https://antranik.org/advanced-l-v-manna-progressions/); a GymnasticBodies coach on [hand positions and doses](https://www.gymnasticbodies.com/forum/topic/11765-pike-straddle-flexibility).
+- **How much pancake a press needs:** with a vertical pancake "there will be NO forward lean at all," and a press with a modest lean is achievable by nearly everyone ([GymnasticBodies thread 8501](https://www.gymnasticbodies.com/forum/topic/8501-question-on-straddle-press-handstand-tutorial)). The only numeric bar anyone gives is forearms to the floor in pike and pancake, and its author calls it arbitrary. Handstand Factory sets no flexibility requirement.
+- **Not found:** how fast compression improves, or any pancake timeline beyond [one forum post](https://www.gymnasticbodies.com/forum/topic/5530-pancake-position).
+
+### 8.7 How flexibility works
+
+- **Dose:** [Ingram et al. 2025](https://pubmed.ncbi.nlm.nih.gov/39614059/) pooled 189 studies and 6,654 adults. Gains top out at about 4 minutes a session and 10 minutes a week per muscle. Intensity, age and days per week made no difference. People who started stiff gained more.
+- **Method:** [Konrad et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10980866): holding a stretch and contract-relax do equally well, and both beat bouncing. The authors say their findings "may not apply to populations seeking extreme flexibility," which is you.
+- **A conflict:** the older [Thomas et al. 2018](https://pubmed.ncbi.nlm.nih.gov/29506306/) found that more days a week helps. The two newer analyses didn't.
+- **What changes over a few weeks is mostly tolerance:** [Freitas et al. 2018](https://pubmed.ncbi.nlm.nih.gov/28801950/) found 3 to 8 week programmes "do not seem to change either the muscle or the tendon."
+- **What a huge dose buys:** an hour a day of calf stretching for 6 weeks gained about 9 degrees ([Warneke et al. 2022](https://www.frontiersin.org/articles/10.3389/fphys.2022.878955/full)).
+- **Strength work through the full range matches stretching, but bodyweight-only work didn't:** [Alizadeh et al. 2023](https://pubmed.ncbi.nlm.nih.gov/36622555/). That's the case for adding weight. Lengthening-under-load training gains a lot: [Kay et al. 2023](https://ro.ecu.edu.au/ecuworks2022-2026/2103).
+- **Active stretching was kept after four weeks off and passive wasn't:** [Meroni et al. 2010](https://pubmed.ncbi.nlm.nih.gov/20051728/). One small trial, never repeated.
+- **How fast one session's gain fades:** [DePino et al. 2000](https://pmc.ncbi.nlm.nih.gov/articles/PMC1323439) (3 minutes), [Spernoga et al. 2001](https://pmc.ncbi.nlm.nih.gov/articles/PMC155401) (6 minutes), [Mizuno et al. 2013](https://thieme-connect.de/products/ejournals/html/10.1055/s-0032-1327655) (over 30 minutes).
+- **Stretching, rolling, the gun and a plain warm-up all buy about the same:** [Warneke et al. 2024](https://doi.org/10.1016/j.jshs.2024.01.006).
+- **Stretching into pain:** eight studies for, eight against ([Bryant et al. 2023](https://www.mdpi.com/2411-5142/8/2/37)).
+- **After sport:** soreness and shortening peak around day 2, and repeated bouts protect ([Clarkson et al. 1992](https://pubmed.ncbi.nlm.nih.gov/1569847/)). After a simulated tennis match, soreness and damage markers rose at 24 to 48 hours ([Gomes et al. 2014](https://www.termedia.pl/MUSCLE-DAMAGE-AFTER-A-TENNIS-MATCH-IN-YOUNG-PLAYERS,78,23201,0,1.html), *excerpt*). Stretching afterwards neither helps nor harms ([Afonso et al. 2021](https://www.frontiersin.org/articles/10.3389/fphys.2021.677581/full)).
+- **After you stop:** part of the gain goes, and "only active participants maintained" it ([Konrad et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12638565)).
+- **Time of day:** slightly better in late afternoon ([Edwards et al. 2026](https://researchonline.ljmu.ac.uk/id/eprint/28063/)).
+- **Nerves:** stretching aimed at the sciatic nerve raised range while the muscle's stiffness didn't change ([Andrade et al. 2018](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6162234/)). Nerve flossing helps a little, on weak evidence.
+- **Not found:** any trial of loaded stretching or end-range lift-offs as methods in their own right. Their support is by analogy with the strength-training findings.
+
+### 8.8 Soft-tissue tools and partner stretching
+
+- **Massage gun:** [Ferreira et al. 2023](https://www.mdpi.com/2411-5142/8/3/138) (the dose), [Konrad et al. 2020](https://www.jssm.org/jssm-19-690.xml-Fulltext) (the gain). The neck case report: [Sulkowski et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9197740/).
+- **Graston-type tools:** [Tang et al. 2024](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11036573/) *(excerpt)*: about 2.3 degrees, very low certainty. [Nazari et al. 2023](https://experts.mcmaster.ca/display/publication2192296): 46 trials, no meaningful effect. A sceptic's review: [PainScience](https://www.painscience.com/blog/scraping-massage-graston-gua-sha.html).
+- **Foam rolling:** matches stretching right away, with no strength cost ([Wiewelhove et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31024339/)), and works as training only past four weeks ([Konrad et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35616852/)).
+- **Massage for recovery:** [Dupuy et al. 2018](https://www.frontiersin.org/articles/10.3389/fphys.2018.00403/full) (best of the recovery methods for soreness and fatigue, to 96 hours). The safer headline numbers are about 13% less soreness and 7% more flexibility ([Davis et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7228568)).
+- **Massage on a lengthened muscle:** [Hopper et al. 2005](https://pubmed.ncbi.nlm.nih.gov/16118294/).
+- **Partner stretching equals stretching alone over time:** [Borges et al. 2018](https://informahealthcare.com/doi/abs/10.1080/21679169.2017.1347708), [Lempke et al. 2018](https://pubmed.ncbi.nlm.nih.gov/28182516/). **Before a maximal effort it costs strength:** [Hindle et al. 2012](https://pubmed.ncbi.nlm.nih.gov/23487249/).
+- **Sourced techniques:** [McAtee's hip-flexor stretch](https://us.humankinetics.com/blogs/excerpt/hip-flexor-stretches); [Experience Life](https://experiencelife.lifetime.life/article/partner-stretching/) (hamstring, straddle, chest).
+- **The cautionary tale:** [Emmet Louis and Kit Laughlin on injuries](https://stretchtherapy.net/emmet-louis-and-kit-laughlin-discuss-injuries-and-how-to-work-with-them/). Laughlin puts most hamstring and adductor stretching injuries at six months to a year into training.
+
+### 8.9 Programming, recovery and injury
+
+- **Session order, sets of 3 to 6, stopping short of failure:** [Steven Low](https://stevenlow.org/the-fundamentals-of-bodyweight-strength-training/).
+- **Easy weeks:** an expert consensus describes about 7 days every 4 to 6 weeks with fewer sets and the same exercises ([Bell et al. 2023](https://link.springer.com/article/10.1186/s40798-023-00633-0)).
+- **Tendons need more than 12 weeks of heavy loading to stiffen:** [Bohm et al. 2015](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4532714/) *(excerpt)*.
+- **Top of the hamstring:** [Askling et al. 2007](https://pubmed.ncbi.nlm.nih.gov/17567821/) (slow-stretch tears, median 50 weeks). [Rich et al. 2025](https://ijspt.scholasticahq.com/article/138308) (pain thresholds and the staged return). [Goom et al. 2016](https://pubmed.ncbi.nlm.nih.gov/27084841/) (no randomised trials). [The Pole Physio](https://www.thepolephysio.com/post/proximal-hamstring-tendinopathy) (the signs, and why square hips help).
+- **Adductors:** [Thorborg 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10569248/) (how they're injured, how long they take). The Copenhagen programme: [Haroy et al. 2019](https://researchprofiles.ku.dk/da/publications/the-adductor-strengthening-programme-prevents-groin-problems-amon/) *(excerpt)*. Using it against stretching strains assumes it carries over from football.
+- **Restarting after a flare:** [Steven Low](https://stevenlow.org/overcoming-tendonitis/).
+- **Protein:** about 1.6 g per kg of bodyweight a day (0.7 g per lb) is where the benefit for strength levels off ([Morton et al. 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/), *excerpt*).
+- **Cold water straight after strength work slightly blunts the gains:** [meta-analysis](https://pubmed.ncbi.nlm.nih.gov/35068365/) *(excerpt)*.
+- **Not found:** anything on scheduling around tennis or acro, on elbow, biceps or low-back risk in press training, or on sleep and injury in adults.
+
+### 8.10 Where the coaches disagree, and what I picked
+
+#### 8.10.1 Kick-ups a session — *picked the middle*
+
+- Kyle Weiger: 5 to 10. Handstand Factory: 3 to 5 in a row, rest, repeat. Emmet Louis: 50.
+- The plan uses 30 on long days, with 50 as the fallback if retest 1 shows under 6 of 10.
+
+#### 8.10.2 Handstands every day — *five days on the hands, three of them structured*
+
+- Steven Low: almost every day, 5 to 15 minutes, no real fatigue.
+- Mikael Kristiansen: not daily; 3 structured and 2 loose sessions.
+- GMB: 2 to 4 sessions a week of 15 to 20 minutes *(excerpt)*.
+
+#### 8.10.3 How to bail — *your choice*
+
+- Steven Low: roll out, and fight for the handstand first. Others: the step-out is the most useful fall.
+- You do acro, so you likely have one already.
+
+#### 8.10.4 The bent-arm press as a step — *accessory only*
+
+- Against: Emmet Louis, Mikael Kristiansen, Lost Art of Hand Balancing ("an entirely different animal").
+- For: CrossFit and Steven Low's chart both place it as an earlier rung.
+
+#### 8.10.5 How often to stretch hard — *one hard and one medium session a week per position*
+
+- Kit Laughlin: 1 or 2. Thomas Kurz: 2. Lattice: 1 or 2. Dani Winks: 1 to 3. Emmet Louis: 2 or 3 for loaded work. Antranik: daily, with the intense work "a couple days a week."
+- Once hard work is separated from light work, most of the disagreement goes away.
+
+#### 8.10.6 How long to hold — *30 to 60 seconds; longer only to finish a hard session*
+
+- Lattice: 30 seconds. Dani Winks: 60. Antranik: 2 to 4 minutes.
+- A classic trial found 30 and 60 seconds gained the same. The weekly total matters more than the length of one hold.
+
+#### 8.10.7 Partner stretching — *yes, with the rules in 4.8*
+
+- Thomas Kurz: "a waste of time, and it is dangerous." Kit Laughlin: central to the method.
+
+#### 8.10.8 Flat back or rounded in the pancake — *flat for the pancake, rounded for the leg lifts*
+
+- GymnasticBodies, Lattice, Dani Winks and Stretch Therapy want a flat back. One blog starts beginners rounded.
+- The press itself rounds the low back, so the leg lifts are done rounded on purpose.
+
+#### 8.10.9 Relax or tense at the end of the range — *about half tension*
+
+- A forum poster: relax as much as possible. Emmet Louis: about 50% contraction. Dani Winks: heels pressed down throughout.
+
+#### 8.10.10 Whether days per week matter — *six days, for the practice, not because trials demand it*
+
+- Thomas et al. 2018: yes, five or more days. Konrad 2024 and Ingram 2025: no, at equal weekly time.
+- Six days is worth it for the balance practice and for rehearsing quick entry into the positions.
+
+## 9. What this prototype tells the Concierge tier
+
+Pointers for [[Higher tier Knotty Yoga Memberships]]. Nothing here changes that plan until you say so.
+
+- **The Skill Sprint promise holds up.** Section 3.1 there says to "promise the milestone, not the end goal." The research says the same, more strongly: a press from scratch is 9 to 18 months, so a 16-week Press Sprint should promise a press from raised feet, a wall negative and a spotted floor press.
+- **The Press Sprint needs an entry check.** The coaches' line is a 20 to 30 second freestanding handstand. Anyone under it belongs in a Handstand Sprint first, which is the one goal here that fits twelve weeks.
+- **A Splits Sprint should promise "in twelve minutes, not an hour,"** measured against the member's own week-1 numbers. Nobody can honestly promise flat and cold.
+- **Section 6 is a first set of assessment measures** for that plan's Phase 3: each has a name, a value and a unit.
+- **Log your coaching minutes** (section 6.7). That plan assumed about 2 hours a month per member for planning and check-ins. Your own twelve weeks will show whether that's right.
+- **Film the baselines.** Monday and Wednesday are Day 1 of your own Day 1 vs Day 84 reel.
+- **Homework video candidates:** the wrist preparation, the shoulder opener, limbering, the twelve-minute entry.
+- **Assisted stretching** (section 3.5 there): over time a partner gets the same result as stretching alone, so sell the weekly slot as coached stretching plus recovery massage, not as "we stretch you further."
+
+# Open questions
+
+Each has a default, so nothing here blocks Monday.
+
+- **OQ-1. Your ages.** Past about 45 I'd use the gentler spacing in section 7.8. Default: the plan as written.
+- **OQ-2. Caleb's level.** The Overview describes yours. Is his handstand, split and pancake close to yours? Default: he runs the same week-1 tests and starts each ladder where his numbers put him.
+- **OQ-3. Tennis and acro.** Which days, how long, how hard, and in acro who bases? After tennis, how long does the reset last, and does it hit the split, the pancake or both? Default: sport on Saturday, and the rules in section 3.5.
+- **OQ-4. Injuries, now or before.** Wrists, elbows, shoulders, the top of the hamstring, groin, low back. Any pinch at the front or side of the hip in a straddle? Default: none, and the pain rules as written.
+- **OQ-5. The targets in section 1.4.** Do you accept them, or does the press come first? If the press matters more than the split, I'd drop the front split to one maintenance session and make Wednesday a third hard press day. That raises the odds a little. A floor press by March stays unlikely either way. Default: all three goals as written.
+- **OQ-6. Split sides.** Both sides, or your better side first? Default: both trained and logged, and the better side is the one measured against the target.
+- **OQ-7. Time.** Can you do 80 to 90 minutes three days a week, and what time of day? Default: as written, at the same hour each day.
+- **OQ-8. Equipment.** Do you have parallettes, a wedge, boxes of different heights, light plates or kettlebells, and sliders? Default: blocks, a chair or box, socks, a dowel and one 5 to 10 lb weight.
