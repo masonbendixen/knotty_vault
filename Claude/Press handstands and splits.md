@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/13/2026
-Version: 0.2
+Last Updated: 12/14/2026
+Version: 0.3
 tags: 
 ---
 # Overview
@@ -23,26 +23,178 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-> Status: **v0.2 draft (12/13/2026).** Section 1 is the honest answer on twelve weeks. Section 2 says what changes from what you do now. Sections 3 and 4 are the week and the routines. Section 5 holds the three phases, with checkboxes for the two of you to tick. Section 6 is the test battery, with blanks for your numbers. Section 7 is the pain rules. Section 8 is the research behind it, with sources. Section 9 is what this teaches the Concierge tier. Questions only you can answer are at the bottom.
->
-> There's no code in this plan, so "layers" here means the body. Inside each phase the subsections run from the base up: joints and tissue, then range, then strength, then balance, then the press. The order you train in on the day is in section 3.2.
->
-> Where a set, rep or time has a name after it (Emmet Louis, Lattice, Dani Winks), that coach or study gave the number. Where there's no name, the number is my own call. Nobody publishes a six-day template for these three goals together, so the weekly layout, the phase targets and the test battery are mine, built from their rules.
->
-> I'm not a clinician. The pain rules in section 7 are the ones physiotherapy sources use, but a pain that breaks them two sessions running needs someone who can examine it.
+> **v0.3 (12/14/2026). How to use this doc:** read **Today**, and glance at **The rest of this week**. That's all you need on a training day. **The plan on one page** and **Mason and Caleb** are the whole plan in two screens. Everything under the line after that is reference: the routines, phases, tests, pain rules and research, for looking things up when a day's list points at them (for example "4.10"). Tell me when a week is done and I'll write the next one into the top.
 
-## Summary
+## Today — Monday, Dec 14
 
-- **A freestanding straddle press from the floor in twelve weeks is very unlikely.** From where you are it's more like a 9 to 18 month goal. The best-known press programme asks for a 30-second freestanding handstand before it starts, and then holds 12 to 18 months of work. You hold a few seconds on one kick-up in three. I found no coach and no study that supports twelve weeks from this starting point (section 1.1).
-- **What twelve weeks can give you on the press** is the rungs just under it: a locked-arm straddle press from raised feet with the blocks coming down, a slow wall negative with a pause, a headstand straddle press, and a floor press with Caleb's hands on your hips.
-- **The handstand is the goal that fits twelve weeks.** Target: 8 kick-ups in 10 land, 15 seconds on most of them, a best of 30 (section 1.2).
-- **The split and pancake are doable in a form worth having:** what takes an hour now takes twelve minutes, with no Graston and almost no massage gun, and it comes back faster after tennis. Flat, square and cold on both sides is not a twelve-week goal (section 1.3).
-- **The hour of gun, Graston and stretching is the wrong tool for the job.** One preparation session buys a few degrees that fade in 10 to 60 minutes, on top of a resting range that hasn't changed. That is the "reset." What moves the resting range is strength at the end of the range and short, frequent visits to it (section 2).
-- **Your three goals are one problem.** The line needs 15 minutes, the split needs an hour and your feet won't float for the same reason: you have the range only passively, and only when prepared. So one change (time moves out of passive preparation and into loaded and active work at the end of the range) pushes all three.
-- **The week:** three long days (Monday, Wednesday, Friday: balance, press, one hard flexibility target), three short days of 20 to 30 minutes (Tuesday, Thursday, Saturday), Sunday off. Six days suits balance practice and light range. It doesn't suit hard pressing or hard stretching, so those stay at two or three days (section 3).
-- **Use your hands differently.** Two massage therapists get the most from a massage swap after tennis and acro, and from a weekly partner stretch session where the partner positions and guides but never pushes (sections 2.7 and 4.8).
-- **The two injuries to respect** are the top of the hamstring, where it attaches at the sit bone, and the wrists (section 7).
-- **What I need from you:** your week-1 test numbers (section 6.6) and eight questions at the bottom. Each has a default, so the plan runs from Monday without answers.
+Week 1, day 1. A long day: the handstand and press baseline replaces the normal session. About 90 minutes. Take turns: one of you works while the other films, times and writes the numbers down. The turns are your rest.
+
+### Before you start — 10 minutes, once
+
+- [ ] Camera spot, side-on, lens at hand height. Mark it with tape.
+- [ ] Tape the two pancake heel marks now, ready for Wednesday.
+- [ ] Get out: Caleb's parallettes (write down which pair, because he uses the same pair at every test), handstand blocks, a dowel, a bench or box, a crash mat, a tape measure, a timer and the log.
+- [ ] Pick the hour you'll train on long days, and keep to it. Late afternoon is slightly better for range.
+
+### 1. Cold shoulder check — 2 minutes each
+
+- Lie on your back, knees bent, ribs down, and take the arms overhead. Photo from the side.
+- Write down: do the hands reach the floor with the ribs still down? **Yes** means your handstand line is a cue to practise, not a stretch to chase.
+
+### 2. Line time — 10 to 20 minutes
+
+- Start a stopwatch. Do 5 minutes of general warm-up to a light sweat, with the wrist preparation (4.1) inside it.
+- Chest-to-wall handstand, side-on photo. That's line photo 1. Ribs down and a straight line? Stop the clock.
+- If not: the shoulder opener (4.2, 5 minutes). It ends at the wall, so take photo 2 there. Is the line there? Stop the clock.
+- Still not: keep going with the butcher's block and contract-relax, check at the wall every 3 minutes, and stop at 20 minutes. Write down the minutes.
+
+### 3. Bail practice — 5 of each
+
+- On the crash mat: five step-outs and five forward rolls from a kick-up. Pick one, and write down which.
+
+### 4. Kick-up test — about 15 minutes for both
+
+- 10 kick-ups each, taking turns, which gives you 60 to 90 seconds between yours. Mason on the floor, Caleb on his parallettes.
+- The partner writes down how many stick (3 seconds or more) and every hold in seconds. Afterwards, work out the best hold and the middle hold of the best five.
+- [ ] Film one of them.
+
+### 5. Chest-to-wall hold — 1 each
+
+- Hold until the form breaks, not until you fall. Seconds. Then rest 3 minutes.
+
+### 6. Press tests — freshest first, about 25 minutes
+
+1. **Floor attempt.** One honest straddle press from the floor, filmed. Note how high the feet came.
+2. **Raised-feet press.** Feet in a wide straddle on a stack of handstand blocks; hands on the floor (Caleb: on his parallettes). Rise with locked arms and no jump. Start high and take a block away after each one that works. Record the lowest height, in inches, that works.
+3. **Wall negative.** From a back-to-wall handstand, lower with the legs straddled until the toes reach the floor. Seconds.
+4. **Leg lifts.** Seated straddle, then pike. Hand positions, easiest first: behind the hips, beside them, mid-thigh, at the knees, past the knees. Record the furthest-forward position where you get 5 clean lifts, and your most reps there.
+5. **L-sit or straddle-L.** Best hold. Say whether it was on the floor or on parallettes.
+6. **Tuck planche.** Best hold.
+7. **Chest-to-wall handstand push-ups.** Reps, stopping one short of failure. These come last because they tire the shoulders most.
+
+### 7. Finish — 10 minutes
+
+- Tendon strength, Monday version (4.11), with two swaps until the new gear arrives: single-leg bridges instead of slider curls, and a full water bottle or gallon jug for the reverse wrist curls.
+- [ ] Write every number into section 6.6.
+- No pancake work today, so Wednesday measures it fresh.
+
+## The rest of this week
+
+### Tuesday, Dec 15 — short, about 25 minutes
+
+- [ ] Wrist preparation (4.1) and shoulder opener (4.2).
+- [ ] The ten-attempt count: 10 kick-ups. Count the sticks and log them.
+- [ ] Heel pulls and toe pulls, 2 sets each.
+- [ ] Limbering (4.9). Write down the block count.
+- [ ] Seated straddle leg lifts, 2 sets, from the hand position Monday gave you.
+
+### Wednesday, Dec 16 — split and pancake baseline, about 100 minutes
+
+Do it together and measure each other. Nothing on the hands today.
+
+- [ ] 5 minutes of general warm-up. Then measure cold: split with the left leg forward, split with the right leg forward, and the pancake (6.4, 6.5). Hips square (a stick across the hip bones), and a photo of each. Note which half limits each split (4.6), and the pancake seat height.
+- [ ] The twelve-minute entry (4.10). Measure all three again.
+- [ ] Your usual hour, once, for the last time. Measure all three again.
+- [ ] Numbers into section 6.6.
+
+### Thursday, Dec 17 — short and off the hands, about 20 minutes
+
+- [ ] Shoulder opener, with a dolphin pose in place of the wall handstand.
+- [ ] Limbering. Block count.
+- [ ] Leg lifts, 2 sets. Hollow-body holds, 3 of 20 to 30 seconds.
+
+### Friday, Dec 18 — long, about 90 minutes: the first normal session
+
+- [ ] **Preparation, 10 minutes:** 2 minutes of general warm-up, wrists, shoulder opener.
+- [ ] **Balance, 20 minutes:** 30 kick-ups in sets of 5 (15 on each lead leg). Heel pulls and toe pulls, 3 sets each. Chest-to-wall line hold, 2 of 45 to 60 seconds. Film one set of kick-ups and watch it together.
+- [ ] **Press, 25 minutes:** leg lifts (3 sets straddle, 2 pike), press lean chest to wall (3 sets of 5 with a 2-second hold), press walks (3 sets of 10), headstand straddle press back to wall in the frog shape (3 sets of 3 to 5), handstand shrugs (3 sets of 10).
+- [ ] **Partner session, 40 minutes:** 20 each (4.8).
+
+### Saturday, Dec 19 — short, or tennis
+
+- Tennis: play, then the 20-minute massage swap within two hours (4.12).
+- No tennis: Tuesday's session again.
+
+### Sunday, Dec 20 — off
+
+- [ ] The 15-minute review together (6.8). Place next week's tennis and acro. Then tell me it's done, and I'll write Christmas week in here.
+
+## The plan on one page
+
+### Goals by March 7, honestly
+
+- **Handstand:** 8 of 10 kick-ups land, most last 15 seconds, and the best lasts 30. This is the goal that fits twelve weeks.
+- **Front split, both sides, and pancake:** what the hour gets you now, after twelve minutes instead. You said the split is the closest goal, so it gets a full hard day.
+- **Press:** the rungs just under it: from raised feet, a slow wall negative, and a floor press with a light spot. A clean floor press by March has well under one chance in ten. From where you are it's a 9 to 18 month goal, so it gets the next block (section 1.1).
+
+### The week
+
+- **Monday, long:** balance, hard press, hard pancake, tendons.
+- **Tuesday, short:** the kick-up count, limbering.
+- **Wednesday, long:** balance, easy press, hard split, tendons.
+- **Thursday, short:** off the hands.
+- **Friday, long:** balance, hard press, partner session.
+- **Saturday, short, or tennis.**
+- **Sunday, off:** the 15-minute review.
+
+### The five rules that matter most
+
+1. **Stop when quality drops.** Two kick-ups in a row worse than your best end the balance block. Bent arms or a jump end the press set.
+2. **Nothing above 7 out of 10 in a stretch, and nobody pushes anybody.** Pain at the wrist, the top of the hamstring or the groin above 3 out of 10 means cut one thing next session (2 out of 10 for Caleb's wrist).
+3. **Still sore from last time:** hold the positions and skip the contractions and the weight.
+4. **On a bad day, 12 minutes counts:** wrists, ten kick-ups, limbering.
+5. **The same drills for four weeks.** Don't swap in new ones.
+
+### The big change from now
+
+- The hour of massage gun, Graston and stretching becomes twelve minutes (4.10). The gun goes to 60 to 90 seconds a muscle. Graston is parked until January. The hour only bought a few degrees that fade within the hour, and that's most of the "reset" (section 2).
+
+### Retests
+
+- Jan 8 and 9, Feb 5 and 6, Mar 5 and 6. Your numbers go into section 6.6, and I rewrite the next phase from them.
+
+## Mason and Caleb: what's different
+
+This comes from your answers to OQ-1 to OQ-8.
+
+### Mason — 51, heavier, stronger, the better pancake
+
+- **The over-45 rules apply (section 7.8).** Wrist minutes go up 5 to 10% a week, not 10 to 15%. Weights go up in 5 lb steps, never 10. The easy weeks already land every third or fourth week: Christmas and New Year, week 8 and week 12.
+- **Expect your press to move slower than Caleb's.** You're lifting more weight with tighter shoulders. That's physics, not failure.
+- **Your shoulders are your limit,** so line time is your most important number in this block. Spare minutes on a short day go to the shoulder opener.
+- **Your bent-arm strength is the trap.** In the locked-arm drills the set ends when the elbows bend, however easy the rep would have been bent.
+- **Your pancake is ahead,** so on Mondays push the leg lifts as hard as the pancake. Compression is what turns a pancake into a press.
+
+### Caleb — 37, lighter, open shoulders, an injured wrist
+
+- **Everything on the hands goes on his parallettes:** kick-ups, wall work, press drills and tests. He uses the same pair every time, with the height written down.
+- **On parallettes he catches an overbalance by gripping and pulling on the bars,** not by pressing the fingertips. He skips the finger pulses and fingertip presses in 4.1 unless they're pain-free, and the same goes for the fingers-back and backs-of-hands holds.
+- **His wrist limit is 2 out of 10, not 3.** His wrist minutes go up 5 to 10% a week. His hand-to-hand time when he flies in acro counts toward them. The reverse wrist curls on Monday and Wednesday matter most for him.
+- **If the wrist gets worse across a week of reduced load, he has it examined** (7.2).
+- **He'll probably move faster on the press,** because he's lighter and his shoulders are open. If his cold shoulder check passes on Monday, his shoulder opener drops the butcher's block and keeps the lift-offs and the wall.
+- **His limits are the pancake and compression.** Monday's pancake session is his top priority, and on short days he does the pancake part of limbering twice.
+
+### Tennis and acro
+
+- **Tennis is about once a week, on a day that moves.** Place it at the Sunday review. If nothing's fixed, it goes on Saturday. The rules are in section 3.5.
+- **In acro, Mason bases (shoulders, legs, low back) and Caleb flies (wrists, end range).** That's my call on what each role loads. The day after acro, Mason does no hard press. On an acro day, acro replaces Caleb's balance block.
+- **Measuring how long the tennis reset lasts:** on the two days after tennis, do limbering and log the block count. Three weeks of that answers it.
+
+### Gear
+
+- **Weeks 1 and 2:** what you have covers it.
+- **Buy before week 3:**
+  - a pair of furniture sliders (until then, socks on a smooth floor);
+  - a pair of light adjustable dumbbells that start at 5 lb and go up in 2.5 or 5 lb steps. They cover the wrist curls, good mornings, horse stance, the weighted pancake and the loaded lunge. You don't need a kettlebell or plates.
+- **The crash mat** is for bail practice, and in Phase 3 for the floor attempts and freestanding negatives.
+- **Stacked handstand blocks or firm mats** make the raised-feet press platform. Log the height in inches.
+- **The fabrics, slings and metal bars** aren't used in this block.
+
+---
+
+> **Reference from here down.** Section 1 is the honest answer on twelve weeks. Section 2 says what changes from what you do now. Sections 3 and 4 are the week and the routines. Section 5 holds the three phases, with checkboxes. Section 6 is the tests and the number tables. Section 7 is the pain rules. Section 8 is the research. Section 9 is what this teaches the Concierge tier.
+>
+> Where a set, rep or time has a name after it (Emmet Louis, Lattice, Dani Winks), that coach or study gave the number. Where there's no name, the number is my own call. I'm not a clinician: a pain that breaks the rules in section 7 two sessions running needs someone who can examine it.
 
 ## 1. Is twelve weeks doable? The honest answer
 
@@ -84,7 +236,7 @@ These are my targets, set from the ranges above.
   - a freestanding negative of 5 to 10 seconds;
   - a floor press with a light hip spot;
   - one filmed, honest, unassisted floor attempt at each test.
-- **Front split:** after the 12-minute entry (section 4.10), your hips are as low as the hour got them in week 1, with hips square, on your better side at least. The cold number is halfway there.
+- **Front split:** after the 12-minute entry (section 4.10), your hips are as low as the hour got them in week 1, with hips square, on both sides. The cold number is halfway there.
 - **Pancake:** the same test, plus seated leg lifts two hand positions further forward.
 - **Carried into the next block:** the floor press, and cold, flat splits.
 
@@ -201,7 +353,7 @@ Each heading carries the verdict.
 
 ### 3.5 Tennis and acro
 
-I don't know your days yet (OQ-3), so these are conditions, and they're my reasoning from the soreness studies.
+Tennis is about once a week on a day that moves, and acro comes when it comes (OQ-3). So these are conditions, not days, and they're my reasoning from the soreness studies. What each acro role loads is in "Mason and Caleb" at the top.
 
 - The best slot is Saturday, in place of the short day, or the evening of a short day.
 - Acro replaces that day's balance block. Log its minutes on the hands.
@@ -249,7 +401,7 @@ Words used below:
 - Finger pulses: palms flat, lift the heel of the hand while the fingers stay down, 10 to 20.
 - Fingertip presses: lean forward in a plank, then press the fingertips to push your weight back, 10. This is the balance correction, practised.
 - The holds and the pulse counts are from GMB's older wrist routine (5 reps, hold the fifth 10 to 20 seconds; 5 to 20 pulses).
-- **Taking load off:** use parallettes or a wedge for wall holds, shrugs, pike push-ups and L-sits. Keep balance practice on a flat, hard floor. Your fingers need it, and a soft mat takes the fingertip correction away.
+- **Taking load off:** use parallettes or a wedge for wall holds, shrugs, pike push-ups and L-sits. Keep balance practice on a flat, hard floor. Your fingers need it, and a soft mat takes the fingertip correction away. Caleb is the exception: because of his wrist, everything he does on his hands, balance included, is on his parallettes.
 
 ### 4.2 Shoulder opener — 5 minutes, six days a week
 
@@ -335,6 +487,7 @@ The rungs, easiest first:
 - **Square hips, both hip bones forward like headlights.** Take a higher split that's square over a lower one that isn't. It trains the right tissue, and a physiotherapy source says it takes strain off the hamstring tendon.
   - Checks: a stick across the hip bones stays parallel to the front edge of the mat; a side-on video shows one buttock only.
 - **Which half limits you** (week 1): slide into the split and lift the chest upright. If holding the chest up is the hard part, it's the hip flexors. If only the front hamstring complains, it's the hamstring. Give the limiting half the extra set.
+- **Both sides, evenly** (OQ-6): alternate which side goes first each session. When one side's 12-minute number falls more than about an inch (2 to 3 cm) behind the other, that side goes first and gets one extra set until they're level again.
 
 **Wednesday hard session, about 25 minutes.** Both sides, logged separately. Start at 3 sets. The order (active work, then loaded work, then contract-relax and holds) follows a physiotherapist who works with pole athletes.
 
@@ -470,7 +623,8 @@ Use it whenever you want a split or pancake and haven't just trained: classes, d
 #### P1.1 Set-up and baseline
 
 - [ ] Tape two heel marks for the pancake straddle, and mark a camera spot: side-on, lens at hip height for splits and at hand height for handstands.
-- [ ] Gather: blocks, a box or sturdy chair, sliders or socks, a dowel, a tape measure, a mat for bail practice, a 5 to 10 lb weight, and parallettes or a wedge if you have them.
+- [ ] Gather: handstand blocks, a box or bench, socks, a dowel, a tape measure, the crash mat for bail practice, Caleb's parallettes, and wedges.
+- [ ] Before week 3, buy a pair of furniture sliders and light adjustable dumbbells that start at 5 lb (see "Gear" at the top).
 - [ ] Start the log (section 6.7) as a shared note or sheet.
 - [ ] Pick the time of day you'll train and keep to it.
 - [ ] Monday Dec 14: handstand and press baseline (sections 6.2 and 6.3), filmed. This is also Day 1 of a Day 1 vs Day 84 reel.
@@ -639,7 +793,7 @@ Use it whenever you want a split or pancake and haven't just trained: classes, d
 - C2 *(you)* a ribs-down line is there after the 5-minute opener
 - C3 *(you)* a locked-arm straddle press from raised feet with no jump, from a lower platform than in week 1
 - C4 *(you)* a freestanding straddle negative of 5 to 10 seconds, and a floor press with a spot scored 2 or lower
-- C5 *(you)* after the 12-minute entry, the split on your better side and the pancake are as low as the hour got them in week 1, hips square
+- C5 *(you)* after the 12-minute entry, the split on each side and the pancake are as low as the hour got them in week 1, hips square
 - C6 *(you)* each cold number is at least halfway from its week-1 cold value to its week-1 "after the hour" value
 - C7 *(you)* final numbers and both films are in section 6.6
 
@@ -757,7 +911,7 @@ One line a day, each:
 - kick-ups tried and landed;
 - the press drill, the platform height and the reps;
 - which position was trained hard, the sets and any weight;
-- the limbering block count on short days;
+- the limbering block count on short days, and on the two days after tennis (this measures how long the reset lasts);
 - pain, by place, during the session and the next morning, out of 10;
 - hours of sleep;
 - minutes of tennis or acro;
@@ -822,7 +976,9 @@ One line a day, each:
 
 ### 7.8 If either of you is past about 45
 
-- Two hard days and one medium long day.
+This applies to Mason, who is 51 (OQ-1). Caleb, at 37, runs the plan as written, apart from his wrist rules.
+
+- Two hard days and one medium long day. The week in 3.1 already has this shape, because Wednesday's press is easy.
 - An easy week every third or fourth week.
 - Wrist minutes rising by 5 to 10% a week, not 10 to 15.
 - This is my adjustment, and a cautious one. The stretching trials found that age didn't change the gains. I found nothing on how age changes what wrists and tendons will tolerate.
@@ -1005,21 +1161,38 @@ Pointers for [[Higher tier Knotty Yoga Memberships]]. Nothing here changes that 
 
 # Open questions
 
-Each has a default, so nothing here blocks Monday.
+Waiting on you: OQ-9. It has a default, so it doesn't block anything.
+
+- **OQ-9. Caleb's wrist.** What is it (a diagnosis, if he has one), which side of the wrist hurts, and which positions set it off: bent back, twisting, or gripping? Has anyone examined it? Parallettes suggest it's the bent-back position, but a pain on the little-finger side would change which drills he skips. Default: treat it as pain with the wrist bent back, with the rules in "Mason and Caleb" (parallettes for everything, a 2 out of 10 limit, wrist minutes up 5 to 10% a week).
+
+# Resolved questions
 
 - **OQ-1. Your ages.** Past about 45 I'd use the gentler spacing in section 7.8. Default: the plan as written.
 	- Mason- I'm 51 and very active. Caleb is 37 and the same.
+	- → Plan: **Decided: section 7.8 applies to Mason. Caleb runs the plan as written.** For Mason: wrist minutes go up 5 to 10% a week, and weights go up in 5 lb steps. The week already has two hard long days and one medium one, and the easy weeks already land every third or fourth week. It's in "Mason and Caleb" at the top, and in 7.8.
 - **OQ-2. Caleb's level.** The Overview describes yours. Is his handstand, split and pancake close to yours? Default: he runs the same week-1 tests and starts each ladder where his numbers put him.
 	- Mason- We are about equivalent on handstands. He's MUCH lighter than me and has more flexible shoulders. I have a lot more strength, especially bent arm strength. I have a much better pancake. I'm a little better in splits.
+	- → Plan: **Decided: the same week and the same tests, with each of you starting every ladder where your own numbers put you, plus a different emphasis for each of you.** Mason: shoulders and line time first, and compression pushed on Mondays. Expect a slower press, and watch for bent elbows. Caleb: pancake and compression first, a faster press likely, and a shorter shoulder opener if his cold check passes. It's in "Mason and Caleb" at the top.
 - **OQ-3. Tennis and acro.** Which days, how long, how hard, and in acro who bases? After tennis, how long does the reset last, and does it hit the split, the pancake or both? Default: sport on Saturday, and the rules in section 3.5.
 	- Mason- Both do tennis generally one day a week on a normal week. I base, he flies.
+	- → Plan: **Decided: tennis is placed each week at the Sunday review, on Saturday if nothing's fixed, with the rules in 3.5.** Acro: no hard press for Mason the day after, since basing loads the shoulders. On an acro day acro replaces Caleb's balance block, and his hand-to-hand flying time counts as wrist minutes. How long the reset lasts is now measured, not asked: the limbering block count on the two days after tennis goes in the log (6.7). It's in "Mason and Caleb", 3.5 and 6.7.
 - **OQ-4. Injuries, now or before.** Wrists, elbows, shoulders, the top of the hamstring, groin, low back. Any pinch at the front or side of the hip in a straddle? Default: none, and the pain rules as written.
 	- Mason- I have no injuries. He has a wrist injury and does handstands on small parallettes.
+	- → Plan: **Decided: Mason, the pain rules as written. Caleb: everything on the hands on his parallettes, balance and tests included. His wrist limit is 2 out of 10, his wrist minutes go up 5 to 10% a week, he skips the fingertip drills unless they're pain-free, and he gets it examined if it worsens across a week of reduced load.** It's in "Mason and Caleb" and 4.1. The details of the injury are **still open as OQ-9**.
 - **OQ-5. The targets in section 1.4.** Do you accept them, or does the press come first? If the press matters more than the split, I'd drop the front split to one maintenance session and make Wednesday a third hard press day. That raises the odds a little. A floor press by March stays unlikely either way. Default: all three goals as written.
 	- Mason- I feel much closer to getting a split than a press handstand. Like I said, if I really warm up, I can do a split (barely)
+	- → Plan: **Decided: all three goals as written, and the split keeps its full hard Wednesday.** It isn't demoted for the press. Since the hour already gets you a bare split, the split target in plain words is "a split after twelve minutes instead of an hour." It's in "The plan on one page" and 1.4.
 - **OQ-6. Split sides.** Both sides, or your better side first? Default: both trained and logged, and the better side is the one measured against the target.
 	- Mason- I've balanced them out so that they are close to the same. I want to move forward symmetrically. If I notice one is better than the other, I put extra time into the bad one. They have flipped back and forth and are now pretty equal.
+	- → Plan: **Decided: symmetrical. Both sides are measured against the target, not just the better one.** Alternate which side goes first. A side more than about an inch behind goes first and gets an extra set until they're level. It's in 1.4, 4.6 and Phase 3's Done-when line about the split and pancake.
 - **OQ-7. Time.** Can you do 80 to 90 minutes three days a week, and what time of day? Default: as written, at the same hour each day.
 	- Mason- I can do 80-90min three days a week for sure
+	- → Plan: **Decided: the long days stay at 80 to 90 minutes.** Picking the hour is a checkbox in Today's set-up and in P1.1, not a question. Late afternoon is slightly better for range.
 - **OQ-8. Equipment.** Do you have parallettes, a wedge, boxes of different heights, light plates or kettlebells, and sliders? Default: blocks, a chair or box, socks, a dowel and one 5 to 10 lb weight.
 	- Mason- I have paralletes of various heights, wedges, handstand blocks, firm mats of various sizes, dowels, and stuff like that. I also have crash mats, frabrics, slings, and metal bars. I don't have kettlebells, plates, or sliders. Not opposed to buying them if needed.
+	- → Plan: **Decided: buy furniture sliders and a pair of light adjustable dumbbells (from 5 lb, in 2.5 or 5 lb steps) before week 3.** No kettlebell or plates. Until they arrive: socks on a smooth floor, single-leg bridges in place of slider curls, and a water jug for the wrist curls. Handstand blocks are the raised-feet platform. The crash mat is for bails and the Phase 3 floor work. The fabrics, slings and bars aren't used. It's in "Gear" at the top and in P1.1.
+
+# Version history
+
+- **v0.3 (12/14/2026):** made the doc approachable. "Today" (Monday's baseline session, step by step), "The rest of this week" (Tuesday to Sunday) and "The plan on one page" now sit at the top, and everything else is marked as reference. A new "Mason and Caleb" section folds in your answers. OQ-1 to OQ-8 are answered and moved to Resolved questions. OQ-9 (Caleb's wrist) is added. The split target is now both sides. The gear list and buying list are added. The tennis reset is now measured in the log.
+- **v0.2 (12/13/2026):** the first full plan: honest verdict, routines, three phases, tests, pain rules and research.
