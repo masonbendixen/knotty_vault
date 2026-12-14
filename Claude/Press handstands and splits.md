@@ -1164,6 +1164,7 @@ Pointers for [[Higher tier Knotty Yoga Memberships]]. Nothing here changes that 
 Waiting on you: OQ-9. It has a default, so it doesn't block anything.
 
 - **OQ-9. Caleb's wrist.** What is it (a diagnosis, if he has one), which side of the wrist hurts, and which positions set it off: bent back, twisting, or gripping? Has anyone examined it? Parallettes suggest it's the bent-back position, but a pain on the little-finger side would change which drills he skips. Default: treat it as pain with the wrist bent back, with the rules in "Mason and Caleb" (parallettes for everything, a 2 out of 10 limit, wrist minutes up 5 to 10% a week).
+- Mason- he fell off a bike ten years ago. He did not have insurance at the time. He wore sling and let it heal. When he later had 
 
 # Resolved questions
 
