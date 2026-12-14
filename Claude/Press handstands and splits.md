@@ -1022,4 +1022,4 @@ Each has a default, so nothing here blocks Monday.
 - **OQ-7. Time.** Can you do 80 to 90 minutes three days a week, and what time of day? Default: as written, at the same hour each day.
 	- Mason- I can do 80-90min three days a week for sure
 - **OQ-8. Equipment.** Do you have parallettes, a wedge, boxes of different heights, light plates or kettlebells, and sliders? Default: blocks, a chair or box, socks, a dowel and one 5 to 10 lb weight.
-	- Mason- I have paralletes of various heights, wedges, handstand blocks, firm mats of various sizes, dowels, and stuff like that. I also have crash mats, fr
+	- Mason- I have paralletes of various heights, wedges, handstand blocks, firm mats of various sizes, dowels, and stuff like that. I also have crash mats, frabrics, slings, and metal bars. I don't have kettlebells, plates, or sliders. Not opposed to buying them if needed.
