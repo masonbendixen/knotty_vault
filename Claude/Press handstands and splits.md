@@ -1008,7 +1008,9 @@ Pointers for [[Higher tier Knotty Yoga Memberships]]. Nothing here changes that 
 Each has a default, so nothing here blocks Monday.
 
 - **OQ-1. Your ages.** Past about 45 I'd use the gentler spacing in section 7.8. Default: the plan as written.
+	- Mason- I'm 51 and very active. Caleb is 37 and the same.
 - **OQ-2. Caleb's level.** The Overview describes yours. Is his handstand, split and pancake close to yours? Default: he runs the same week-1 tests and starts each ladder where his numbers put him.
+	- Mason- He
 - **OQ-3. Tennis and acro.** Which days, how long, how hard, and in acro who bases? After tennis, how long does the reset last, and does it hit the split, the pancake or both? Default: sport on Saturday, and the rules in section 3.5.
 - **OQ-4. Injuries, now or before.** Wrists, elbows, shoulders, the top of the hamstring, groin, low back. Any pinch at the front or side of the hip in a straddle? Default: none, and the pain rules as written.
 - **OQ-5. The targets in section 1.4.** Do you accept them, or does the press come first? If the press matters more than the split, I'd drop the front split to one maintenance session and make Wednesday a third hard press day. That raises the odds a little. A floor press by March stays unlikely either way. Default: all three goals as written.
