@@ -5614,7 +5614,7 @@ These are bigger than a fix with a test. Each one changes what a page can do, or
   - **The activation-token attempt count** is written outside the transaction that fails.
   - **`get_scaled_photo`** stores only the sizes the site asks for.
 
-Split for two streams (D7), 12/8 (agentic development plan, Phase 5). Each part below is a work item (`new_item.ps1` makes it from its Touches line); a part in honuware and an app becomes one item per repo, honuware's first. Parts with no hot file in common run side by side.
+Split for two streams (D7), 12/8 (agentic development plan, Phase 5). Each part below is a work item (`wst createTask` makes it from its Touches line); a part in honuware and an app becomes one item per repo, honuware's first. Parts with no hot file in common run side by side.
 
 #### 12.4a Manage Products writes money and access rows through its own endpoints *(finding 3, first half)*
 
