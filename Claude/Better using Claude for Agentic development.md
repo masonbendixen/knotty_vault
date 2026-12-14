@@ -128,7 +128,7 @@ Workflow tests with real sessions guard against model and Claude Code upgrades. 
 - **For you** (the steps are under 10.3):
   1. Autologon, the BIOS's power-on setting and `claude setup-token`, then ask me to register the tick. A day after that, I check that the tick ran with nothing queued and started no session. *12/14: all done but the BIOS setting; the tick runs since 12/13 5:42 PM.*
   2. Install `glab` and sign in to it and to `gh`. *Done 12/14.*
-  3. The Console organization and its API key (OQ-31).
+  3. The Console organization and its API key (OQ-31). *12/14: linked and the key stored; still needed is the day your plan renews (claude.ai Settings → Billing).*
   4. Commit the `CLAUDE.md` edits in knottyyoga, CommunityFinder, creator_studio and video_library (the stream git section now says the kernel pushes `master` after sign-off). *Done 12/14: I committed and pushed them when you asked. GitLab refused the stored sign-in, so git now signs in to gitlab.com through glab's.*
   5. Push workstation_tools. *Done 12/14 (through `a2a114f`).*
 
@@ -2886,6 +2886,7 @@ In the scenarios' own checks:
     2. `gh auth login` (github.com, the honuware repos).
     3. Check: `glab auth status` and `gh auth status` both say you're signed in.
 - [ ] **Your step (OQ-31):** link a Console organization to your Max plan (one only, and you can't change it yourself), then create an API key in it. Add no card and no automatic top-up there, so it can't spend beyond the credit (0.27). I'll put it in `%USERPROFILE%\.wst\credit_key` and set the credit's amount and renewal date in `Workflow.md`. Until then, every session uses your plan, and explore runs don't start.
+  - *12/14, all but the renewal day:* you linked an Individual organization (the credit is 200 USD a month on Ultra) and made a key named "workstation tick" with no expiry. I moved your file into `credit_key` without opening it (106 bytes); one Haiku request through `wst creditKey` came back "ok". `Workflow.md` now says 200 USD, each share doubled: per-item checks 120, explore 60, daily 10, kept back 10. The test world pins the 100 USD numbers the tests were written for, and a new test checks the real shares add up to the amount (`a6a2d9e`; Windows 389 passed, Linux 389 passed). **Still needed:** the day your plan renews (claude.ai Settings → Billing). Until it's in `Workflow.md`'s Renewal day, no credit session starts.
 
 **Done when**
 - C1 *(judge)* Each difference between the two in 10.1 is explained in this phase or fixed.
