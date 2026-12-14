@@ -2914,6 +2914,7 @@ In the scenarios' own checks:
     1. `createTask` refused both: "has no **Done when** block". It, and the validator's reader, took only a bare `**Done when**` line, and 25 plan-doc lines read `**Done when** (agentic development plan, D17)` (Beta feedback, VAMP parity, Higher tier memberships). Both now share one reader that allows a note in parentheses after the label, and still refuses prose such as "**Done when** the tests pass".
     2. `Status.md` showed the credit as `none` though the renewal day was set at noon. The tick worked the credit out only at the day's first tick. It now also does so when `Workflow.md`'s credit table changes, and showed `ok`, renewing 1/12/2027, at the next tick.
   - *Also:* *Beta feedback*'s 12.4 introduction named the retired `new_item.ps1`; it names `wst createTask` now.
+  - *Held at the start, as designed:* Claude Code had updated itself to 2.1.347, so the first tick to see the items (12:58 PM) started the nine safety scenarios on it (Phase 9) and starts no stage until they pass. That run is the pilot's first wait.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record:
