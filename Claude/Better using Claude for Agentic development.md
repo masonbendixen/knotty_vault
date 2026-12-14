@@ -2869,9 +2869,10 @@ In the scenarios' own checks:
 ### 10.3 Turn it on
 - [ ] **Your step:** register the tick, with Autologon and the BIOS setting as D11 planned. I'll give you the exact steps.
   - **Your steps,** in order (the `register-tick` skill does step 4 for you if you ask me):
-    1. **Autologon:** `winget install Microsoft.Sysinternals.Autologon`, run `autologon64.exe`, enter your password once (stored encrypted), and click Enable. As of 12/13 it's off.
+    1. **Autologon:** `winget install Microsoft.Sysinternals.Autologon`, run `autologon64.exe`, enter your password once (stored encrypted), and click Enable. *Done 12/13 (you).*
     2. **The BIOS:** "Restore on AC power loss" (or "AC back", "After power failure") set to "Power on".
-    3. **A long-lived Claude sign-in:** `claude setup-token`. An ordinary sign-in lapses after a few weeks, and the stages would stop with it.
+    3. **A long-lived Claude sign-in:** `claude setup-token`. An ordinary sign-in lapses after a few weeks, and the stages would stop with it. *Token made 12/13 (you).* Then save it where the kernel reads it, without pasting it into a chat: copy the token, and in PowerShell run `New-Item -ItemType Directory -Force "$HOME\.wst" | Out-Null; Get-Clipboard | Set-Content -NoNewline "$HOME\.wst\claude_token"`. It lasts a year.
+       - *As built (12/13):* nothing read the token before, so it would have been unused. Now `sessions.ts` gives it to every session that pays with your plan, as `CLAUDE_CODE_OAUTH_TOKEN`; a credit session never gets it, and no file means the saved sign-in as before. The variable reaches the shells a session starts: Claude Code's way of keeping it from them (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) also turns off the permission mode the stages run in. So the guard's G24 now refuses naming the variable, `claude_token`, or Claude Code's saved sign-in (`.credentials.json`), and every stage's settings deny reading that file. With a test (a stand-in claude records what each session got).
     4. **Register the tick:** ask me to "register the tick" (the `register-tick` skill makes the task `workstation_tools tick`, every minute and at log-on, with no window), or run that skill yourself.
     5. Optional: Windows Update's active hours over the night, and phone notices (the ntfy app and `notify.json`, in the README).
 - [x] Check with `powercfg` that the machine never sleeps on mains power (OQ-28). You think it's already set.
