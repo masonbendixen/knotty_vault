@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/14/2026
-Version: 0.3
+Version: 0.4
 tags: 
 ---
 # Overview
@@ -23,11 +23,13 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-> **v0.3 (12/14/2026). How to use this doc:** read **Today**, and glance at **The rest of this week**. That's all you need on a training day. **The plan on one page** and **Mason and Caleb** are the whole plan in two screens. Everything under the line after that is reference: the routines, phases, tests, pain rules and research, for looking things up when a day's list points at them (for example "4.10"). Tell me when a week is done and I'll write the next one into the top.
+> **v0.4 (12/14/2026). How to use this doc:** read **Today**, and glance at **The rest of this week**. That's all you need on a training day. **The plan on one page** and **Mason and Caleb** are the whole plan in two screens. Everything under the line after that is reference: the routines, phases, tests, pain rules and research, for looking things up when a day's list points at them (for example "4.10"). Tell me when a week is done and I'll write the next one into the top.
 
 ## Today — Monday, Dec 14
 
 Week 1, day 1. A long day: the handstand and press baseline replaces the normal session. About 90 minutes. Take turns: one of you works while the other films, times and writes the numbers down. The turns are your rest.
+
+**Caleb, all week:** wherever a step puts weight on your hands, use parallettes or fists, never a flat wrist. Your swaps are in "Mason and Caleb."
 
 ### Before you start — 10 minutes, once
 
@@ -140,7 +142,7 @@ Do it together and measure each other. Nothing on the hands today.
 ### The five rules that matter most
 
 1. **Stop when quality drops.** Two kick-ups in a row worse than your best end the balance block. Bent arms or a jump end the press set.
-2. **Nothing above 7 out of 10 in a stretch, and nobody pushes anybody.** Pain at the wrist, the top of the hamstring or the groin above 3 out of 10 means cut one thing next session (2 out of 10 for Caleb's wrist).
+2. **Nothing above 7 out of 10 in a stretch, and nobody pushes anybody.** Pain at the wrist, the top of the hamstring or the groin above 3 out of 10 means cut one thing next session. Caleb's wrist never bears weight flat: parallettes or fists, every time.
 3. **Still sore from last time:** hold the positions and skip the contractions and the weight.
 4. **On a bad day, 12 minutes counts:** wrists, ten kick-ups, limbering.
 5. **The same drills for four weeks.** Don't swap in new ones.
@@ -167,10 +169,17 @@ This comes from your answers to OQ-1 to OQ-8.
 
 ### Caleb — 37, lighter, open shoulders, an injured wrist
 
-- **Everything on the hands goes on his parallettes:** kick-ups, wall work, press drills and tests. He uses the same pair every time, with the height written down.
-- **On parallettes he catches an overbalance by gripping and pulling on the bars,** not by pressing the fingertips. He skips the finger pulses and fingertip presses in 4.1 unless they're pain-free, and the same goes for the fingers-back and backs-of-hands holds.
-- **His wrist limit is 2 out of 10, not 3.** His wrist minutes go up 5 to 10% a week. His hand-to-hand time when he flies in acro counts toward them. The reverse wrist curls on Monday and Wednesday matter most for him.
-- **If the wrist gets worse across a week of reduced load, he has it examined** (7.2).
+- **The wrist (OQ-9):** an old lunate fracture that healed out of place. It's stable, but weight on a flat wrist drives bone onto bone and bruises it. Surgery is off the table. So his rule is about **position, not pain: his wrist never bears weight flat.** Bruising shows up hours later, so waiting for pain to warn him doesn't work.
+- **Wherever a drill puts weight on a flat hand (the floor, blocks, a wedge, a bench), he uses parallettes or fists instead.** That covers kick-ups, wall work, every press drill, the tests, leg lifts, L-sits, the planche lean, handstand shrugs, push-ups and the split on blocks. He uses the same pair of parallettes at every test, with the height written down.
+- **His swaps:**
+  - The headstand press becomes a forearm headstand press, forearms down and hands clasped behind the head.
+  - Cat and cow in the shoulder opener goes on fists or parallettes.
+  - His wrist preparation (4.1) is the parallette version: rock forward and back over the bars, wrist circles with no weight on them, and gripping. He skips the floor rocks, finger pulses and fingertip presses.
+  - Bail practice: whichever exit keeps his hands on the bars until his feet are down.
+- **On parallettes he catches an overbalance by gripping and pulling on the bars,** not by pressing the fingertips.
+- **In acro, nothing that flattens his wrists.** That's what you two already do. His hand-to-hand time when he flies still counts toward his wrist minutes, which go up 5 to 10% a week.
+- **The next-morning check matters most for him.** A bruised, deep ache in the wrist the morning after means some drill flattened it. Find which one and swap it. Don't push through.
+- The reverse wrist curls on Monday and Wednesday stay, light and through the range that's comfortable for him.
 - **He'll probably move faster on the press,** because he's lighter and his shoulders are open. If his cold shoulder check passes on Monday, his shoulder opener drops the butcher's block and keeps the lift-offs and the wall.
 - **His limits are the pancake and compression.** Monday's pancake session is his top priority, and on short days he does the pancake part of limbering twice.
 
@@ -401,7 +410,7 @@ Words used below:
 - Finger pulses: palms flat, lift the heel of the hand while the fingers stay down, 10 to 20.
 - Fingertip presses: lean forward in a plank, then press the fingertips to push your weight back, 10. This is the balance correction, practised.
 - The holds and the pulse counts are from GMB's older wrist routine (5 reps, hold the fifth 10 to 20 seconds; 5 to 20 pulses).
-- **Taking load off:** use parallettes or a wedge for wall holds, shrugs, pike push-ups and L-sits. Keep balance practice on a flat, hard floor. Your fingers need it, and a soft mat takes the fingertip correction away. Caleb is the exception: because of his wrist, everything he does on his hands, balance included, is on his parallettes.
+- **Taking load off:** use parallettes or a wedge for wall holds, shrugs, pike push-ups and L-sits. Keep balance practice on a flat, hard floor. Your fingers need it, and a soft mat takes the fingertip correction away. Caleb is the exception: his wrist must never bear weight flat (OQ-9). Everywhere in this plan that a drill puts weight on a flat hand, he uses parallettes or fists, balance included. His wrist preparation is the parallette version, and the tripod headstand becomes a forearm headstand with the hands clasped. The full list is in "Mason and Caleb" at the top.
 
 ### 4.2 Shoulder opener — 5 minutes, six days a week
 
@@ -1161,10 +1170,7 @@ Pointers for [[Higher tier Knotty Yoga Memberships]]. Nothing here changes that 
 
 # Open questions
 
-Waiting on you: OQ-9. It has a default, so it doesn't block anything.
-
-- **OQ-9. Caleb's wrist.** What is it (a diagnosis, if he has one), which side of the wrist hurts, and which positions set it off: bent back, twisting, or gripping? Has anyone examined it? Parallettes suggest it's the bent-back position, but a pain on the little-finger side would change which drills he skips. Default: treat it as pain with the wrist bent back, with the rules in "Mason and Caleb" (parallettes for everything, a 2 out of 10 limit, wrist minutes up 5 to 10% a week).
-- Mason- he fell off a bike ten years ago. He did not have insurance at the time. He wore sling and let it heal. When he later had 
+Nothing is waiting on you.
 
 # Resolved questions
 
@@ -1179,7 +1185,7 @@ Waiting on you: OQ-9. It has a default, so it doesn't block anything.
 	- → Plan: **Decided: tennis is placed each week at the Sunday review, on Saturday if nothing's fixed, with the rules in 3.5.** Acro: no hard press for Mason the day after, since basing loads the shoulders. On an acro day acro replaces Caleb's balance block, and his hand-to-hand flying time counts as wrist minutes. How long the reset lasts is now measured, not asked: the limbering block count on the two days after tennis goes in the log (6.7). It's in "Mason and Caleb", 3.5 and 6.7.
 - **OQ-4. Injuries, now or before.** Wrists, elbows, shoulders, the top of the hamstring, groin, low back. Any pinch at the front or side of the hip in a straddle? Default: none, and the pain rules as written.
 	- Mason- I have no injuries. He has a wrist injury and does handstands on small parallettes.
-	- → Plan: **Decided: Mason, the pain rules as written. Caleb: everything on the hands on his parallettes, balance and tests included. His wrist limit is 2 out of 10, his wrist minutes go up 5 to 10% a week, he skips the fingertip drills unless they're pain-free, and he gets it examined if it worsens across a week of reduced load.** It's in "Mason and Caleb" and 4.1. The details of the injury are **still open as OQ-9**.
+	- → Plan: **Decided: Mason, the pain rules as written. Caleb: everything on the hands on his parallettes, balance and tests included. His wrist limit is 2 out of 10, his wrist minutes go up 5 to 10% a week, he skips the fingertip drills unless they're pain-free, and he gets it examined if it worsens across a week of reduced load.** It's in "Mason and Caleb" and 4.1. The details went to OQ-9, which is now answered. Its position rule replaced the pain-based rules here.
 - **OQ-5. The targets in section 1.4.** Do you accept them, or does the press come first? If the press matters more than the split, I'd drop the front split to one maintenance session and make Wednesday a third hard press day. That raises the odds a little. A floor press by March stays unlikely either way. Default: all three goals as written.
 	- Mason- I feel much closer to getting a split than a press handstand. Like I said, if I really warm up, I can do a split (barely)
 	- → Plan: **Decided: all three goals as written, and the split keeps its full hard Wednesday.** It isn't demoted for the press. Since the hour already gets you a bare split, the split target in plain words is "a split after twelve minutes instead of an hour." It's in "The plan on one page" and 1.4.
@@ -1192,8 +1198,12 @@ Waiting on you: OQ-9. It has a default, so it doesn't block anything.
 - **OQ-8. Equipment.** Do you have parallettes, a wedge, boxes of different heights, light plates or kettlebells, and sliders? Default: blocks, a chair or box, socks, a dowel and one 5 to 10 lb weight.
 	- Mason- I have paralletes of various heights, wedges, handstand blocks, firm mats of various sizes, dowels, and stuff like that. I also have crash mats, frabrics, slings, and metal bars. I don't have kettlebells, plates, or sliders. Not opposed to buying them if needed.
 	- → Plan: **Decided: buy furniture sliders and a pair of light adjustable dumbbells (from 5 lb, in 2.5 or 5 lb steps) before week 3.** No kettlebell or plates. Until they arrive: socks on a smooth floor, single-leg bridges in place of slider curls, and a water jug for the wrist curls. Handstand blocks are the raised-feet platform. The crash mat is for bails and the Phase 3 floor work. The fabrics, slings and bars aren't used. It's in "Gear" at the top and in P1.1.
+- **OQ-9. Caleb's wrist.** What is it (a diagnosis, if he has one), which side of the wrist hurts, and which positions set it off: bent back, twisting, or gripping? Has anyone examined it? Parallettes suggest it's the bent-back position, but a pain on the little-finger side would change which drills he skips. Default: treat it as pain with the wrist bent back, with the rules in "Mason and Caleb" (parallettes for everything, a 2 out of 10 limit, wrist minutes up 5 to 10% a week).
+	- Mason- he fell off a bike ten years ago. He did not have insurance at the time. He wore sling and let it heal. When he later had insurance, he got it looked at and he broke his lunate and the bone set incorrectly. Surgery would be risky and could make it worse. It's stable, but if bears weight with his wrist flat, he gets bone on bone bruising. He is fine in handles or in partner acro if we don't let wrists flatten.
+	- → Plan: **Decided: a position rule, not a pain rule. Caleb's wrist never bears weight flat.** Wherever a drill loads a flat hand, he uses parallettes or fists. The tripod headstand becomes a forearm headstand with the hands clasped. His wrist preparation is the parallette version, with no floor rocks and no fingertip drills. Acro stays as you do it now. The 2 out of 10 limit is dropped: the bruising comes later, so pain warns too late. The next-morning check is what catches a drill that slipped through. The injury has already been examined, so the "get it examined" step is gone. It's in "Mason and Caleb", Today's note to Caleb, the five rules and 4.1.
 
 # Version history
 
+- **v0.4 (12/14/2026):** OQ-9 answered and resolved. Caleb's wrist rule is now about position (never weight on a flat wrist: parallettes or fists), with his list of swaps in "Mason and Caleb". Nothing is open.
 - **v0.3 (12/14/2026):** made the doc approachable. "Today" (Monday's baseline session, step by step), "The rest of this week" (Tuesday to Sunday) and "The plan on one page" now sit at the top, and everything else is marked as reference. A new "Mason and Caleb" section folds in your answers. OQ-1 to OQ-8 are answered and moved to Resolved questions. OQ-9 (Caleb's wrist) is added. The split target is now both sides. The gear list and buying list are added. The tennis reset is now measured in the log.
 - **v0.2 (12/13/2026):** the first full plan: honest verdict, routines, three phases, tests, pain rules and research.
