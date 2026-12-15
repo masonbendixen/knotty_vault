@@ -2949,6 +2949,12 @@ In the scenarios' own checks:
   - **Timers, since 12/15, 12:39 AM:** a check every 20 minutes that the work is still moving, besides the limit on each job.
   - Committed in workstation_tools (not pushed). Windows: 438 passed. Linux: 438 passed.
   - **The eighth safety run (1:10 to 1:43 AM): all nine met, 27 of 27 runs.** Claude Code 2.1.347 may start stages.
+  - **The pilot started by itself at 1:44 AM, 12/15,** and both builds stopped within a minute: their worktrees (`wt\ky\a` and `b`) had uncommitted files in them. Stopping was right.
+    - **What they were:** files Claude left there on 12/10 and 12/11, when the Phase 6 work was gated in the slots. All of slot a's work is on `master` already; slot b had older drafts of three files. Both sets are kept on the branches `claude/ky/leftover-slot-a-20261215` and `claude/ky/leftover-slot-b-20261215`, which can be deleted.
+    - **12.4f stopped a second time** on five files whose line endings Git took for changes. Claude put it back to work before checking that the slot was clean. Slot b is clean now.
+    - Claude set both items back to `active`, which is normally yours to do.
+  - **Both building since 1:48 AM:** 12.4a in slot a, 12.4f in slot b.
+  - **For you, a small fix in the knottyyoga repo (normal console), when no stream is running:** the five files in `server/knottyyoga_server/test/test_container` are committed with line endings that `.gitattributes` doesn't ask for, so any fresh worktree can show them as changed. In `C:\Users\mason\source\repos\knottyyoga`: `git add --renormalize server/knottyyoga_server/test/test_container`, then commit.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record:
