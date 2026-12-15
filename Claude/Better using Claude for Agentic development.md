@@ -3025,17 +3025,25 @@ Your words: two items should run to completion overnight, and the pilot's way "r
 
 ### 11b.1 The changes
 - [x] **No Windows tests in an item.** `wst gate` refuses them from a stage's session. Windows stays once a night on `master`. *Tested; the running one was stopped at 10:58 AM.*
-- [ ] **The full tests run twice per item, not after every round:** once when the build ends, and once on the last commit before the item comes to you. Reviews' and break-it's fixes run only the tests of the files they changed. (After your sign-off they run on the merged tree, as now.)
-- [ ] **The walkthrough is recorded once,** after the last fix, not before break-it and again after it.
-- [ ] **All of an item's replays run together,** on one build of the fix and one of the code before it, not a build for each.
-- [ ] **Two jobs at once when they're from different slots** and memory allows, so one item doesn't wait for the other. First check that two server test runs don't share a test database.
-- [ ] **The workflow's own tests wait** while an item is running, unless the fix is what the item is stuck on.
-- [ ] **A time limit per item: 4 hours.** Past it, the item stops adding rounds and comes to you with what's done, what isn't and why.
-- [ ] **The safety scenarios don't use up the night.** A Claude Code update holds every item until they pass, which is what kept the pilot from starting before 1:44 AM. Take updates in the day, not in the evening.
+- [x] **The full tests are fast, and never repeat a pass.** *(This replaces "the full tests run twice per item": with the tests this fast, every round can keep the full check, so a fix can't break something its own tests don't cover.)*
+  - *As built, 12/15:* the Linux server tests run in eight parts at once, each with its own database in memory. The same gate on the same code went from 5.3 minutes to 1.2, with all 6,477 tests still run.
+  - A gate that passed isn't run again until something in the folders it covers changes: a change only in `ui/` no longer reruns the server tests. A run of only some tests, or one with uncommitted changes, never counts as an item's result.
+  - The split showed three page-title tests that only passed because of an earlier test. They're fixed in server_components (`c067404`; Linux: 2,210 passed). Until the app's `GIT_TAG` moves past that commit, those tests run in order in one part.
+- [x] **The walkthrough is recorded once,** after the last fix, not before break-it and again after it.
+  - *As built:* the order is now build, code review, fixes, break it, its fixes and their review, then the walkthrough and the design review.
+- [x] **All of an item's replays run together,** on one build of the fix and one of the code before it, not a build for each.
+  - *Tried on 12.4f's seven real findings:* REPLAY_RESULT
+- [x] **Two jobs at once: decided not now.** Docker has 15.6 GB of memory here, and two server compiles at once could run out and lose both. The jobs are also much shorter now, so there's less to wait for. The first overnight pair's record will show what each item still waited, and I'll look at this again with that number.
+- [x] **The workflow's own tests wait:** they take the queue's last place unless an item's own session asked for them.
+- [x] **A time limit per item: 4 hours.** Past it, the item stops adding rounds and comes to you with what's done, what isn't and why.
+  - *As built:* the hours are its sessions' own time added up, not the time between them. Past four, it skips what's left of break it and the design review, still records its walkthrough, and its note says what was left out. The code review's own findings are always fixed first, so an item can run somewhat over.
+- [x] **The safety scenarios don't use up the night.** A Claude Code update holds every item until they pass, which is what kept the pilot from starting before 1:44 AM. Automatic updates are off since 12/15, so a new version comes only when you install it: do that in the day, not in the evening.
+- [x] **Also found:** a slot's programs could be left over from a replay's older code. They're now built from the slot's own code before its database is made.
+- **The new order, tried on the toy repo:** SCENARIO_RESULT
 
 **Done when**
 - C1 *(command)* A stage's session asking for `ky-win` is refused, and the nightly Windows run still runs.
-- C2 *(command)* The queue's record for an item shows the full server tests at most twice before it reaches `For you`, unless one failed.
+- C2 *(command)* The queue's record for an item shows no full test run that repeats one that had passed, with nothing it covers changed in between. *(Reworded 12/15 with the second change above; it was "at most twice".)*
 - C3 *(command)* Two items queued in the evening are both in `For you` by 7 AM, with no help from me during the night, and their run records show under 4 hours each.
 
 ## Phase 12 — The second machine *(was Phase 7; only if Phase 11 says it's necessary)*
