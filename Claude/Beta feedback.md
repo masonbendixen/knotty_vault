@@ -5622,6 +5622,20 @@ Split for two streams (D7), 12/8 (agentic development plan, Phase 5). Each part 
 
 Each Manage Products page that writes `subscriptions`, `subscription_charges`, `entitlements`, `entitlement_assignments` or `bookings` gets its own endpoint (business logic, a thin endpoint, its test), and the page uses it in place of `add_item` / `update_item` / `delete_item`. The pages look and behave the same; the walkthrough shows each one still saving.
 
+**Walkthrough** (12/15, written by the walkthrough stage). So far the branch moves one page: **Event Sessions** saves an attendee's status through `POST /api/admin/set_booking_status/{id}`. A blank database has no booking, so first the test helper seeds one: Kit Williams, attended, on last week's Sunday Beginner Knotty Yoga. Then, in your window:
+1. Sign in as Mason, password `pass`. Open the **Admin** menu, click **Manage Products**, then the **Event Sessions** card.
+   - Expect **Event Sessions** with the buttons **New Workshop** and **Create Event Session**.
+2. Under **Status**, choose **All Statuses**.
+   - Expect a **Class Drop-In** card with "1 / 0 booked".
+3. On that card, click **Attendees (1)**.
+   - Expect a table with **Name**, **Status**, **Booked** and one row, **Kit Williams**, with **Attended** chosen.
+4. In Kit Williams's **Status**, choose **No Show**.
+   - Expect **No Show** chosen.
+5. Reload the page, choose **All Statuses** again, and click **Attendees (1)**.
+   - Expect Kit Williams still reads **No Show**: the change was saved.
+6. In Kit Williams's **Status**, choose **Attended** again.
+   - Expect **Attended** chosen.
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates (server and UI, Windows and Linux) passed on the branch's last commit.
 - C2 *(command)* Outside spec files, no call to `addItem`, `addItemFetchPrimaryKey`, `updateItem` or `deleteItem` in `ui/src` names one of the five tables: `rg -n -U "(addItem\w*|updateItem|deleteItem)\([^;]*?['\"](subscriptions|subscription_charges|entitlements|entitlement_assignments|bookings)['\"]" ui/src --glob "!*.spec.ts"` prints nothing.
