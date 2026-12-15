@@ -5661,6 +5661,14 @@ The shared endpoint handler turns `Json::TypeError` into a 400, and the endpoint
 
 A declined card or an unknown product answers 400 with a `code` as well as the message, and the checkout pages use the code. Test per refusal; the walkthrough shows a declined card (the sandbox's declining card).
 
+**12.4f as built** *(12/15/2026, branch `claude/ky/beta-12.4f`)*:
+- **Server:** a new `Payment::PaymentRefusalCode` / `PaymentRefusalResponse` (`payment_refusal.h`) gives the two codes, `CARD_DECLINED` (any Square decline reason) and `PRODUCT_NOT_FOUND`.
+  - Declined card: `purchase_pay_card`, member and staff signup (`subscriptions`, `admin_subscriptions`) and both membership changes now answer 400 with `code`. Signup and change results carry `declined`.
+  - Unknown product: `purchase_create` (the checkout page's order) and the member signup answer 400 with `code`. The cart and service booking keep their 404 and gain the code, and the change-product 404 gains it too.
+  - Tests: one per refusal at each endpoint, plus `payment_refusal_test.cpp` and the two helper assertions.
+- **UI:** `shared/utils/payment-refusal.ts` reads the code; checkout, cart, event, series and service booking, the membership signup and the membership change panel show the page's own words for each code. The old `type === payment_declined` branches (which the server never sent) are gone. A spec per code each page handles.
+- **Walkthrough:** the declined-card step uses the sandbox's declining card on a membership signup or a checkout.
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates passed on the branch's last commit.
 - C2 *(command)* The branch adds or changes at least one server test per refusal (a declined card; an unknown product) that checks the answer's status is 400 and its body has `code`: `knottyyoga_tests --gtest_filter=<those tests>` passes, and each fails on `base_commit` (run there by the validator).
