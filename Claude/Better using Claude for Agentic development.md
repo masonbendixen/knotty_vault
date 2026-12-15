@@ -2954,6 +2954,8 @@ In the scenarios' own checks:
     - **12.4f stopped a second time** on five files whose line endings Git took for changes. Claude put it back to work before checking that the slot was clean. Slot b is clean now.
     - Claude set both items back to `active`, which is normally yours to do.
   - **Both building since 1:48 AM:** 12.4a in slot a, 12.4f in slot b.
+  - **12.4f was blocked from 3:20 to 3:26 AM by a kernel bug,** with its code done and every gate passed (Linux: 6,466 server and 5,369 UI tests; Windows: the same). The check before a build closes took a word in the repo note's explanation for the name of a gate that never ran. No item in knottyyoga, communityfinder, server_components or the web components could have closed; the scenarios' toy repo has no such explanation, so they never showed it. **Fixed:** the build queue and the check share one reader, tested on the real repo notes. Claude set the item back to `active`, and its attempts back to 0.
+  - **The gates caught a real miss in 12.4a:** its new route had no row in the permission matrix (1 of 6,465 failed). The session added it.
   - **For you, a small fix in the knottyyoga repo (normal console), when no stream is running:** the five files in `server/knottyyoga_server/test/test_container` are committed with line endings that `.gitattributes` doesn't ask for, so any fresh worktree can show them as changed. In `C:\Users\mason\source\repos\knottyyoga`: `git add --renormalize server/knottyyoga_server/test/test_container`, then commit.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
