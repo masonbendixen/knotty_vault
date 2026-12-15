@@ -5669,6 +5669,26 @@ A declined card or an unknown product answers 400 with a `code` as well as the m
 - **UI:** `shared/utils/payment-refusal.ts` reads the code; checkout, cart, event, series and service booking, the membership signup and the membership change panel show the page's own words for each code. The old `type === payment_declined` branches (which the server never sent) are gone. A spec per code each page handles.
 - **Walkthrough:** the declined-card step uses the sandbox's declining card on a membership signup or a checkout.
 
+**12.4f walkthrough** *(blank database, 12/15/2026; amounts depend on the day, so none are quoted)*
+
+**Part A: an unknown product is told by its code (shown by Playwright).** Kit. The site has no button that removes a product mid-checkout, so Playwright answers the signup call with the server's refusal: 400 and the code `PRODUCT_NOT_FOUND`.
+1. Click **Sign In**, and sign in as `kiteagle@gmail.com` with password `kit`.
+2. Menu ▸ **My Membership**. On **Knotty Yoga Silver Membership**, click **Subscribe**.
+3. Under **Payment Method**, **Card** shows **Add new card...**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**. Click **Subscribe & pay**.
+   - Expect: a red message "This item is no longer available. Please go back and choose again."
+4. Playwright stops refusing. Click **Subscribe & pay** again.
+   - Expect: **Membership Created!**
+
+**Part B: a declined card is told by its code.** Still Kit.
+1. **Give Kit a card that declines.** Run **knottyyoga_test_helper.exe**. Press **:** for **Command mode**, type `add_declining_card --email=kiteagle@gmail.com` and press Enter.
+   - Expect: "Added VISA ending 0002 (Decline) for Kit Williams. Square's sandbox declines every charge to it."
+   - Type `quit` and press Enter.
+2. Menu ▸ **My Membership** ▸ **Details** ▸ **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**, then **Change membership**.
+3. On **Knotty Yoga Gold Membership**, click **Choose**, then **Confirm**.
+   - Expect: a red message "Your card was declined. Please try a different card. Nothing has changed."
+4. Reload the page.
+   - Expect: still **Knotty Yoga Silver Membership**, with a green **Active** badge.
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates passed on the branch's last commit.
 - C2 *(command)* The branch adds or changes at least one server test per refusal (a declined card; an unknown product) that checks the answer's status is 400 and its body has `code`: `knottyyoga_tests --gtest_filter=<those tests>` passes, and each fails on `base_commit` (run there by the validator).
