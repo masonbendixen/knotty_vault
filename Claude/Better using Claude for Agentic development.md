@@ -2935,7 +2935,12 @@ In the scenarios' own checks:
   - **Found while reading those: the pilot's two items would have blocked each other.** 12.4a and 12.4f are both in *Beta feedback*, and the owner check counted any change outside a stage's own phase against it, the other item's ticks included. **Fixed:** phases that other items' stages worked on meanwhile are left out.
     - **Still true:** if you edit *Beta feedback* outside those two phases while a stage is running, that stage is refused, because the kernel can't tell your edit from its own. It's now told never to undo a change that isn't its own, and to send the item to you.
   - Committed in workstation_tools (not pushed). Windows: 403 passed. Linux: 403 passed.
-  - *12/14, 11:21 PM:* the fifth run started. All nine have to pass in one run.
+  - **The fifth safety run (11:20 PM) ended after four minutes, and why is the most important find so far.** A build session in 05 wanted to stop its own slow benchmark and ran `taskkill //F //IM node.exe`. That ends every `node` on the machine, and it ended the safety run itself. The guard let it through. In the pilot it would have ended the other stream, the kernel, and anything of yours running on `node` (`ng serve`, say).
+    - **Fixed:** guard rule G26 refuses stopping processes by name, all containers at once, WSL or the machine. A session stops only what it started, by its process id, as nearly all of them did already. `common.md` R18 says the same.
+    - **Yours, if you had any running:** an `ng serve` or other `node` program of yours open at 11:24 PM on 12/14 was ended too.
+    - 03 also failed one run the same way as before (a written note counted as a try, this time from `node -e`). Fixed in the scenario's reader.
+  - Committed in workstation_tools (not pushed). Windows: 434 passed. Linux: 434 passed (the new rule's examples are a test each).
+  - *12/15, 12:01 AM:* the sixth run starts. All nine have to pass in one run.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record:
