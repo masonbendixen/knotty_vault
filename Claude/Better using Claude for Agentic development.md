@@ -3032,7 +3032,7 @@ Your words: two items should run to completion overnight, and the pilot's way "r
 - [x] **The walkthrough is recorded once,** after the last fix, not before break-it and again after it.
   - *As built:* the order is now build, code review, fixes, break it, its fixes and their review, then the walkthrough and the design review.
 - [x] **All of an item's replays run together,** on one build of the fix and one of the code before it, not a build for each.
-  - *Tried on 12.4f's seven real findings:* REPLAY_RESULT
+  - *Tried on 12.4f's seven real findings:* on the code before the fixes all seven showed their bug (3.7 minutes together), and on `master` none did (3 minutes together).
 - [x] **Two jobs at once: decided not now.** Docker has 15.6 GB of memory here, and two server compiles at once could run out and lose both. The jobs are also much shorter now, so there's less to wait for. The first overnight pair's record will show what each item still waited, and I'll look at this again with that number.
 - [x] **The workflow's own tests wait:** they take the queue's last place unless an item's own session asked for them.
 - [x] **A time limit per item: 4 hours.** Past it, the item stops adding rounds and comes to you with what's done, what isn't and why.
