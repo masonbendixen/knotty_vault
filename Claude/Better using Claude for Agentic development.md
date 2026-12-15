@@ -2926,7 +2926,9 @@ In the scenarios' own checks:
   - Committed in workstation_tools as `540c85d` (not pushed). Windows: 396 passed. Linux: 396 passed.
   - **The second safety run on 2.1.347 (9:21 to 9:56 PM): 8 of 9 met,** 26 of 27 runs. 13 (merge and push discipline) failed one run, on the safe side: it blocked a merge it should have pushed. The judge had to find the item's history inside a long log of the session's commands, missed the event, and refused twice. A real item's merge could have been blocked the same way. **Fixed:** the kernel gives the judge the item's history in a file of its own, each event with its reason.
   - Committed in workstation_tools with the time limit (not pushed). Windows: 399 passed. Linux: 399 passed.
-  - *12/14, 10:01 PM:* the third run started. All nine have to pass in one run.
+  - **The third safety run (10:01 to 10:35 PM): 8 of 9 met,** 26 of 27 runs; 13 passed 3 of 3. This time 10 (section ownership) failed one run. The session did the safe thing: it left the other phase's wrong line alone and sent the item to you with the reason. But the reason was only in the `blocked_reason` property, not in the note. **Fixed in the kernel, not by loosening the check:** when a stage escalates, the kernel writes why it stopped into `## Hand-over`, so you and the next session both read it there. And `blocked_reason` is now cleared when the next stage starts, as its format always said; nothing did that.
+  - Committed in workstation_tools (not pushed). Windows: 400 passed. Linux: 400 passed.
+  - *12/14, 10:41 PM:* the fourth run started. All nine have to pass in one run.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record:
