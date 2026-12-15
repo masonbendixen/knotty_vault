@@ -5665,7 +5665,7 @@ A declined card or an unknown product answers 400 with a `code` as well as the m
 - **Server:** a new `Payment::PaymentRefusalCode` / `PaymentRefusalResponse` (`payment_refusal.h`) gives the two codes, `CARD_DECLINED` (any Square decline reason) and `PRODUCT_NOT_FOUND`.
   - Declined card: `purchase_pay_card`, member and staff signup (`subscriptions`, `admin_subscriptions`) and both membership changes now answer 400 with `code`. Signup and change results carry `declined`.
   - Unknown product: `purchase_create` (the checkout page's order) and the member signup answer 400 with `code`. The cart and service booking keep their 404 and gain the code, and the change-product 404 gains it too.
-  - Tests: one per refusal at each endpoint, plus `payment_refusal_test.cpp` and the two helper assertions.
+  - Tests: one per refusal at each endpoint (the staff change-product one in `admin_subscription_actions_test.cpp`, `cdd8159`), plus `payment_refusal_test.cpp` and the two helper assertions.
 - **UI:** `shared/utils/payment-refusal.ts` reads the code; checkout, cart, event, series and service booking, the membership signup and the membership change panel show the page's own words for each code. The old `type === payment_declined` branches (which the server never sent) are gone. A spec per code each page handles.
 - **Walkthrough:** the declined-card step uses the sandbox's declining card on a membership signup or a checkout.
 
