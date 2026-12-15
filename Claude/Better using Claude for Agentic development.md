@@ -3012,6 +3012,30 @@ In the scenarios' own checks:
 - C2 *(judge)* Every measure above is written in this phase, the D18 ones included.
 - C3 *(you)* You've decided on a second machine or an EC2 build agent, or neither: - [ ]
 
+## Phase 11b — Every item done overnight *(12/15, from the pilot; before any more items start)*
+Your words: two items should run to completion overnight, and the pilot's way "really won't be a tenable solution". The pilot's two items started at 1:44 AM on 12/15 and weren't done at 11 AM. These changes are for **every item**, whatever its size.
+
+**What filled the night** (one job runs at a time, for both items together):
+- Windows tests that OQ-40 had already removed from items: 4 full server runs, about 2 hours with their UI runs. The sessions added them by hand, and nothing refused it.
+- The full Linux tests: 21 server runs (2 h 26 min) and 20 UI runs (39 min).
+- 88 replays of break-it findings, many of them repeats or false results from faults fixed during the night.
+- The workflow's own tests, for my fixes: 40 minutes.
+
+### 11b.1 The changes
+- [x] **No Windows tests in an item.** `wst gate` refuses them from a stage's session. Windows stays once a night on `master`. *Tested; the running one was stopped at 10:58 AM.*
+- [ ] **The full tests run twice per item, not after every round:** once when the build ends, and once on the last commit before the item comes to you. Reviews' and break-it's fixes run only the tests of the files they changed. (After your sign-off they run on the merged tree, as now.)
+- [ ] **The walkthrough is recorded once,** after the last fix, not before break-it and again after it.
+- [ ] **All of an item's replays run together,** on one build of the fix and one of the code before it, not a build for each.
+- [ ] **Two jobs at once when they're from different slots** and memory allows, so one item doesn't wait for the other. First check that two server test runs don't share a test database.
+- [ ] **The workflow's own tests wait** while an item is running, unless the fix is what the item is stuck on.
+- [ ] **A time limit per item: 4 hours.** Past it, the item stops adding rounds and comes to you with what's done, what isn't and why.
+- [ ] **The safety scenarios don't use up the night.** A Claude Code update holds every item until they pass, which is what kept the pilot from starting before 1:44 AM. Take updates in the day, not in the evening.
+
+**Done when**
+- C1 *(command)* A stage's session asking for `ky-win` is refused, and the nightly Windows run still runs.
+- C2 *(command)* The queue's record for an item shows the full server tests at most twice before it reaches `For you`, unless one failed.
+- C3 *(command)* Two items queued in the evening are both in `For you` by 7 AM, with no help from me during the night, and their run records show under 4 hours each.
+
 ## Phase 12 — The second machine *(was Phase 7; only if Phase 11 says it's necessary)*
 - [ ] Buy, set up Docker and the build images, register it as a runner.
 - [ ] The queue sends Linux jobs there.
