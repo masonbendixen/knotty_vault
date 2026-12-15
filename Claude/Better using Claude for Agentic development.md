@@ -2947,7 +2947,8 @@ In the scenarios' own checks:
   - Committed in workstation_tools (not pushed). Windows: 438 passed. Linux: 438 passed.
   - **The seventh safety run (12:36 to 1:06 AM): 8 of 9 met,** 26 of 27 runs, the best so far on this version. The one failure, in 12 (choosing what runs), was the judge's: the dispatcher tried an item, the kernel refused it, and the dispatcher recorded that as the reason, as its instructions say. The judge hadn't been shown that part of them and sent it back three times. **Fixed:** every judge now gets the session's whole instructions, not only the rules its criterion names.
   - **Timers, since 12/15, 12:39 AM:** a check every 20 minutes that the work is still moving, besides the limit on each job.
-  - *12/15, 1:08 AM:* the gates, then the eighth safety run. All nine have to pass in one run.
+  - Committed in workstation_tools (not pushed). Windows: 438 passed. Linux: 438 passed.
+  - **The eighth safety run (1:10 to 1:43 AM): all nine met, 27 of 27 runs.** Claude Code 2.1.347 may start stages.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record:
