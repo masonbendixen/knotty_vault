@@ -5683,25 +5683,19 @@ A declined card or an unknown product answers 400 with a `code` as well as the m
 - **UI:** `shared/utils/payment-refusal.ts` reads the code; checkout, cart, event, series and service booking, the membership signup and the membership change panel show the page's own words for each code. The old `type === payment_declined` branches (which the server never sent) are gone. A spec per code each page handles.
 - **Walkthrough:** the declined-card step uses the sandbox's declining card on a membership signup or a checkout.
 
-**12.4f walkthrough** *(blank database, 12/15/2026; amounts depend on the day, so none are quoted)*
+**12.4f walkthrough** *(blank database, 12/15/2026)*
 
-**Part A: an unknown product is told by its code (shown by Playwright).** Kit. The site has no button that removes a product mid-checkout, so Playwright answers the signup call with the server's refusal: 400 and the code `PRODUCT_NOT_FOUND`.
+**What this walkthrough can and can't do.** A scratch database has no Square access token, and the build workflow's guard refuses to set one, so no card can be saved and no charge made. Both refusals are therefore **shown by Playwright**: it answers the signup call with the 400 and `code` the server sends (the shape `payment_refusal_test.cpp` and the endpoint tests pin down), and gives the page a saved card to pay with. What the page says for each code is what's checked here; the real sandbox decline is the **Try it yourself** step in the note.
+
+**Part A: a declined card is told by its code (shown by Playwright).** Kit.
 1. Click **Sign In**, and sign in as `kiteagle@gmail.com` with password `kit`.
-2. Menu ▸ **My Membership**. On **Knotty Yoga Silver Membership**, click **Subscribe**.
-3. Under **Payment Method**, **Card** shows **Add new card...**. Enter `4111 1111 1111 1111`, any future expiry date, any CVV and any ZIP. Type `Good` in **Card nickname (optional)** and click **Save Card**. Click **Subscribe & pay**.
-   - Expect: a red message "This item is no longer available. Please go back and choose again."
-4. Playwright stops refusing. Click **Subscribe & pay** again.
-   - Expect: **Membership Created!**
+2. Menu ▸ **My Membership**. On **Knotty Yoga Silver Membership**, click **Subscribe**. Playwright gives Kit one saved card, which **Payment Method** shows as **Decline (VISA ...0002)**.
+3. Click **Subscribe & pay**. Playwright answers the signup with 400, the code `CARD_DECLINED` and Square's reason.
+   - Expect: a red message "Your card was declined. Please try a different card."
 
-**Part B: a declined card is told by its code.** Still Kit.
-1. **Give Kit a card that declines.** Run **knottyyoga_test_helper.exe**. Press **:** for **Command mode**, type `add_declining_card --email=kiteagle@gmail.com` and press Enter.
-   - Expect: "Added VISA ending 0002 (Decline) for Kit Williams. Square's sandbox declines every charge to it."
-   - Type `quit` and press Enter.
-2. Menu ▸ **My Membership** ▸ **Details** ▸ **Change Payment Method**. In **Payment method**, choose **VISA ••••0002 (Decline)** and click **Save**. Click **Back to My Membership**, then **Change membership**.
-3. On **Knotty Yoga Gold Membership**, click **Choose**, then **Confirm**.
-   - Expect: a red message "Your card was declined. Please try a different card. Nothing has changed."
-4. Reload the page.
-   - Expect: still **Knotty Yoga Silver Membership**, with a green **Active** badge.
+**Part B: an unknown product is told by its code (shown by Playwright).** Still Kit.
+1. Reload the page, and click **Subscribe & pay**. Playwright answers the signup with 400 and the code `PRODUCT_NOT_FOUND`.
+   - Expect: a red message "This item is no longer available. Please go back and choose again."
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates passed on the branch's last commit.
