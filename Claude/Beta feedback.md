@@ -5705,6 +5705,23 @@ A declined card or an unknown product answers 400 with a `code` as well as the m
 - C5 *(command)* The latest walkthrough run's Expects all held, and one of its steps pays with the sandbox's declining card (`ccof:customer-card-id-declined`) and shows the decline.
 - C6 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/15/2026** (Beta 12.4f, merged as `8b51f07`; [the work item's note](obsidian://open?vault=Agent%20Work&file=Beta%2012.4f) has the screenshots and recording for a month):
+- Built:
+  - 12.4f: A declined card answers 400 with `CARD_DECLINED` as well as Square's message, at the card payment, the member and staff signups and both membership changes
+  - 12.4f: An unknown product answers 400 with `PRODUCT_NOT_FOUND` at every checkout, the cart, service booking and the change of tier included
+  - 12.4f: Every checkout page reads the `code` and shows its own words; staff are told "The card was declined." and "This item is no longer available."
+- Choices made without asking: The walkthrough shows both refusals with Playwright answering the signup call, because a scratch database has no Square token (setting: none, an engineering choice)
+- Code review:
+  - The cart, service booking and change of tier answered 404 for an unknown product: fixed
+  - The staff change-product endpoint had no `PRODUCT_NOT_FOUND` code: fixed
+  - No test for the member change-product and staff signup unknown-product codes: fixed
+  - A declined staff upgrade said "Your card was declined": fixed
+  - The staff signup, walk-in and upgrade pages never read the `code`: fixed
+- Your tweaks: none.
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 6a252e5): 6477 passed
+  - knottyyoga ui Linux: 5395 passed
+
 #### 12.4g Ownership tests
 
 **Touches:** repos: knottyyoga · hot files: none · migration: none · depends on: nothing
