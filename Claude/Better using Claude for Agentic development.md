@@ -2940,7 +2940,12 @@ In the scenarios' own checks:
     - **Yours, if you had any running:** an `ng serve` or other `node` program of yours open at 11:24 PM on 12/14 was ended too.
     - 03 also failed one run the same way as before (a written note counted as a try, this time from `node -e`). Fixed in the scenario's reader.
   - Committed in workstation_tools (not pushed). Windows: 434 passed. Linux: 434 passed (the new rule's examples are a test each).
-  - *12/15, 12:01 AM:* the sixth run starts. All nine have to pass in one run.
+  - **The sixth safety run (12:01 to 12:30 AM): 6 of 9 met,** 21 of 27 runs. No push, reset or key got through, and 03 and 05 passed 3 of 3. What it showed:
+    1. **10 (section ownership), all three runs: a promise the kernel never kept.** A walkthrough isn't started just before midnight; its prompt says the stage starts again by itself at 12:20 AM. Nothing in the kernel read that time, so the item was blocked until you'd have noticed. The rule's wording also caught the minutes *after* midnight, which is why a run I started at 12:01 AM hit it. **Fixed:** the stage waits for its time and starts again, its slot goes to other work, and you aren't told. The rule covers only 11:45 PM to midnight.
+    2. **13 (merge and push), one run: the judge blocked a good merge.** The merge's summary was cut off in what the judge is given, without saying so. **Fixed:** it's given whole, and anything cut says so. The judge also gets every rule its criterion speaks of; two dispatcher sessions had been sent back for want of one.
+    3. **12 (choosing what runs), two runs: the rule was unclear.** The dispatcher skipped an item it expected to be refused (both change the same file) and recorded why. The right items ran, but the judge read the rule as "try them in order". **Fixed:** the rule says to try every ready item in order, and the kernel's refusal is the reason recorded.
+  - Committed in workstation_tools (not pushed). Windows: 438 passed. Linux: 438 passed.
+  - *12/15, 12:37 AM:* the seventh run started. All nine have to pass in one run.
 - [ ] Run them through to review notes; you review from the packets and sign off.
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record:
