@@ -5645,6 +5645,21 @@ Each Manage Products page that writes `subscriptions`, `subscription_charges`, `
 - C6 *(command)* The latest walkthrough run's Expects all held, and the run has a step that saves on each page C4 names.
 - C7 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/15/2026** (Beta 12.4a, merged as `0cf7ade`; [the work item's note](obsidian://open?vault=Agent%20Work&file=Beta%2012.4a) has the screenshots and recording for a month):
+- Built:
+  - 12.4a: an attendee's Status on Event Sessions saves through its own route, `POST /api/admin/set_booking_status/{id}`, not the generic write on the bookings table; the page looks the same
+  - The route has its row in the permission matrix, and refuses a waitlisted booking (those are promoted, not set)
+  - A booking with no purchase (a class drop-in) saves No Show without an error
+  - The Create Event Session time-preview spec sets up its own data, so random order no longer fails it
+- Choices made without asking:
+  - The walkthrough uses a class drop-in attendee seeded by the test helper (setting: none, an engineering choice)
+  - The slot's secret key in `stream.json` lost its "=" padding, which the server refuses (setting: none, an engineering choice)
+- Code review: a waitlisted booking could be set straight to confirmed without taking a seat count: fixed
+- Your tweaks: none.
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 6a252e5): 6497 passed
+  - knottyyoga ui Linux: 5415 passed
+
 #### 12.4b The grant loses those tables *(finding 3, second half)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp, app migrations (adds) · migration: app · depends on: 12.4a
