@@ -785,7 +785,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - [ ] **Your step, after Phase 1 lands:** paste it into Manage ▸ Waiver, publish it, then turn on **Require a signed waiver**.
 
 **Done when** (agentic development plan, D17)
-- C1 *(command)* `wst getGateResults --commit HEAD --passed`: the four `ky` gates passed on the branch's last commit.
+- C1 *(command)* `wst getGateResults --commit HEAD --passed`: the item's `ky` gates (Linux server and UI) passed on the branch's last commit. Windows runs once a night on `master`.
 - C2 *(command)* `knottyyoga_tests --gtest_filter=*Waiver*` passes. Each test that expects a `WAIVER_REQUIRED` refusal fails on `base_commit`.
 - C3 *(judge, hard)* Every booking, attendance-plan and check-in path on the base commit calls `RequireSignedWaiver`, and none was missed. The paths to check: `BookingHelper`, `ClassSeriesHelper`, service booking, attendance-plan claims, class check-in, service check-in.
 - C4 *(command)* The latest walkthrough run's Expects all held, and the run covers every case in 1.6.
@@ -802,7 +802,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
   - a formula-injection guard: a cell starting with `=`, `+`, `-` or `@` gets a leading apostrophe.
   - Tests for each.
 - [ ] An endpoint helper that answers `text/csv` with `Content-Disposition: attachment; filename=…`.
-- [ ] Commit and push honuware, wait for CI, then bump both apps' pins.
+- [ ] The server_components item merges first, after your sign-off. Then the knottyyoga item moves its pin (`GIT_TAG`) to the merged commit. CommunityFinder's pin moves when it next needs something from honuware.
 
 #### 2.2 knottyyoga: report rows to CSV
 - [ ] `business_logic/reporting/report_csv.h`: KeyValueTable rows to CSV, with the column order and friendly headers taken from the report. Tests.
@@ -817,8 +817,11 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - [ ] A shared **Download CSV** button on each report and on People. Specs.
 
 **Done when** (agentic development plan, D17)
-- C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
-- C2 *(command)* honuware's `CsvWriterTest.*` passes on Windows and Linux. It covers a quote, a comma, a newline, and each formula-injection character.
+
+*Two work items: the server_components one builds 2.1 and meets C1, C2 and C5. The knottyyoga one builds the rest, after the first has merged, and meets C1, C3, C4 and C5.*
+
+- C1 *(command)* `wst getGateResults --commit HEAD --passed` for the item's own repo.
+- C2 *(command)* honuware's `CsvWriterTest.*` passes on Linux (Windows runs once a night on `master`). It covers a quote, a comma, a newline, and each formula-injection character.
 - C3 *(command)* Every route in 2.3 has a test checking that the CSV's header row matches the JSON report's columns.
 - C4 *(judge)* Every page in 2.3 has the button and a spec that clicks it.
 - C5 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
