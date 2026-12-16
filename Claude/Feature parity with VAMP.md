@@ -855,31 +855,38 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
 
 #### 3.1 Schema
-- [ ] `class_messages`: `id`, `sender_person_id`, `event_session_id` (or `class_instance_id` to reach a whole run), `subject`, `body`, `reply_to`, `recipient_count`, `sent_us`.
-- [ ] `class_message_recipients`: `message_id`, `person_id`, `sent_ok`.
+- [x] `class_messages`: `id`, `sender_person_id`, `event_session_id` (or `class_instance_id` to reach a whole run), `subject`, `body`, `reply_to`, `recipient_count`, `sent_us`.
+  - *As built:* both target columns exist and one is filled; migration `0024_class_messages`, also in a fresh database.
+- [x] `class_message_recipients`: `message_id`, `person_id`, `sent_ok`.
+  - *As built:* `sent_ok` means "handed to the mail queue"; a later send failure is logged, not written back.
 
 #### 3.2 Business logic (`ClassMessageHelper`)
-- [ ] **Recipients:** everyone booked on the session, plus everyone planning to attend (from `GetAttendeesForSession` and the attendance plan), or everyone in a run. People who cancelled or said they can't make it are left out.
-- [ ] **Who may send:**
+- [x] **Recipients:** everyone booked on the session, plus everyone planning to attend (from `GetAttendeesForSession` and the attendance plan), or everyone in a run. People who cancelled or said they can't make it are left out.
+  - *As built:* "booked" is confirmed or attended. A run reaches people booked on its coming sessions and people whose attendance plan holds one of its classes. It reads through its own table helper, not `GetAttendeesForSession`.
+- [x] **Who may send:**
   - the session's instructors, including substitutes and co-instructors;
   - anyone with `manage_class_schedule`.
-- [ ] **Sending:**
+  - *As built:* session staffing replaces the class time's usual team, as elsewhere; assistants don't count.
+- [x] **Sending:**
   - one email per recipient, queued after the synchronous SQL;
   - From is `LoadSenderAddress`;
   - Reply-To follows a studio setting, `class_message_reply_to`: the studio's address (the default) or the sender's;
   - the sender gets a copy;
   - at most 10 messages per sender per hour.
-- [ ] Tests.
+  - *As built:* the shared mail layer has no Reply-To header. With "The studio", replies go to the From address. With "The sender", the email says "To reply, write to" the sender's address; a plain reply still goes to the studio.
+- [x] Tests.
 
 #### 3.3 Endpoints
-- [ ] `POST /api/staff/event_session/<id>/message` and `POST /api/staff/class_instance/<id>/message`.
-- [ ] `GET /api/admin/class_messages`.
-- [ ] Endpoint tests.
+- [x] `POST /api/staff/event_session/<id>/message` and `POST /api/staff/class_instance/<id>/message`.
+  - *As built:* each also answers `GET` with how many people it would reach.
+- [x] `GET /api/admin/class_messages`.
+- [x] Endpoint tests.
 
 #### 3.4 UI
-- [ ] **Email class** on class check-in and on the staff session card: a dialog that shows how many people it will reach.
-- [ ] Manage ▸ **Sent class emails**.
-- [ ] Specs.
+- [x] **Email class** on class check-in and on the staff session card: a dialog that shows how many people it will reach.
+  - *As built:* both buttons email one session. No page has a whole-run button yet. The reply choice is on Studio Settings.
+- [x] Manage ▸ **Sent class emails**.
+- [x] Specs.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
