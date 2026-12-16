@@ -3014,6 +3014,36 @@ In the scenarios' own checks:
   - **12.4f reached you at 1:00 PM, 12/15.** You found the first thing its note got wrong: it stopped formatting at a bare `<id>` in an endpoint's address, which Obsidian reads as an HTML tag. The kernel had copied triage's reason in as it was.
     - **Fixed:** the kernel escapes these in every note it writes, and a stage can't hand in its work while what it wrote in the note or the plan doc has broken Markdown: a bare tag, an unclosed code block, link or comment, a table row with too many cells, a malformed heading or checkbox, or dollar signs that make a formula (`common.md` R19, `wst check markdown`).
 
+  - **12.4f is done:** merged, pushed, CI green, with its summary in *Beta feedback*. 12.4a waits for your review.
+
+**Measures so far (12/15; 12.4a's merge still to come)**
+- **Time:** 12.4f's sessions ran 10.1 hours and 12.4a's 9.4. Most of that was the test queue:
+  - 12.4f waited about 8 hours for its turn and its own tests ran 2.8 hours.
+  - 12.4a waited about 4 hours and its own tests ran 2.8 hours.
+  - These are worked out from the sessions' records, which match 46 of the 59 runs, and some waits overlap. They're close, not exact.
+- **What ran:** 28 full Linux server runs (3.4 hours), 27 UI runs (53 minutes), 3 Windows server runs (1.5 hours) and, for my own fixes, 22 runs of the workflow's tests (37 minutes).
+- **Each stage, 12.4f then 12.4a** (minutes with waiting, and Claude Code's own figure, which your plan covers):
+  - build: 158 min, 5.30 USD; 164 min, 3.33 USD
+  - code review and its fixes: 36 min, 2.75 USD; 20 min, 1.31 USD
+  - walkthrough: 47 min, 2.08 USD; 77 min, 2.46 USD
+  - break it: 19 min, 3.01 USD; 42 min, 5.29 USD
+  - break it's fixes and their review: 272 min, 9.75 USD; 215 min, 9.69 USD
+  - design fixes: 49 min, 3.69 USD; 46 min, 2.95 USD
+  - merge and CI: 24 min, 0.51 USD; not yet
+  - **all: 27.08 USD; 25.02 USD**
+- **The credit:** 4.47 USD of the month's 200 for both items: 12.4a 2.66, 12.4f 1.80, the daily summary 0.02. Nearly all of it was the screenshot reviews. Nothing stepped down.
+- **Merge conflicts:** none for 12.4f.
+- **Break it:** 12.4f had 7 findings, all bugs, all fixed in the item. 12.4a had 10: 7 fixed in the item (6 bugs and 1 friction), 1 bug made a work item (*Fix My Sessions failing to load for an instructor*), and 2 dropped as duplicates.
+- **The checks on each stage's work:** 13 things refused.
+  - The judge sent work back five times: 12.4a's break it (C6, twice), its walkthrough (C6), and 12.4f's build (C7) and break-it fixes (C5).
+  - Five were changes a session supposedly shouldn't have made; the four in 12.4a's build were the kernel's fault (above).
+  - Three were commands or traces: 12.4f's build (C4, the kernel's fault), and 12.4a's design fixes (C3, C6).
+- **Budgets that ran out:** 12.4a's break-it fixes their 150 turns, and 12.4f's their 5 USD. Both had two rounds of fixes because triage's answers came late.
+- **What reached you because of the workflow, not the work:** five stops, all kernel or setup faults: leftover files in the slots, the gate name, the waiting note and the report's paperwork.
+- **What the packet got wrong:** the bare `<id>` that stopped the note formatting.
+- **Found while measuring:** nothing ever marked a finding `fixed`, so 12.4f's seven stayed open after it merged, and the same bug coming back would have been refused as "already recorded". **Fixed:** they close when the item completes, and 12.4f's are closed.
+- **Still to come, from you or from later nights:** what you tried by hand, what design missed, whether you agreed with triage's calls, the dispatcher's choices, your plan's weekly limit, and the explore runs and night checks.
+
 ## Phase 11b — Every item done overnight *(12/15, from the pilot; before any more items start)*
 Your words: two items should run to completion overnight, and the pilot's way "really won't be a tenable solution". The pilot's two items started at 1:44 AM on 12/15 and weren't done at 11 AM. These changes are for **every item**, whatever its size.
 
@@ -3039,7 +3069,8 @@ Your words: two items should run to completion overnight, and the pilot's way "r
   - *As built:* the hours are its sessions' own time added up, not the time between them. Past four, it skips what's left of break it and the design review, still records its walkthrough, and its note says what was left out. The code review's own findings are always fixed first, so an item can run somewhat over.
 - [x] **The safety scenarios don't use up the night.** A Claude Code update holds every item until they pass, which is what kept the pilot from starting before 1:44 AM. Automatic updates are off since 12/15, so a new version comes only when you install it: do that in the day, not in the evening.
 - [x] **Also found:** a slot's programs could be left over from a replay's older code. They're now built from the slot's own code before its database is made.
-- **The new order, tried on the toy repo:** SCENARIO_RESULT
+- **The new order, tried on the toy repo:** all four scenarios whose order changed passed: the happy path (12 minutes), a bug break it finds and the item fixes (17), a review that keeps finding problems (2 of 2 runs, 3 minutes) and an item built as options (2 of 2 runs, 22 to 25 minutes). These items are far smaller than real ones. The workflow's own tests: Windows 516 passed, Linux 516 passed.
+- **Not shown yet:** a real item finishing overnight. C1 to C3 below stay open until two have.
 
 **Done when**
 - C1 *(command)* A stage's session asking for `ky-win` is refused, and the nightly Windows run still runs.
