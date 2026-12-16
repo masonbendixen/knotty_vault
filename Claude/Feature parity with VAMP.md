@@ -716,7 +716,7 @@ A studio setting, **Require a signed waiver**, is off by default. When it's on, 
   - class booking, series booking, event booking and service booking;
   - attendance-plan claims;
   - class check-in and service check-in.
-  - *As built:* Called by all the paths listed, and by the cart checkout. A guest with no account yet is refused while a waiver is required.
+  - *As built:* Called by all the paths listed, and by the cart checkout. A guest with no account yet is refused while a waiver is required. A guest is checked on the account their email belongs to, and a refused guest doesn't send the member to sign.
 
   Purchases aren't gated.
 - [x] Tests:
