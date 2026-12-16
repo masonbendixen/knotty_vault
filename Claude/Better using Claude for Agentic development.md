@@ -2973,10 +2973,10 @@ In the scenarios' own checks:
   - **Both fix sessions reached their caps** (12.4a its 150 turns at 9:43 AM, 12.4f its 5 USD at 9:58 AM), because each had two rounds of fixes after the late triage answers. The kernel started a second attempt of each, which showed a gap: a new attempt was given only the stage's original prompt, and the branch as it stood counted as its start.
     - **What that would have done:** the review of the break-it fixes reads the commits made since the fix stage started. After a restart that was none, so it would have passed both items without reading a single fix.
     - **Fixed, and both items corrected before their reviews:** a new attempt keeps the stage's real starting commit, and is told why the last one ended, which gates have already passed, and what was still unmet.
-  - **To fix once both pilot items have merged: commits name the wrong model.** The build, fix and walkthrough stages run on Sonnet 5.5, but common.R2 tells every stage to sign its commits "Claude Opus 5.5". The rule should use the stage's own model. Changing it now could fail the pilot's closing checks, since its commits already carry the old line.
+  - **Fixed 12/15, once both pilot items had merged: commits named the wrong model.** The build, fix and walkthrough stages run on Sonnet 5.5, but common.R2 tells every stage to sign its commits "Claude Opus 5.5". Each stage now signs with its own model.
   - **The gates caught a real miss in 12.4a:** its new route had no row in the permission matrix (1 of 6,465 failed). The session added it.
   - **For you, a small fix in the knottyyoga repo (normal console), when no stream is running:** the five files in `server/knottyyoga_server/test/test_container` are committed with line endings that `.gitattributes` doesn't ask for, so any fresh worktree can show them as changed. In `C:\Users\mason\source\repos\knottyyoga`: `git add --renormalize server/knottyyoga_server/test/test_container`, then commit.
-- [ ] Run them through to review notes; you review from the packets and sign off.
+- [x] Run them through to review notes; you review from the packets and sign off. *12/15: 12.4f merged as `8b51f07` and 12.4a as `0cf7ade`, both pushed, CI green.*
 - [ ] At least one D10 decision handled as built options, if one comes up.
 - [ ] Record:
   - the time each stream waited on the queue;
@@ -3014,9 +3014,10 @@ In the scenarios' own checks:
   - **12.4f reached you at 1:00 PM, 12/15.** You found the first thing its note got wrong: it stopped formatting at a bare `<id>` in an endpoint's address, which Obsidian reads as an HTML tag. The kernel had copied triage's reason in as it was.
     - **Fixed:** the kernel escapes these in every note it writes, and a stage can't hand in its work while what it wrote in the note or the plan doc has broken Markdown: a bare tag, an unclosed code block, link or comment, a table row with too many cells, a malformed heading or checkbox, or dollar signs that make a formula (`common.md` R19, `wst check markdown`).
 
-  - **12.4f is done:** merged, pushed, CI green, with its summary in *Beta feedback*. 12.4a waits for your review.
+  - **Both are done:** merged, pushed, CI green, each with its summary in *Beta feedback* (C1 met).
+  - **Left over from 12.4a,** as drafts in the *Filed* view: the waitlist email still sent from the endpoint, and design defects D4 and D5. Setting a booking to **Cancelled** from the attendee list gives no refund, on purpose.
 
-**Measures so far (12/15; 12.4a's merge still to come)**
+**Measures (12/15; both items merged)**
 - **Time:** 12.4f's sessions ran 10.1 hours and 12.4a's 9.4. Most of that was the test queue:
   - 12.4f waited about 8 hours for its turn and its own tests ran 2.8 hours.
   - 12.4a waited about 4 hours and its own tests ran 2.8 hours.
@@ -3029,10 +3030,10 @@ In the scenarios' own checks:
   - break it: 19 min, 3.01 USD; 42 min, 5.29 USD
   - break it's fixes and their review: 272 min, 9.75 USD; 215 min, 9.69 USD
   - design fixes: 49 min, 3.69 USD; 46 min, 2.95 USD
-  - merge and CI: 24 min, 0.51 USD; not yet
-  - **all: 27.08 USD; 25.02 USD**
+  - merge and CI sessions: 24 min, 0.51 USD; 11 min, 0.51 USD. *12.4a took 34 minutes from its merge starting to CI green.*
+  - **all: 27.08 USD; 25.54 USD**
 - **The credit:** 4.47 USD of the month's 200 for both items: 12.4a 2.66, 12.4f 1.80, the daily summary 0.02. Nearly all of it was the screenshot reviews. Nothing stepped down.
-- **Merge conflicts:** none for 12.4f.
+- **Merge conflicts:** none for 12.4f, one for 12.4a, settled by the merge stage.
 - **Break it:** 12.4f had 7 findings, all bugs, all fixed in the item. 12.4a had 10: 7 fixed in the item (6 bugs and 1 friction), 1 bug made a work item (*Fix My Sessions failing to load for an instructor*), and 2 dropped as duplicates.
 - **The checks on each stage's work:** 13 things refused.
   - The judge sent work back five times: 12.4a's break it (C6, twice), its walkthrough (C6), and 12.4f's build (C7) and break-it fixes (C5).
