@@ -3042,6 +3042,7 @@ In the scenarios' own checks:
 - **What reached you because of the workflow, not the work:** five stops, all kernel or setup faults: leftover files in the slots, the gate name, the waiting note and the report's paperwork.
 - **What the packet got wrong:** the bare `<id>` that stopped the note formatting.
 - **You also found: the recordings stood still for most of their length.** The per-size checks ran at every screenshot, about 50 seconds each, while the recording went on: 280 of 12.4a's 345 seconds. **Fixed:** the checks' time is left out, and any other wait with nothing happening on the page is shortened to 4 seconds. 12.4a's recording went from 5 min 45 s to 46 s.
+- **You asked for a way to file what a note says was noticed.** *Built 12/15:* each thing under **Noticed, not changed** has a **File work item** checkbox. When you've signed off, each ticked one becomes a note in `Filed\` (the `Filed` view), where you add your notes; ticking `ready` there puts it in the work queue, with that note as its plan.
 - **Found while measuring:** nothing ever marked a finding `fixed`, so 12.4f's seven stayed open after it merged, and the same bug coming back would have been refused as "already recorded". **Fixed:** they close when the item completes, and 12.4f's are closed.
 - **Still to come, from you or from later nights:** what you tried by hand, what design missed, whether you agreed with triage's calls, the dispatcher's choices, your plan's weekly limit, and the explore runs and night checks.
 
