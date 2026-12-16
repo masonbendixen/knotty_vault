@@ -887,18 +887,22 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
   - at most 10 messages per sender per hour.
   - *As built:* the shared mail layer has no Reply-To header. With "The studio", replies go to the From address. With "The sender", the email says "To reply, write to" the sender's address; a plain reply still goes to the studio.
 - [x] Tests.
+  - *As built:* tests for the two table helpers, the email template, `ClassMessageHelper`, the migration and the studio setting.
 
 #### 3.3 Endpoints
 - [x] `POST /api/staff/event_session/<id>/message` and `POST /api/staff/class_instance/<id>/message`.
   - *As built:* each also answers `GET` with how many people it would reach.
 - [x] `GET /api/admin/class_messages`.
 - [x] Endpoint tests.
+  - *As built:* the staff send and preview routes and the admin list, plus their rows in the route permission matrix.
 
 #### 3.4 UI
 - [x] **Email class** on class check-in and on the staff session card: a dialog that shows how many people it will reach.
   - *As built:* both buttons email one session. No page has a whole-run button yet. The reply choice is on Studio Settings.
 - [x] Manage ▸ **Sent class emails**.
+  - *As built:* a Manage tile, **Sent Class Emails**, newest first; choosing a subject shows the message.
 - [x] Specs.
+  - *As built:* the dialog, the sent-emails page, the two buttons, the Studio Settings choice, and the network and mock methods.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
