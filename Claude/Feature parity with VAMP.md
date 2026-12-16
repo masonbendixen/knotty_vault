@@ -823,25 +823,34 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 **Touches:** repos: server_components (foundation), knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
 
 #### 2.1 honuware: the CSV writer
-- [ ] `util/csv_writer.h`:
+- [x] `util/csv_writer.h`:
   - RFC 4180 quoting;
   - a UTF-8 byte-order mark, so Excel reads accents correctly;
   - a formula-injection guard: a cell starting with `=`, `+`, `-` or `@` gets a leading apostrophe.
   - Tests for each.
-- [ ] An endpoint helper that answers `text/csv` with `Content-Disposition: attachment; filename=…`.
+  - *As built (12/16/2026):* `Util::CsvWriter` (`AddRow`, then `ToString`). A leading tab or line break is guarded too. A plain negative number (`-12.50`) is not guarded, so refunds and losses still add up in a spreadsheet; anything else starting with `-` is. Cells holding a semicolon or tab are also quoted.
+- [x] An endpoint helper that answers `text/csv` with `Content-Disposition: attachment; filename=…`.
+  - *As built (12/16/2026):* `Endpoints::WriteCsvResponse` in `endpoints/csv_response.h`. It cleans the file name, adds `.csv`, and sends `Cache-Control: no-store`. The route checks who is asking before calling it.
 - [ ] The server_components item merges first, after your sign-off. Then the knottyyoga item moves its pin (`GIT_TAG`) to the merged commit. CommunityFinder's pin moves when it next needs something from honuware.
+  - *Not ticked by the build:* the merge waits for your sign-off, and the pin move is the knottyyoga item's.
 
 #### 2.2 knottyyoga: report rows to CSV
 - [ ] `business_logic/reporting/report_csv.h`: KeyValueTable rows to CSV, with the column order and friendly headers taken from the report. Tests.
+  - *Not built yet:* the knottyyoga item's, after the server_components item merges.
 
 #### 2.3 The exports
 - [ ] The people list (admin).
+  - *Not built yet:* the knottyyoga item's.
 - [ ] Attendance history, by class and date range. This is the open PA-4.
+  - *Not built yet:* the knottyyoga item's.
 - [ ] Each admin report: business overview, enrollment trend, open-seat heatmap, refund effectiveness, schedule grid, and cost vs revenue.
+  - *Not built yet:* the knottyyoga item's.
 - [ ] Each export is a `/csv` route beside its report, sharing the report's helper call. Endpoint tests.
+  - *Not built yet:* the knottyyoga item's.
 
 #### 2.4 UI
 - [ ] A shared **Download CSV** button on each report and on People. Specs.
+  - *Not built yet:* the knottyyoga item's.
 
 **Done when** (agentic development plan, D17)
 
