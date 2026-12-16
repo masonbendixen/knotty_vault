@@ -773,6 +773,7 @@ A studio setting, **Require a signed waiver**, is off by default. When it's on, 
   - signing, and the copy arriving at the local mail sink;
   - a re-sign after a new version;
   - a staff-device signature at check-in.
+  - *As built:* Not run in the build stage, so left unticked: the walkthrough stage runs it and records it.
 
 #### 1.7 Knotty Yoga's waiver text *(OQ-2, OQ-3)*
 
@@ -806,7 +807,9 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 > 9. **Signing.** I have read this agreement, I understand it, and I sign it voluntarily. Typing my name and selecting **Sign** is my signature, and it's as binding as one in ink.
 
 - [ ] **Your step:** read the draft and change anything you want. Since the original is 20 years old, a lawyer's look is worth it.
+  - *As built:* Not ticked: yours to do; nothing was built for it.
 - [ ] **Your step, after Phase 1 lands:** paste it into Manage ▸ Waiver, publish it, then turn on **Require a signed waiver**.
+  - *As built:* Not ticked: yours to do after this merges; the waiver text is studio data and is not in the code.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`: the item's `ky` gates (Linux server and UI) passed on the branch's last commit. Windows runs once a night on `master`.
