@@ -893,6 +893,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - [x] `POST /api/staff/event_session/<id>/message` and `POST /api/staff/class_instance/<id>/message`.
   - *As built:* each also answers `GET` with how many people it would reach.
 - [x] `GET /api/admin/class_messages`.
+  - *As built:* the sent messages, newest first, each with its sender and class names. It takes an optional `limit` and needs `manage_class_schedule`.
 - [x] Endpoint tests.
   - *As built:* the staff send and preview routes and the admin list, plus their rows in the route permission matrix.
 
