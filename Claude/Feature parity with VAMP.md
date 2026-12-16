@@ -681,66 +681,90 @@ Checked 12/11 against the vendors' own pages where they could be fetched. Prices
 A studio setting, **Require a signed waiver**, is off by default. When it's on, nobody books or checks in without having signed the current waiver.
 
 #### 1.1 Schema
-- [ ] `waiver_versions` holds one row per version of the waiver:
+- [x] `waiver_versions` holds one row per version of the waiver:
   - `id`, `title`, `body_markdown`, `version_number`;
   - `requires_resign`: a new version everyone must sign again, rather than a wording fix that doesn't need it;
   - `published_us` (null while it's a draft), `created_by_person_id`, `created_us`.
-- [ ] `waiver_signatures` holds one row per signature:
+  - *As built:* Built as listed; `version_number` is unique. Sub-bullets all there.
+- [x] `waiver_signatures` holds one row per signature:
   - `id`, `person_id`, `waiver_version_id`;
   - `signed_name`: the name exactly as typed;
   - `consented_to_electronic`, `signed_us`, `ip_address`, `user_agent`;
   - `staff_device_person_id`: the staff member whose device was used, or null when the person signed on their own.
-- [ ] `person_emergency_contacts` (`person_id`, `name`, `phone`, `relationship`, `updated_us`) and `person_health_notes` (`person_id`, `note`, `updated_us`). The form asks for both (OQ-3): the emergency contact is required, the health note optional.
-- [ ] Register the tables in `create_database.cpp`: top-level admin tables with friendly names. They're admin-only, and no page writes them through the generic CRUD endpoints.
+  - *As built:* Built as listed; one signature per person per version.
+- [x] `person_emergency_contacts` (`person_id`, `name`, `phone`, `relationship`, `updated_us`) and `person_health_notes` (`person_id`, `note`, `updated_us`). The form asks for both (OQ-3): the emergency contact is required, the health note optional.
+  - *As built:* One row per person in each; an empty health note removes the row.
+- [x] Register the tables in `create_database.cpp`: top-level admin tables with friendly names. They're admin-only, and no page writes them through the generic CRUD endpoints.
+  - *As built:* Admin-only (no table permissions, not nested); app migration `0023_waivers` creates them on an existing database.
 
 #### 1.2 Table helpers
-- [ ] `TableHelpers::WaiverVersions`, `WaiverSignatures`, `PersonEmergencyContacts`, `PersonHealthNotes`, each with tests.
+- [x] `TableHelpers::WaiverVersions`, `WaiverSignatures`, `PersonEmergencyContacts`, `PersonHealthNotes`, each with tests.
+  - *As built:* Four helpers, each with its test file.
 
 #### 1.3 Business logic (`business_logic/waivers/waiver_helper.h`)
-- [ ] `GetCurrentVersion`.
-- [ ] `NeedsToSign(person)`: true when the person has no signature on or after the latest version that requires re-signing.
-- [ ] `Sign`: takes the IP address from `ResolveClientIp`.
-- [ ] `PublishVersion`.
-- [ ] **The signed copy:** an email with the full waiver text, the typed name, the time and the IP address, plus a printable page. ESIGN requires that the signer can keep a copy. Built with `NormalizeCrLf` and the shared mail layout.
-- [ ] **The gate:** `RequireSignedWaiver(transaction, person)` refuses with the code `WAIVER_REQUIRED`. It's called by:
+- [x] `GetCurrentVersion`.
+  - *As built:* The newest published version.
+- [x] `NeedsToSign(person)`: true when the person has no signature on or after the latest version that requires re-signing.
+  - *As built:* Built; a wording fix does not ask again, and the first published version always does.
+- [x] `Sign`: takes the IP address from `ResolveClientIp`.
+  - *As built:* The endpoint passes the IP from `ResolveClientIp` and the browser; a form naming an older version is refused.
+- [x] `PublishVersion`.
+  - *As built:* Only a draft can be edited or published.
+- [x] **The signed copy:** an email with the full waiver text, the typed name, the time and the IP address, plus a printable page. ESIGN requires that the signer can keep a copy. Built with `NormalizeCrLf` and the shared mail layout.
+  - *As built:* Email after signing, plus **Print a copy** on My Account ▸ Waivers. A failed email does not undo the signature.
+- [x] **The gate:** `RequireSignedWaiver(transaction, person)` refuses with the code `WAIVER_REQUIRED`. It's called by:
   - class booking, series booking, event booking and service booking;
   - attendance-plan claims;
   - class check-in and service check-in.
+  - *As built:* Called by all the paths listed, and by the cart checkout. A guest with no account yet is refused while a waiver is required.
 
   Purchases aren't gated.
-- [ ] Tests:
+- [x] Tests:
   - each gate refuses an unsigned person;
   - with the setting off, nothing is gated;
   - a wording-fix version doesn't ask anyone to sign again, and a re-sign version does;
   - a staff-device signature records the staff member.
+  - *As built:* Helper, booking-path and endpoint tests.
 
 #### 1.4 Endpoints
-- [ ] `GET /api/waiver`: the current text, and whether I need to sign it (signed in).
-- [ ] `POST /api/waiver/sign`.
-- [ ] `GET /api/me/waivers`.
-- [ ] `POST /api/staff/waiver/sign_for/<personId>`: **Sign on this device**, where the member types their own name.
-- [ ] Admin: `GET` and `POST /api/admin/waivers` (draft, publish) and `GET /api/admin/person/<id>/waivers`.
-- [ ] Endpoint tests: 401, 403, 400 and 200 for each.
+- [x] `GET /api/waiver`: the current text, and whether I need to sign it (signed in).
+  - *As built:* Also returns the saved emergency contact and health note to prefill the form.
+- [x] `POST /api/waiver/sign`.
+  - *As built:* 400 names the field; 409 for an older version or a second signature.
+- [x] `GET /api/me/waivers`.
+  - *As built:* Each signature carries the text signed.
+- [x] `POST /api/staff/waiver/sign_for/<personId>`: **Sign on this device**, where the member types their own name.
+  - *As built:* `staff_access`; also `GET` on the same route for the form.
+- [x] Admin: `GET` and `POST /api/admin/waivers` (draft, publish) and `GET /api/admin/person/<id>/waivers`.
+  - *As built:* `manage_products`, like Studio Settings. A refused booking anywhere answers 403 `waiver_required`.
+- [x] Endpoint tests: 401, 403, 400 and 200 for each.
+  - *As built:* Done for each new route, and the routes are in the permission matrix.
 
 #### 1.5 UI
-- [ ] A **Sign the waiver** page with:
+- [x] A **Sign the waiver** page with:
   - the waiver text;
   - the emergency contact (name and phone, required) and "Injuries or conditions your instructors should know about" (optional);
   - **I agree to sign electronically**;
   - the full name, typed;
   - **Sign**.
+  - *As built:* At `/my/waiver`; a refused booking, plan or checkout comes here and goes back.
 
   A `WAIVER_REQUIRED` refusal from any page sends the person here, and then back to where they were.
-- [ ] My Account ▸ **Waivers**: the versions you've signed, each with a printable copy.
-- [ ] Manage ▸ **Waiver**:
+- [x] My Account ▸ **Waivers**: the versions you've signed, each with a printable copy.
+  - *As built:* A new tile under Profile & settings.
+- [x] Manage ▸ **Waiver**:
   - edit a draft and preview it;
   - publish it, choosing whether everyone has to sign again;
   - see who has signed the current version.
-- [ ] Class check-in and service check-in:
+  - *As built:* A new tile under Website; publishing asks once more.
+- [x] Class check-in and service check-in:
   - a **No waiver** badge and **Sign on this device**;
   - instructors see the health note.
-- [ ] Studio Settings: **Require a signed waiver**.
-- [ ] Component specs, and `ServerAccess.mock.spec.ts` cases for each new call.
+  - *As built:* Class check-in shows the badge, button and health note. Service check-in offers **Sign on this device** after it refuses; its list has no badge or health note.
+- [x] Studio Settings: **Require a signed waiver**.
+  - *As built:* A toggle, saved with the other settings.
+- [x] Component specs, and `ServerAccess.mock.spec.ts` cases for each new call.
+  - *As built:* Done.
 
 #### 1.6 Walkthrough
 - [ ] On a blank database, run through Playwright:
