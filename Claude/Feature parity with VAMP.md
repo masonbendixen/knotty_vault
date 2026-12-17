@@ -1126,7 +1126,7 @@ Option A: the **People** page in Manage Products. Start on a blank database. Use
    - Expect: **Class Schedule Slots** lists the new class.
 4. **A4** In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the new class.
    - Expect: The class reads **Going**.
-5. **A5** In Mason's window click **Staff**, then **Class Check-In**, then the new class, then the box beside Kit's name.
+5. **A5** In Mason's window click **Staff**, then **Class Check-In**, then the new class. In **Search people to check in…** type `Kit` and click **Check in** beside Kit Eagle.
    - Expect: The count at the top starts "1 /".
 
 **Part B — The People page**
