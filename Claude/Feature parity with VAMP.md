@@ -1530,6 +1530,54 @@ Option A: the **People** page in Manage Products. Start on a blank database. Use
 - C4 *(command)* The latest walkthrough run's Expects all held.
 - C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/17/2026** (VAMP 6 Reliability and suspensions, merged as `53aa7b7`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%206%20Reliability%20and%20suspensions) has the screenshots and recording for a month):
+- Built:
+  - 6.1: tables for each person's reliability and suspensions, added to existing databases by migration 0026
+  - 6.2: attendance is judged, repeated no-shows are suspended, and a warning email goes out at most once every 30 days
+  - 6.3: a suspended person can't plan, book or check in; staff see the reason, and refused pages say why
+  - 6.3: booking an event by `person_id` needs the same sharing permission as booking for someone else
+  - 6.4: a scheduled job works out reliability each day
+  - 6.5: a new admin-only People page lists who is suspended, shows reliability, and suspends, bans or lifts
+  - 6.5: a suspension notice and a low-attendance notice on My Account, and a suspended mark on Class Check-In
+  - 6.5: five reliability numbers in Studio Settings
+  - 6.6: the walkthrough, plus tests for the helpers, every refusing endpoint and each page
+- Choices made without asking:
+  - The reliability badge is drawn as low below a fixed 60% (setting: none)
+  - A class the member can no longer attend, or a cancelled one, doesn't count (setting: none, an engineering choice)
+  - A run of missed classes that already earned a suspension isn't counted again (setting: none, an engineering choice)
+  - A suspension doesn't cancel bookings already made (setting: none)
+  - Someone suspended can be given a second suspension; lifting one leaves the other (setting: none, an engineering choice)
+  - A warning email that fails to send is tried again the next day (setting: none, an engineering choice)
+  - Saying "I can't make it" after a class has started doesn't excuse the absence (setting: none)
+  - Only weekly-plan and "I'll be there" marks count as saying you'd come (setting: none)
+  - Booking an event with `person_id` counts as booking for someone else (setting: none, an engineering choice)
+  - Enter and Space open only the People card on Manage Products (setting: none, an engineering choice)
+  - A session with nobody checked in, or one during a suspension, doesn't count (setting: none, an engineering choice)
+  - The warning email and low-attendance notice wait for 3 judged classes (setting: none, the constant `kReliabilityMinSessions = 3`)
+  - The low-attendance notice reads the nightly figures and hides while suspended (setting: none, an engineering choice)
+  - A class put on the weekly plan after it started doesn't count (setting: none, an engineering choice)
+  - The reliability numbers are the studio's to set (setting: Reliability and suspensions, Studio Settings, 30 days, 3 missed, 14 days, 50% warning, 60% notice)
+  - The nightly job is called hourly and acts once per studio day, from 4 AM (setting: none, an engineering choice)
+  - A suspended person keeps their waitlist place but isn't moved up automatically (setting: none, an engineering choice)
+  - An admin promoting someone from the waitlist by hand isn't blocked (setting: none, an engineering choice)
+  - Booking for, or bringing, a suspended person is refused without saying why (setting: none, an engineering choice)
+  - A suspension doesn't stop a member buying things, only a cart that books something (setting: none)
+  - A suspended member can still say "I can't make it" (setting: none, an engineering choice)
+  - The reason is shown to the suspended member, staff at check-in and admins planning for them (setting: none)
+  - A suspension by hand needs a reason, and a Last day covers that whole day (setting: none, an engineering choice)
+  - The People card works its figures out as you open it (setting: none, an engineering choice)
+  - The My Account notice stays hidden if it can't be loaded (setting: none, an engineering choice)
+  - The nightly job needs the manage class schedules permission, not an admin (setting: none, an engineering choice)
+  - The People page and its card are for admins only (setting: none, an engineering choice)
+  - The automatic screen findings are left as they are (setting: none, an engineering choice)
+- Code review:
+  - A refused check-in or walk-in lost the suspension's reason: fixed
+  - Six curl header and cookie files were committed by mistake: fixed
+- Your tweaks: none.
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 4646999): 6869 passed
+  - knottyyoga ui Linux: 5783 passed
+
 ### Phase 7 — Series at risk *(G17; Classes Phase 16 §3)*
 
 **Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
