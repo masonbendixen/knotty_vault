@@ -11,7 +11,7 @@ tags:
 
 Go into plan mode and use this document for your planning. Don't ask for permission to modify it or work in .claude/plans. This is your plan file. Please leave this Overview alone and build the plan in the following sections.
 
-Please look at [[Feature parity with VAMP]] for contex.
+Please look at [[Feature parity with VAMP]] for context.
 
 Mind Body Online is a software platform for health and wellness businesses. Many spas, acrobatics studios, yoga studios, and gyms use it. It is wildly expensive and gives horrible customer support. 
 
