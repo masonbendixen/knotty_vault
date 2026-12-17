@@ -1081,25 +1081,36 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
 - a suspension hard-blocks attendance-plan claims, booking and check-in.
 
 #### 6.1 Schema
-- [ ] `person_reliability_rollups` and `person_suspensions`, as Phase 16 §1.3 describes them.
+- [x] `person_reliability_rollups` and `person_suspensions`, as Phase 16 §1.3 describes them.
+  - *As built:* Admin-only tables; app migration `0026_reliability_and_suspensions` creates them on an existing database.
 
 #### 6.2 Business logic
-- [ ] `ReliabilityHelper`.
-- [ ] `SuspensionHelper`, through `TableHelpers::PersonSuspensions`.
-- [ ] The soft-warning email, at most once every 30 days.
-- [ ] Tests.
+- [x] `ReliabilityHelper`.
+  - *As built:* A session with nobody checked in doesn't count (attendance wasn't taken), nor does one during a suspension. A warning needs at least 3 sessions.
+- [x] `SuspensionHelper`, through `TableHelpers::PersonSuspensions`.
+  - *As built:* Built as listed.
+- [x] The soft-warning email, at most once every 30 days.
+  - *As built:* Built as listed.
+- [x] Tests.
+  - *As built:* Each helper has its test file.
 
 #### 6.3 Enforcement
-- [ ] `IsSuspended` is checked at every path in Phase 1's gate list, with the refusal code `USER_SUSPENDED`. Tests.
+- [x] `IsSuspended` is checked at every path in Phase 1's gate list, with the refusal code `USER_SUSPENDED`. Tests.
+  - *As built:* The same call sites the Phase 1 branch gates, plus waitlist auto-promotion. A suspended guest is refused as `GUEST_SUSPENDED`. An admin promoting from the waitlist by hand isn't blocked.
 
 #### 6.4 The scheduled job
-- [ ] Daily at 04:00: `POST /api/admin/compute_reliability_rollups`. It's safe to run twice.
+- [x] Daily at 04:00: `POST /api/admin/compute_reliability_rollups`. It's safe to run twice.
+  - *As built:* The scheduler has no time of day, so it calls hourly and the endpoint acts once per studio day, from 04:00.
 
 #### 6.5 Endpoints and UI
 - [ ] The person page gets a reliability badge and a **Suspension** panel (suspend or ban, lift, history).
-- [ ] The member sees a notice when suspended.
-- [ ] Booking and check-in show the refusal clearly.
+  - *As built so far:* The endpoints, and the badge and panel as one component with specs. No page holds it yet (the app has no person page); where it goes is being built as options.
+- [x] The member sees a notice when suspended.
+  - *As built:* On My Account.
+- [x] Booking and check-in show the refusal clearly.
+  - *As built:* The refusal carries the reason; class check-in also marks who is suspended.
 - [ ] Specs.
+  - *As built so far:* Everything built has its specs; the chosen page's come with it.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
