@@ -909,8 +909,8 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
   - Expect: The new class reads **Going**.
 
 **Part B: one person attends, one does not**
-- B1. In Mason's window click **Staff**, then **Class Check-In**, then the new class, then **Add walk-in**. Type `Wade` as **First name**, `Walker` as **Last name** and any made-up address as **Email**, and click **Create & check in**.
-  - Expect: The page shows that 1 person has attended.
+- B1. In Mason's window click **Staff**, then **Class Check-In**, then the new class. Click the round button on Kit Eagle's row to check Kit in, then click **Add walk-in**. Type `Wade` as **First name**, `Walker` as **Last name** and any made-up address as **Email**, and click **Create & check in**.
+  - Expect: The page shows that 2 people have attended.
 - B2. Open the **Admin** menu, click **Manage Products**, then the **Event Sessions** card. On the new class's card, click **Attendees**, and in Kit Eagle's row choose **No Show**.
   - Expect: Kit Eagle's row reads **No Show**.
 
