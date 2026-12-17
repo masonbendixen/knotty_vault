@@ -1114,6 +1114,40 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
 - [ ] Specs.
   - *As built so far:* Everything built has its specs; the chosen page's come with it.
 
+#### 6.6 Walkthrough
+Option A: the **People** page in Manage Products. Start on a blank database. Use two windows: Mason's and Kit's.
+
+**Part A — A class Kit plans to come to**
+1. **A1** Sign in as Mason, password `pass`.
+   - Expect: The top menu shows **Admin**.
+2. **A2** Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group.
+   - Expect: **Requirements** says "Open to everyone".
+3. **A3** Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** to five minutes from now, **Duration (min)** `5`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+   - Expect: **Class Schedule Slots** lists the new class.
+4. **A4** In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the new class.
+   - Expect: The class reads **Going**.
+5. **A5** In Mason's window click **Staff**, then **Class Check-In**, then the new class, then the box beside Kit's name.
+   - Expect: The count at the top starts "1 /".
+
+**Part B — The People page**
+
+6. **B1** Open the **Admin** menu, click **Manage Products**, then the **People** card.
+   - Expect: **Suspended now** reads "No one is suspended."
+7. **B2** Wait until the class has finished (about ten minutes after A3), and reload the page. In **Search by name or email** type `Kit` and click Kit Eagle.
+   - Expect: The card shows Kit Eagle and Kit's email.
+   - Expect: "Reliability 100%" shows beside the name.
+   - Expect: "Came to 1 of 1 classes they said they'd come to in the last 30 days."
+   - Expect: **Suspension** reads "Not suspended."
+8. **B3** In **Reason** type `Rude to staff` and click **Suspend or ban**.
+   - Expect: "Suspended until lifted. Conduct: Rude to staff"
+   - Expect: **History** lists the suspension.
+9. **B4** In Kit's window, open **Profile** from the name menu.
+   - Expect: "Your account is suspended, so you can't book or check in. Reason: Rude to staff"
+10. **B5** In Mason's window click **Back to the list**.
+    - Expect: **Suspended now** lists Kit Eagle with "Rude to staff" and "until lifted".
+11. **B6** Click Kit Eagle in the list, click **Lift suspension**, then **Back to the list**.
+    - Expect: **Suspended now** reads "No one is suspended."
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
 - C2 *(command)* The tests Phase 16 §1.9 lists pass, and each enforcement test fails on `base_commit`.
