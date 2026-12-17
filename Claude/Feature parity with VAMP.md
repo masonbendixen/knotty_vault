@@ -1195,7 +1195,7 @@ Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed a
 
 8. **C1** In Mason's window, click the **Vouchers** card, then **Create Voucher**. Set **Amount ($)** `100` and **Code** `TUMBLE100`, and click **Create**.
    - Expect: **TUMBLE100** is listed.
-9. **C2** In Kit's window, sign in as Kit, password `kit`. Click **Classes**, then **Browse all classes**, then **Tumbling**. On **Winter run** click **Buy full series**. Open **Coupons & Vouchers**, type `TUMBLE100` in **Voucher Code**, click its **Apply**, then click **Book and pay $0.00**.
+9. **C2** In Kit's window, sign in as Kit, password `kit`. Click **Classes**, then **Browse all classes**, then **Tumbling**. On **Winter run** click **Buy full series**. Open **Coupons & Vouchers**, type `TUMBLE100` in **Voucher Code**, and click its **Apply**.
    - Expect: "You're booked!"
 10. **C3** In Mason's window, click **Admin**, then **Manage Products**.
     - Expect: **Winter run** shows "1 of 3 signed up".
