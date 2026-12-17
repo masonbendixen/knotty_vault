@@ -868,7 +868,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 
 #### 3.1 Schema
 - [x] `class_messages`: `id`, `sender_person_id`, `event_session_id` (or `class_instance_id` to reach a whole run), `subject`, `body`, `reply_to`, `recipient_count`, `sent_us`.
-  - *As built:* both target columns exist and one is filled; migration `0024_class_messages`, also in a fresh database.
+  - *As built:* both target columns exist and one is filled; migration `0024_class_messages`, also in a fresh database. `reply_to` holds `studio` or `sender`, not an address.
 - [x] `class_message_recipients`: `message_id`, `person_id`, `sent_ok`.
   - *As built:* `sent_ok` means "handed to the mail queue"; a later send failure is logged, not written back.
 
