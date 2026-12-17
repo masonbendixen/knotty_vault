@@ -1193,20 +1193,22 @@ Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed a
 
 **Part C — A member signs up**
 
-8. **C1** In Kit's window, sign in as Kit, password `kit`. Click **Classes**, then **Browse all classes**, then **Tumbling**. On **Winter run** click **Buy full series**, pay with the sandbox card `4111 1111 1111 1111` (any future expiry, CVV `111`, postal code `94103`) and click **Book and pay**.
+8. **C1** In Mason's window, click the **Vouchers** card, then **Create Voucher**. Set **Amount ($)** `100` and **Code** `TUMBLE100`, and click **Create**.
+   - Expect: **TUMBLE100** is listed.
+9. **C2** In Kit's window, sign in as Kit, password `kit`. Click **Classes**, then **Browse all classes**, then **Tumbling**. On **Winter run** click **Buy full series**. Open **Coupons & Vouchers**, type `TUMBLE100` in **Voucher Code**, click its **Apply**, then click **Book and pay $0.00**.
    - Expect: "You're booked!"
-9. **C2** In Mason's window, reload the page.
-   - Expect: **Winter run** shows "1 of 3 signed up".
+10. **C3** In Mason's window, click **Admin**, then **Manage Products**.
+    - Expect: **Winter run** shows "1 of 3 signed up".
 
 **Part D — A long list and a failed load, shown by Playwright**
 
-10. **D1** Make the list answer with seven runs and reload the page.
+11. **D1** Make the list answer with seven runs and reload the page.
     - Expect: The pager reads "1–5 of 7".
-11. **D2** Click **Next ›**.
+12. **D2** Click **Next ›**.
     - Expect: The pager reads "6–7 of 7", and focus moves to **‹ Previous**.
-12. **D3** Make the list fail to load and reload the page.
+13. **D3** Make the list fail to load and reload the page.
     - Expect: "Couldn't load the series at risk." with a **Try again** button.
-13. **D4** Let the list answer with no runs and click **Try again**.
+14. **D4** Let the list answer with no runs and click **Try again**.
     - Expect: "No series is short of its minimum with time still left to fill it."
 
 **Done when** (agentic development plan, D17)
