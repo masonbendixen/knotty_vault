@@ -861,7 +861,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - C4 *(command)* The latest walkthrough run's Expects all held, and the run covers every case in 1.6.
 - C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
-**Completed 12/17/2026** (VAMP 1 Waivers and release forms, merged as `4ef88a5`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%201%20Waivers%20and%20release%20forms) has the screenshots and recording for a month):
+**Completed 12/17/2026** (VAMP 1 Waivers and release forms, merged as `74b5143`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%201%20Waivers%20and%20release%20forms) has the screenshots and recording for a month):
 - Built:
   - 1.1: four tables for waiver versions, signatures, emergency contacts and health notes, with app migration 0023 for an existing database
   - 1.2: four table helpers that read and write them, each with tests
@@ -880,6 +880,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
   - Found by the walkthrough: the new 11:00 PM class can land on the slot list's second page, so the step now says to click Next
   - Found by the walkthrough: a member who tapped Going for one day now shows at class check-in (a gap from before this phase)
   - Found by the walkthrough: Preview in Manage now numbers the waiver's items
+  - After the first push (`4ef88a5`), where CI's lint failed: the waiver answers' test names its types (a test file only)
 - Choices made without asking:
   - Someone who taps Going for just one day is on the class check-in list, under Template Attendees (setting: none, an engineering choice)
   - The last walkthrough runs used a Mailpit with TLS turned on; product code is unchanged (setting: none, an engineering choice)
