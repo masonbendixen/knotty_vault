@@ -898,33 +898,31 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 #### 2.5 Walkthrough
 In two windows on a blank database: Mason's and Kit's. Part A makes a class that starts a few minutes from now, so check-in is open for it. Do Parts A and B in one sitting, and not after 11:00 PM studio time. A downloaded file lands in the browser's downloads folder.
 
-**Part A: a class today, with Kit coming**
+**Part A: a class today**
 - A1. In Mason's window, sign in as Mason, password `pass`.
   - Expect: The top menu shows **Admin**.
 - A2. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group.
   - Expect: **Requirements** says "Open to everyone".
 - A3. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** a few minutes from now, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
   - Expect: **Class Schedule Slots** lists the new class.
-- A4. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the new class.
-  - Expect: The new class reads **Going**.
 
 **Part B: one person attends, one does not**
-- B1. In Mason's window click **Staff**, then **Class Check-In**, then the new class. Click the round button on Kit Eagle's row to check Kit in, then click **Add walk-in**. Type `Wade` as **First name**, `Walker` as **Last name** and any made-up address as **Email**, and click **Create & check in**.
+- B1. In Mason's window click **Staff**, then **Class Check-In**, then the new class. In **Search people to check in…** type `Kit`, and click **Check in** beside Kit Williams. Then click **Add walk-in**. Type `Wade` as **First name**, `Walker` as **Last name** and any made-up address as **Email**, and click **Create & check in**.
   - Expect: The page shows that 2 people have attended.
-- B2. Open the **Admin** menu, click **Manage Products**, then the **Event Sessions** card. On the new class's card, click **Attendees**, and in Kit Eagle's row choose **No Show**.
-  - Expect: Kit Eagle's row reads **No Show**.
+- B2. Open the **Admin** menu, click **Manage Products**, then the **Event Sessions** card. On the new class's card, click **Attendees**, and in Kit Williams's row choose **No Show**.
+  - Expect: Kit Williams's row reads **No Show**.
 
 **Part C: the people list**
 - C1. Click **Back to manage portal**, then the **People List** card.
-  - Expect: The list has Kit Eagle with a membership, and Wade Walker.
+  - Expect: The list has Kit Williams with a membership, and Wade Walker.
 - C2. Click **Download CSV**.
-  - Expect: A file named `people.csv` downloads, with a column heading row and lines for Kit Eagle and Wade Walker.
+  - Expect: A file named `people.csv` downloads, with a column heading row and lines for Kit Williams and Wade Walker.
 
 **Part D: attendance history**
 - D1. Click **Back to Manage Products**, then the **Attendance History** card.
-  - Expect: Kit Eagle shows **No-show** and Wade Walker shows **Attended**.
+  - Expect: Kit Williams shows **No-show** and Wade Walker shows **Attended**.
 - D2. In **Class** choose **Beginner Knotty Yoga**, and click **Download CSV**.
-  - Expect: A file named `attendance-history.csv` downloads, with lines for Kit Eagle and Wade Walker.
+  - Expect: A file named `attendance-history.csv` downloads, with lines for Kit Williams and Wade Walker.
 - D3. Type `1/1/2020` into **To** and press Tab.
   - Expect: "Pick a valid date range." shows, and the page does not say that no attendance was recorded.
   - Expect: **Download CSV** is greyed out.
@@ -944,7 +942,7 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
   - Expect: A file whose name starts `cost-and-revenue-run-` downloads.
 
 **Part F: a member's own history**
-- F1. In Kit's window, open **Profile** from the name menu and click **My Attendance History**. Tick **Show no-shows & cancellations**.
+- F1. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu and click **My Attendance History**. Tick **Show no-shows & cancellations**.
   - Expect: The new class is listed as a no-show.
 - F2. Click **Download CSV**.
   - Expect: A file named `my-attendance-history.csv` downloads, with a line for Beginner Knotty Yoga.
