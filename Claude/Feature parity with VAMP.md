@@ -1166,6 +1166,49 @@ Option A: the **People** page in Manage Products. Start on a blank database. Use
 - [x] 7.3 A dashboard widget: each at-risk series with a progress bar (confirmed out of the minimum) and the days left. Spec.
   - *As built:* **Series at risk** on Manage Products, five a page. It sits above Business Overview and, like Requires Attention, is something to act on, so it shows nothing when no run is at risk. Someone without `manage_class_schedule` doesn't see it.
 
+#### 7.4 Walkthrough
+Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed as month/day/year.
+
+**Part A — A series with nothing at risk yet**
+1. **A1** Sign in as Mason, password `pass`. Open the **Admin** menu and click **Manage Products**.
+   - Expect: There is no **Series at risk** section.
+2. **A2** Click the **Products** card, then the button to create a product. In **Name** type `Tumbling series`, set **Kind** to **Class Series**, and click **Create Product**. In the price table, click the **Standard** price, type `20`, and press Enter.
+   - Expect: The **Standard** price reads "$20.00".
+3. **A3** Go to **Manage Products**, click **Class Schedules**, then **Add class**. In **Name** type `Tumbling`, set **Kind** to **Series**, and click **Save**.
+   - Expect: **Add series run** is offered.
+4. **A4** Choose **Tumbling** in **Class** if it isn't chosen. Click **Add series run**. Set **Run name** `Winter run`, **Product (series pricing)** **Tumbling series**, **Run starts** a week from today, **Run ends** five weeks from today, **Minimum attendees** `3`, **Decide by** five days from today and **If minimum not met** **Alert admin to decide if unmet**, and click **Create run**. Open **Winter run**, then **Default schedule**, and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `6:00 PM`, **Duration (min)** `60`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+   - Expect: **Class Schedule Slots** lists the 6:00 PM class.
+5. **A5** Click **Add series run** again for `Spring run`, with the same product, start and end, **Minimum attendees** `2`, **Decide by** three days from today and the same choice for **If minimum not met**, and click **Create run**.
+   - Expect: **Class Instances** lists **Spring run**.
+6. **A6** Click **Add series run** again for `Autumn run`, with the same product, start and end, **Minimum attendees** `4`, **Decide by** today and the same choice for **If minimum not met**, and click **Create run**.
+   - Expect: **Class Instances** lists **Autumn run**.
+
+**Part B — Series at risk**
+
+7. **B1** Click **Back to manage portal**.
+   - Expect: The section is headed "Series at risk (2)".
+   - Expect: **Spring run** is listed first, with "3 days left" and "0 of 2 signed up".
+   - Expect: **Winter run** shows "5 days left" and "0 of 3 signed up".
+   - Expect: **Autumn run**, whose Decide by date has started, isn't listed.
+
+**Part C — A member signs up**
+
+8. **C1** In Kit's window, sign in as Kit, password `kit`. Click **Classes**, then **Browse all classes**, then **Tumbling**. On **Winter run** click **Buy full series**, pay with the sandbox card `4111 1111 1111 1111` (any future expiry, CVV `111`, postal code `94103`) and click **Book and pay**.
+   - Expect: "You're booked!"
+9. **C2** In Mason's window, reload the page.
+   - Expect: **Winter run** shows "1 of 3 signed up".
+
+**Part D — A long list and a failed load, shown by Playwright**
+
+10. **D1** Make the list answer with seven runs and reload the page.
+    - Expect: The pager reads "1–5 of 7".
+11. **D2** Click **Next ›**.
+    - Expect: The pager reads "6–7 of 7", and focus moves to **‹ Previous**.
+12. **D3** Make the list fail to load and reload the page.
+    - Expect: "Couldn't load the series at risk." with a **Try again** button.
+13. **D4** Let the list answer with no runs and click **Try again**.
+    - Expect: "No series is short of its minimum with time still left to fill it."
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
 - C2 *(command)* `knottyyoga_tests --gtest_filter=SeriesRisk*` passes. The cases: a run below its minimum before the deadline is listed; a run at its minimum isn't; a run past its deadline isn't.
