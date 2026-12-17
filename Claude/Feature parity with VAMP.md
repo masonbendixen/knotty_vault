@@ -1532,15 +1532,34 @@ Option A: the **People** page in Manage Products. Start on a blank database. Use
 
 **Completed 12/17/2026** (VAMP 6 Reliability and suspensions, merged as `53aa7b7`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%206%20Reliability%20and%20suspensions) has the screenshots and recording for a month):
 - Built:
-  - 6.1: tables for each person's reliability and suspensions, added to existing databases by migration 0026
+  - 6.1: the database keeps each person's reliability and suspensions; an existing one gets the tables on upgrade (migration 0026)
   - 6.2: attendance is judged, repeated no-shows are suspended, and a warning email goes out at most once every 30 days
-  - 6.3: a suspended person can't plan, book or check in; staff see the reason, and refused pages say why
+  - 6.3: a suspended person or guest can't plan, book or check in on any path that checks a waiver; staff see the reason
+  - 6.3: booking pages say why, including Attendance Templates when an admin plans a class for them
   - 6.3: booking an event by `person_id` needs the same sharing permission as booking for someone else
+  - 6.3: a refused walk-in or check-in on Class Check-In shows the suspension's reason
+  - 6.3: the refusal on My Schedule and its Upcoming tab is read out by a screen reader
   - 6.4: a scheduled job works out reliability each day
-  - 6.5: a new admin-only People page lists who is suspended, shows reliability, and suspends, bans or lifts
-  - 6.5: a suspension notice and a low-attendance notice on My Account, and a suspended mark on Class Check-In
-  - 6.5: five reliability numbers in Studio Settings
-  - 6.6: the walkthrough, plus tests for the helpers, every refusing endpoint and each page
+  - 6.5: a new admin-only People page in Manage Products lists who is suspended and can suspend, ban or lift
+  - 6.5: the People card shows the Reliability percentage, the "Came to X of Y classes" line and a dot per judged class
+  - 6.5: the card's Suspension panel has what's in force, Reason, Last day (optional), Suspend or ban, Lift suspension and History
+  - 6.5: People finds anyone by name or email, and says when loading or saving fails
+  - 6.5: a suspension notice on My Account, and a low-attendance notice once 3 classes are judged
+  - 6.5: Class Check-In marks which people are suspended
+  - 6.5: Studio Settings has a Reliability and suspensions section with five numbers
+  - 6.5: a suspend request that can't be read, or has no text reason, is refused
+  - 6.5: a Last day the field can't read is refused instead of saving a ban with no end
+  - 6.5: a signed-out suspend or lift says so and offers Sign in, returning to the page
+  - 6.5: the opened member's name is the card's second-level heading
+  - 6.5: a suspend or lift, and the missing-reason error, are read out by a screen reader
+  - 6.5: keyboard focus stays on People on opening, suspending, lifting and going back
+  - 6.5: the People card on Manage Products opens with Enter or Space
+  - 6.5: the reliability number fields include their unit, and a refused one is marked invalid and tied to its message
+  - 6.5: a long link in a suspension reason wraps in the member's notice and on the person's card
+  - 6.5: six curl header and cookie files committed by mistake are removed
+  - 6.5: a gap between the suspension notice and the membership card, found by the walkthrough
+  - 6.2 to 6.5: tests for the helpers, every refusing endpoint and each page, with the new page in the permission and mobile-audit lists
+  - 6.6: the walkthrough runs as the plan writes it
 - Choices made without asking:
   - The reliability badge is drawn as low below a fixed 60% (setting: none)
   - A class the member can no longer attend, or a cancelled one, doesn't count (setting: none, an engineering choice)
