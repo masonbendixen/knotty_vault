@@ -1008,6 +1008,17 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - C4 *(judge)* Every page in 2.3 has the button and a spec that clicks it.
 - C5 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
 
+**Completed 12/17/2026** (VAMP 2 CSV exports hw, merged as `4646999`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%202%20CSV%20exports%20hw)):
+- Built:
+  - 2.1: `Util::CsvWriter` in `components/foundation/util/csv_writer.h`, with RFC 4180 quoting, a UTF-8 byte-order mark and the formula-injection guard
+  - 2.1: `Endpoints::WriteCsvResponse` in `components/platform/endpoints/csv_response.h`, a `text/csv` attachment under a cleaned file name, with `no-store`
+- Choices made without asking:
+  - A leading tab or line break is guarded too, beyond the plan's four characters (setting: none, an engineering choice)
+  - A plain negative number (`-12.50`) is left unguarded so it stays a number (setting: none, an engineering choice)
+- Code review: A download name with something after `.csv` got the extension twice: fixed
+- Your tweaks: none.
+- Gates on the merged tree: honuware Linux: 2234 passed
+
 ### Phase 3 — Email a class *(G27)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
