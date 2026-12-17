@@ -909,11 +909,16 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - [ ] On a blank database, in two windows: Mason's and Kit's. "The mail sink" is where this test site's email goes instead of to real inboxes.
 
 **Part A: a class today, with Kit planning to come**
-- A1. Sign in as Mason, password `pass`. It asks for a new password: give `pass` as **Current Password**, type `Password123!` as **New Password** and **Confirm New Password**, and click **Update**.
-  - Expect: **User Information** shows.
-- A2. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Knotty Yoga**, open **Perpetual**, then **Default schedule**, and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** `Knotty Yoga Studio` and **Room** `Main Gym`, and save it.
-  - Expect: The schedule lists the 11:00 PM class.
-- A3. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the 11:00 PM class.
+- A1. Sign in as Mason, password `pass`.
+  - Expect: The top menu shows **Admin**.
+- A2. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. A new database's schedule may not have started yet and lets only members in, so set that up first:
+  - on **Perpetual**, click the pencil, set **Valid from** to yesterday's date, and click **Save**;
+  - on **Default schedule**, do the same;
+  - under **Requirements**, click the bin on the **Membership** group.
+  - Expect: **Requirements** says "Open to everyone".
+- A3. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+  - Expect: **Class Schedule Slots** lists the 11:00 PM class.
+- A4. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the 11:00 PM class.
   - Expect: The 11:00 PM class reads **Going**.
 
 **Part B: email the class from check-in**
@@ -929,7 +934,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 
 **Part C: the sent list**
 - C1. Open the **Admin** menu, click **Manage Products**, then the **Sent Class Emails** card, and click the subject **Bring a strap**.
-  - Expect: The row shows Mason Bendixen, Knotty Yoga and "1 person".
+  - Expect: The row shows Mason Bendixen, Beginner Knotty Yoga and "1 person".
   - Expect: The message "We will stretch our shoulders tonight." shows, with "Replies went to the studio."
 
 **Part D: replies to the sender**
