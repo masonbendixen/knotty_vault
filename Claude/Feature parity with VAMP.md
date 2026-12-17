@@ -1229,11 +1229,11 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - [x] `payroll_entries`: `period_id`, `person_id`, the source kind and id, the hours or count, a snapshot of the rate, `amount_cents`. *As built: each line also keeps its day, description and, for a percent rate, the service price it was taken from.*
 
 #### 5.2 Business logic (`PayrollHelper`)
-- [x] `ComputePeriod`. Each occurrence pays the instructor who actually taught it, meaning the staffing override if there is one, otherwise the slot's instructor. *As built: only work that has ended counts; a staffed workshop pays the per class rate; work with no rate is a $0.00 line marked "No rate set"; a specialty price pays only its named instructor, so a substitute gets their own rate. What a percent is a share of is the studio setting `payroll_service_price_basis` (what was paid, by default, or the list price).*
+- [x] `ComputePeriod`. Each occurrence pays the instructor who actually taught it, meaning the staffing override if there is one, otherwise the slot's instructor. *As built: only work that has ended counts; a staffed workshop pays the per class rate; work with no rate is a $0.00 line marked "No rate set"; a specialty price pays only its named instructor, so a substitute gets their own rate. With nobody staffed, the slot's co-instructors are paid as well as its lead. What a percent is a share of is the studio setting `payroll_service_price_basis` (what was paid, by default, or the list price).*
   - Specialty cost comes from `SpecialtyCostHelper` and beats the per-class rate.
   - Hours come from the time entries; service sessions use the service rates.
   - A person's own rate beats their role's rate.
-- [x] Computing again replaces a draft. A closed period never changes. *As built: closing is a step of its own, after computing.*
+- [x] Computing again replaces a draft. A closed period never changes. *As built: closing is a step of its own, after computing. It is refused until the period's last day is over, while a shift in it is still clocked in, and when the work in it no longer matches its lines.*
 - [x] `ExportCsv`. *As built: columns Person, Date, Type, Description, Hours, Rate, Amount.*
 - [x] Tests. *As built: `payroll_helper_test.cpp`.*
 
