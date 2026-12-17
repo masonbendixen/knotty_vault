@@ -1091,6 +1091,64 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - [x] Studio Settings. *As built (12/16/2026): Carpool credit, smallest and largest top-up, typed in dollars.*
 - [x] Endpoint tests and specs. *As built (12/16/2026): Endpoint tests and permission-matrix rows; specs for each new or changed screen.*
 
+#### 4.7 Walkthrough
+- [x] On a blank database, in two windows: Mason's and Kit's. A blank database can't take a card, so paying by card (a top-up, a cart paid partly from the balance, a renewal) is tried by hand in Square's sandbox instead.
+  - *As built (12/17/2026):* written by the walkthrough stage, which had no walkthrough here to follow.
+
+**Part A: the carpool credit, and a class today**
+- A1. Sign in as Mason, password `pass`. Open the **Admin** menu, click **Manage Products**, then the **Studio Settings** card.
+  - Expect: Under **Account balance**, **Smallest top-up** is 10 and **Largest top-up** is 500.
+- A2. In **Credit for driving a carpool to class** type `5`, click **Save**, and reload the page.
+  - Expect: **Credit for driving a carpool to class** still reads 5.
+- A3. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group. Open **Default schedule**, click **Add class schedule slot**, set **Day** to today's weekday, **Start time** to the first quarter hour at least 15 minutes from now, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+  - Expect: **Class Schedule Slots** lists the class.
+
+**Part B: Kit's balance page**
+- B1. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, press Tab until the **Account Balance** tile has focus, and press Enter.
+  - Expect: The page is **Account Balance**, the balance is \$0.00 and it says "Nothing has gone into your balance yet."
+- B2. Click **Add money**.
+  - Expect: The cursor is in **Amount**.
+- B3. Type `10.005` in **Amount**.
+  - Expect: Under the field it says "Type dollars and cents, like 25 or 25.50." and **Pay** is greyed out.
+- B4. Replace it with `$20`.
+  - Expect: The button reads **Pay \$20.00** and can be clicked.
+- B5. Click **Cancel**.
+  - Expect: The form closes and focus is on **Add money**.
+- B6. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on today's class.
+  - Expect: The class reads **Going**.
+
+**Part C: carpool credit at check-in**
+- C1. In Mason's window click **Staff**, then **Class Check-In**, then today's class. On Kit Eagle's row tick **Drove a carpool (2+ riders)**, then click the box at the start of the row to check Kit in.
+  - Expect: A message says "\$5.00 carpool credit added."
+- C2. Click Kit's box again to undo the check-in, tick **Drove a carpool (2+ riders)** again, and check Kit in again. In Kit's window open **Profile**, then **Account Balance**.
+  - Expect: The balance is \$5.00, with one **Carpool credit** of +\$5.00 in **History**.
+
+**Part D: staff adjust a balance, and comp**
+- D1. In Mason's window open the **Admin** menu, click **Manage Products**, then the **Account Balances** card. In **Person** type `Kit` and choose Kit. Leave **Add** chosen, type `20` in **Amount** and `Front desk goodwill` in **Reason**, and click **Adjust**.
+  - Expect: "Balance is now \$25.00."
+  - Expect: The cursor is back in **Amount**.
+- D2. Click **Take away**, type `100` in **Amount** and `Too much` in **Reason**, and click **Adjust**.
+  - Expect: "The balance is too low for that"
+  - Expect: The balance is still \$25.00.
+- D3. Click **Back to manage portal**, then the **Comps** card. In **Product** choose **Massage**, in **Person** type `Kit` and choose Kit, and click **Comp Product**.
+  - Expect: The page says the comp's price was added to Kit's account balance.
+- D4. In Kit's window reload **Account Balance**.
+  - Expect: **History** lists **Comp from the studio** and **Adjustment by the studio** with "Front desk goodwill", and the balance is \$25.00 plus the comp.
+
+**Part E: the balance at checkout**
+- E1. In Kit's window click **Services**, the massage card **With Caleb Ault**, **Book with Caleb**, then an open day (red border) at least two days from today and a time.
+  - Expect: **Use my balance** is ticked, with what is available.
+- E2. Read the line under **Use my balance**.
+  - Expect: The line under it says how much comes from the balance, and either how much goes to the card or "No card needed."
+- E3. Untick **Use my balance**.
+  - Expect: The line under it goes away.
+
+**Part F: a gift card** *(shown by Playwright, which makes the gift card: no screen makes one)*
+- F1. In Kit's window open **Account Balance**, type the code of a \$7.00 gift card in **Gift card code**, and click **Add to my balance**.
+  - Expect: "Added \$7.00 to your balance."
+- F2. Click **Add money** and type `25`.
+  - Expect: Under **Amount** the smallest and largest top-up are shown as money, and the button reads **Pay \$25.00**.
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
 - C2 *(command)* `knottyyoga_tests --gtest_filter=AccountBalance*:*Renewal*Balance*` passes. The tests cover:
