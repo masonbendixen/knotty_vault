@@ -896,22 +896,22 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
   - *As built (12/17/2026):* `app-download-csv-button`. The file has the filters the page is showing, and the whole list, not only the page on screen.
 
 #### 2.5 Walkthrough
-In two windows on a blank database: Mason's and Kit's. Run it before 11:00 PM studio time on the day, since it uses an 11:00 PM class. A downloaded file lands in the browser's downloads folder.
+In two windows on a blank database: Mason's and Kit's. Part A makes a class that starts a few minutes from now, so check-in is open for it. Do Parts A and B in one sitting, and not after 11:00 PM studio time. A downloaded file lands in the browser's downloads folder.
 
 **Part A: a class today, with Kit coming**
 - A1. In Mason's window, sign in as Mason, password `pass`.
   - Expect: The top menu shows **Admin**.
 - A2. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group.
   - Expect: **Requirements** says "Open to everyone".
-- A3. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
-  - Expect: **Class Schedule Slots** lists the 11:00 PM class.
-- A4. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the 11:00 PM class.
-  - Expect: The 11:00 PM class reads **Going**.
+- A3. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** a few minutes from now, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+  - Expect: **Class Schedule Slots** lists the new class.
+- A4. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the new class.
+  - Expect: The new class reads **Going**.
 
 **Part B: one person attends, one does not**
-- B1. In Mason's window click **Staff**, then **Class Check-In**, then the 11:00 PM class, then **Add walk-in**. Type `Wade` as **First name**, `Walker` as **Last name** and any made-up address as **Email**, and click **Create & check in**.
+- B1. In Mason's window click **Staff**, then **Class Check-In**, then the new class, then **Add walk-in**. Type `Wade` as **First name**, `Walker` as **Last name** and any made-up address as **Email**, and click **Create & check in**.
   - Expect: The page shows that 1 person has attended.
-- B2. Open the **Admin** menu, click **Manage Products**, then the **Event Sessions** card. On the card for today at 11:00 PM, click **Attendees**, and in Kit Eagle's row choose **No Show**.
+- B2. Open the **Admin** menu, click **Manage Products**, then the **Event Sessions** card. On the new class's card, click **Attendees**, and in Kit Eagle's row choose **No Show**.
   - Expect: Kit Eagle's row reads **No Show**.
 
 **Part C: the people list**
@@ -945,7 +945,7 @@ In two windows on a blank database: Mason's and Kit's. Run it before 11:00 PM st
 
 **Part F: a member's own history**
 - F1. In Kit's window, open **Profile** from the name menu and click **My Attendance History**. Tick **Show no-shows & cancellations**.
-  - Expect: The 11:00 PM class is listed as a no-show.
+  - Expect: The new class is listed as a no-show.
 - F2. Click **Download CSV**.
   - Expect: A file named `my-attendance-history.csv` downloads, with a line for Beginner Knotty Yoga.
 
