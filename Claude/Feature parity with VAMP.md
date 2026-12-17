@@ -1399,6 +1399,11 @@ Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed a
 14. **D4** Let the list answer with no runs and click **Try again**.
     - Expect: "No series is short of its minimum with time still left to fill it."
 
+**Part E — The daily check runs more than once, shown by Playwright**
+
+15. **E1** Let the list answer normally again, run the daily minimum-attendance check three times and reload the page.
+    - Expect: **Requires Attention** lists one alert for **Autumn run**.
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
 - C2 *(command)* `knottyyoga_tests --gtest_filter=SeriesRisk*` passes. The cases: a run below its minimum before the deadline is listed; a run at its minimum isn't; a run past its deadline isn't.
