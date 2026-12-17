@@ -1019,6 +1019,33 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - Your tweaks: none.
 - Gates on the merged tree: honuware Linux: 2234 passed
 
+**Completed 12/17/2026** (VAMP 2 CSV exports, merged as `16044bd`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%202%20CSV%20exports) has the screenshots and recording for a month):
+- Built:
+  - 2.1: the CSV files go through the shared writer from the server_components item, with formula cells made harmless and accents that open correctly in Excel
+  - 2.2: each report's file has friendly column headings, money in dollars and times on the studio's clock
+  - 2.3: the people list, attendance history (by class and date range, and a member's own) and every admin report can be downloaded
+  - 2.4: a **Download CSV** button on each, and two new pages under Manage Products, **People List** and **Attendance History**
+  - 2.4: **Attendance History** asks for the days shown in **From** and **To** in any time zone, and a typed date stays that day
+  - 2.4: a date range that makes no sense says "Pick a valid date range." and no longer claims nobody attended
+  - 2.4: **Download CSV** keeps keyboard focus while the file downloads, and after the session ends it says so and offers **Sign in**
+  - Found by the walkthrough: a keyboard can now scroll the **People List** and **Attendance History** tables on a narrow phone
+  - 2.5: the phase had no walkthrough, so there is now one
+- Choices made without asking:
+  - **People List** is a new admin-only page under Manage Products (setting: none, an engineering choice)
+  - A member can download their own attendance history as well as the staff report (setting: none, an engineering choice)
+  - A file holds every row the page's filters match, not only the ten on screen (setting: none, an engineering choice)
+  - Money is written in dollars, times on the studio's clock, and ID numbers go in the last columns (setting: none, an engineering choice)
+  - A download after the session ends does not sign the person in again by itself (setting: none, an engineering choice)
+  - Service accounts are left out of **People List** (setting: none, an engineering choice)
+  - The Business Overview downloads as one file with a titled section for each part of the panel (setting: none, an engineering choice)
+- Code review:
+  - The honuware pin did not have the CSV files the branch includes: not fixed in the fix stage, as there was no merged commit to pin to; the merge moved the pin
+  - **Attendance History** asked for days one early in a time zone east of UTC: fixed
+- Your tweaks: Check it in as is, and file a separate item for the design review that was skipped: done, filed as "Fix the design defects in VAMP 2 CSV exports"
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 4646999): 6803 passed
+  - knottyyoga ui Linux: 5716 passed
+
 ### Phase 3 — Email a class *(G27)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing
