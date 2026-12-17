@@ -1272,6 +1272,48 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - C4 *(command)* The latest walkthrough run's Expects all held. It covers a top-up, a carpool credit at check-in, a cart paid partly from the balance, and a renewal through the test helper.
 - C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/17/2026** (VAMP 4 Account balance, merged as `5434d72`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%204%20Account%20balance) has the screenshots and recording for a month):
+- Built:
+  - 4.1: a balance for each person, kept as a list of entries; migration 0025 moves open store-credit vouchers into it
+  - 4.2: refunds and comps add to the balance in place of making a voucher, and a gift card can be moved into it; a comp's email says the amount is in the balance, with no code
+  - 4.3: checkout and membership renewals spend the balance first, then the card, and **Use my balance** can be unticked; the renewal email shows both parts
+  - 4.3: a cancel says how much went back to the balance and how much to the card; the balance is offered only on dollar payments; the checkout and event booking pages compile again
+  - 4.4: a member can add money between the studio's smallest and largest top-up; the payment email carries the date in the studio's time zone
+  - 4.5: a carpool credit at class check-in, once per person per day
+  - 4.6: the **Account Balance** page, **Account Balances** for staff, and the settings
+  - 4.6: wrong-typed or unreadable requests are refused in words, adding a gift card keeps the top-up limits, amounts with a leading dollar sign are read, and the keyboard keeps its place
+  - 4.7: the walkthrough, which the plan did not have
+- Choices made without asking:
+  - The walkthrough pays for nothing by card; card payments are under **Try it yourself** (setting: none, an engineering choice)
+  - The carpool credit starts off (setting: Credit for driving a carpool to class, Studio Settings, default 0)
+  - Top-ups have a smallest and a largest amount (setting: Smallest top-up and Largest top-up, Studio Settings, defaults 10 and 500)
+  - Payments staff take for a member, membership sign-ups and plan changes use the balance without a tick box (setting: none, an engineering choice)
+  - Undoing a check-in keeps the carpool credit (setting: none, an engineering choice)
+  - The balance pays only dollar payments, never a top-up, and a gift card limited to one product can't be added to it (setting: none, an engineering choice)
+  - Revenue reports leave out payments made from the balance (setting: none, an engineering choice)
+  - A purchase paid partly from the balance is refunded to the balance first, then the card (setting: none, an engineering choice)
+  - Credit from refunds and comps is no longer limited to one product; hard to change later (setting: none, an engineering choice)
+  - The walk-in form at Class Check-In has no carpool box (setting: none, an engineering choice)
+  - A top-up is paid by card only (setting: none, an engineering choice)
+  - The carpool box is ticked before checking someone in (setting: none, an engineering choice)
+  - The product behind a top-up is hidden and made on the first top-up (setting: none, an engineering choice)
+  - A balance entry can be reversed only once, a rule in the database (setting: none, an engineering choice)
+  - Reversing an entry has no button or screen yet; staff correct a balance with **Adjust** (setting: none, an engineering choice)
+  - Migration 0025 moves open store-credit vouchers into balances; hard to change later (setting: none, an engineering choice)
+  - The carpool credit can be set no higher than \$100 (setting: none, an engineering choice)
+  - The smallest and largest top-up can only be set from \$1 to \$10,000 (setting: none, an engineering choice)
+  - The Amount field reads a leading dollar sign and thousands commas as money (setting: none, an engineering choice)
+  - Every account page tile can be reached and opened from the keyboard (setting: none, an engineering choice)
+- Code review:
+  - The cancel banner said a split refund all went to the balance: fixed
+  - The balance was offered on a payment in another currency, which then failed: fixed
+- Your tweaks:
+  - A work item for the skipped design review: filed, as **Fix the design defects in VAMP 4 Account balance**
+  - A feature request for a carpool passenger credit, with a passenger option at check-in: filed, as **Build A balance credit for carpool passengers**
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 6a252e5): 6717 passed
+  - knottyyoga ui Linux: 5644 passed
+
 ### Phase 5 — Payroll and staff hours *(G17; Classes Phase 16 §2, widened)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: Phase 2 (CSV)
