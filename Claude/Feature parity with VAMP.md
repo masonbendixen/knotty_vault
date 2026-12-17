@@ -1114,11 +1114,8 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
   - Expect: The button reads **Pay \$20.00** and can be clicked.
 - B5. Click **Cancel**.
   - Expect: The form closes and focus is on **Add money**.
-- B6. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on today's class.
-  - Expect: The class reads **Going**.
-
 **Part C: carpool credit at check-in**
-- C1. In Mason's window click **Staff**, then **Class Check-In**, then today's class. On Kit Eagle's row tick **Drove a carpool (2+ riders)**, then click the box at the start of the row to check Kit in.
+- C1. In Mason's window click **Staff**, then **Class Check-In**, then today's class. Type `Kit` in **Search people to check in…**. Beside Kit Williams tick **Drove a carpool (2+ riders)**, then click **Check in**.
   - Expect: A message says "\$5.00 carpool credit added."
 - C2. Click Kit's box again to undo the check-in, tick **Drove a carpool (2+ riders)** again, and check Kit in again. In Kit's window open **Profile**, then **Account Balance**.
   - Expect: The balance is \$5.00, with one **Carpool credit** of +\$5.00 in **History**.
