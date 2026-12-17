@@ -895,6 +895,64 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - [x] A shared **Download CSV** button on each report and on People. Specs.
   - *As built (12/17/2026):* `app-download-csv-button`. The file has the filters the page is showing, and the whole list, not only the page on screen.
 
+#### 2.5 Walkthrough
+In two windows on a blank database: Mason's and Kit's. Run it before 11:00 PM studio time on the day, since it uses an 11:00 PM class. A downloaded file lands in the browser's downloads folder.
+
+**Part A: a class today, with Kit coming**
+- A1. In Mason's window, sign in as Mason, password `pass`.
+  - Expect: The top menu shows **Admin**.
+- A2. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group.
+  - Expect: **Requirements** says "Open to everyone".
+- A3. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+  - Expect: **Class Schedule Slots** lists the 11:00 PM class.
+- A4. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the 11:00 PM class.
+  - Expect: The 11:00 PM class reads **Going**.
+
+**Part B: one person attends, one does not**
+- B1. In Mason's window click **Staff**, then **Class Check-In**, then the 11:00 PM class, then **Add walk-in**. Type `Wade` as **First name**, `Walker` as **Last name** and any made-up address as **Email**, and click **Create & check in**.
+  - Expect: The page shows that 1 person has attended.
+- B2. Open the **Admin** menu, click **Manage Products**, then the **Event Sessions** card. On the card for today at 11:00 PM, click **Attendees**, and in Kit Eagle's row choose **No Show**.
+  - Expect: Kit Eagle's row reads **No Show**.
+
+**Part C: the people list**
+- C1. Click **Back to manage portal**, then the **People List** card.
+  - Expect: The list has Kit Eagle with a membership, and Wade Walker.
+- C2. Click **Download CSV**.
+  - Expect: A file named `people.csv` downloads, with a column heading row and lines for Kit Eagle and Wade Walker.
+
+**Part D: attendance history**
+- D1. Click **Back to Manage Products**, then the **Attendance History** card.
+  - Expect: Kit Eagle shows **No-show** and Wade Walker shows **Attended**.
+- D2. In **Class** choose **Beginner Knotty Yoga**, and click **Download CSV**.
+  - Expect: A file named `attendance-history.csv` downloads, with lines for Kit Eagle and Wade Walker.
+- D3. Type `1/1/2020` into **To** and press Tab.
+  - Expect: "Pick a valid date range." shows, and the page does not say that no attendance was recorded.
+  - Expect: **Download CSV** is greyed out.
+
+**Part E: the admin reports**
+- E1. Click **Back to Manage Products**. Under **Business Overview**, click **Download CSV**.
+  - Expect: A file named `business-overview.csv` downloads.
+- E2. Click the **Enrollment Trends** card, then **Download CSV**.
+  - Expect: A file named `enrollment-trend.csv` downloads.
+- E3. Click **Back to Manage Products**, then the **Open-Seat Heatmap** card, then **Download CSV**.
+  - Expect: A file named `open-seat-heatmap.csv` downloads.
+- E4. Click **Back to Manage Products**, then the **Schedule Grid** card, then **Download CSV**.
+  - Expect: A file named `schedule-grid.csv` downloads.
+- E5. Click **Back to Manage Products**, then the **Refund Effectiveness** card, then **Download CSV**.
+  - Expect: A file named `refund-effectiveness.csv` downloads.
+- E6. Click **Back to Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga**, open **Perpetual**, and under **Cost & revenue (this run)** click **Download CSV**.
+  - Expect: A file whose name starts `cost-and-revenue-run-` downloads.
+
+**Part F: a member's own history**
+- F1. In Kit's window, open **Profile** from the name menu and click **My Attendance History**. Tick **Show no-shows & cancellations**.
+  - Expect: The 11:00 PM class is listed as a no-show.
+- F2. Click **Download CSV**.
+  - Expect: A file named `my-attendance-history.csv` downloads, with a line for Beginner Knotty Yoga.
+
+**Part G: a sign-in that has ended, shown by Playwright**
+- G1. End Kit's sign-in behind the page, and click **Download CSV**.
+  - Expect: "You have been signed out, so the file wasn't downloaded." shows, with a **Sign in** link.
+
 **Done when** (agentic development plan, D17)
 
 *Two work items: the server_components one builds 2.1 and meets C1, C2 and C5. The knottyyoga one builds the rest, after the first has merged, and meets C1, C3, C4 and C5.*
