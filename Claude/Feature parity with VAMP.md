@@ -1300,12 +1300,10 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - [x] On a blank database, in Mason's window. A substitute and a specialty price are tried by the tests (5.2), not here.
   - *As built (12/17/2026):* written by the walkthrough stage, which had no walkthrough here to follow.
 
-**Part A: a class yesterday, and its rates**
-- A1. Sign in as Mason, password `pass`. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to the date two weeks ago, and click **Save**. Open **Default schedule**, click **Add class schedule slot**, set **Day** to yesterday's weekday, **Start time** `10:00 AM`, **Duration (min)** `60`, **Facility** **Knotty Yoga Studio**, **Room** **Main Gym** and **Instructor (optional)** **Beth Cooper**, and click **Save**.
-  - Expect: **Class Schedule Slots** lists the class with Beth Cooper.
-- A2. Open the **Admin** menu, click **Manage Products**, then the **Pay Rates** card. In **Who it pays** choose **Instructor** under **Roles**, leave **Paid** at **Per class taught**, type `30` in **Amount**, type the date 30 days ago in **First day**, and click **Save rate**.
+**Part A: the pay rates** *(the blank database's weekly schedule already has classes in the past week)*
+- A1. Sign in as Mason, password `pass`. Open the **Admin** menu, click **Manage Products**, then the **Pay Rates** card. In **Who it pays** choose **Instructor** under **Roles**, leave **Paid** at **Per class taught**, type `30` in **Amount**, type the date 30 days ago in **First day**, and click **Save rate**.
   - Expect: The table lists **Instructor (role)**, **Per class taught**, \$30.00.
-- A3. In **Who it pays** choose **Beth Cooper**, type `40` in **Amount** and the same date in **First day**, and click **Save rate**.
+- A2. In **Who it pays** choose **Beth Cooper**, type `40` in **Amount** and the same date in **First day**, and click **Save rate**.
   - Expect: The table also lists **Beth Cooper** at \$40.00.
 
 **Part B: Mason's hours**
@@ -1326,29 +1324,29 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - C1. Open the **Admin** menu, click **Manage Products**, then the **Payroll** card. Type the date seven days ago in **First day** and yesterday's date in **Last day**, and click **Start period**.
   - Expect: The period's page reads "Draft, total \$0.00" and "Not computed yet."
 - C2. Click **Compute**.
-  - Expect: "Computed, total \$40.00"
+  - Expect: "Computed, total \$190.00"
   - Expect: "1 line(s) have no pay rate and count as \$0.00."
-  - Expect: Beth Cooper has 1 class and \$40.00, and Mason has 2.00 hours and \$0.00.
+  - Expect: Beth Cooper has 1 class and \$40.00, and Mason Bendixen has 2.00 hours and \$0.00.
 - C3. Click **Details** beside Beth Cooper.
   - Expect: One line: **Type** Class, **Rate** \$40.00 per class, **Amount** \$40.00.
-- C4. Click **Set pay rates**. In **Who it pays** choose Mason's name, in **Paid** choose **Per hour clocked**, type `20` in **Amount** and the date 30 days ago in **First day**, and click **Save rate**. Open the **Admin** menu, click **Manage Products**, then **Payroll**, click **Open**, and click **Compute again**.
-  - Expect: "Computed, total \$80.00"
+- C4. Click **Set pay rates**. In **Who it pays** choose **Mason Bendixen**, in **Paid** choose **Per hour clocked**, type `20` in **Amount** and the date 30 days ago in **First day**, and click **Save rate**. Open the **Admin** menu, click **Manage Products**, then **Payroll**, click **Open**, and click **Compute again**.
+  - Expect: "Computed, total \$230.00"
   - Expect: The note about lines with no pay rate is gone.
 - C5. Click **Download CSV**.
-  - Expect: The file's columns are Person, Date, Type, Description, Hours, Rate, Amount, with a line for Beth Cooper and a line for Mason.
+  - Expect: The file's columns are Person, Date, Type, Description, Hours, Rate, Amount, with lines for Beth Cooper and Mason Bendixen.
 - C6. Click **Back to Payroll**. Type yesterday's date in **First day** and in **Last day**, and click **Start period**.
   - Expect: "These dates overlap the period"
 - C7. Click **Open**, then **Close period**.
   - Expect: "A closed period keeps these figures for good. It can't be computed again or deleted."
 - C8. Click **Confirm close**.
-  - Expect: "Closed, total \$80.00"
+  - Expect: "Closed, total \$230.00"
   - Expect: There is no **Compute again** and no **Delete period**.
 
 **Part D: changes after closing**
 - D1. Open the **Admin** menu, click **Manage Products**, then **Pay Rates**. Click **Edit** beside Beth Cooper, type `50` in **Amount**, and click **Save rate**.
   - Expect: Beth Cooper's rate reads \$50.00.
 - D2. Open the **Admin** menu, click **Manage Products**, then **Payroll**, and click **Open**.
-  - Expect: The total is still \$80.00 and Beth Cooper still has \$40.00.
+  - Expect: The total is still \$230.00 and Beth Cooper still has \$40.00.
 - D3. Open the **Admin** menu, click **Manage Products**, then **Staff Hours**. Click **Edit** on the entry and set **Clock out time** to `4:00 PM`.
   - Expect: The form says the period "is a closed payroll period. It keeps its figures, so a change to this entry won't be paid."
 - D4. Click **Save entry**.
