@@ -1313,7 +1313,7 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 
 **Part A: a week of classes, and the pay rates**
 - A1. Sign in as Mason, password `pass`. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to the date two weeks ago, and click **Save**.
-  - Expect: **Class Schedule Slots** lists the classes with their instructors, Beth Cooper among them.
+  - Expect: **Class Schedule Slots** lists the week's classes.
 - A2. Open the **Admin** menu, click **Manage Products**, then the **Pay Rates** card. In **Who it pays** choose **Instructor** under **Roles**, leave **Paid** at **Per class taught**, type `30` in **Amount**, type the date 30 days ago in **First day**, and click **Save rate**.
   - Expect: The table lists **Instructor (role)**, **Per class taught**, \$30.00.
 - A3. In **Who it pays** choose **Beth Cooper**, type `40` in **Amount** and the same date in **First day**, and click **Save rate**.
