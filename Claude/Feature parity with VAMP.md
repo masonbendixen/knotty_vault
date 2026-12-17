@@ -920,43 +920,45 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app (built after the release, it also turns open store-credit vouchers into balance entries) · depends on: nothing
 
 #### 4.1 Schema
-- [ ] `account_balance_entries`:
+- [x] `account_balance_entries`:
   - `id`, `person_id`;
   - `amount_cents`: positive in, negative out;
   - `kind`: `top_up`, `carpool_credit`, `refund_credit`, `comp`, `staff_adjustment`, `voucher_added`, `purchase`, `membership_renewal` or `reversal`;
   - `purchase_id`, `payment_id`, `subscription_charge_id`;
   - `note`, `created_by_person_id`, `created_us`.
-- [ ] The balance is the sum of the entries. Spending locks the person's entries, so two checkouts at once can't overspend.
-- [ ] A new product kind, `balance_top_up`.
+  - *As built (12/16/2026): New table and table helper, with migration `0025_account_balance`, which also moves open store-credit vouchers into `voucher_added` entries. Adds one column the list didn't have: `reverses_entry_id`, unique, so an entry is reversed once.*
+- [x] The balance is the sum of the entries. Spending locks the person's entries, so two checkouts at once can't overspend. *As built (12/16/2026): Spending takes a per-person advisory lock until the transaction ends; a two-connection test shows two spends can't overdraw.*
+- [x] A new product kind, `balance_top_up`. *As built (12/16/2026): The top-up product is hidden and made on the first top-up, so there is no seed data.*
 
 #### 4.2 Business logic (`AccountBalanceHelper`)
-- [ ] `GetBalance`, `History`, `Credit`, `Spend` (refuses to go below zero), `Reverse`.
-- [ ] `refund_helper.cpp` and `comp_helper.cpp` credit the balance instead of making a store-credit voucher.
-- [ ] **Add a gift card to my balance:** the voucher's value moves into the balance.
-- [ ] Tests.
+- [x] `GetBalance`, `History`, `Credit`, `Spend` (refuses to go below zero), `Reverse`. *As built (12/16/2026): Plus `Adjust`, `AddVoucher`, `CreditCarpool` and `CreateTopUp`.*
+- [x] `refund_helper.cpp` and `comp_helper.cpp` credit the balance instead of making a store-credit voucher. *As built (12/16/2026): Refund responses carry `balance_credit_cents`; a comp's email says it is in the balance, with no code. A purchase paid partly from the balance gets that part back first, then the card. Credit is no longer limited to one product.*
+- [x] **Add a gift card to my balance:** the voucher's value moves into the balance. *As built (12/16/2026): A gift card limited to one product is refused.*
+- [x] Tests. *As built (12/16/2026): Helper, migration, refund, comp, cancellation and endpoint tests.*
 
 #### 4.3 Checkout and renewals
-- [ ] `PaymentHelper` takes the balance first (provider `account_balance`) and charges the card for the rest. A member can untick **Use my balance**.
-- [ ] Membership renewal (`SubscriptionHelper::ProcessBillingForSubscription` and `RunBilling`) uses the balance first, then the card:
+- [x] `PaymentHelper` takes the balance first (provider `account_balance`) and charges the card for the rest. A member can untick **Use my balance**. *As built (12/16/2026): Payments staff take for a member use it too. Membership signup and plan changes use it without a tick box. Revenue reports leave `account_balance` payments out, so money is counted when it comes in.*
+- [x] Membership renewal (`SubscriptionHelper::ProcessBillingForSubscription` and `RunBilling`) uses the balance first, then the card:
   - a renewal the balance covers in full charges no card;
   - the renewal email shows both parts.
-- [ ] Tests.
+  - *As built (12/16/2026): Retries as well. `RunBilling` goes through the same path.*
+- [x] Tests. *As built (12/16/2026): Renewal covered in full (no card call) and partly covered (card charged the rest), the email's two parts, and the payment endpoint with `use_balance`.*
 
 #### 4.4 Top-ups
-- [ ] The member enters an amount between a studio minimum and maximum (default \$10 to \$500).
-- [ ] The receipt reads "Account balance top-up", with the studio's name and the date, so an employer's Stay Fit benefit can reimburse it.
+- [x] The member enters an amount between a studio minimum and maximum (default \$10 to \$500). *As built (12/16/2026): Studio Settings has the smallest and largest top-up. A top-up is paid by card only.*
+- [x] The receipt reads "Account balance top-up", with the studio's name and the date, so an employer's Stay Fit benefit can reimburse it. *As built (12/16/2026): The payment email now carries the date in the studio's time zone.*
 
 #### 4.5 Carpool credit
-- [ ] A studio setting, `carpool_credit_cents`: 0 hides the feature.
-- [ ] Class check-in gets a **Drove a carpool (2+ riders)** tick box, credited at most once per person per day.
-- [ ] Tests.
+- [x] A studio setting, `carpool_credit_cents`: 0 hides the feature. *As built (12/16/2026): Default 0.*
+- [x] Class check-in gets a **Drove a carpool (2+ riders)** tick box, credited at most once per person per day. *As built (12/16/2026): The box is ticked before checking someone in. Undoing a check-in leaves the credit (staff can Adjust it), and the walk-in form has no box.*
+- [x] Tests. *As built (12/16/2026): Helper, endpoint and screen: credited once per person per day.*
 
 #### 4.6 Endpoints and UI
-- [ ] My Account: a **Balance** card and its history.
-- [ ] A balance line at checkout.
-- [ ] Manage ▸ a person's balance, with **Adjust** (a reason is required).
-- [ ] Studio Settings.
-- [ ] Endpoint tests and specs.
+- [x] My Account: a **Balance** card and its history. *As built (12/16/2026): An **Account Balance** tile and page at `/my/balance`: balance, history, **Add money** and adding a gift card.*
+- [x] A balance line at checkout. *As built (12/16/2026): **Use my balance** and what is left for the card, on the cart, checkout and the three booking pages.*
+- [x] Manage ▸ a person's balance, with **Adjust** (a reason is required). *As built (12/16/2026): **Account Balances** in the Manage portal, at `/manage/balances`.*
+- [x] Studio Settings. *As built (12/16/2026): Carpool credit, smallest and largest top-up, typed in dollars.*
+- [x] Endpoint tests and specs. *As built (12/16/2026): Endpoint tests and permission-matrix rows; specs for each new or changed screen.*
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
