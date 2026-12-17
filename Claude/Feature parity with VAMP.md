@@ -1160,7 +1160,7 @@ Option A: the **People** page in Manage Products. Start on a blank database. Use
 **Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
 
 - [x] 7.1 `SeriesRiskHelper::GetSeriesUnderMinByThreshold`: series runs inside their `min_by_us` window whose confirmed count is below `min_attendees`, with the days left. Tests.
-  - *As built:* A run is listed while its deadline is still ahead. One with a minimum but no deadline isn't listed (nothing to count down to), nor is a cancelled or finished run. Confirmed means different people, counted the same way the minimum-attendees check counts them. A part day counts as a day left.
+  - *As built:* A run is listed while its deadline is still ahead. One with a minimum but no deadline isn't listed (nothing to count down to), nor is a cancelled or finished run. Confirmed means different people, counted the same way the minimum-attendees check counts them. The deadline is the start of the Decide by date in the time zone of the facility the run meets in, for this list and for the minimum check, and days left are calendar days there.
 - [x] 7.2 `GET /api/admin/series_risk`, needing `manage_class_schedule`. Endpoint test.
   - *As built:* Returns the runs soonest deadline first, whatever each run does when its minimum isn't met.
 - [x] 7.3 A dashboard widget: each at-risk series with a progress bar (confirmed out of the minimum) and the days left. Spec.
