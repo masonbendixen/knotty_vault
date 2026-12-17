@@ -1012,6 +1012,40 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - C4 *(command)* The latest walkthrough run's Expects all held, with the messages read from the local mail sink.
 - C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/16/2026** (VAMP 3 Email a class, merged as `f2d8b8b`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%203%20Email%20a%20class) has the screenshots and recording for a month):
+- Built:
+  - 3.1: every class email is recorded with who was sent it, in migration `0024`
+  - 3.2: a session's instructors and schedule managers can email everyone booked or planning to attend, up to 10 an hour, with a copy to the sender
+  - 3.2: **Replies to class emails go to** is a studio setting
+  - 3.3: routes to send, to count who would be reached, and to read the sent list
+  - 3.4: **Email class** on class check-in and the session card, and **Sent Class Emails** under Manage
+  - 3.5: wrote the walkthrough and ran it; the class time in the email, given in UTC, is now on the facility's clock
+  - Break it: fixed the hourly limit under simultaneous sends, non-text input, the signed-out message, keyboard focus and tiles, and long subject words
+- Choices made without asking:
+  - With The sender chosen, the email gives the sender's address and a plain Reply still writes to the studio (setting: Replies to class emails go to, Studio Settings, default The studio)
+  - The **Email class** buttons email one session; the whole-run route has no button yet (setting: none, an engineering choice)
+  - A session's instructors and schedule managers may email it; assistants don't count (setting: none, an engineering choice)
+  - The class time in the email is on the facility's clock (setting: none, an engineering choice)
+  - For a whole run, "teaches it" counts only the weekly schedule's dates in the next 26 weeks (setting: none, an engineering choice)
+  - A "booked" recipient has a confirmed or attended booking (setting: none, an engineering choice)
+  - The sent list shows the newest 200 messages unless asked otherwise, never more than 500 (setting: none, an engineering choice)
+  - Reading the sent list needs permission to manage the class schedule (setting: none, an engineering choice)
+  - A subject can be up to 200 characters and a message up to 10,000 (setting: none, an engineering choice)
+  - A person with no email address is left out, and the sender's copy isn't counted (setting: none, an engineering choice)
+  - The new focus ring is on this dialog only; the keyboard fix covers every Manage tile (setting: none, an engineering choice)
+  - For the walkthrough the slot's Mailpit was restarted with a self-signed certificate (setting: none, an engineering choice)
+- Code review:
+  - Anyone who had ever taught a session could email the whole run: fixed
+  - A subject with a line break was accepted but never delivered: fixed
+  - The server counted the length limits in bytes: fixed
+  - The dialog promised replies would come to the sender: fixed (no Reply-To header yet)
+  - The sent list never said replies were asked for the sender: fixed
+  - A run still counted classes that had started: fixed
+- Your tweaks: none.
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 6a252e5): 6553 passed
+  - knottyyoga ui Linux: 5489 passed
+
 ### Phase 4 — Account balance *(G7)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app (built after the release, it also turns open store-credit vouchers into balance entries) · depends on: nothing
