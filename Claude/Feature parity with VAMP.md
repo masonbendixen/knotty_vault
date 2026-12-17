@@ -906,7 +906,8 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
   - *As built:* the dialog, the sent-emails page, the two buttons, the Studio Settings choice, and the network and mock methods.
 
 #### 3.5 Walkthrough
-- [ ] On a blank database, in two windows: Mason's and Kit's. "The mail sink" is where this test site's email goes instead of to real inboxes.
+- [x] On a blank database, in two windows: Mason's and Kit's. "The mail sink" is where this test site's email goes instead of to real inboxes.
+  - *As built:* written by the walkthrough stage, which also fixed the class time in the email: it was given in UTC, and is now on the facility's own clock.
 
 **Part A: a class today, with Kit planning to come**
 - A1. Sign in as Mason, password `pass`.
@@ -930,6 +931,7 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - B3. Click **Close**, then look in the mail sink.
   - Expect: Kit has an email with the subject "Bring a strap" that says "We will stretch our shoulders tonight."
   - Expect: Mason has a copy with the subject "Copy: Bring a strap".
+  - Expect: Kit's email says the class is today at 11:00 PM.
   - Expect: Neither email shows the other person's address.
 
 **Part C: the sent list**
