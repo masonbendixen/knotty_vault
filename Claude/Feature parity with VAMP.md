@@ -1126,15 +1126,15 @@ Option A: the **People** page in Manage Products. Start on a blank database. Use
    - Expect: **Class Schedule Slots** lists the new class.
 4. **A4** In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the new class.
    - Expect: The class reads **Going**.
-5. **A5** In Mason's window click **Staff**, then **Class Check-In**, then the new class. In **Search people to check in…** type `Kit` and click **Check in** beside Kit Eagle.
+5. **A5** In Mason's window click **Staff**, then **Class Check-In**, then the new class. In **Search people to check in…** type `Kit` and click **Check in** beside Kit Williams.
    - Expect: The count at the top starts "1 /".
 
 **Part B — The People page**
 
 6. **B1** Open the **Admin** menu, click **Manage Products**, then the **People** card.
    - Expect: **Suspended now** reads "No one is suspended."
-7. **B2** Wait until the class has finished (about ten minutes after A3), and reload the page. In **Search by name or email** type `Kit` and click Kit Eagle.
-   - Expect: The card shows Kit Eagle and Kit's email.
+7. **B2** Wait until the class has finished (about ten minutes after A3), and reload the page. In **Search by name or email** type `Kit` and click Kit Williams.
+   - Expect: The card shows Kit Williams and Kit's email.
    - Expect: "Reliability 100%" shows beside the name.
    - Expect: "Came to 1 of 1 classes they said they'd come to in the last 30 days."
    - Expect: **Suspension** reads "Not suspended."
@@ -1144,8 +1144,8 @@ Option A: the **People** page in Manage Products. Start on a blank database. Use
 9. **B4** In Kit's window, open **Profile** from the name menu.
    - Expect: "Your account is suspended, so you can't book or check in. Reason: Rude to staff"
 10. **B5** In Mason's window click **Back to the list**.
-    - Expect: **Suspended now** lists Kit Eagle with "Rude to staff" and "until lifted".
-11. **B6** Click Kit Eagle in the list, click **Lift suspension**, then **Back to the list**.
+    - Expect: **Suspended now** lists Kit Williams with "Rude to staff" and "until lifted".
+11. **B6** Click Kit Williams in the list, click **Lift suspension**, then **Back to the list**.
     - Expect: **Suspended now** reads "No one is suspended."
 
 **Done when** (agentic development plan, D17)
