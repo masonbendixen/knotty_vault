@@ -905,6 +905,53 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - [x] Specs.
   - *As built:* the dialog, the sent-emails page, the two buttons, the Studio Settings choice, and the network and mock methods.
 
+#### 3.5 Walkthrough
+- [ ] On a blank database, in two windows: Mason's and Kit's. "The mail sink" is where this test site's email goes instead of to real inboxes.
+
+**Part A: a class today, with Kit planning to come**
+- A1. Sign in as Mason, password `pass`. It asks for a new password: give `pass` as **Current Password**, type `Password123!` as **New Password** and **Confirm New Password**, and click **Update**.
+  - Expect: **User Information** shows.
+- A2. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Knotty Yoga**, open **Perpetual**, then **Default schedule**, and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** `Knotty Yoga Studio` and **Room** `Main Gym`, and save it.
+  - Expect: The schedule lists the 11:00 PM class.
+- A3. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the 11:00 PM class.
+  - Expect: The 11:00 PM class reads **Going**.
+
+**Part B: email the class from check-in**
+- B1. In Mason's window click **Staff**, then **Class Check-In**, then the 11:00 PM class, then **Email class**.
+  - Expect: "This will reach 1 person. Replies will go to the studio."
+  - Expect: **Send** is greyed out until there is a subject and a message.
+- B2. Type `Bring a strap` as **Subject** and `We will stretch our shoulders tonight.` as **Message**, and click **Send**.
+  - Expect: "Sent to 1 person."
+- B3. Click **Close**, then look in the mail sink.
+  - Expect: Kit has an email with the subject "Bring a strap" that says "We will stretch our shoulders tonight."
+  - Expect: Mason has a copy with the subject "Copy: Bring a strap".
+  - Expect: Neither email shows the other person's address.
+
+**Part C: the sent list**
+- C1. Open the **Admin** menu, click **Manage Products**, then the **Sent Class Emails** card, and click the subject **Bring a strap**.
+  - Expect: The row shows Mason Bendixen, Knotty Yoga and "1 person".
+  - Expect: The message "We will stretch our shoulders tonight." shows, with "Replies went to the studio."
+
+**Part D: replies to the sender**
+- D1. Click **Back to Manage Products**, then the **Studio Settings** card. Under **Class emails**, in **Replies to class emails go to** choose **The sender**, and click **Save**.
+  - Expect: **Replies to class emails go to** reads **The sender**, and the page says it saved.
+- D2. Click **Staff**, **Class Check-In**, the 11:00 PM class, then **Email class**.
+  - Expect: "This will reach 1 person. The email gives your address for replies. Pressing Reply still writes to the studio."
+- D3. Type `Doors open early` as **Subject** and `Come ten minutes early.` as **Message**, click **Send**, then **Close**, and look in the mail sink.
+  - Expect: Kit's email "Doors open early" says "To reply, write to" followed by Mason's address.
+- D4. Open **Sent Class Emails** again and click the subject **Doors open early**.
+  - Expect: "The email asked for replies to Mason Bendixen."
+
+**Part E: a session with nobody in it**
+- E1. Click **Back to Manage Products**, then the **Event Sessions** card. With **Create Event Session**, make a **Class Drop-In** session a week from today, **Capacity** `10`, from `10:00 AM` to `11:00 AM`, and click **Create Session**. On its card click **Email class**.
+  - Expect: "There is nobody to email in this class yet."
+  - Expect: **Send** is greyed out.
+
+**Part F: a sign-in that has ended** *(shown by Playwright)*
+- F1. Open **Email class** on the 11:00 PM class again, type a subject and a message, end the sign-in behind the page, and click **Send**.
+  - Expect: "You have been signed out, so the email was not sent. Sign in again in another tab, then press Send here."
+  - Expect: The subject and the message are still in the dialog.
+
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
 - C2 *(command)* `knottyyoga_tests --gtest_filter=ClassMessage*` passes. The tests cover:
