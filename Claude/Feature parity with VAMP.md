@@ -788,7 +788,7 @@ In two windows on a blank database: Mason's and Kit's. "The mail sink" is where 
   - Expect: **Require a signed waiver** is on, and the page says it saved.
 - A5. Click **Back to Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group.
   - Expect: **Requirements** says "Open to everyone".
-- A6. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+- A6. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**. The list shows five classes a page, in day order: if the 11:00 PM class isn't on the first page, click **Next ›** under the list.
   - Expect: **Class Schedule Slots** lists the 11:00 PM class.
 
 **Part B: a booking refused, then signing**
