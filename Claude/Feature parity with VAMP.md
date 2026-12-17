@@ -1163,35 +1163,35 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: Phase 2 (CSV)
 
 #### 5.1 Schema
-- [ ] `staff_pay_rates`:
+- [x] `staff_pay_rates`: *As built: a percent is kept as hundredths of a percent (`percent_basis_points`); `valid_to_us` is the first moment the rate no longer applies.*
   - `person_id` or `role_id`;
   - `kind`: `per_class`, `per_hour`, `per_service_session` or `percent_of_service_price`;
   - `amount_cents` or `percent`;
   - `valid_from_us`, `valid_to_us`.
-- [ ] `staff_time_entries`: `person_id`, `clock_in_us`, `clock_out_us`, `note`, `edited_by_person_id`, `edited_us`.
-- [ ] `payroll_periods`: `start_us`, `end_us`, and `status` (draft, computed or closed). Any window is allowed, with the current month pre-filled (OQ-P16-2).
-- [ ] `payroll_entries`: `period_id`, `person_id`, the source kind and id, the hours or count, a snapshot of the rate, `amount_cents`.
+- [x] `staff_time_entries`: `person_id`, `clock_in_us`, `clock_out_us`, `note`, `edited_by_person_id`, `edited_us`. *As built: also a `staff_time_entry_edits` table keeping what each edit replaced; one open entry a person.*
+- [x] `payroll_periods`: `start_us`, `end_us`, and `status` (draft, computed or closed). Any window is allowed, with the current month pre-filled (OQ-P16-2). *As built: `db_schema/payroll.h`, migration `0027_payroll`.*
+- [x] `payroll_entries`: `period_id`, `person_id`, the source kind and id, the hours or count, a snapshot of the rate, `amount_cents`. *As built: each line also keeps its day, description and, for a percent rate, the service price it was taken from.*
 
 #### 5.2 Business logic (`PayrollHelper`)
-- [ ] `ComputePeriod`. Each occurrence pays the instructor who actually taught it, meaning the staffing override if there is one, otherwise the slot's instructor.
+- [x] `ComputePeriod`. Each occurrence pays the instructor who actually taught it, meaning the staffing override if there is one, otherwise the slot's instructor. *As built: only work that has ended counts; a staffed workshop pays the per class rate; work with no rate is a $0.00 line marked "No rate set"; a specialty price pays only its named instructor, so a substitute gets their own rate. What a percent is a share of is the studio setting `payroll_service_price_basis` (what was paid, by default, or the list price).*
   - Specialty cost comes from `SpecialtyCostHelper` and beats the per-class rate.
   - Hours come from the time entries; service sessions use the service rates.
   - A person's own rate beats their role's rate.
-- [ ] Computing again replaces a draft. A closed period never changes.
-- [ ] `ExportCsv`.
-- [ ] Tests.
+- [x] Computing again replaces a draft. A closed period never changes. *As built: closing is a step of its own, after computing.*
+- [x] `ExportCsv`. *As built: columns Person, Date, Type, Description, Hours, Rate, Amount.*
+- [x] Tests. *As built: `payroll_helper_test.cpp`.*
 
 #### 5.3 Staff hours
-- [ ] **Clock in / Clock out** in the staff portal.
-- [ ] Admins can edit an entry; every edit is recorded.
-- [ ] A clock-in still open after 12 hours is flagged.
-- [ ] Tests.
+- [x] **Clock in / Clock out** in the staff portal. *As built: Staff ▸ **My Hours**, with an optional note on the way out.*
+- [x] Admins can edit an entry; every edit is recorded. *As built: on Manage ▸ **Staff Hours**, a page of its own, with a **History** of each entry.*
+- [x] A clock-in still open after 12 hours is flagged. *As built: flagged on Staff Hours.*
+- [x] Tests. *As built: `staff_hours_helper_test.cpp`.*
 
 #### 5.4 Endpoints and UI
-- [ ] Manage ▸ **Pay rates**.
-- [ ] Manage ▸ **Payroll**: periods, Compute, each person's detail, Download CSV.
-- [ ] Staff portal: **Clock in / Clock out** and **My hours**.
-- [ ] Endpoint tests and specs.
+- [x] Manage ▸ **Pay rates**. *As built: for the `manage_payroll` permission (Administrator), as are Payroll and Staff Hours.*
+- [x] Manage ▸ **Payroll**: periods, Compute, each person's detail, Download CSV. *As built: a list of periods, then a page per period.*
+- [x] Staff portal: **Clock in / Clock out** and **My hours**. *As built: the **My Hours** card.*
+- [x] Endpoint tests and specs. *As built: `admin_payroll_test.cpp`, `staff_time_clock_test.cpp` and the page specs.*
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
