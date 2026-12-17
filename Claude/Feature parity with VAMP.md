@@ -861,6 +861,52 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - C4 *(command)* The latest walkthrough run's Expects all held, and the run covers every case in 1.6.
 - C5 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/17/2026** (VAMP 1 Waivers and release forms, merged as `4ef88a5`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%201%20Waivers%20and%20release%20forms) has the screenshots and recording for a month):
+- Built:
+  - 1.1: four tables for waiver versions, signatures, emergency contacts and health notes, with app migration 0023 for an existing database
+  - 1.2: four table helpers that read and write them, each with tests
+  - 1.3: publishing, signing and asking again, the emailed signed copy, and the refusal on every booking, plan and check-in path
+  - 1.3, from the reviews: a cart that only buys things asks for no waiver, a published older draft becomes current, the drop-in booking names the person who has to sign, and the emailed copy keeps its lists
+  - 1.4: endpoints to read, sign, look back at and publish a waiver
+  - 1.4, from the reviews: a booking for someone else no longer sends you to sign your own waiver, and the waiver answers are built with the business rules
+  - 1.5: the Require a signed waiver setting (off until turned on), Sign the waiver, Waivers under My Account, Waiver in Manage, and No waiver and Sign on this device at check-in
+  - 1.5, from the reviews: a new walk-in can sign on the front desk's device, service check-in shows No waiver, the health note and Sign on this device, and Continue returns to the same class
+  - 1.5, break-it B1: a refused plan no longer says it couldn't save
+  - 1.5, break-it B3, B4 and B6 to B10: Sign the waiver keeps what was typed, explains why you are there, offers sign-in or Continue and works with a screen reader
+  - 1.5, break-it B11 and B12: each View button under Waivers is named, and Publish moves the focus to Yes, publish
+  - 1.3 and 1.4, break-it B2 and B5: the waiver's list numbers show on the signing and signed-copy pages, and a signature must name the version that was read
+  - 1.5, from the review of the break-it fixes: the message says the booking wasn't made and has to be done again, and the health note's 2,000 limit counts characters
+  - 1.6: the walkthrough is written as steps A1 to C6 and was run; its box is unticked
+  - Found by the walkthrough: the new 11:00 PM class can land on the slot list's second page, so the step now says to click Next
+  - Found by the walkthrough: a member who tapped Going for one day now shows at class check-in (a gap from before this phase)
+  - Found by the walkthrough: Preview in Manage now numbers the waiver's items
+- Choices made without asking:
+  - Someone who taps Going for just one day is on the class check-in list, under Template Attendees (setting: none, an engineering choice)
+  - The last walkthrough runs used a Mailpit with TLS turned on; product code is unchanged (setting: none, an engineering choice)
+  - A guest with no account is refused while a waiver is required (setting: none, it follows Require a signed waiver)
+  - A new walk-in's account and welcome email are still made before the waiver refusal, because a signature needs an account (setting: none, an engineering choice)
+  - A sign request naming no waiver version answers 400, not 409 (setting: none, an engineering choice)
+  - Signed dates show in the browser's time zone; only the emailed copy states the studio's time (setting: none, an engineering choice)
+  - 1.6's box stays unticked, because ticking it would change the text the last run walked (setting: none, an engineering choice)
+  - A signed-copy email that fails does not undo the signature (setting: none, an engineering choice)
+  - Signing in again after a session ends does not keep what was typed (setting: none, an engineering choice)
+- Code review:
+  - A cart holding only purchases was refused: fixed
+  - A refused new walk-in had no way to sign from check-in: fixed
+  - A booking for someone else sent the member to sign their own waiver: fixed
+  - An older draft published last never became current: fixed
+  - The front desk's drop-in booking answered 400 with a misleading message: fixed
+  - A walk-in's refused service booking offered no Sign on this device: fixed
+  - Service check-in had no No waiver badge or health note: fixed
+  - Continue after signing lost the class that was open: fixed
+  - The emailed copy ran a numbered list into one paragraph: fixed
+  - Waiver answers were built in the endpoint files: fixed
+- Your tweaks:
+  - Seed the waiver text in database creation and require a waiver by default, as its own work item: filed and queued as Build The waiver in the database creation code; nothing changed here
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 6a252e5): 6684 passed
+  - knottyyoga ui Linux: 5591 passed
+
 ### Phase 2 — CSV exports *(G16)*
 
 **Touches:** repos: server_components (foundation), knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
@@ -1248,6 +1294,66 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - [x] Manage ▸ **Payroll**: periods, Compute, each person's detail, Download CSV. *As built: a list of periods, then a page per period.*
 - [x] Staff portal: **Clock in / Clock out** and **My hours**. *As built: the **My Hours** card.*
 - [x] Endpoint tests and specs. *As built: `admin_payroll_test.cpp`, `staff_time_clock_test.cpp` and the page specs.*
+
+#### 5.5 Walkthrough
+- [x] On a blank database, in Mason's window. A substitute and a specialty price are tried by the tests (5.2), not here.
+  - *As built (12/17/2026):* written by the walkthrough stage, which had no walkthrough here to follow.
+
+**Part A: a class yesterday, and its rates**
+- A1. Sign in as Mason, password `pass`. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to the date two weeks ago, and click **Save**. Open **Default schedule**, click **Add class schedule slot**, set **Day** to yesterday's weekday, **Start time** `10:00 AM`, **Duration (min)** `60`, **Facility** **Knotty Yoga Studio**, **Room** **Main Gym** and **Instructor (optional)** **Beth Cooper**, and click **Save**.
+  - Expect: **Class Schedule Slots** lists the class with Beth Cooper.
+- A2. Open the **Admin** menu, click **Manage Products**, then the **Pay Rates** card. In **Who it pays** choose **Instructor** under **Roles**, leave **Paid** at **Per class taught**, type `30` in **Amount**, type the date 30 days ago in **First day**, and click **Save rate**.
+  - Expect: The table lists **Instructor (role)**, **Per class taught**, \$30.00.
+- A3. In **Who it pays** choose **Beth Cooper**, type `40` in **Amount** and the same date in **First day**, and click **Save rate**.
+  - Expect: The table also lists **Beth Cooper** at \$40.00.
+
+**Part B: Mason's hours**
+- B1. Click **Staff**, then the **My Hours** card.
+  - Expect: "You're not clocked in." with a **Clock in** button.
+- B2. Click **Clock in**.
+  - Expect: "Clocked in since" today's date and the time.
+- B3. Type `Front desk` in **Note (optional)** and click **Clock out**.
+  - Expect: "You're not clocked in." and the list has the entry with the note "Front desk".
+- B4. Open the **Admin** menu, click **Manage Products**, then the **Staff Hours** card. Click **Edit** on the entry.
+  - Expect: A form headed "Correct" Mason's "entry" opens, with the cursor on its heading.
+- B5. Set **Clock in day** and **Clock out day** to yesterday's date, **Clock in time** to `1:00 PM` and **Clock out time** to `3:00 PM`, and click **Save entry**.
+  - Expect: The entry shows 2.00 hours and "Corrected by" Mason's name.
+- B6. Click **History**.
+  - Expect: A line says when Mason "changed it from" the times clocked.
+
+**Part C: payroll**
+- C1. Open the **Admin** menu, click **Manage Products**, then the **Payroll** card. Type the date seven days ago in **First day** and yesterday's date in **Last day**, and click **Start period**.
+  - Expect: The period's page reads "Draft, total \$0.00" and "Not computed yet."
+- C2. Click **Compute**.
+  - Expect: "Computed, total \$40.00"
+  - Expect: "1 line(s) have no pay rate and count as \$0.00."
+  - Expect: Beth Cooper has 1 class and \$40.00, and Mason has 2.00 hours and \$0.00.
+- C3. Click **Details** beside Beth Cooper.
+  - Expect: One line: **Type** Class, **Rate** \$40.00 per class, **Amount** \$40.00.
+- C4. Click **Set pay rates**. In **Who it pays** choose Mason's name, in **Paid** choose **Per hour clocked**, type `20` in **Amount** and the date 30 days ago in **First day**, and click **Save rate**. Open the **Admin** menu, click **Manage Products**, then **Payroll**, click **Open**, and click **Compute again**.
+  - Expect: "Computed, total \$80.00"
+  - Expect: The note about lines with no pay rate is gone.
+- C5. Click **Download CSV**.
+  - Expect: The file's columns are Person, Date, Type, Description, Hours, Rate, Amount, with a line for Beth Cooper and a line for Mason.
+- C6. Click **Back to Payroll**. Type yesterday's date in **First day** and in **Last day**, and click **Start period**.
+  - Expect: "These dates overlap the period"
+- C7. Click **Open**, then **Close period**.
+  - Expect: "A closed period keeps these figures for good. It can't be computed again or deleted."
+- C8. Click **Confirm close**.
+  - Expect: "Closed, total \$80.00"
+  - Expect: There is no **Compute again** and no **Delete period**.
+
+**Part D: changes after closing**
+- D1. Open the **Admin** menu, click **Manage Products**, then **Pay Rates**. Click **Edit** beside Beth Cooper, type `50` in **Amount**, and click **Save rate**.
+  - Expect: Beth Cooper's rate reads \$50.00.
+- D2. Open the **Admin** menu, click **Manage Products**, then **Payroll**, and click **Open**.
+  - Expect: The total is still \$80.00 and Beth Cooper still has \$40.00.
+- D3. Open the **Admin** menu, click **Manage Products**, then **Staff Hours**. Click **Edit** on the entry and set **Clock out time** to `4:00 PM`.
+  - Expect: The form says the period "is a closed payroll period. It keeps its figures, so a change to this entry won't be paid."
+- D4. Click **Save entry**.
+  - Expect: "Saved, but payroll won't pay this change"
+- D5. Open the **Admin** menu, click **Manage Products**, then the **Studio Settings** card.
+  - Expect: **Percentage pay is a share of** reads **What the member paid**.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
