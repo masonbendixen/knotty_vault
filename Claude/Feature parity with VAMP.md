@@ -878,22 +878,22 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
   - *Not ticked by the build:* the merge waits for your sign-off, and the pin move is the knottyyoga item's.
 
 #### 2.2 knottyyoga: report rows to CSV
-- [ ] `business_logic/reporting/report_csv.h`: KeyValueTable rows to CSV, with the column order and friendly headers taken from the report. Tests.
-  - *Not built yet:* the knottyyoga item's, after the server_components item merges.
+- [x] `business_logic/reporting/report_csv.h`: KeyValueTable rows to CSV, with the column order and friendly headers taken from the report. Tests.
+  - *As built (12/17/2026):* `Reporting::AddCsvRows` in `report_csv.h`; each report's columns are listed in `report_columns.h`. Money is written in dollars, dates on the studio's or the location's clock, and every field of the report is a column (ids last).
 
 #### 2.3 The exports
-- [ ] The people list (admin).
-  - *Not built yet:* the knottyyoga item's.
-- [ ] Attendance history, by class and date range. This is the open PA-4.
-  - *Not built yet:* the knottyyoga item's.
-- [ ] Each admin report: business overview, enrollment trend, open-seat heatmap, refund effectiveness, schedule grid, and cost vs revenue.
-  - *Not built yet:* the knottyyoga item's.
-- [ ] Each export is a `/csv` route beside its report, sharing the report's helper call. Endpoint tests.
-  - *Not built yet:* the knottyyoga item's.
+- [x] The people list (admin).
+  - *As built (12/17/2026):* there was no People page, so it is a new admin-only page, Manage Products ▸ **People List** (name, email, joined, memberships; service accounts left out).
+- [x] Attendance history, by class and date range. This is the open PA-4.
+  - *As built (12/17/2026):* both. Manage Products ▸ **Attendance History** is who attended or missed each class, by class and date range; a member can also download their own from My Attendance History.
+- [x] Each admin report: business overview, enrollment trend, open-seat heatmap, refund effectiveness, schedule grid, and cost vs revenue.
+  - *As built (12/17/2026):* the business overview is one file with a titled section for each part of the panel. Cost vs revenue is one run's, from the specialty cost section on Class Schedules.
+- [x] Each export is a `/csv` route beside its report, sharing the report's helper call. Endpoint tests.
+  - *As built (12/17/2026):* the report and its download share one `Load…` function in each endpoint, and each test compares the CSV's header row with the JSON report's fields.
 
 #### 2.4 UI
-- [ ] A shared **Download CSV** button on each report and on People. Specs.
-  - *Not built yet:* the knottyyoga item's.
+- [x] A shared **Download CSV** button on each report and on People. Specs.
+  - *As built (12/17/2026):* `app-download-csv-button`. The file has the filters the page is showing, and the whole list, not only the page on screen.
 
 **Done when** (agentic development plan, D17)
 
