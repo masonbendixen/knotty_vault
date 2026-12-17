@@ -903,7 +903,7 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
   - Expect: The top menu shows **Admin**.
 - A2. Open the **Admin** menu, click **Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group.
   - Expect: **Requirements** says "Open to everyone".
-- A3. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** a few minutes from now, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+- A3. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** a few minutes from now, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, set **Capacity override (optional)** to `10`, and click **Save**.
   - Expect: **Class Schedule Slots** lists the new class.
 
 **Part B: one person attends, one does not**
@@ -914,7 +914,7 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 
 **Part C: the people list**
 - C1. Click **Back to manage portal**, then the **People List** card.
-  - Expect: The list has Kit Williams with a membership, and Wade Walker.
+  - Expect: The list has Kit Williams and Wade Walker, with the day each joined.
 - C2. Click **Download CSV**.
   - Expect: A file named `people.csv` downloads, with a column heading row and lines for Kit Williams and Wade Walker.
 
@@ -932,7 +932,7 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
   - Expect: A file named `business-overview.csv` downloads.
 - E2. Click the **Enrollment Trends** card, then **Download CSV**.
   - Expect: A file named `enrollment-trend.csv` downloads.
-- E3. Click **Back to Manage Products**, then the **Open-Seat Heatmap** card, then **Download CSV**.
+- E3. Click **Back to Manage Products**, then the **Open-Seat Heatmap** card. In **Range** choose **Next 4 weeks**, and click **Download CSV**.
   - Expect: A file named `open-seat-heatmap.csv` downloads.
 - E4. Click **Back to Manage Products**, then the **Schedule Grid** card, then **Download CSV**.
   - Expect: A file named `schedule-grid.csv` downloads.
