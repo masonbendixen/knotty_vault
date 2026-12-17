@@ -1127,13 +1127,13 @@ The waiver is studio data. It's written in Manage ▸ Waiver and never put in th
 - D2. Click **Take away**, type `100` in **Amount** and `Too much` in **Reason**, and click **Adjust**.
   - Expect: "The balance is too low for that"
   - Expect: The balance is still \$25.00.
-- D3. Click **Back to manage portal**, then the **Comps** card. In **Product** choose **Massage**, in **Person** type `Kit` and choose Kit, and click **Comp Product**.
+- D3. Click **Back to manage portal**, then the **Comps** card. In **Product** choose the first **Massage**, in **Person** type `Kit` and choose Kit, and click **Comp Product**.
   - Expect: The page says the comp's price was added to Kit's account balance.
 - D4. In Kit's window reload **Account Balance**.
   - Expect: **History** lists **Comp from the studio** and **Adjustment by the studio** with "Front desk goodwill", and the balance is \$25.00 plus the comp.
 
 **Part E: the balance at checkout**
-- E1. In Kit's window click **Services**, the massage card **With Caleb Ault**, **Book with Caleb**, then an open day (red border) at least two days from today and a time.
+- E1. In Kit's window click **Services**, the massage card **With Caleb Ault**, **Book with Caleb**, then an open day (red border) at least two days from today, an hour, and **60-Minute Massage** beside a time.
   - Expect: **Use my balance** is ticked, with what is available.
 - E2. Read the line under **Use my balance**.
   - Expect: The line under it says how much comes from the balance, and either how much goes to the card or "No card needed."
