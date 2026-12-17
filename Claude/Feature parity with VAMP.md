@@ -942,7 +942,7 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
   - Expect: A file whose name starts `cost-and-revenue-run-` downloads.
 
 **Part F: a member's own history**
-- F1. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu and click **My Attendance History**. Tick **Show no-shows & cancellations**.
+- F1. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu and click **Attendance History**. Tick **Show no-shows & cancellations**.
   - Expect: The new class is listed as a no-show.
 - F2. Click **Download CSV**.
   - Expect: A file named `my-attendance-history.csv` downloads, with a line for Beginner Knotty Yoga.
