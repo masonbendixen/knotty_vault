@@ -1178,9 +1178,9 @@ Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed a
    - Expect: **Add series run** is offered.
 4. **A4** Choose **Tumbling** in **Class** if it isn't chosen. Click **Add series run**. Set **Run name** `Winter run`, **Product (series pricing)** **Tumbling series**, **Run starts** a week from today, **Run ends** five weeks from today, **Minimum attendees** `3`, **Decide by** five days from today and **If minimum not met** **Alert admin to decide if unmet**, and click **Create run**. Open **Winter run**, then its **Default** class schedule, and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `6:00 PM`, **Duration (min)** `60`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
    - Expect: **Class Schedule Slots** lists the 6:00 PM class.
-5. **A5** Click **Add series run** again for `Spring run`, with the same product, start and end, **Minimum attendees** `2`, **Decide by** three days from today and the same choice for **If minimum not met**, and click **Create run**.
+5. **A5** Click **Add series run** again for `Spring run`, with the same product, **Run starts** six weeks from today, **Run ends** ten weeks from today, **Minimum attendees** `2`, **Decide by** three days from today and the same choice for **If minimum not met**, and click **Create run**.
    - Expect: **Class Instances** lists **Spring run**.
-6. **A6** Click **Add series run** again for `Autumn run`, with the same product, start and end, **Minimum attendees** `4`, **Decide by** today and the same choice for **If minimum not met**, and click **Create run**.
+6. **A6** Click **Add series run** again for `Autumn run`, with the same product, **Run starts** eleven weeks from today, **Run ends** fifteen weeks from today, **Minimum attendees** `4`, **Decide by** today and the same choice for **If minimum not met**, and click **Create run**.
    - Expect: **Class Instances** lists **Autumn run**.
 
 **Part B — Series at risk**
