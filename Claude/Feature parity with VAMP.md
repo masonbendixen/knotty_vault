@@ -1125,9 +1125,12 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
 
 **Touches:** repos: knottyyoga · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none · depends on: nothing
 
-- [ ] 7.1 `SeriesRiskHelper::GetSeriesUnderMinByThreshold`: series runs inside their `min_by_us` window whose confirmed count is below `min_attendees`, with the days left. Tests.
-- [ ] 7.2 `GET /api/admin/series_risk`, needing `manage_class_schedule`. Endpoint test.
-- [ ] 7.3 A dashboard widget: each at-risk series with a progress bar (confirmed out of the minimum) and the days left. Spec.
+- [x] 7.1 `SeriesRiskHelper::GetSeriesUnderMinByThreshold`: series runs inside their `min_by_us` window whose confirmed count is below `min_attendees`, with the days left. Tests.
+  - *As built:* A run is listed while its deadline is still ahead. One with a minimum but no deadline isn't listed (nothing to count down to), nor is a cancelled or finished run. Confirmed means different people, counted the same way the minimum-attendees check counts them. A part day counts as a day left.
+- [x] 7.2 `GET /api/admin/series_risk`, needing `manage_class_schedule`. Endpoint test.
+  - *As built:* Returns the runs soonest deadline first, whatever each run does when its minimum isn't met.
+- [x] 7.3 A dashboard widget: each at-risk series with a progress bar (confirmed out of the minimum) and the days left. Spec.
+  - *As built:* **Series at risk** on Manage Products, five a page. It sits above Business Overview and, like Requires Attention, is something to act on, so it shows nothing when no run is at risk. Someone without `manage_class_schedule` doesn't see it.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed`
