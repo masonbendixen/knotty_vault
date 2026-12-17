@@ -775,6 +775,49 @@ A studio setting, **Require a signed waiver**, is off by default. When it's on, 
   - a staff-device signature at check-in.
   - *As built:* Not run in the build stage, so left unticked: the walkthrough stage runs it and records it.
 
+In two windows on a blank database: Mason's and Kit's. "The mail sink" is where this test site's email goes instead of to real inboxes. Run it before 11:00 PM studio time on the day, since it uses an 11:00 PM class.
+
+**Part A: publish the waiver and require it**
+- A1. In Mason's window, sign in as Mason, password `pass`.
+  - Expect: The top menu shows **Admin**.
+- A2. Open the **Admin** menu, click **Manage Products**, then the **Waiver** card. Paste the bold first line of 1.7's draft (without the bold marks) into **Title** and everything under it into **Text**.
+  - Expect: **Preview** shows the notice in bold and nine numbered items.
+- A3. Click **Publish**, then **Yes, publish**.
+  - Expect: **Versions** shows the waiver marked **Current** with "0 signed".
+- A4. Click the back arrow, then the **Studio Settings** card. Turn on **Require a signed waiver** and click **Save**.
+  - Expect: **Require a signed waiver** is on, and the page says it saved.
+- A5. Click **Back to Manage Products**, then the **Class Schedules** card. In **Class** choose **Beginner Knotty Yoga** and open **Perpetual**. On **Perpetual** and on **Default schedule**, click the pencil, set **Valid from** to yesterday's date, and click **Save**. Under **Requirements**, click the bin on the **Membership** group.
+  - Expect: **Requirements** says "Open to everyone".
+- A6. Open **Default schedule** and click **Add class schedule slot**. Set **Day** to today's weekday, **Start time** `11:00 PM`, **Duration (min)** `45`, **Facility** **Knotty Yoga Studio** and **Room** **Main Gym**, and click **Save**.
+  - Expect: **Class Schedule Slots** lists the 11:00 PM class.
+
+**Part B: a booking refused, then signing**
+- B1. In Kit's window, sign in as Kit, password `kit`. Open **Profile** from the name menu, click **Today's Classes**, and click **Not planned** on the 11:00 PM class.
+  - Expect: **Sign the waiver** opens and says what you just tried wasn't done.
+  - Expect: The waiver shows its notice in bold and nine numbered items.
+- B2. Type `Sam Eagle` as **Emergency contact name**, `206-555-0100` as **Emergency contact phone** and `Sore left wrist.` under **Injuries or conditions your instructors should know about**. Tick **I agree to sign electronically**, type `Kit Eagle` as **Type your full name**, and click **Sign**.
+  - Expect: You are back on **Today's Classes**.
+- B3. Click **Not planned** on the 11:00 PM class again.
+  - Expect: The 11:00 PM class reads **Going**.
+- B4. Look in the mail sink.
+  - Expect: Kit has an email with the subject "Your signed waiver" that has the waiver's text, "Kit Eagle" and an IP address.
+- B5. Open **Profile** from the name menu, click **Waivers**, then **View**.
+  - Expect: The signed text shows, with "Signed electronically by Kit Eagle" and **Print a copy**.
+
+**Part C: a new version, signed on the staff device**
+- C1. In Mason's window, click **Back to Manage Products**, then the **Waiver** card. Click **Write a new version**, add a new line at the end of **Text**, `10. I will follow the studio's safety rules.`, leave **Everyone signs again** ticked, click **Publish**, then **Yes, publish**.
+  - Expect: **Who signed** the new version says "Nobody has signed it yet."
+- C2. Click **Staff**, then **Class Check-In**, then the 11:00 PM class.
+  - Expect: Kit's row shows **No waiver**, **Sign on this device** and "Health note: Sore left wrist."
+- C3. Click **Sign on this device** on Kit's row and hand the device to Kit.
+  - Expect: **Sign the waiver** shows item 10, with Kit's emergency contact already filled in.
+- C4. Kit ticks **I agree to sign electronically**, types `Kit Eagle` as **Type your full name**, and clicks **Sign**.
+  - Expect: "Thank you, the waiver is signed."
+- C5. Click **Continue**.
+  - Expect: You are back on the 11:00 PM class's check-in, and Kit's row no longer shows **No waiver**.
+- C6. In Kit's window, open **Profile** from the name menu and click **Waivers**.
+  - Expect: There are two signed waivers, and the newer one says "on the studio's device with Mason Bendixen".
+
 #### 1.7 Knotty Yoga's waiver text *(OQ-2, OQ-3)*
 
 The waiver is studio data. It's written in Manage ▸ Waiver and never put in the code, so each studio has its own. Below is your lawyer's waiver (`C:\Users\mason\Documents\Waiver.docx`), updated for signing online. *This isn't legal advice.*
