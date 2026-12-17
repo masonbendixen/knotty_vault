@@ -1240,14 +1240,14 @@ Built as Classes Phase 16 §1.3–1.9 describes, with its resolved answers:
   - *As built:* The scheduler has no time of day, so it calls hourly and the endpoint acts once per studio day, from 04:00.
 
 #### 6.5 Endpoints and UI
-- [ ] The person page gets a reliability badge and a **Suspension** panel (suspend or ban, lift, history).
-  - *As built so far:* The endpoints, and the badge and panel as one component with specs. No page holds it yet (the app has no person page); where it goes is being built as options.
+- [x] The person page gets a reliability badge and a **Suspension** panel (suspend or ban, lift, history).
+  - *As built:* The app had no person page, so this is option A: a new admin-only **People** page in Manage Products. It lists who is suspended now and opens a card for anyone found by name or email, with the badge beside the name and the panel under it.
 - [x] The member sees a notice when suspended.
   - *As built:* On My Account.
 - [x] Booking and check-in show the refusal clearly.
   - *As built:* The refusal carries the reason; class check-in also marks who is suspended.
-- [ ] Specs.
-  - *As built so far:* Everything built has its specs; the chosen page's come with it.
+- [x] Specs.
+  - *As built:* The People page, the badge and panel, the member's notice, each page that shows a refusal, and the admin-only route.
 
 #### 6.6 Walkthrough
 Option A: the **People** page in Manage Products. Start on a blank database. Use two windows: Mason's and Kit's.
