@@ -1447,6 +1447,53 @@ In two windows on a blank database: Mason's and Kit's. Part A makes a class that
 - C3 *(command)* The latest walkthrough run's Expects all held.
 - C4 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/18/2026** (VAMP 5 Payroll and staff hours, merged as `2f31658`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%205%20Payroll%20and%20staff%20hours) has the screenshots and recording for a month):
+- Built:
+  - 5.1 Tables for pay rates, clock entries, payroll periods and their lines, and the `manage_payroll` permission
+  - 5.2 Payroll works out what each person is owed for any run of days, pays whoever taught, closes a period for good, and gives a CSV
+  - 5.3 Staff clock in and out on My Hours; an administrator corrects an entry on Staff Hours, with its history
+  - 5.4 The Pay Rates, Payroll, Staff Hours and My Hours pages, and the Studio Settings choice of what a percentage is a share of
+  - 5.5 A walkthrough written into the plan and run; it fixed the rate's dollar sign and the buttons that looked like text
+- Choices made without asking:
+  - A percentage rate is a share of what was paid (setting: Percentage pay is a share of, Studio Settings, What the member paid)
+  - Only the Administrator sees or changes pay (setting: none, an engineering choice)
+  - A specialty price pays only its named instructor (setting: none, an engineering choice)
+  - Co-instructors are paid as well as the lead (setting: none, an engineering choice)
+  - Work with no rate shows as a $0.00 line (setting: none, an engineering choice)
+  - Two periods cannot share a day (setting: none, an engineering choice)
+  - Closing waits until the last day is over and every shift is clocked out (setting: none, an engineering choice)
+  - A correction touching a closed period is saved with a warning, not refused (setting: none, an engineering choice)
+  - The page adds the dollar sign to a rate and the CSV keeps bare numbers (setting: none, an engineering choice)
+  - The walkthrough moves the class schedule's Valid from back two weeks (setting: none, an engineering choice)
+  - A staffed workshop pays the per class rate (setting: none, an engineering choice)
+  - Of two role rates, the one with the latest first day wins (setting: none, an engineering choice)
+  - Staff Hours is its own Manage page, not a tab on Payroll (setting: none, an engineering choice)
+  - A payroll period opens on its own page (setting: none, an engineering choice)
+  - A person's lines open below the totals table (setting: none, an engineering choice)
+  - Clock in and Clock out are on My Hours, not the Staff page (setting: none, an engineering choice)
+  - A pay rate is added in a form above the list, not a dialog (setting: none, an engineering choice)
+  - Only work that has ended counts (setting: none, an engineering choice)
+  - Closing is a separate step after computing, refused when the work no longer matches the lines (setting: none, an engineering choice)
+  - Each person has at most one open clock entry (setting: none, an engineering choice)
+  - No way to add an entry for a forgotten clock-in (setting: none, an engineering choice)
+  - Each correction is kept in a table of its own (setting: none, an engineering choice)
+  - A percentage is kept in hundredths of a percent, and a rate's end is the first moment it no longer applies (setting: none, an engineering choice)
+  - A note over 500 characters is refused when an entry is corrected (setting: none, an engineering choice)
+  - The closed-period warning is worked out on the page, from the day the shift started (setting: none, an engineering choice)
+  - The main buttons take the theme's main colour (setting: none, an engineering choice)
+- Code review:
+  - Finding 1: instructors and providers with no role missing from the Pay Rates list: fixed
+  - Finding 2: overlapping periods could pay the same work twice: fixed
+  - Finding 3: the endpoint turned payroll totals into JSON by hand: fixed
+  - Finding 4: co-instructors were never paid: fixed
+  - Finding 5: a period could close while work was still to come: fixed
+  - Finding 6: a service booked with no provider stopped Compute: fixed
+  - Finding 7: a booked class that never ran was paid: fixed
+- Your tweaks: none.
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 4646999): 6951 passed
+  - knottyyoga ui Linux: 5946 passed
+
 ### Phase 6 — Reliability and suspensions *(G17; Classes Phase 16 §1)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), make_database_info.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app · depends on: nothing (it shares Phase 1's list of booking and check-in paths)
