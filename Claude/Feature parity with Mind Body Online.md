@@ -217,10 +217,10 @@ Mindbody calls anything that pays for visits a "pricing option" (here: a pass) a
 - PM22. Upgrading or downgrading a membership. *unconfirmed* **Have**
 - PM23. Freezing a membership: by reason, with a set length, an optional fee and a cap per year. Staff only. *unconfirmed* **Missing**
 - PM24. Clients cancel online, where the studio allows it and only in some US states (new July 2025). *unconfirmed* **Have**
-- PM25. Staff end a membership with a reason code. *unconfirmed* **Have**
+- PM25. Staff end a membership with a reason code. *unconfirmed* **Partly**
 - PM26. Renewal notices 15 days ahead with the amount and a cancel link, and cancellation emails (new 8/25/2025). **Partly** (the same gap as MS7)
 - PM27. Failed payments: a retry every day for a set number of days, with an email after each try. *unconfirmed* **Partly**
-- PM28. Card updater: new card numbers fetched automatically. *add-on, about \$1 per updated card* **Missing**
+- PM28. Card updater: new card numbers fetched automatically. *add-on, about \$1 per updated card* **Partly**
 - PM29. Agreement terms the client accepts at purchase by typing their name, with the signed copy kept. *unconfirmed* **Missing**
 - PM30. Managing one member's billing: the schedule, a one-off charge, a different amount, the card. *unconfirmed* **Partly**
 - PM31. Price list tools: a pricing screen and one-click duplicate (new in 2026). **Have**
@@ -233,7 +233,7 @@ Mindbody calls anything that pays for visits a "pricing option" (here: a pass) a
 - SL5. A discount typed in at the desk, as a percentage or an amount. *unconfirmed* **Partly**
 - SL6. Promo codes: a percentage or amount off between two dates, with a total-use cap, limited by category or pass. *Accelerate+* **Partly**
 - SL7. Rules for how discounts combine. Only one kind applies to an item. *unconfirmed* **Have**
-- SL8. Early-bird prices between two dates. *unconfirmed* **Partly**
+- SL8. Early-bird prices between two dates. *unconfirmed* **Have**
 - SL9. Dynamic pricing: class prices that move with demand between a floor and a ceiling. **Missing**
 - SL10. Sales tax: up to five rates per location, set per item, with tax-inclusive prices. *unconfirmed* **Missing**
 - SL11. Revenue categories on every item. **Missing** (income by product kind: VAMP 14)
@@ -600,7 +600,7 @@ Paths that start with `ui/` are under `ui/src/app/`. The rest are under `server/
 | AP7 | Add-ons | Add-on suggestions at booking, with bundle discounts. Staff can extend a session at check-in for the price difference. | `business_logic/payment/addon_helper.h` |
 | AP13 | Cancellation policy for appointments | The same tiered refund policy as events, with a refund preview. A client whose provider changes gets a free cancel. | `business_logic/scheduling/booking_helper.h` |
 | AP16 | Several services or people in one checkout | The cart holds several bookings, each for the buyer or someone else, and pays for them in one order. | `business_logic/scheduling/cart_checkout_helper.h` |
-| AP20 | Staff book and take payment | The staff check-in page has a Walk-In Booking panel: pick a customer, a service or event and a time, then Book and Pay. | `endpoints/staff_dropin_booking.cpp` |
+| AP20 | Staff book and take payment | The staff check-in page has a Walk-In Booking panel: pick a customer, a service or event and a time, then Book and Pay. It works for an administrator only, because the server lets nobody else pay for another person (read in `endpoints/cart_checkout.cpp`, not tried). | `ui/pages/staff/check-in/` |
 | CK1 | Staff class sign-in | Today's sessions, each with a roster filled in ahead (paid bookings, members who planned to come, recent attendees), check in and undo, and add a walk-in with a quick account. | `business_logic/scheduling/class_checkin_helper.h` |
 | CK16 | Check-in for appointments | A staff page lists upcoming service and event bookings. Staff check the person in and can extend the session. It's one step, where Mindbody has "arrived" and then "completed". | `endpoints/staff_checkin.cpp` |
 | SR1 | Teacher and assistants | An instructor per weekly slot, any number of co-instructors, extra staff with roles on a session, a "who's teaching what" grid and a "my sessions" page. | `db_schema/event_session_staffing.h` |
@@ -620,9 +620,9 @@ Paths that start with `ui/` are under `ui/src/app/`. The rest are under `server/
 | PM19 | Start date and proration | A member picks "start today" (the rest of the month charged by the day) or "next month". Staff can also give the rest of the month free, or start on the 1st of a later month. | `business_logic/payment/subscription_start_planner.h` |
 | PM22 | Upgrade or downgrade | Member or staff can upgrade now and pay the difference for the days left, or switch down at the end of the paid month, with a preview first. | `business_logic/payment/subscription_helper.h` |
 | PM24 | Clients cancel online | We're ahead. Every member can cancel their own membership, in any state. At Mindbody the studio has to allow it, and only in some US states. | `endpoints/subscriptions.cpp` |
-| PM25 | Staff end a membership | Staff cancel at the end of the paid month, or now with a refund for the unused days to the card or the balance, with a typed reason. There's no list of reason codes to report on. | `endpoints/admin_subscription_actions.cpp` |
-| PM31 | Price list tools | A pricing overview with an assistant that suggests member and non-member prices from the teacher's cost, and a duplicate action for products. | `endpoints/admin_duplicate_product.cpp` |
+| PM31 | Price list tools | A Pricing Overview that shows every price by product and by price list, and a duplicate action for products. | `endpoints/admin_duplicate_product.cpp` |
 | SL7 | How discounts combine | We're ahead. Discounts add up: the member price first, then a promo code, then bundle discounts. Mindbody applies one kind per item. | `business_logic/payment/purchase_helper.cpp` |
+| SL8 | Early-bird and other dated prices | Staff make a dated price list on the Price Schedules pages: a name, a start date, an optional end date, and prices copied from another list and then changed product by product. It takes over on its start date and hands back when it ends. One event session can also have its own price. One list is in force at a time, so a dated price on a single product means a whole list. | `ui/pages/manage/schedules/` |
 | SL17 | Online cart and checkout | A cart holds several appointments, events and add-ons. It takes a promo code, a gift card, the account balance and a card, and warns when the same order was placed minutes ago. | `endpoints/cart_checkout.cpp` |
 | RT12 | Checking a gift card's balance | A member checks what's left on a code and sees their own cards. Staff see every use. | `endpoints/check_voucher.cpp` |
 | RT13 | Spending a gift card | Any gift card works at online checkout, wherever it was issued. Part can be used and the rest stays on the card. | `endpoints/purchase_pay_voucher.cpp` |
@@ -710,18 +710,19 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | PM16 | Billing schedules | One schedule: monthly, on the 1st. | Weekly and yearly billing, billing on the sign-up date, and "bill again when the pack runs out". |
 | PM20 | Free months and promo prices on memberships | Staff can start a membership with the rest of the month free, or add money to the member's balance, which then pays the next renewal. | Promo codes on memberships, first month free as a setting, a lower price for the first few months, and a standing discount for one member. |
 | PM21 | Pre-sale memberships | A member can sign up now to start next month. Staff can sign someone up for the 1st of a later month, with nothing charged until then. | Members choosing a later month themselves, and one shared opening date that can be moved for everyone at once. |
+| PM25 | Staff end a membership | Staff end a membership now, with a refund for the unused days to the card or the member's balance, and a typed reason. | A staff cancel at the end of the paid month. The staff page shows a "Cancel (End of Period)" button, but the server refuses it for anyone except the member (read in the code, not tried). Also ending on a chosen later date, and a list of reason codes to report on. |
 | PM26 | Renewal and cancellation notices | A receipt at each renewal, an email when a renewal fails, and an "expiring soon" email. | A notice before each renewal (the same gap as MS7), and an email confirming a cancellation. |
 | PM27 | Failed payments | A declined renewal starts a grace period (7 days by default) and emails the member. The member can retry, and staff can extend the grace period. When it runs out the membership ends. | Automatic retries and reminder emails during the grace period, a retry that staff can run, and one list of failed payments. The staff page shows a Retry Payment button, but the server refuses it for anyone except the member. |
+| PM28 | Card updater | Square refreshes a saved card itself when the member's bank takes part, at no charge, so a renewal on a replaced card often still goes through. | We keep our own copy of each card's expiry date and last four digits and never hear about the refresh. The account can show the old card, and the monthly "card expiring" email can go to a member whose card is already renewed. |
 | PM30 | Managing one member's billing | Staff see a membership with its seat holders, each billing period and the next charge date. They can extend a grace period, change the level, and manage cards and the balance. | A special price for one member, moving one charge date, and an extra one-off charge. You turned down keeping old prices for existing members in [[Payment Design Document]]. |
-| SL1 | Front-desk sale screen | On separate pages, staff book and charge a walk-in for an appointment or event, start a membership, add a card, comp a product and adjust a balance. | One screen that sells any item to any client, a record of who made the sale, and a staff view of all sales or of one client's purchases. |
+| SL1 | Front-desk sale screen | On separate pages: an administrator books and charges a walk-in for an appointment or event and comps a product. Staff with the right permission start a membership, add a card, adjust a balance and make a quick account. | One screen that sells any item to any client, desk sales by staff who aren't administrators, a record of who made the sale, and a staff view of all sales or of one client's purchases. |
 | SL3 | Split payments | One purchase can be paid from the account balance and a card together, or from a gift card and a card. | Cash or cheque as one of the parts, and two cards. |
 | SL5 | Desk discounts | Staff can comp a product, or add any amount to a balance with a reason. | A percentage or amount taken off one sale at the desk and shown on the receipt. |
 | SL6 | Promo codes | Codes give a percentage or amount off, with a total-use cap, dates, a list of products, an on-off switch and a list of who used them. Checkout suggests codes the member can use. | Codes on memberships, a staff-only switch, and one use per person (Mindbody lacks that too). |
-| SL8 | Dated prices | One event session can have its own price, and promo codes have dates. Price schedules with start and end dates exist in the data. | A page to give any product a lower price between two dates. Today that needs the developer-only data editor. |
 | SL12 | Receipts | Every payment sends an emailed receipt under the studio's name. Members see their purchase history. | A printable receipt, wording the studio edits, and staff sending a receipt again. |
 | SL13 | Refunds and voids | We're ahead on policy: a cancellation refunds by the studio's own time windows, with a preview, to the card or the balance. | "Refund this purchase" or "refund this amount" for any sale. |
 | RT1 | Retail product records | A simple one-time product with a name, description, picture and a price per membership level. | Cost price, suppliers and product categories. (Sizes, colours and stock are VAMP Phase 24.) |
-| RT8 | Gift cards at the desk | Staff issue a gift card for any amount with a code, an optional owner, an optional single product, an expiry date and notes. | Taking payment for the card as part of issuing it (no sale is recorded), and emailing or printing it. |
+| RT8 | Gift cards at the desk | An administrator issues a gift card for any amount with a code, an optional owner, an expiry date and notes. | Taking payment for the card as part of issuing it (no sale is recorded), emailing or printing it, and limiting a card to one product (the data allows it, but no page sets it). |
 | RT11 | Reloading a gift card | A member can move a gift card into their account balance and add money to the balance by card. | Adding paid value to an existing card. |
 | RT14 | Gift value into someone's account | Staff can issue credit tied to one person or add money to a balance. A member can buy an item for another person. | A client paying online to put money on someone else's balance. |
 | PY12 | Card security | Card numbers are typed into Square's own form and never reach our server. Each charge carries a one-time key, so nobody is charged twice by accident. | The extra bank check that European cards need. |
@@ -846,7 +847,6 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | PM17 | Fixed terms and minimum commitment | A membership runs month to month until someone cancels. A 3-month minimum is an open question in [[Higher tier Knotty Yoga Memberships]]. |
 | PM18 | Sign-up fees, deposits and ending fees | Nothing. An onboarding fee is the other half of that open question. |
 | PM23 | Freezing a membership | Nothing. Our "suspensions" are booking bans, a different thing. A pause for travel is an open question in [[Higher tier Knotty Yoga Memberships]]. |
-| PM28 | Card updater | A job emails members whose saved card is about to expire, and the member replaces it. |
 | PM29 | Agreement terms at purchase | Membership sign-up has no terms box. The signing machinery exists for the liability waiver only (built in VAMP Phase 1). |
 | SL2 | Sales with no client record | Every purchase belongs to a signed-in account. At the desk staff first make a quick account. (Guest checkout for show tickets is VAMP Phase 23.) |
 | SL4, SL19 | Cash, cheque, the studio's own payment methods, and the cash drawer | No screen records a cash or cheque payment. (VAMP Phase 17 adds "at the desk" for one kind of sale only.) |
