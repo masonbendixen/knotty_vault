@@ -185,6 +185,108 @@ Two more marks appear where they apply:
 - SR11. Pick-a-Spot: room layouts with numbered spots that clients choose. *Accelerate+* **Missing**
 - SR12. One calendar showing classes and appointments together. **Partly**
 
+**Messaging and marketing (MS)**
+- MS1. Booking confirmation and cancellation emails, unlimited. **Have**
+- MS2. Reminder emails before a booking. **Partly**
+- MS3. Text confirmations, reminders and waitlist texts. *Accelerate+* **Missing**
+- MS4. WhatsApp confirmations and reminders (new in 2026; not confirmed for the US). **Missing**
+- MS5. Automatic email set-up: the studio chooses which automatic emails go out and edits them. *unconfirmed* **Partly**
+- MS6. Client message preferences: email, text or both for each kind of message. *unconfirmed* **Partly**
+- MS7. Renewal notices: an email 15 days before a membership renews, built for California's rules. **Partly**
+- MS8. Staff alerts on their phones for new bookings, cancellations and schedule changes. **Partly**
+- MS9. Automatic push notifications to clients when a class or appointment changes. *add-on (branded app)* **Partly** (home-screen install: VAMP 16)
+- MS10. One-off email and text campaigns. *Ultimate, or add-on* **Missing**
+- MS11. Journeys: automatic message sequences started by a visit, a sales stage or a lapse. *Ultimate, or add-on* **Missing**
+- MS12. Welcome and first-visit follow-up messages. *Ultimate, or add-on* **Partly**
+- MS13. Win-back messages for lapsed clients. *Ultimate, or add-on* **Missing**
+- MS14. Birthday, anniversary and milestone messages. *Ultimate, or add-on* **Missing**
+- MS15. A drag-and-drop campaign editor, ready-made templates and A/B tests. *Ultimate, or add-on* **Missing**
+- MS16. Segments and smart lists: saved groups of clients by visits, purchases and membership that keep themselves up to date. *Ultimate, or add-on* **Missing**
+- MS17. List growth: sign-up forms, pop-ups, QR codes and uploading a subscriber list. *Ultimate, or add-on* **Missing**
+- MS18. Campaign results: opens, clicks, opt-outs, and bookings and revenue traced back to a message. *Ultimate, or add-on* **Missing**
+- MS19. Message allowances and a usage screen: unlimited email, 5,000 marketing texts per billing cycle. *Ultimate, or add-on* **Missing**
+- MS20. Consent and opt-out handling for marketing messages (reply STOP; consent records). **Partly**
+- MS21. The older in-house Marketing Suite, still running for accounts not yet moved to the new one. *being retired* **Missing**
+- MS22. Limited-time promotions, and "Boost" offers to fill slow classes. *being retired* **Partly**
+- MS23. Marketing links that open one offer, appointment or class, with a copy-link button (new in 2026). **Partly**
+- MS24. A contact form for the website; on the top plan, leads captured from sign-up forms, chat and Google Ads. *lead capture: Ultimate* **Missing**
+- MS25. Connections to outside email tools: Klaviyo, Constant Contact, ActiveCampaign and others. *partner* **Missing**
+
+**AI tools (AI)**
+- AI1. AI Concierge: an assistant that answers clients by text and web chat at any hour (new 7/8/2026). *Ultimate; add-on on Accelerate* **Missing**
+- AI2. A text back to anyone whose call was missed. *Ultimate; add-on on Accelerate* **Missing**
+- AI3. Booking, moving and cancelling inside the chat. *Ultimate; add-on on Accelerate* **Missing**
+- AI4. The assistant records each enquiry as a lead. *Ultimate; add-on on Accelerate* **Missing**
+- AI5. Hand-off to staff, and one shared inbox for every conversation. *Ultimate; add-on on Accelerate* **Missing**
+- AI6. Tone and brand-voice settings, and control over specific answers. *Ultimate; add-on on Accelerate* **Missing**
+- AI7. Messenger ai, the earlier assistant: chat on Facebook, mass texts, selling passes by text. *being retired* **Missing**
+- AI8. AI-written campaign text and send times. *Ultimate, or add-on* **Missing**
+- AI9. An AI helper that answers staff questions about the software. *unconfirmed* **Missing**
+- AI10. AI agents from 12 partner companies. *partner* **Missing**
+- AI11. Class recommendations worked out from a client's history. *being retired* **Partly**
+
+**Referrals, loyalty and reviews (RF)**
+- RF1. Referral rewards: a personal code, and both people get account credit after the friend's first purchase (new 9/25/2026). *add-on (branded app)* **Missing**
+- RF2. Tracked referral links. **Missing**
+- RF3. The older referral programme, with different rewards for a first and a later referral. *being retired; unconfirmed* **Missing**
+- RF4. Inviting a friend and booking for guests. *add-on (branded app)* **Partly** (guest checkout for show tickets: VAMP 23)
+- RF5. Achievements, visit streaks and milestones shown to the client. *add-on (branded app)* **Missing** (skill progress: VAMP 15)
+- RF6. Points and rewards. Mindbody has none of its own. *partner: Perkville, \$159 to \$259 a month* **Missing** (a points ledger: VAMP 9)
+- RF7. Star ratings and written reviews in the Mindbody app. **Missing**
+- RF8. Replying to reviews, flagging them, and a ratings report. **Missing**
+- RF9. Messages that ask for a review. *Ultimate; partners* **Missing**
+- RF10. Feedback surveys and a recommend-us score. *being retired; unconfirmed* **Missing**
+- RF11. Sharing to social media from the app, and links to the studio's social pages. *add-on (branded app)* **Partly**
+
+**Marketplace and distribution (MP)**
+- MP1. A listing in the Mindbody consumer app and web marketplace, where over 3 million users search for studios. **Missing**
+- MP2. Listing rules: cards taken through Mindbody, online booking switched on, a complete profile. **Missing**
+- MP3. Intro offers for new clients, one per client. **Partly**
+- MP4. Promoted intro offers: paid placement in the app, charged only when a client books. **Missing**
+- MP5. Last-minute deals, and prices that move with demand, shown to shoppers in the app (US only). **Missing**
+- MP6. The new-client fee: 20% of a new client's first purchase, capped at \$30. A charge, not a feature. **Missing**, on purpose
+- MP7. Daily payouts net of fees, a client-acquisition dashboard and a fees report. **Missing**
+- MP8. The Affiliate Network: the studio's classes sold on Google, FitOn Health and Tivity Health for a fee per sale. **Missing**
+- MP9. Reserve with Google: a Book button on the studio's Google listing. **Missing**
+- MP10. ClassPass: the schedule syncs by itself and reservations update live. **Missing**
+- MP11. ClassPass tools that decide how many spots to release and at what price. *unconfirmed* **Missing**
+- MP12. ClassPass payouts for attended reservations. *unconfirmed* **Missing**
+- MP13. The ClassPass revenue guarantee: twice the shortfall if revenue doesn't rise in 90 days. **Missing**
+- MP14. Wellhub (formerly Gympass): bookings and check-ins from company-paid members. *partner* **Missing**
+- MP15. EGYM Wellpass and other corporate wellness networks. *partner* **Missing**
+- MP16. A booking tab on the studio's Facebook page, and deal sites such as Groupon. *deal sites: partner* **Missing** (a schedule other sites can show: VAMP 29)
+
+**Branded app, web tools and websites (AW)**
+- AW1. A branded phone app, built by Mindbody and published in the app stores under the studio's name. *add-on, about \$249 a month* **Missing** (home-screen install: VAMP 16)
+- AW2. Booking and buying in the app. *add-on (branded app)* **Partly**
+- AW3. Push messages the studio writes and sends to everyone with the app. *add-on (branded app)* **Missing**
+- AW4. A staff phone app (the Mindbody Business app). **Partly**
+- AW5. A schedule widget for the studio's own website. **VAMP 29**
+- AW6. An appointment booking widget. **Partly**
+- AW7. Staff profile and account sign-up widgets. **Partly**
+- AW8. Buying on the page: membership and gift-card widgets, and a pricing page (new 9/2026). **Partly**
+- AW9. A snippet that puts any of the widgets into Squarespace, Wix or WordPress. **Missing** (the schedule: VAMP 29)
+- AW10. Widget styling, 22 languages and several currencies. **Partly**
+- AW11. Web checkout: a new cart, sign-in by a one-time code, Google Pay (2026). **Partly** (Google sign-in: VAMP 22)
+- AW12. Visitor tracking: Google Analytics, Google Tag Manager and Meta Pixel on the widgets (new 2026). **Missing**
+- AW13. Hosted links that open one booking or purchase page. **Have**
+- AW14. A website that Mindbody builds and hosts for the studio (new 9/25/2026). **Have**
+- AW15. Editing that website. The studio can't; changes are requested once a quarter. **Have**
+- AW16. Search-engine set-up: page descriptions, business markup, and a file for AI crawlers. **Partly**
+- AW17. Outside website and app builders. *partner* **Missing**
+
+**Video and virtual (VD)**
+- VD1. Livestream classes. *add-on, from \$49 a month* **Missing**
+- VD2. A video-on-demand library. *add-on, \$99 a month* **Missing**
+- VD3. A paywall: which passes and memberships may watch, and single paid views. *add-on; unconfirmed* **Missing**
+- VD4. Virtual classes listed in the consumer app. **Missing**
+- VD5. Mindbody Flex: a studio's virtual classes sold to other app users. *status unknown* **Missing**
+- VD6. Streaming partners such as ZoomConnect. *partner, \$69 a month* **Missing**
+- VD7. FitMetrix: heart-rate tracking and leaderboards. *being retired* **Missing**
+- VD8. Performance-tracking partners. *partner* **Missing**
+- VD9. Client ranks and progress tracking. **VAMP 15**
+- VD10. Challenges and leaderboards. *partner* **Missing**
+
 *More of section 2 is being added here.*
 
 ## 3. Mindbody features we already support
@@ -293,3 +395,322 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | SR11 | Pick-a-Spot | Nothing. |
 
 *More of section 4.2 is being added here.*
+
+## 5. What we support that Mindbody doesn't (high level)
+
+*Section 5 is being written.*
+
+## 6. Decision list
+
+*The introduction to this list is being written.*
+
+### 6.1 Booking and waitlists
+
+#### MG1. Enforce sign-up windows (CL5, CL6, AP6)
+- **Mindbody:** the studio sets how far ahead and how close to the start a client can book, for each type of class or service. Members can get an earlier window.
+- **We have:**
+  - A sign-up window per product and per membership tier, but it only drives what's shown and the reminder email. The server accepts an early booking.
+  - Paying members get the non-member window, because the lookup reads staff roles only.
+  - Services have no minimum notice and no furthest-ahead limit. Two product fields for this are stored and never read.
+- **Suggested:** **Yes, P1.** Size: small to medium. This is a defect more than a feature, and [[Higher tier Knotty Yoga Memberships]] already plans the member-window fix. Mindbody's weekly or monthly release at a set time can wait (P3).
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG2. A capacity and a waitlist for class series (CL3, CE5)
+- **Mindbody:** a course has a capacity. Its waitlist is worked by hand.
+- **We have:** workshops and events stop at capacity and have a waitlist that fills itself. A class series doesn't check capacity at all, so a run can be overbooked.
+- **Suggested:** **Yes, P1.** Size: small to medium. Give series the waitlist that workshops already have. That beats Mindbody, where staff fill course waitlists by hand.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG3. Booked spots in membership classes (CL3, CL13, CL14)
+- **Mindbody:** every class visit is a reservation. A class has a capacity and a waitlist, members reserve against their membership without paying again, the studio can cap how many future reservations a member holds, and staff can set up a standing weekly reservation for a client.
+- **We have:** the opposite, on purpose. A class that comes with a membership takes no booking ("just show up"). Members keep a weekly plan that holds no seat, and capacity is only a warning at check-in.
+- **Why it matters:** this is the largest difference between us and Mindbody. A studio whose classes fill up (eight reformers, ten rigging points, thirty mats) can't run on a plan that holds no seat.
+- **Options:**
+  - **A.** A setting on each class, "Members reserve a spot", off by default. Nothing changes for a studio that leaves it off. When it's on:
+    - the class has a hard capacity and the waitlist we already have;
+    - members reserve for free inside the sign-up window, up to a cancel-by time;
+    - the studio can limit how many reservations a member holds at once;
+    - a member's weekly plan can reserve for them when the window opens.
+  - **B.** Leave it. A class that can fill is run as a series or a workshop.
+- **Suggested:** **Yes, option A.** P1 if small yoga and Pilates studios are a target (OQ-1), P2 otherwise. Size: large.
+  - For the studios that switch it on, it reverses two earlier decisions: "no booking for membership classes" and "the plan is not a reservation".
+  - The code already makes unpaid bookings for membership classes at check-in, so this extends something that exists.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG4. Late-cancel and no-show fees (CL8, AP14, CK13)
+- **Mindbody:** a fee charged to the card on file, or a visit taken off a pass, when a client cancels late or doesn't show. It's set once per type of class and is automatic from the Accelerate plan up. Mindbody says a small yoga studio collects about \$1,900 a year this way.
+- **We have:** no fees. For prepaid workshops and appointments, the refund tiers keep part or all of the price. For everything else there's no-show marking, reliability scores, warning emails and automatic suspension.
+- **Suggested:** **Yes, P2**, as a studio setting that's off by default. Size: medium.
+  - You turned fees down for Knotty Yoga ("a discretionary staff-issued voucher over a punitive fee schedule"). With the setting off, that still holds for us.
+  - Nearly every Mindbody studio with full classes charges them, so those studios will ask.
+  - It only makes sense after MG3, because a fee needs a reserved spot.
+  - Two things to do better than Mindbody: email the member when a fee is charged (Mindbody sends nothing), and let staff waive it in one click.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG5. Closing the studio and telling everyone (CL20, SR6, SR7)
+- **Mindbody:** a "closed business day" only blocks new bookings. The mass-cancel tool emails nobody.
+- **We have:**
+  - Staff cancel one date, or a whole run, with refunds and an email to everyone booked. Members who only planned to come aren't told.
+  - Closing a date range blocks new sign-ups and leaves existing bookings alone.
+  - There's no undo.
+- **Suggested:** **Yes, P2.** Size: medium.
+  - One "Studio closed" action for a date or a range. It cancels classes, series dates and appointments, refunds what was paid, and emails everyone booked and everyone who planned to come.
+  - An undo for a cancellation made by mistake.
+  - Mindbody has the same gap, so this is a place to be better than it.
+  - The smallest piece is worth doing first: emailing members who planned to attend a class that's cancelled.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG6. Waitlist controls (CL10, CL11, CL12)
+- **Mindbody:** a waitlist size per class, a cap on how many waitlists one client can be on, members ahead of non-members, and a lock window close to class. Inside that window the studio picks: add the next person automatically, or text everyone and give the spot to the first who replies.
+- **We have:** a waitlist with no size limit, first come first served. Each member sets their own "don't confirm me less than N hours before".
+- **Suggested:** **Later, P3.** Size: small for each of the first three. "First to reply" needs text messages (see *Text messages* in 6.7).
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG7. Guest passes with a membership (CL19)
+- **Mindbody:** a member brings a guest who needs no account. The guest is paid for from the member's passes, or from guest passes that come with the membership.
+- **We have:** on a workshop or event, one adult guest as a second paid seat.
+- **Suggested:** **Later, P3.** Size: small to medium. [[Payment Design Document]] put guest passes off. A few free guest visits a month is the cheapest way a studio gets new people through the door, so it belongs with referrals (6.7).
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG8. A name or note for one date of a class (CL21)
+- **Mindbody:** "themed classes": a special name for one session, shown everywhere the class appears. New in June 2026.
+- **We have:** a session has only an internal notes field.
+- **Suggested:** **Later, P3.** Size: small.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG9. Roles in a partner class (CE10)
+- **Mindbody:** "leaders and followers" for courses. What it does couldn't be read.
+- **We have:** nothing.
+- **Suggested:** **Later, P3.** Size: medium. In partner dance it's leaders and followers; in acro it's bases and flyers. People sign up in a role, the class keeps the roles balanced, and each role has its own waitlist. It's worth more to an acro studio than to most Mindbody customers.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+### 6.2 Appointments
+
+#### MG10. Moving a booking to another time (AP19)
+- **Mindbody:** staff move an appointment and the reminders are sent again. Clients cancel and rebook.
+- **We have:** cancel, then book again, with the refund set by the cancellation policy.
+- **Suggested:** **Yes, P2.** Size: medium. A "Move" action for staff and for the client, allowed inside the cancellation window. It keeps the payment and charges or refunds only the difference. This was put off earlier ("Cancel + rebook. No first-class reschedule operation initially").
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG11. Automatic no-show for appointments and events (AP12)
+- **Mindbody:** an appointment becomes a no-show 10 minutes after its start.
+- **We have:** the hourly job covers class sessions only. Staff mark the rest by hand.
+- **Suggested:** **Yes, P2.** Size: small.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG12. Deposits, and paying at the visit (AP15, CL14, CK12)
+- **Mindbody:** a class or service can be booked without paying, and the unpaid visit is tracked on the client's account. Appointments can take a deposit.
+- **We have:** payment in full at booking. A visit that staff let through unpaid leaves no record that it's owed.
+- **Suggested:** **Later, P3.** Size: medium. A setting per product: pay in full (today), pay a deposit, or pay at the visit with a card on file. An unpaid visit goes on the person's account balance (built in VAMP Phase 4), so there's a list to chase.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG13. Request to book (AP8)
+- **Mindbody:** the client asks for a time and staff accept or decline. On the website since December 2025.
+- **We have:** booking is instant and paid.
+- **Suggested:** **Later, P3.** Size: medium. A setting per service. The card is charged when the provider accepts.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG14. Two or more clients in one appointment (AP17)
+- **Mindbody:** semi-private and duet sessions. No couple's appointment with two providers was found.
+- **We have:** one provider and one client per session.
+- **Suggested:** **Later, P3.** Size: medium for two clients with one provider (a Pilates duet, a shared private lesson). Large for two providers at once (a couple's massage).
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG15. Appointment waitlist (AP18)
+- **Mindbody:** the client asks for a time or the next opening, staff see a counter, and the client is texted when a time opens. New in 2025.
+- **We have:** nothing.
+- **Suggested:** **Later, P3.** Size: medium. "Tell me if an earlier time opens", by email first.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG16. Smaller appointment settings (AP2, AP5, AP9, AP10)
+- **Mindbody:**
+  - a different length for the same service depending on the provider (AP2);
+  - a setting for the step between start times (AP5);
+  - members-only services, with the membership sold in the same checkout (AP9);
+  - a gender preference for the provider (AP10).
+- **We have:** one length per service, a fixed five-minute step, a member price but no members-only rule, and a choice of provider.
+- **Suggested:** **Later, P3** for members-only services (small: events already have the same check). **No** to the other three until a studio asks.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+### 6.3 Check-in and the front desk
+
+#### MG17. What staff see at check-in (CK2, CK10)
+- **Mindbody:** colours at sign-in for prepaid, nothing owed and money owed, plus flags for a first visit, a birthday and a visit milestone.
+- **We have:** a "Requirements not met" flag, the waiver badge, the health note and the suspension reason. Nothing about money, first visits or milestones.
+- **Suggested:** **Yes, P2.** Size: small to medium. Show "payment failed" and "owes \$40" on the roster, a first-visit badge, and milestones such as a 50th class. Birthdays come once date of birth exists (VAMP Phase 8).
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG18. Self check-in (CK3, CK5, CK6, CK7)
+- **Mindbody:** a desktop self check-in screen that reads barcodes and key tags, a tablet app rated 1.8 of 5, and check-in from the branded app.
+- **We have:** staff check everyone in. You turned self check-in down because it "would allow users to mark friends present to game prerequisite gates".
+- **Options:**
+  - **A.** A studio setting, off by default: a check-in page for a tablet at the door, where a member taps their name or shows a code from their account.
+  - **B.** The same, plus members check in on their own phone by scanning a code posted in the room.
+  - **C.** Leave it. An instructor can already check people in from a phone.
+- **Suggested:** **Later, P3, option A.** Size: medium.
+  - To keep your earlier concern covered, a self check-in wouldn't count toward a prerequisite until staff confirm it.
+  - Mindbody is weak here, so a good version is a selling point. But a small studio gets by with the instructor's phone.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG19. A warning when an instructor is double-booked (SR9)
+- **Mindbody:** editing a class warns about teacher and room conflicts.
+- **We have:** a class slot is refused when its room would be over its limit. Nothing checks the instructor.
+- **Suggested:** **Yes, P2.** Size: small.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG20. One staff calendar for classes and appointments (SR12)
+- **Mindbody:** classes and appointments on one screen.
+- **We have:** separate views for the class schedule, room occupancy, each provider's schedule and upcoming check-ins.
+- **Suggested:** **Later, P3.** Size: medium. Put off earlier "until demand".
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG21. Pick a spot (SR11)
+- **Mindbody:** a room layout with numbered spots. The client picks one when booking, and staff see who is where. Accelerate and up.
+- **We have:** nothing.
+- **Suggested:** **Later, P4.** Size: large. It needs MG3 first. It matters to reformer Pilates and cycling studios and to few others.
+- **Support?** Mason-
+- **Priority?** Mason-
+
+#### MG22. Scheduling features I'd leave out (CL4, CE3, CK4, CK15, SR3)
+- **Online capacity (CL4):** holding some spots back from online booking for walk-ins.
+- **Overflow capacity for a course (CE3):** extra room kept for full-course students when drop-ins fill a date.
+- **Checking in to the building with no class (CK4), and door systems (CK15):** gym features. Even Mindbody has door access only through partners.
+- **Asking several teachers at once to cover a class (SR3):** you turned a matching pool down as "not enough volume", and Mindbody's version needs its top plan.
+- **Suggested:** **No** to all five.
+- **Support?** Mason- (name any you want kept)
+- **Priority?** Mason-
+
+*More of section 6 is being added here.*
+
+## 7. Competing with Mindbody (research)
+
+Each idea ends with a verdict: **yes now**, **later**, **your call** (it's in the open questions) or **no**.
+
+### 7.1 Studios leave over the contract, support and price, not over features
+
+- **What the reviews say:** across 79 recent one- and two-star reviews, the contract came up in about a third, support in about 30%, onboarding in 23% and bugs in 16%. Price on its own was the trigger in about 6%. Of 40 Better Business Bureau complaints read, 24 were about billing.
+- **Mindbody agrees.** Its own blog says "Pricing is often the first reason studio owners start exploring new software" and "You shouldn't have to fight to access your own data."
+- **The easy attacks are closed.** The entry price is \$79, the website is free, AI summaries are on every plan, and a new customer pays no marketplace fee for 60 days. Being cheaper at the door won't win.
+- **What Mindbody can't change is how it sells:** quoted tiers, order forms of one to three years, a paid exit, and a consumer login that belongs to Mindbody and not to the studio. In July 2025 it merged client logins across studios, and owners read that as Mindbody taking their clients.
+- **Our offer is the reverse of each one.** Most of it is a promise, not code:
+  - a published price, month to month, cancel any day;
+  - a free download of all the studio's data on any day (in the decision list under *Reports and data*);
+  - clients see only the studio's brand and web address, which is already true;
+  - card payments go straight into the studio's own Square account and the saved cards live there, so leaving us never strands them, which is also already true;
+  - a price that doesn't rise for a stated time. No competitor offers that.
+- **One more that nobody offers:** free until the studio's Mindbody term ends, up to six months. A studio with eight months left on its order form can't justify paying for two systems. It costs us only revenue we wouldn't have had. Momence and Walla, the two products leavers name most, tie their switching offers to an annual contract.
+- **Verdict: yes now** for the promises. The amounts are OQ-2.
+
+### 7.2 What to charge
+
+What a one-location studio pays for software each month, before card fees. Published prices, read 12/17/2026.
+
+| Product | A month | Notes |
+|---|---|---|
+| Mindbody | \$79 published; owners report \$100 to \$575 | 12 to 36 month order form |
+| Momence | \$60 or \$199 | Marketing \$160, AI inbox \$399 and a branded app \$250 on top; annual contract |
+| Walla | \$299, \$499 or \$749 | Yoga, Pilates and barre only |
+| WellnessLiving | \$69, \$199 or \$349 | |
+| Pike13 | \$159, \$225 or \$286 | |
+| Punchpass | \$59, \$99 or \$149 | Simple class studios |
+| Jackrabbit | from \$49 | Kids' dance and gymnastics |
+| iClassPro | \$139, \$199 or \$299 | Kids' programmes |
+| Amilia | \$99 plus 1% of sales | Three of ten circus schools sampled use it |
+| VAMP | from \$80 | The only circus-specific product |
+
+- **The going rate:** a typical one-location studio pays \$150 to \$300 a month. Reviewers call \$50 to \$130 fair and start saying "overpriced" at \$250. That's from a handful of reviews, so it's a hint, not a measurement.
+- **Extras are where rivals earn:** a branded app is \$97 to \$250 a month, marketing email and texts \$109 to \$329, and an AI assistant \$160 to \$399.
+- **Our costs:** hosting is about \$40 a month for the whole platform today ([[Deploying to AWS]]), and one more studio adds little until the server has to grow. Text messages are the one real cost per studio (7.7). The limit is your support time, not hosting.
+- **Your target** in [[Consulting and Extra Revenue]] is at least \$5,000 a month. That's 51 studios at \$99, or 34 at \$149.
+- **What I'd do:** one plan with everything in it, \$99 a month per location, text messages billed at cost. No tiers, because Mindbody's tiers are one of the main complaints and "everything, one price" is easy to say. The first ten studios get six months free in return for feedback and a quote we can publish.
+- **Verdict: your call** (OQ-2). The only code this needs is billing the studios, which doesn't exist yet (in the decision list under *Selling the platform to other studios*).
+
+### 7.3 Moving a studio off Mindbody is a feature to build
+
+Every rival moves studios by hand, in two to eight weeks. The horror stories are about lost cards and double charges. Nobody has an importer a studio can run itself.
+
+- **Mindbody's terms rule out the shortcuts.** They forbid scraping, sharing a login, and using the service or its API "to build any competing products". So an importer has to read the files the owner downloads personally: Mindbody's own report exports, and its paid full export (about \$500).
+- **What moves, and how:**
+
+| Data | How it leaves Mindbody | What we do |
+|---|---|---|
+| Client profiles and contact details | Free report exports | Import, matched on email; carry the opt-outs across |
+| Memberships and autopay dates | The members report | Rebuild each one; the first charge lands on the date Mindbody would have charged |
+| Pass balances | A report that needs Accelerate or higher, or the paid export | Import the visits left and the expiry date |
+| Visit and purchase history | Reports, split by year | Import as read-only history |
+| Gift cards and account credit | The paid export | Import the balances |
+| Saved cards | Processor to processor only, and Mindbody has to start it | Import through Square; ask the rest to re-enter their card |
+| Passwords | Never | A "set your password" email at go-live |
+| Signed waivers | Only "signed" and the date | Sign again at first login or first check-in |
+| Future bookings | Schedule exports | Import about two weeks, or ask clients to rebook |
+
+- **Saved cards are the hard part.**
+  - Mindbody's cards sit with Stripe, under Mindbody's account. Stripe releases them only to another certified processor, and only when Mindbody asks. That can take from days to months.
+  - Square documents a one-time import that takes up to 15 business days. A 2024 post from Square staff limits it to accounts that have an account manager; a July 2026 thread shows it working. Whether a small studio qualifies is unknown (7.10).
+  - Rivals report that most cards don't make it. Momence's answer to "do saved cards transfer?" is "Most of the time, no". So the fallback has to exist from day one: an email to each member with their own link to re-enter a card.
+- **Autopay never transfers.** Every vendor rebuilds it: import with billing switched off, put each member's first charge on their existing date, run both systems for one cycle, and cancel Mindbody only after a clean billing run.
+- **The order that works:** read the order form for the term end; open the Square account; ask for the card transfer and the paid export while the Mindbody site is still active; go live; run one clean billing cycle; then let the notice take effect. Giving notice first cuts data access to 30 days. A studio should start about three months before its renewal date.
+- **Verdict: yes now**, if we sell to Mindbody studios at all (OQ-1). Do the first one or two by hand with a studio that's willing, then build the importer from what that teaches. The pieces are in the decision list under *Selling the platform to other studios*.
+
+### 7.4 Card fees are half of what rivals earn
+
+- **The numbers:** Andreessen Horowitz estimated in 2020 that Mindbody made about \$250 a month per customer, \$100 of it from card fees. The European vendor bsport earns 40% of its revenue that way. Mindbody's rates are unpublished; a consultancy reports 3.6% plus 30¢ online.
+- **Where we are:** each studio uses its own Square account and pays Square directly. We earn nothing on payments. You chose this in the VAMP plan, and Stripe's platform product was turned down there.
+- **The option that keeps that choice:** Square lets an app add its own fee to each payment when the studio connects its account by signing in to Square (today the studio pastes in its keys). The money and the cards still belong to the studio's account. At half a percent, a studio taking \$15,000 a month in cards would pay us \$75 a month, which nearly doubles a \$99 subscription.
+- **The cost:** it muddies "one price, everything included", and the studio would pay more than Square's normal rate. It's a different thing from the client-facing fee you called tacky, because members never see it. Studios do.
+- **Verdict: your call** (OQ-3). My default is no for now: the plain promise is worth more while nobody knows us.
+
+### 7.5 Who to sell to first
+
+- **Circus, aerial, acro and pole schools.**
+  - Somewhere between 250 and 1,000 in the US. Nobody has counted since 2010, when it was "some 250".
+  - One product is built for them: VAMP, from \$80. Of ten school websites sampled, three run on Mindbody, three on Amilia, and one each on four others.
+  - It's the closest fit to what we've built and to where the VAMP plan lands us. Walla's terms exclude them outright.
+  - 51 schools at \$99 meets your target. That's between 5% and 20% of the niche.
+- **Small yoga, Pilates and barre studios leaving Mindbody.**
+  - 37,377 studios in the US, and the largest pool of unhappy Mindbody customers.
+  - Crowded: Momence, Walla, WellnessLiving, Arketa and Punchpass all want them.
+  - They expect things we don't have: a booked spot in a membership class, class packs, late-cancel fees, text reminders, a ClassPass link and a phone app.
+- **Dance, gymnastics, ninja and parkour schools.**
+  - 14,622 dance studios alone. They have the same shape as circus schools: runs of classes, make-ups, families, skills.
+  - They run on term tuition and payment plans, which you turned down in the VAMP plan. Jackrabbit and iClassPro are entrenched. If you pick this group, those two decisions are the first to revisit.
+- **Massage and spa.**
+  - 22,060 spas. Our appointment booking is solid.
+  - They expect treatment notes, intake forms, deposits, tips and text reminders. Leavers in this group go to Vagaro, Mangomint and Jane.
+- **What I'd do:** the circus group first, and the small yoga studios second. Five things serve both: booked spots with a waitlist in membership classes, passes, text messages, the Mindbody importer, and billing the studios.
+- **A note on size:** the research report calls the circus niche "a beachhead, not a business", worth under \$1 million a year in software. That's a venture investor's measure. For one person, 50 to 100 schools is \$5,000 to \$10,000 a month.
+- **Verdict: your call** (OQ-1). The suggestions in section 6 assume my pick.
+
+### 7.6 The VAMP phases a Mindbody studio needs first
+
+The VAMP plan is ordered for a circus school. A studio coming from Mindbody would miss these soonest:
+- **Phase 9, punch cards and points.** Every Mindbody studio sells class packs.
+- **Phase 28, paid drop-ins.**
+- **Phase 12, account merge.** An import always produces duplicate people.
+- **Phase 25, dependents.** Mindbody's Family Accounts.
+- **Phase 29, the schedule on the studio's own website.** Every Mindbody studio has its widgets there now.
+- **Phase 24, merchandise.**
+- **Phase 14, the accounting report.**
+- **Verdict: later.** When we write the phases for this plan, I'd move 9, 28 and 12 up. Nothing changes in the VAMP plan until you say so.
+
+*More of section 7 is being added here.*
