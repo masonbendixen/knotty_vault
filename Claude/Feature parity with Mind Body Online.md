@@ -1013,11 +1013,101 @@ These are things Mindbody offers as a business, not features to build. Each one 
 
 ## 5. What we support that Mindbody doesn't (high level)
 
-*Section 5 is being written.*
+A short list, as the Overview asks. Everything on it is built and on master today.
+
+- *not found* marks a feature the research found no trace of in Mindbody. Its help centre can't be read by a program, so that means "not found", not "confirmed missing".
+- *higher plan* and *add-on* mark things Mindbody has but charges more for.
+- One thing was taken off this list: an expiry date on gift cards. Mindbody has none, and under Washington's rules that's the right answer (MG37).
+
+**Classes and schedule**
+- **Refunds by time window.** The studio sets refund tiers by hours before the start, and the client sees the amount before cancelling. Mindbody is reported to have one late-cancel window per kind of service.
+- **A waitlist that fills itself, for every studio.** *higher plan*
+- **A run that cancels itself.** A series or workshop can set a minimum number of sign-ups and a decide-by date. *not found*
+- **Joining a series late, online, at a prorated price.** Mindbody's website widgets can't sell a course that has started.
+- **Skills that open classes.** Staff sign off a skill, a class can require it, and classes link to what they prepare for. Mindbody has a belt-level filter and rank alerts.
+- **A weekly attendance plan** that members keep for classes that take no booking. *not found*
+- **Shift trades and time off with an approval step.** Mindbody's substitute request goes to the first teacher who accepts, and its request board needs the top plan.
+- **A reliability figure with automatic no-show suspensions,** and conduct bans with a reason and an end date. *not found*
+- **Fill by day and hour:** the Open-Seat Heatmap. *not found*
+
+**Memberships and money**
+- **A price per membership level on every item.** Mindbody has one member discount for services and one for retail.
+- **Shared memberships with named seats,** where each person agrees before joining.
+- **A client can move their own purchase to someone else.** Mindbody's clients have to ask the studio.
+- **Discounts that add up.** Mindbody applies one kind per item.
+- **A membership that ends by itself** when the grace period after a failed payment runs out. Mindbody retries every day and has no setting that locks booking. We don't retry by ourselves yet (MG23).
+- **Members change or cancel their own membership online,** always. At Mindbody, only where the studio switches it on.
+- **Any gift card works anywhere,** online and at the desk.
+- **A warning before the same order is charged twice.** *not found*
+- **Published card rates.** Each studio pays Square directly at Square's public rates. Mindbody quotes its rates in a demo.
+- **Margin for each class run** (revenue less instructor pay), and a report on how refunds worked out. *not found*
+
+**People and records**
+- **A waiver that knows its version.** Every signature is kept against the exact text signed, and the signer is emailed the full copy. A wording fix asks nobody to sign again; a real change asks everyone. Mindbody began storing signed copies on 6/30/2026, and its exit export still leaves them out.
+- **Several roles for one person.** Mindbody allows one permission group each.
+- **A health note in the member's own words,** shown to the instructor at check-in. Mindbody's alerts are written by staff. It brings a legal duty (MG73).
+- **Sharing and paying for another person on every studio's site.** At Mindbody it works only on the site Mindbody hosts, and family accounts are *higher plan*.
+
+**Website, brand and messages**
+- **A website the owner edits at any time:** home sections, About, Getting Started, announcements, galleries, colours, fonts and logo. Mindbody's customers request changes once a quarter.
+- **A blog.** *not found*
+- **The studio's brand everywhere, as standard:** its own web address, name, colours, fonts and wording, on every page and every email. Mindbody sells white-label to large brands by quote, and its branded app is an *add-on* on every plan.
+- **A weekly schedule email for each member, favourite-instructor alerts and "sign-up is open" reminders.** *not found*
+- **No commission.** Through its app, Mindbody takes 20% of a new client's first purchase, capped at \$30.
+
+**Platform**
+- **Every feature for every studio.** No plans and no add-ons.
+- **A separate database for each studio.** Mindbody describes shared systems where software keeps each customer's data apart.
+- **Live figures with full history.** Mindbody's analytics start in 2021 and refresh about once a day.
+- **A time zone per location.** *not found*
+
+**Three more would belong here once they're built:** failed payments that retry by themselves (MG23), a free download of everything on any day (MG68), and a published price with no contract (OQ-2). Those are what owners complain about most (7.1).
+
+The VAMP plan adds others where Mindbody is weak, such as make-up classes and pay rates that keep their history. They aren't listed because they aren't on master yet.
 
 ## 6. Decision list
 
-*The introduction to this list is being written.*
+This is the list to mark up: 81 items in eleven groups. Each item names the Mindbody feature, what we have, and what I'd do. Nothing here repeats the VAMP plan; where a VAMP phase covers part of an item, the item says which.
+
+**How to mark it up**
+- **Support?** Write Yes, No or Later.
+- **Priority?** Write P1 to P4.
+- Leave both blank to accept the suggestion. Where an item has options, name the letter.
+- A few items list several small features, each with its own suggestion. There, name only the ones you'd change.
+- The IDs in brackets point back to sections 2 and 4.
+
+**What the words mean**
+- **Yes:** it gets a phase when we write the implementation plan.
+- **Later:** it's parked with its priority, and gets no phase yet.
+- **No:** it's left out, and the item says why.
+- **P1:** before a second studio pays us. **P2:** the round after that. **P3:** when a studio needs it. **P4:** only to match Mindbody on paper.
+- **Size** is rough, because nothing is designed yet. Small is one screen or one layer with no new tables. Medium is new tables and screens, about one VAMP phase. Large is several phases.
+
+**Where I'd start**
+1. **Fix what's broken.** The list below. Most are small, and they affect Knotty Yoga today.
+2. **The items with a legal edge:** sales tax (MG34), the membership agreement and notices (MG27), privacy and the health note (MG73), and gift card expiry (MG37).
+3. **What a second studio needs on its first day:** terms and backups (MG80), billing (MG75), set-up (MG76), the full export (MG68), a client page (MG41), a Front Desk role and a checkout (MG47, MG31), refunds (MG33) and failed payments (MG23).
+4. **What a studio leaving Mindbody needs:** booked spots (MG3), the importer and its cards (MG77, MG78), our pages on its website (MG61) and text reminders (MG51), plus VAMP Phases 9, 28 and 12 (7.6).
+5. **Where a little work puts us ahead of Mindbody:** "studio closed" with emails and an undo (MG5), members pausing their own membership (MG25), referrals on every studio's site (MG56), the at-risk list and weekly summary in plain rules (MG69, MG70), and one "who changed what" record (MG48).
+
+**Found along the way**
+
+Defects and loose ends in what we have today. I found them by reading the code and didn't run them, so each is worth a quick check before it becomes a work item. Each sits inside the item named.
+
+1. **Sign-up windows aren't enforced.** The server accepts a booking before the window opens, and a paying member gets the non-member window (MG1).
+2. **A class series can be overbooked.** Booking a series never checks capacity (MG2).
+3. **A cancelled class doesn't reach everyone.** Members who only planned to come, with no booking, get no email (MG5).
+4. **A password can be one character long** (MG42).
+5. **The "expiring soon" email may repeat.** Its job runs every day over a seven-day window and keeps no record of what it sent. If that's right, a monthly member gets the email on each of the last seven days of every month. Your own inbox at the end of a month will show it (MG27).
+6. **Two staff buttons can't work.** Retry Payment and Cancel (End of Period) on the staff membership page call routes the server refuses for anyone but the member (MG23, MG24).
+7. **A failed renewal is never retried by itself** (MG23).
+8. **The Walk-In Booking panel works for an administrator only** (MG31, MG47).
+9. **Appointments get no reminder email** (MG52).
+10. **The emergency contact and the member's photo are collected and shown to nobody on staff** (MG41).
+11. **The gift card form offers an expiry date.** Washington doesn't allow one on a card someone paid for. Today staff issue cards with no sale recorded, so it matters whenever money changed hands (MG37).
+12. **Our copy of a saved card goes stale.** After Square refreshes a replaced card, we keep the old expiry date and last four digits, so the monthly "card expiring" email can go to someone whose card is fine (MG23).
+13. **Tax is always zero,** and since 10/1/2025 Washington may tax workshops and courses. That's a question for an accountant before it's a code change (MG34).
+14. **The waiver's health note falls under Washington's health-data law.** That's a question for a lawyer (MG73).
 
 ### 6.1 Booking and waitlists
 
