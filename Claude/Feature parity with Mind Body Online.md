@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/17/2026
-Version: 0.1
+Version: 0.2
 tags: 
 ---
 # Overview
@@ -21,11 +21,14 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/17/2026, in progress):** not ready to review yet. This block is kept current as the work goes, so it's accurate if the session stops.
-- **Written:** sections 1 to 4 in full (490 Mindbody features compared); section 6.1 to 6.3 (scheduling); section 7.1 to 7.6.
-- **Still to write:** the rest of section 6; section 5; the rest of section 7; the open questions.
-- **Running in the background:** two cost look-ups (text messages and outside channels; payments, tax and legal rules).
-- **If this session stopped early:** the research report and the raw notes are in the session's temporary folder, `C:\Users\mason\AppData\Local\Temp\claude\s\769489157711\scratchpad` (`reports`, `research_notes` and `inventory`). A reboot can clear that folder.
+**Status (12/17/2026, v0.2):** ready for your review. This pass stops at the decision list, as the Overview asks. There are no phases yet.
+- **What's here:** Mindbody's 490 features with where we stand on each (sections 1 to 5), the list to mark up (section 6, 81 items), and research on competing with Mindbody (section 7).
+- **What I need from you:**
+  - Mark up section 6. A blank line accepts my suggestion.
+  - Answer the four open questions, which follow section 7. Each has a default.
+- **Worth reading first:** "Found along the way" at the top of section 6. It lists 14 defects and loose ends in what we have today. I found them by reading the code and didn't run them.
+- **Next:** once the list is marked up, I write the phases.
+- **The research report and raw notes** are in this session's temporary folder, `C:\Users\mason\AppData\Local\Temp\claude\s\769489157711\scratchpad` (`reports`, `research_notes` and `inventory`). A reboot can clear that folder, so copy anything you want to keep.
 
 ## 1. What Mind Body Online is
 
@@ -70,6 +73,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 - **Read directly:** Mindbody's pricing and product pages, its product-updates feed (91 updates between December 2025 and November 2026), the terms of service, the public API definition, the partner store, the status page, the App Store listings, Trustpilot and the Better Business Bureau, plus competitors' and trade-press pages.
 - **Not readable by a program:** Mindbody's help centre, Capterra, G2 and Reddit. A detail that rests on a search summary of one of those is marked *unconfirmed* in section 2. Set-up-level details are the least certain part of this document.
 - **Written by competitors:** several prices and "Mindbody can't do X" claims come from rivals' comparison pages. Wherever one is used, it's named as a competitor's figure.
+- **Two more passes on costs and rules** feed sections 7.7 to 7.12: one on text messages, phone apps and outside channels, and one on payments, tax and legal rules.
 - The full report, with every source link, is in the temporary folder named above. The links that matter most are under *Sources* at the end.
 
 **How our side was checked:** six passes over the code (the app's server and UI, the honuware server components and the UI library) and the design docs in this vault, on 12/17/2026. Each "we have it" below names a file. Where a pass contradicted an older doc, I read the code myself:
@@ -1262,7 +1266,7 @@ Defects and loose ends in what we have today. I found them by reading the code a
 - **Support?** Mason-
 - **Priority?** Mason-
 
-#### MG18. Self check-in (CK3, CK5, CK6, CK7)
+#### MG18. Self check-in (CK3, CK5, CK6, CK7, HW7, HW9)
 - **Mindbody:** a desktop self check-in screen that reads barcodes and key tags, a tablet app rated 1.8 of 5, and check-in from the branded app.
 - **We have:** staff check everyone in. You turned self check-in down because it "would allow users to mark friends present to game prerequisite gates".
 - **Options:**
@@ -1684,7 +1688,7 @@ Class packs and paid drop-ins aren't here: they're VAMP Phases 9 and 28.
 - **What it costs** (7.7):
   - About 1.3¢ a text. A studio that sends 1,000 a month costs about \$15 a month, with its number and registration fees. Rivals charge far more: Arketa bills 20¢ a text past its allowance.
   - The carriers make each studio register as its own sender, with its legal name, tax ID and a website that has a privacy policy and terms. It's about \$20 once, and approval takes from days to weeks. That set-up work per studio is the real cost.
-- **The rules** (7.7): a reminder text needs the member's consent. A marketing text needs separate written consent that can't be a condition of buying. "STOP" has to work at once. The exposure is \$500 a text.
+- **The rules** (7.7): a reminder text needs the member's consent. A marketing text needs separate written consent that can't be a condition of buying. A reply of "STOP" has to end the texts. The penalty is \$500 a text.
 - **Options:**
   - **A.** Service texts only: reminders, waitlist offers, and "your class is cancelled or moved". Each member opts in when they give a number.
   - **B.** A, plus marketing texts.
@@ -2037,7 +2041,7 @@ None of these is a feature a member sees. They're what has to exist before a sec
 
 #### MG80. Terms, backups and trust (DT11, PL15, PL17, PL20)
 - **Mindbody:** written terms on data ownership, data-protection terms, three hosting regions, security reports on request, and a 99.9% uptime figure.
-- **We have:** no written terms between us and a studio, no terms of service or privacy policy on a studio's site, and no list of the outside services that handle member data. Backups rest on the database host's settings; our code has no backup step. There's been no outside security test, and there are no automated accessibility checks.
+- **We have:** no written terms between us and a studio, no terms of service or privacy policy on a studio's site, and no list of the outside services that handle member data. Our code has no backup step: backups rest on whatever the database host does, which I didn't check. There's been no outside security test, and there are no automated accessibility checks.
 - **Suggested:**
   - **Yes, P1:** terms of service and data-processing terms, written once with a lawyer. They say the studio owns its data, that we act on its instructions, and which outside services we use (Amazon, Square, the mail service).
   - **Yes, P1:** a backup we run ourselves, and a restore we test on a schedule. Size: small to medium.
@@ -2120,7 +2124,7 @@ Every rival moves studios by hand, in two to eight weeks. The horror stories are
 
 - **Saved cards are the hard part.**
   - Mindbody's cards sit with Stripe, under Mindbody's account. Stripe releases them only to another certified processor, and only when Mindbody asks. That can take from days to months.
-  - Square documents a one-time import that takes up to 15 business days. A 2024 post from Square staff limits it to accounts that have an account manager; a July 2026 thread shows it working. Whether a small studio qualifies is unknown (7.10).
+  - Square documents a one-time import that takes up to 15 business days. A 2024 post from Square staff limits it to accounts that have an account manager; a July 2026 thread shows it working. Whether a small studio qualifies is unknown (7.14).
   - Rivals report that most cards don't make it. Momence's answer to "do saved cards transfer?" is "Most of the time, no". So the fallback has to exist from day one: an email to each member with their own link to re-enter a card.
 - **Autopay never transfers.** Every vendor rebuilds it: import with billing switched off, put each member's first charge on their existing date, run both systems for one cycle, and cancel Mindbody only after a clean billing run.
 - **The order that works:** read the order form for the term end; open the Square account; ask for the card transfer and the paid export while the Mindbody site is still active; go live; run one clean billing cycle; then let the notice take effect. Giving notice first cuts data access to 30 days. A studio should start about three months before its renewal date.
@@ -2167,4 +2171,309 @@ The VAMP plan is ordered for a circus school. A studio coming from Mindbody woul
 - **Phase 14, the accounting report.**
 - **Verdict: later.** When we write the phases for this plan, I'd move 9, 28 and 12 up. Nothing changes in the VAMP plan until you say so.
 
-*More of section 7 is being added here.*
+### 7.7 Text messages and email: what they cost and what the law asks
+
+- **What a text costs:** about 1.3¢ in the US. That's 0.83¢ to the provider (Twilio's price) plus a carrier fee of about 0.4¢. A long message counts as two.
+- **A studio's bill:** 1,000 texts a month comes to about \$15 at Twilio or Amazon and \$11 at Telnyx, with the phone number and the monthly registration fee included. 5,000 a month is \$44 to \$66.
+- **Every studio registers as its own sender.** The US carriers require it for texts from an ordinary number.
+  - It takes the studio's legal name, its tax ID, and a website with a privacy policy and terms.
+  - It costs about \$20 once, then \$1.50 to \$10 a month.
+  - Approval takes days to weeks.
+  - A toll-free number is the other route: free to verify, 3 to 15 business days, the same paperwork.
+  - We can't register once for all studios. So text messaging is a set-up step for each studio, not a switch.
+- **What rivals charge:** Arketa bills 20¢ a text past its allowance. Walla includes 2,000 to 10,000 texts in plans of \$299 to \$749. Mindbody includes text reminders from Accelerate up.
+- **The law on texts** (the Telephone Consumer Protection Act):
+  - A reminder or other service text needs the person's consent, spoken or written.
+  - A marketing text needs written consent, and that consent can't be a condition of buying anything.
+  - "STOP" and six similar words have to end the messages, within ten business days at the latest.
+  - The penalty is \$500 a text, up to three times that when it was wilful, and people can sue directly.
+  - Some states add quiet hours. Florida, Oklahoma and Maryland are reported to allow texts only from 8 a.m. to 8 p.m., and three a day.
+  - The providers add rules of their own: keep proof of each consent, and tell people how to opt out.
+- **What that means for the build:** a verified phone number, a consent record with its date and wording, opt-out handling, quiet hours in the location's time zone, a registration per studio, and a count of texts per studio for billing.
+- **Email in bulk:**
+  - Gmail, Yahoo and Microsoft set rules for anyone who sends their users about 5,000 messages a day: mail signed for the sender's own domain, one-click unsubscribe on marketing mail, and spam complaints under 0.1%.
+  - US law asks for a postal address in every marketing email and an opt-out honoured within ten business days.
+  - Sending costs 10¢ per 1,000 emails at Amazon.
+  - So each studio's newsletter should go out from the studio's own domain. Then one studio's complaints can't hurt another studio's delivery, or the delivery of receipts and reminders.
+- **Verdict: yes now** for service texts and a simple newsletter, at the priorities in MG51 and MG54. **No** to marketing texts: the consent rules are stricter and the penalty is per message.
+
+### 7.8 A phone app
+
+- **A website can already do most of it.**
+  - Push notifications work from a website on Android and on computers, after one tap to allow them.
+  - On an iPhone or iPad they've worked since iOS 16.4, but only after the member adds the site to the Home Screen and then taps to allow them.
+  - There's no fee, no store account and no review.
+  - Not every member will do the iPhone steps, so email stays the fallback.
+- **Why this reopens one line of VAMP Phase 16:** that phase says "No service worker". A push needs a small one on Android and on computers. It would only show notifications, and it would store no pages. A newer iPhone method needs none.
+- **An app in the stores is a different size of job.**
+  - Apple charges \$99 a year and Google \$25 once.
+  - Apple's rule for apps made from a template: each business submits its own app from its own developer account, which needs a registered legal entity. The alternative is one shared app in which members pick their studio.
+  - Rivals charge for it: PushPress \$97 a month, Zen Planner \$99, Vagaro \$100, and fitDEGREE \$150 plus \$250 to set up. Mindbody's is about \$249 by a competitor's account.
+  - A store app is also what Square's small card reader and Tap to Pay need. Square Terminal needs no app (7.11).
+- **Verdict: yes now** for push from the installed site, after VAMP Phase 16 (MG60). **Later** for store apps, when a studio won't sign without one.
+
+### 7.9 ClassPass, Wellhub and Google
+
+- **ClassPass:**
+  - It has an API for booking software, behind a partner login, with access by request.
+  - Its site lists more than 80 integrated systems. Small ones are among them: Arketa, Walla, fitDEGREE, Wodify and bsport.
+  - No fee to the software vendor was found.
+  - A studio can list without an integration and manage its spots by hand.
+  - ClassPass belongs to the company that owns Mindbody, so approval isn't something to count on.
+- **Wellhub** (formerly Gympass): its developer documents are public. A check-in has to be confirmed within 20 minutes. A manual partner portal covers studios with no integration. Requests to integrate are reviewed.
+- **EGYM Wellpass:** free for US studios, with a QR code at check-in. It needs nothing from us.
+- **Google:**
+  - Its booking programme takes vendors through an interest form that "may not receive a direct response".
+  - For fitness it lists only a link through to the studio's own booking page, and it excludes services that need a membership.
+  - Momence, Mariana Tek, Arketa, Walla and Glofox aren't on its partner list, so being absent is normal.
+  - The free route is the booking link on the studio's Google Business Profile. Google's API can't set it, so the owner pastes it in.
+- **Verdict: later** for the two integrations, with the free steps now (MG63). **Yes now** for the Google checklist and markup, at MG62's priority.
+
+### 7.10 AI
+
+- **What rivals charge:** \$160 to \$399 a month for an AI front desk. Mindbody includes its own on the top plan and sells it as an add-on below that.
+- **What it would cost us to run.** An estimate, for a chat that answers from the studio's own data:
+  - Each reply reads about 8,000 tokens (the studio's schedule, prices and policies, plus the conversation so far) and writes about 300. A conversation is four replies.
+  - At Anthropic's list prices on 11/3/2026, one conversation costs about 0.4¢ on Claude Haiku 5.5, about 8¢ on Claude Sonnet 5.5 and about 15¢ on Claude Opus 5.5. (Per million tokens read and written: \$0.10 and \$0.50, \$2 and \$10, \$4 and \$20.)
+  - A studio with 500 conversations a month would cost us about \$2, \$38 or \$76. Caching the studio's facts between replies lowers the last two.
+  - Which model answers well enough is a test for when we build it.
+- **The risks aren't the cost:**
+  - a wrong answer about a price or a policy, given in the studio's name;
+  - a member's messages going to an outside AI service, which the privacy policy and our terms would have to say;
+  - people trying to make it say things it shouldn't.
+- **So option A in MG59 is narrow on purpose:** it answers only from what the studio has published, links to the booking page without booking, hands off when it isn't sure, and keeps every conversation for the owner to read.
+- **Where AI isn't needed:** the at-risk list and the weekly summary (MG69, MG70) are plain rules and plain numbers. Mindbody sells both as AI.
+- **Verdict: later** (MG59).
+
+### 7.11 Payments: what Square can do for us
+
+- **More ways to pay on the card form we already use:** Apple Pay, Google Pay, bank debit, Cash App Pay and Afterpay.
+  - A card online costs the studio 2.9% plus 30¢. Bank debit costs 1%, at least \$1 and at most \$5. Afterpay costs 6% plus 30¢.
+  - Apple Pay needs each studio's web address registered with Square.
+  - A wallet can't be saved for later charges, so a membership still needs a card.
+  - Bank debit is US only, takes two to three business days and can be reversed for 60 days. Recurring charges to a saved bank account are a closed trial at Square (Square staff, October 2026), so memberships can't use it yet.
+- **The card-on-file rate isn't confirmed.** Square publishes 3.5% plus 15¢ for a card on file and 2.9% plus 30¢ for a card online. Which one applies to a renewal we charge through the API, the documents don't say. On a \$120 membership that's \$4.35 or \$3.78. Plan for the higher (7.14).
+- **Refunds:** Square keeps its fee when a payment is refunded, and refunds can go back up to a year.
+- **Saved cards refresh themselves.** When a bank replaces a card, Square updates the saved card where the bank takes part, and sends a notice. We don't listen for it, so our copy of the expiry date and last four digits goes stale (MG23, MG36).
+- **Failed charges:** Square's advice is two or three more tries, at least 24 hours apart (MG23).
+- **At the desk:** our server can drive a Square Terminal (\$299) with no app. The small reader (\$59) and Tap to Pay on a phone need an app from the stores. A card that's tapped or inserted costs 2.6% plus 15¢.
+- **A platform fee:** Square lets an app add its own fee to each payment.
+  - The studio has to connect by signing in to Square, not by giving us keys.
+  - The fee is capped at 90% of the payment, doesn't apply to cash or gift card payments, and lands in our own Square account.
+  - Square's sign-in tokens expire after 30 days, so the server has to renew them.
+- **Gift cards:** Square's own gift card product charges 2.5% to load a card. Ours is our own ledger and costs nothing.
+- **Stripe, for comparison:** a card is 2.9% plus 30¢, and bank debit 0.8%, capped at \$5. Its platform product adds \$2 a month per active account and 0.25% plus 25¢ per payout when the platform sets the prices. VAMP Phase 13 uses each studio's own Stripe keys, which avoids that.
+- **Verdict: yes now** for hearing from Square and for retries (MG36, MG23). The other items are at the priorities in MG38.
+
+### 7.12 Rules that come with the features
+
+I'm not a lawyer or an accountant. This is what the research found, so that the right question reaches the right professional.
+
+- **Sales tax in Washington:**
+  - A business that gets more than half of its use or revenue from exercise classes, strength programs or personal training is an "athletic or fitness facility", and what it charges is taxed as a retail sale.
+  - Yoga, tai chi, chi gong and martial arts classes held outside such a facility aren't retail sales. The Department of Revenue says the same of dance and gymnastics. Aerial and acrobatics aren't named.
+  - Since 10/1/2025, "live presentations" are retail sales: workshops, courses and seminars given to a group. The exclusions were amended on 7/1/2026, and the category is set to end on 1/1/2029.
+  - Massage isn't a retail sale, unless it's bundled with something taxable under one price. A bundle is taxed whole unless each part has its own price.
+  - The state rate is 6.5%. With local tax it's about 7.7% to 10.5%, by address, and the Department has a free rate lookup.
+  - Gift cards are taxed when they're spent, not when they're bought.
+  - New York City and Texas draw the lines differently.
+  - Square adds only the tax we tell it to. Rate services start at \$39 to \$99 a month (TaxJar) and about \$237 a month (Avalara).
+- **Gift cards:**
+  - Federal rule: no expiry sooner than five years, and limits on fees.
+  - Washington: a gift certificate someone paid for can't expire and can't carry fees, and a balance under \$5 has to be paid in cash on request. Expiry is allowed on a certificate given away as an award, a loyalty reward or a promotion, or donated to a charity.
+- **Memberships that renew:**
+  - No federal "click to cancel" rule is in force. A court threw out the Federal Trade Commission's 2024 rule on 7/8/2025, and the agency started over in March 2026.
+  - California's law is the strictest, and New York, Colorado and Virginia are close to it. It asks for clear terms before the purchase; a separate consent to the renewal; a record of that consent kept for three years; a confirmation that says how to cancel; a reminder 15 to 45 days before a term of a year or longer renews; notice of a price change 7 to 30 days ahead; and cancelling online, with at most one offer to stay beside a cancel button that stays in view.
+  - Washington's health studio law may cover a studio that sells memberships. It asks for a written contract and a written price list, three business days to cancel, the right to cancel on death, disability or a move of more than 25 miles, contracts of at most 36 months, dues raised at most once a calendar year, and money taken before opening held in trust.
+- **Health information:**
+  - The federal health-privacy law (HIPAA) covers a studio only if it bills health insurance electronically. If one of our studios did, we'd need a signed agreement with it, even with the data encrypted.
+  - Washington's rules for massage records: written within 24 hours, permanent, signed, and kept three years. The client's consent lasts a year.
+  - Washington's My Health My Data Act covers health details a business collects from consumers. The studio is the "regulated entity" and we're its "processor", under a contract. It asks for a separate health-data privacy policy linked from the home page, a consent that's separate from accepting terms, and access or deletion within 45 days. People can sue under it.
+- **Verdict: yes now** for two conversations: an accountant on sales tax (MG34), and a lawyer on the membership terms, the health note and our own terms with studios (MG27, MG73, MG80).
+
+### 7.13 Support and trust as a one-person company
+
+- **Support is Mindbody's second-biggest complaint** (about 30% of its bad reviews), and onboarding that failed is third (23%). It's also where one person is weakest.
+- **So the promise should be small and kept:**
+  - one way to reach us, stated hours, and a reply within one working day;
+  - a separate route for "members can't sign in or pay";
+  - Mindbody promises no response time at all (4.3).
+- **What keeps the volume down:** the help pages and the set-up checklist (MG79, MG76), a public status page, and taking studios on at a pace you can support. I'd start at no more than two new studios a month.
+- **"What if something happens to you?"** An owner will ask. The honest answers are already in the offer: the studio can download its data free on any day (MG68), its cards and money sit in its own Square account, and it can leave in any month. It's also worth writing down who could keep the servers running for 90 days.
+- **Backups:** today they rest on the database host's settings. A backup we run, and a restore we test, come before a second studio's data (MG80).
+- **Audits:** Mindbody shows HITRUST, SOC 1 and card-industry reports on request. Card numbers never reach our servers, so our card-security paperwork is the shortest kind. An audit such as SOC 2 is sized for a vendor with staff. My read is that small studios won't ask for one, and a group with several locations might.
+- **Uptime:** nothing is measured today. Measure it for six months before promising a number.
+- **Verdict: yes now** for the support promise (OQ-2), the backups and the status page. **No** to audits and an uptime guarantee for now.
+
+### 7.14 What desk research can't answer
+
+Each of these needs a person, a real studio or a test. None of them blocks marking up section 6.
+
+1. **Will Square import saved cards for a small studio?** Its help page describes the import, and a 2024 post from its staff limits it to accounts with an account manager. Ask Square with a real case. Until then, plan on the "add your card" emails (MG78).
+2. **Which rate does Square charge on our renewals:** 2.9% plus 30¢, or 3.5% plus 15¢? One Knotty Yoga renewal in the Square dashboard shows it.
+3. **Are Knotty Yoga's workshops, series and aerial classes taxable in Washington?** An accountant, or a written ruling from the Department of Revenue (MG34).
+4. **How does the health-data law apply to the waiver's health note?** A lawyer (MG73).
+5. **What do Mindbody's export files really contain?** The column lists here come from other vendors' help pages. The first studio we move by hand will show the real files (MG77).
+6. **Would ClassPass, Wellhub or Google accept us?** Only applying tells (MG62, MG63).
+7. **What will studios pay, and will circus schools switch?** Ten conversations with owners would answer more than any further reading. Three of the ten circus schools sampled run on Mindbody.
+8. **Mindbody's set-up details.** Lines marked *unconfirmed* in section 2 rest on search summaries of its help centre. An owner with a Mindbody login could settle any that matter.
+9. **Does the "expiring soon" email really repeat?** Your inbox in the last week of a month will show it (the list at the top of section 6).
+
+Items 2 and 9 take a few minutes. Items 3 and 4 take one conversation each. The rest wait for a real studio.
+
+## Open questions
+
+Four need you. Each has a default, and the suggestions in section 6 assume the defaults. Everything else is a line to mark up in section 6.
+
+- **OQ-1. Who do we sell to first?** *(7.5)*
+  - **A (default, my recommendation):** circus, aerial, acro and pole schools first. Small yoga, Pilates and barre studios leaving Mindbody second.
+  - **B:** small yoga, Pilates and barre studios first. That moves these up to P1: booked spots (MG3), late-cancel fees (MG4), text reminders (MG51), ClassPass (MG63), and VAMP Phases 9 and 28.
+  - **C:** dance, gymnastics, ninja and parkour schools. That reopens two VAMP decisions: term tuition and payment plans.
+  - **D:** massage and spa. That moves up forms (MG44), treatment notes (MG45), deposits (MG12), tips (MG39) and text reminders (MG51).
+  - **E:** nobody yet; Knotty Yoga only. Then 6.11 waits, and P1 shrinks to the defects and the legal items.
+  - Mason-
+
+- **OQ-2. The price and the promises.** *(7.1, 7.2, 7.13)* The default is every line below. Change any of them.
+  - One plan, \$99 a month per location, with every feature.
+  - Text messages billed at cost.
+  - Month to month. Cancel any day.
+  - A free download of all the studio's data on any day.
+  - The price doesn't rise for two years after a studio signs.
+  - The first ten studios get six months free, for their feedback and a quote we can publish.
+  - A studio leaving Mindbody pays nothing until its Mindbody term ends, up to six months.
+  - Moving a studio's data in is free.
+  - Support by email, answered within one working day.
+  - Mason-
+
+- **OQ-3. A share of card fees?** *(7.4, 7.11)*
+  - **A (default):** no. Each studio pays Square's normal rate, and we earn nothing on payments. "Connect with Square" in MG76 keeps B possible later.
+  - **B:** yes: a small fee on each payment through Square, such as half a percent, stated in the published price.
+  - Mason-
+
+- **OQ-4. Where does this plan sit beside the VAMP plan?** *(7.6)*
+  - **A (default):** the defects and the legal items here go first, because they affect Knotty Yoga today. Then the VAMP phases carry on, with Phases 9, 28 and 12 moved up. The rest of this plan's P1 list is timed to the first outside studio.
+  - **B:** finish the VAMP plan first, then start this one.
+  - **C:** this plan's whole P1 list first, then the VAMP plan.
+  - Mason-
+
+## Resolved questions
+
+None yet.
+
+## Version history
+
+- **0.2 (12/17/2026):** the first full draft for review.
+  - Sections 1 to 5: what Mindbody is, its 490 features with where we stand on each, what we already match, what we match partly or not at all, and what we have that it lacks.
+  - Section 6: the decision list, 81 items, with 14 defects and loose ends found along the way.
+  - Section 7: research on competing with Mindbody.
+  - Four open questions.
+  - No phases yet. They follow your answers.
+- **0.1 (12/17/2026):** the Overview.
+
+## Sources
+
+The full report cites several hundred pages. These are the ones the main claims rest on.
+
+**Mindbody's own pages**
+- [Pricing](https://www.mindbodyonline.com/business/pricing)
+- [Pricing in the United States (blog)](https://www.mindbodyonline.com/business/education/blog/mindbody-pricing-united-states)
+- [Fees explained (blog)](https://www.mindbodyonline.com/business/education/blog/mindbody-fees-explained)
+- [What a new client from the Mindbody app costs in 2026 (blog)](https://www.mindbodyonline.com/business/education/blog/what-does-a-new-client-from-the-mindbody-app-cost-in-2026)
+- [Contracts, cancellation and data (blog)](https://www.mindbodyonline.com/business/education/blog/mindbody-contracts-cancellation-data)
+- [Terms of service](https://www.mindbodyonline.com/company/legal/terms-of-service)
+- [Service level agreement](https://www.mindbodyonline.com/company/legal/terms-of-service/service-level-agreement)
+- [Product updates feed](https://www.mindbodyonline.com/business/product-updates)
+- [2026 product updates (blog)](https://www.mindbodyonline.com/business/education/blog/mindbody-2026-product-updates)
+- [AI Concierge](https://www.mindbodyonline.com/business/ai-concierge)
+- [Branded app](https://www.mindbodyonline.com/business/branded-app)
+- [Customized websites](https://www.mindbodyonline.com/business/customized-websites)
+- [Public API definition](https://api.mindbodyonline.com/public/v6/swagger/doc)
+- [Developer agreement](https://developers.mindbodyonline.com/Resources/DeveloperAgreement)
+- [Partner store](https://integrations.mindbodyonline.com/)
+- [Status history](https://status.mindbodyonline.com/history)
+- [Trust centre (Playlist)](https://trust.playlist.com/)
+
+**The company and its money**
+- [Playlist and EGYM merge (TechCrunch, 3/31/2026)](https://techcrunch.com/2026/03/31/the-company-behind-classpass-and-mindbody-just-got-a-lot-bigger-with-a-7-5b-merger/)
+- [Playlist announced (press release)](https://www.playlist.com/press/introducing-playlist-next-generation-platform-wellness-experiences)
+- [Fintech scales vertical SaaS (Andreessen Horowitz)](https://a16z.com/fintech-scales-vertical-saas/)
+- [Mindbody payment processing review (Merchant Cost Consulting)](https://merchantcostconsulting.com/lower-credit-card-processing-fees/mindbody-payment-processing-review/)
+
+**What owners say**
+- [Better Business Bureau complaints](https://www.bbb.org/us/ca/san-luis-obispo/profile/computer-software-developers/mindbody-inc-1236-5002899/complaints)
+- [Trustpilot reviews](https://www.trustpilot.com/review/mindbodyonline.com)
+- [G2 reviews](https://www.g2.com/products/mindbody/reviews_and_filters)
+
+**Rivals' prices**
+- [Momence](https://lp.momence.com/pricing/new)
+- [Walla](https://hellowalla.com/pricing)
+- [WellnessLiving](https://www.wellnessliving.com/pricing/)
+- [Arketa](https://arketa.com/pricing)
+- [Pike13](https://www.pike13.com/pricing)
+- [Punchpass](https://punchpass.com/pricing/)
+- [Jackrabbit](https://www.jackrabbitclass.com/pricing/)
+- [iClassPro](https://www.iclasspro.com/pricing)
+- [Amilia](https://www.amilia.com/pricing)
+- [VAMP](https://vamptastic.wixsite.com/vamp)
+
+**Moving a studio off Mindbody**
+- [Momence: switching](https://momence.com/switch-to-momence/)
+- [Walla: how to switch studio software](https://www.hellowalla.com/blog/how-to-switch-yoga-studio-software)
+- [Gymdesk: Mindbody exports](https://docs.gymdesk.com/help/mindbodyexports)
+- [Mariana Tek: what membership data migrates](https://support.marianatek.com/en/articles/8541658-what-membership-data-migrates-to-mariana-tek-from-mindbody-online)
+- [Stripe: exporting card data to another processor](https://docs.stripe.com/get-started/data-migrations/pan-export)
+- [Square: importing card data from another processor](https://squareup.com/help/us/en/article/7888-import-third-party-card-data-to-square)
+
+**Market size**
+- [Pilates and yoga studios in the US (IBISWorld)](https://www.ibisworld.com/united-states/number-of-businesses/pilates-yoga-studios/4185)
+- [Dance studios in the US (IBISWorld)](https://www.ibisworld.com/industry-statistics/number-of-businesses/dance-studios-united-states/)
+- [Circus schools (CNN, 2016)](https://money.cnn.com/2016/07/27/smallbusiness/circus-schools-btm/index.html)
+
+**Text messages, push and email**
+- [Twilio: US text prices](https://www.twilio.com/en-us/sms/pricing/us)
+- [Twilio: sender registration for software vendors](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc/onboarding-isv)
+- [Amazon: text prices](https://aws.amazon.com/end-user-messaging/pricing/)
+- [Telnyx: text prices](https://telnyx.com/pricing/messaging)
+- [The federal rule on calls and texts (47 CFR 64.1200)](https://www.law.cornell.edu/cfr/text/47/64.1200)
+- [WebKit: web push for web apps on iPhone and iPad](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
+- [WebKit: declarative web push](https://webkit.org/blog/16535/meet-declarative-web-push/)
+- [Google: email sender guidelines](https://support.google.com/a/answer/81126?hl=en)
+- [Yahoo: sender best practices](https://senders.yahooinc.com/best-practices/)
+- [FTC: CAN-SPAM guide for business](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
+- [Amazon: email prices](https://aws.amazon.com/ses/pricing/)
+
+**Apps and channels**
+- [Apple: App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+- [Apple: developer enrollment](https://developer.apple.com/support/enrollment/)
+- [ClassPass: booking integrations](https://classpass.com/partners/classpass-booking-integrations)
+- [Wellhub: developer documents](https://developers.gympass.com/)
+- [Wellhub: integrating booking software](https://wellhub.com/en-us/partners/integrate-with-wellhub/)
+- [EGYM Wellpass: partners](https://us.egym-wellpass.com/en-us/partners)
+- [Google: booking redirect policies](https://developers.google.com/actions-center/verticals/appointments/redirect/policies/platform-policies)
+- [Google Business Profile: booking links](https://support.google.com/business/answer/6218037?hl=en)
+
+**Square and Stripe**
+- [Square: fees](https://squareup.com/help/us/en/article/5068-what-are-square-s-fees)
+- [Square: payment pricing for developers](https://developer.squareup.com/docs/payments-pricing)
+- [Square: taking a fee on a payment](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees)
+- [Square: bank debit payments](https://developer.squareup.com/docs/payments-api/take-payments/ach-payments)
+- [Square: declines on a saved card](https://developer.squareup.com/docs/cards-api/manage-card-on-file-declines)
+- [Square: Terminal API](https://developer.squareup.com/docs/terminal-api/overview)
+- [Stripe: pricing](https://stripe.com/pricing)
+- [Stripe: Connect pricing](https://stripe.com/connect/pricing)
+
+**Tax and law**
+- [Washington: athletic or fitness facilities](https://dor.wa.gov/education/industry-guides/recreational-and-fitness-services/athletic-or-fitness-facilities)
+- [Washington: live presentations](https://dor.wa.gov/taxes-rates/live-presentations)
+- [Washington: what a retail sale is (RCW 82.04.050)](https://app.leg.wa.gov/RCW/default.aspx?cite=82.04.050)
+- [Washington: sales tax rate lookup](https://dor.wa.gov/wa-sales-tax-rate-lookup-url-interface)
+- [Washington: gift certificates (RCW 19.240)](https://app.leg.wa.gov/RCW/default.aspx?cite=19.240&full=true)
+- [Federal gift card rule (12 CFR 1005.20)](https://www.consumerfinance.gov/rules-policy/regulations/1005/20/)
+- [California: automatic renewals (Business and Professions Code 17602)](https://california.public.law/codes/business_and_professions_code_section_17602)
+- [Washington: health studio services (RCW 19.142)](https://app.leg.wa.gov/RCW/default.aspx?cite=19.142&full=true)
+- [The court ruling on the FTC's click-to-cancel rule (Latham and Watkins)](https://www.lw.com/en/insights/eighth-circuit-vacates-ftc-click-to-cancel-rule)
+- [FTC: negative option rule](https://www.ftc.gov/legal-library/browse/rules/negative-option-rule)
+- [Washington: My Health My Data Act (RCW 19.373)](https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true)
+- [Washington Attorney General: health data and privacy](https://www.atg.wa.gov/protecting-washingtonians-personal-health-data-and-privacy)
+- [Washington: massage records (WAC 246-830-565)](https://app.leg.wa.gov/WAC/default.aspx?cite=246-830-565)
+- [HHS: cloud services and HIPAA](https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html)
