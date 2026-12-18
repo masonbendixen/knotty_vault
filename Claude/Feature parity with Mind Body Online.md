@@ -21,7 +21,8 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/17/2026, in progress):** the research is running. Nothing below is ready to review yet.
-- **Running now:** nine web researchers on Mindbody (scheduling, sales and payments, clients and staff, marketing and the consumer app, reports and the API, prices and the company, what customers say, the competitors, and how studios move off it), plus six passes over our code and this vault.
+**Status (12/17/2026, in progress):** the research is finished and is being matched against our code. Nothing below is ready to review yet.
+- **Done:** nine web research notes on Mindbody (scheduling, sales and payments, clients and staff, marketing and the consumer app, reports and the API, prices and the company, what customers say, the competitors, and how studios move off it), plus six passes over our code and this vault.
+- **Running now:** the research report, and five passes that match each Mindbody feature against our code and the VAMP plan.
 - **What comes next in this document:** what Mindbody is and costs, everything it supports, what we already match, what we don't (leaving out everything the VAMP plan already covers), what we have that it doesn't, the decision list for you to mark up, the research on competing with it, and the open questions.
 - **If this session stopped early:** the raw notes are in the session's temporary folder, `C:\Users\mason\AppData\Local\Temp\claude\s\769489157711\scratchpad` (`research_notes` and `inventory`). A reboot can clear that folder.
