@@ -2300,7 +2300,7 @@ I'm not a lawyer or an accountant. This is what the research found, so that the 
   - Mindbody promises no response time at all (4.3).
 - **What keeps the volume down:** the help pages and the set-up checklist (MG79, MG76), a public status page, and taking studios on at a pace you can support. I'd start at no more than two new studios a month.
 - **"What if something happens to you?"** An owner will ask. The honest answers are already in the offer: the studio can download its data free on any day (MG68), its cards and money sit in its own Square account, and it can leave in any month. It's also worth writing down who could keep the servers running for 90 days.
-- **Backups:** today they rest on the database host's settings. A backup we run, and a restore we test, come before a second studio's data (MG80).
+- **Backups:** our code makes none. They rest on the database host's settings, which I didn't check. A backup we run, and a restore we test, come before a second studio's data (MG80).
 - **Audits:** Mindbody shows HITRUST, SOC 1 and card-industry reports on request. Card numbers never reach our servers, so our card-security paperwork is the shortest kind. An audit such as SOC 2 is sized for a vendor with staff. My read is that small studios won't ask for one, and a group with several locations might.
 - **Uptime:** nothing is measured today. Measure it for six months before promising a number.
 - **Verdict: yes now** for the support promise (OQ-2), the backups and the status page. **No** to audits and an uptime guarantee for now.
