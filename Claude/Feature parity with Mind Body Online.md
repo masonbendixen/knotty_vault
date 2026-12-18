@@ -22,9 +22,9 @@ Please create a plan with phases of implementation. Within each phase, please re
 # Place plan here
 
 **Status (12/17/2026, in progress):** not ready to review yet. This block is kept current as the work goes, so it's accurate if the session stops.
-- **Written:** section 1; the scheduling and marketing parts of section 2; the scheduling parts of sections 3, 4 and 6; section 7.1 to 7.6.
-- **Still to write:** selling and payments, clients and staff, and reports and platform in sections 2 to 4; the rest of section 6; section 5; the rest of section 7; the open questions.
-- **Running in the background:** four passes that a usage limit stopped and that were restarted once it reset (the selling-and-payments match, the reports-and-platform match, and two cost look-ups).
+- **Written:** section 1; sections 2 to 4 for every area except selling and payments; section 6.1 to 6.3 (scheduling); section 7.1 to 7.6.
+- **Still to write:** selling and payments in sections 2 to 4; the rest of section 6; section 5; the rest of section 7; the open questions.
+- **Running in the background:** two cost look-ups (text messages and outside channels; payments, tax and legal rules).
 - **If this session stopped early:** the research report and the raw notes are in the session's temporary folder, `C:\Users\mason\AppData\Local\Temp\claude\s\769489157711\scratchpad` (`reports`, `research_notes` and `inventory`). A reboot can clear that folder.
 
 ## 1. What Mind Body Online is
@@ -90,9 +90,10 @@ The IDs are used in every table and list that follows. Each line ends with where
 - **Have**: we support it today. Details are in section 3.
 - **Partly** or **Missing**: details are in section 4.
 - **VAMP 8** (any number): that phase of [[Feature parity with VAMP]] covers it, so it isn't listed again. **VAMP: no** means you turned it down there.
+- **Terms**: a business term, not software, such as contract length or support hours. Mindbody's term and the choice it leaves us are in section 4.3.
 
 Two more marks appear where they apply:
-- The Mindbody plan a feature needs when it isn't on the \$79 plan: *Accelerate+*, *Ultimate*, *add-on* (sold separately) or *partner* (another company's product).
+- The Mindbody plan a feature needs when it isn't on the \$79 plan: *Accelerate+*, *Ultimate*, *add-on* (sold separately), *partner* (another company's product) or *enterprise* (only under a custom agreement with a large group).
 - *unconfirmed*: the only source is a search summary of Mindbody's help centre.
 
 **Classes and the class schedule (CL)**
@@ -188,6 +189,42 @@ Two more marks appear where they apply:
 - SR11. Pick-a-Spot: room layouts with numbered spots that clients choose. *Accelerate+* **Missing**
 - SR12. One calendar showing classes and appointments together. **Partly**
 
+**Passes, memberships and contracts (PM)**
+
+Mindbody calls anything that pays for visits a "pricing option" (here: a pass) and anything that bills on a schedule a "contract" (here: a membership).
+
+- PM1. Drop-in passes: one visit, with an in-person price and a separate online price. **VAMP 28**
+- PM2. Class packs: a set number of visits that last a set time. **VAMP 9**
+- PM3. Unlimited passes for a set time. **Have**
+- PM4. A pass starts on the sale date or on the first visit, and lasts a number of days or months. *unconfirmed* **Partly**
+- PM5. Staff change a pass after it's sold: move its dates or the visits left. *unconfirmed* **Missing**
+- PM6. Intro offers: one per client, for new clients only or for everyone. *unconfirmed* **Missing** (the same gap as CL15 and MP3)
+- PM7. An online price, an in-person price, and a "sell online" switch on every pass. **Partly**
+- PM8. Member prices and members-only items. *unconfirmed* **Have** (staff prices through roles: VAMP 27)
+- PM9. A different price depending on which staff member gives the service. **Missing**
+- PM10. Visit limits on a pass or membership, such as four a week. *unconfirmed* **Missing** (a set number of visits a month: VAMP 9)
+- PM11. Sharing a pass or membership with family. *unconfirmed* **Have**
+- PM12. Guest passes and bringing a guest. *add-on (branded app)* **Partly** (the same as CL19)
+- PM13. Paying for someone else, and moving a sale to another account. *unconfirmed* **Have**
+- PM14. Packages: passes, products, gift cards and credit sold as one bundle at a discount. *unconfirmed* **Partly**
+- PM15. A month-to-month membership that renews by itself. **Have**
+- PM16. Billing schedules: every N weeks, months or years, on the sale date, the 1st, the 15th or a chosen day. *unconfirmed* **Partly**
+- PM17. Fixed terms, a minimum commitment, and a switch for auto-renewal. **Missing**
+- PM18. Sign-up fees, deposits and ending fees. *unconfirmed* **Missing**
+- PM19. A later start date, and proration at sign-up. *unconfirmed* **Have**
+- PM20. First or last month free, a promotional price for the first few payments, and promo codes on memberships. *unconfirmed* **Partly**
+- PM21. Pre-sale memberships sold before a studio opens, with one opening date that can move. **Partly**
+- PM22. Upgrading or downgrading a membership. *unconfirmed* **Have**
+- PM23. Freezing a membership: by reason, with a set length, an optional fee and a cap per year. Staff only. *unconfirmed* **Missing**
+- PM24. Clients cancel online, where the studio allows it and only in some US states (new July 2025). *unconfirmed* **Have**
+- PM25. Staff end a membership with a reason code. *unconfirmed* **Have**
+- PM26. Renewal notices 15 days ahead with the amount and a cancel link, and cancellation emails (new 8/25/2025). **Partly** (the same gap as MS7)
+- PM27. Failed payments: a retry every day for a set number of days, with an email after each try. *unconfirmed* **Partly**
+- PM28. Card updater: new card numbers fetched automatically. *add-on, about \$1 per updated card* **Missing**
+- PM29. Agreement terms the client accepts at purchase by typing their name, with the signed copy kept. *unconfirmed* **Missing**
+- PM30. Managing one member's billing: the schedule, a one-off charge, a different amount, the card. *unconfirmed* **Partly**
+- PM31. Price list tools: a pricing screen and one-click duplicate (new in 2026). **Have**
+
 **Client records, forms and leads (CR)**
 - CR1. Standard profile fields: names, three phone numbers, address, birthday, gender, home location, and six message opt-ins. **Partly** (birth date: VAMP 8)
 - CR2. Emergency contact on the profile. *unconfirmed* **Partly**
@@ -225,6 +262,52 @@ Two more marks appear where they apply:
 - CR34. Rules that move leads between stages or create tasks. *Ultimate* **Missing**
 - CR35. Lead capture with the source recorded: Google Ads forms, sign-up forms, a website widget. *Ultimate* **Missing**
 - CR36. The older prospect tools: a prospect flag with stages, sales reps, and a sales-by-rep report. *being retired* **Missing**
+
+**Staff, permissions and payroll (SF)**
+- SF1. Staff profile details: contact details, employment dates, a staff ID, private notes, a schedule nickname and a contractor flag. **Partly**
+- SF2. Public staff bios and photos. **Have**
+- SF3. A login for every staff member, with no charge per person. **Have**
+- SF4. One owner login that permissions don't apply to, with owner-only settings. *unconfirmed* **Partly**
+- SF5. Permission groups the owner creates, copies and edits. Each staff member gets exactly one. *Accelerate+ (sources disagree)* **Partly**
+- SF6. Fine-grained permissions in eleven areas, such as view or edit a client, export reports, merge clients. *Accelerate+ (sources disagree)* **Partly**
+- SF7. Limiting staff sign-in to a list of internet addresses. *unconfirmed* **Missing**
+- SF8. A second sign-in step for staff, using an authenticator app. *unconfirmed* **Missing**
+- SF9. Password rules (eight characters, letters and numbers), self-service reset, and "sign out on all devices". *unconfirmed* **Partly**
+- SF10. Single sign-on for large groups, by agreement. **Missing**
+- SF11. Entry Logs report: which clients and staff signed in. *unconfirmed* **Partly**
+- SF12. Staff Activity report: who opened sensitive reports. *unconfirmed* **Missing**
+- SF13. Change logs on a few features. Mindbody has no general "who changed what" record. **Partly**
+- SF14. Staff told about bookings, cancellations and schedule changes, by email, text and push. **Partly** (the same gap as MS8)
+- SF15. Time clock: clock in and out against a named task. *unconfirmed* **VAMP 5** (built, not merged)
+- SF16. Hourly pay rates that differ by task. *unconfirmed* **Missing** (one hourly rate per person or role: VAMP 5)
+- SF17. Class pay: a flat amount per class. *unconfirmed* **VAMP 5**
+- SF18. Class pay: an amount per client in the class. *unconfirmed* **Partly**
+- SF19. Class pay: tiers by attendance, up to five ranges. *unconfirmed* **Partly**
+- SF20. Class pay: a percentage of the class's revenue. *unconfirmed* **Missing** (a percentage for service sessions: VAMP 5)
+- SF21. Bonus pay, a rate for a class nobody signed up for, and a rule for pay when a client misses. *unconfirmed* **Missing**
+- SF22. Assistant pay. *unconfirmed* **Missing**
+- SF23. Appointment pay rates per staff member. *unconfirmed* **VAMP 5**
+- SF24. Commission on product and pass sales, per item or per staff member. **Missing**
+- SF25. Tips, with a choice of whether they go through payroll. *unconfirmed* **Missing**
+- SF26. Payroll report: what each staff member is owed. Mindbody works out the amounts but doesn't run payroll. **VAMP 5**
+- SF27. Payroll export to a spreadsheet. **VAMP 5**
+- SF28. Payroll files laid out for ADP, Paychex or Exact. It's a file sent by email, not a live link. *unconfirmed* **Missing**
+- SF29. Payroll partner products (Paychex, Equifax). *partner* **Missing**
+- SF30. The staff phone app, free on every plan. **Partly** (the same as AW4)
+
+**Data import and export (DT)**
+- DT1. Data conversion service: Mindbody's team moves a new customer's data in. "Fees may apply", and it needs at least 200 records of each kind. *unconfirmed* **Missing**
+- DT2. Importing client contact records. *unconfirmed* **Missing**
+- DT3. Importing gift card balances and remaining classes. *unconfirmed* **Missing**
+- DT4. Importing attendance history and future appointments. *unconfirmed* **Missing**
+- DT5. Importing stored card details from the previous provider. *unconfirmed* **Missing**
+- DT6. Self-serve file import. Mindbody has none for client data, only for marketing lists (new 10/25/2026). **Missing**
+- DT7. Exporting any report to Excel, with a permission for who may. **Partly** (CSV downloads: VAMP 2, built; money reports: VAMP 14)
+- DT8. Exporting the client list. **VAMP 2** (built)
+- DT9. A full data export, offered only to a studio that is cancelling, within 25 to 30 days. Whole site only; it leaves out client forms and signed waiver copies. *unconfirmed* **Missing**
+- DT10. Stored cards handed to another card processor on leaving, never to the studio itself. *unconfirmed* **Partly**
+- DT11. Written terms on who owns the data and how long it stays available after cancelling (30 days). **Missing**
+- DT12. Privacy requests: a client asks to see, move or erase their data, and the studio approves or denies. *unconfirmed* **Missing**
 
 **Messaging and marketing (MS)**
 - MS1. Booking confirmation and cancellation emails, unlimited. **Have**
@@ -328,7 +411,111 @@ Two more marks appear where they apply:
 - VD9. Client ranks and progress tracking. **VAMP 15**
 - VD10. Challenges and leaderboards. *partner* **Missing**
 
-*More of section 2 is being added here.*
+**Reports and analytics (RP)**
+
+Most of Mindbody's older reports are known only by the title of a help article, so their detail is *unconfirmed* throughout this area.
+
+- RP1. Sales reports by product, category, service, staff member and room, with best sellers and year-on-year figures. **Partly** (income by payment method and product kind: VAMP 14)
+- RP2. Daily closeout by payment type, and cash-drawer counts. **Missing** (a day's totals by payment method: VAMP 14)
+- RP3. Card payment, settlement and payout reports, with deposits matched to the bank statement. **Missing**
+- RP4. Sales tax report. **Missing**
+- RP5. Returns, voids and refunds reports. **Partly**
+- RP6. Gift card, promotion and account balance reports. **Partly**
+- RP7. Revenue per class and per visit. **Partly**
+- RP8. Autopay reports: upcoming charges, declines and expiring cards. **Partly**
+- RP9. Membership reports: new members, past due, growth, contracts ending. **Partly**
+- RP10. Attendance, no-show and cancellation reports. **Have**
+- RP11. Class fill and schedule-use reports. **Have**
+- RP12. Client list reports: phone book, mailing list, clients with a given pass, clients without a waiver. **Partly** (the same gap as CR17)
+- RP13. First visit, last visit, lapsed-client and retention reports. **Missing**
+- RP14. Marketing, referral and lead reports, with an intro-offer dashboard (new 6/30/2026). **Missing**
+- RP15. Staff and payroll reports. **VAMP 5** (built, not merged)
+- RP16. Retail and stock reports: stock on hand, cost of goods, sales by supplier. **Missing** (merchandise with stock counts: VAMP 24)
+- RP17. Appointment reports: provider performance, time-of-day patterns, no-show trends. **Missing**
+- RP18. Audit and activity logs. **Partly** (the same gap as SF11 to SF13)
+- RP19. Analytics dashboards with filters, drill-down and two locations side by side (released from 1/30/2025). **Partly**
+- RP20. A weekly AI summary of what changed and why, by email. Questions in plain words are "coming soon". **Missing**
+- RP21. Clients at Risk: a list of clients likely to stop coming, with the revenue at stake (new 9/22/2026). **Missing**
+- RP22. Big Spenders: the top spenders over a date range. **Missing**
+- RP23. Comparing a studio with similar businesses, from data across 110,000 venues. *Accelerate+* **Missing**
+- RP24. Revenue forecasts and goals. **Partly**
+- RP25. Reports emailed on a schedule. Documented for only two reports. **Missing**
+- RP26. Report downloads as CSV, PDF and sometimes Excel, and printing. **Partly** (the same as DT7)
+- RP27. Saved views and favourite reports. **Missing**
+- RP28. Data history and freshness: analytics go back to 2021 and refresh about once a day. **Have**
+- RP29. Data Mart: a feed for business-intelligence tools. Price not published. **Missing**
+- RP30. Custom reports. A paid service; Mindbody has no report builder a studio can use itself. *enterprise* **VAMP 31** (a placeholder)
+
+**Multiple locations, franchise and enterprise (ML)**
+- ML1. Several locations in one site: shared clients and staff, a home location per client, a sale location per sale. Each location pays the plan price. **Partly**
+- ML2. Separate sites linked as one organization, with client lookup and profile sync between them. *enterprise* **Missing**
+- ML3. Memberships and passes used at other locations, with fees settled between locations. *enterprise* **Partly**
+- ML4. Different prices at different locations. **Missing**
+- ML5. A head-office dashboard that pushes prices, products, classes and promotions to many sites. *enterprise* **Missing**
+- ML6. Template set-up for new locations. *enterprise* **Partly**
+- ML7. Head-office, regional and location roles. *enterprise* **Partly**
+- ML8. Franchise fees and royalties, worked out and collected. *enterprise* **Missing**
+- ML9. Reports rolled up across locations. **Partly**
+- ML10. Time zone per location. **Have**
+- ML11. Single sign-on for staff. *enterprise* **Missing** (the same as SF10)
+- ML12. An enterprise agreement: service levels, a named account manager, phone support. *enterprise* **Terms**
+- ML13. White-label products and custom development for large brands. *enterprise* **Partly**
+- ML14. Kite, a separate product for franchisors with several brands (launched 4/21/2026). **Missing**
+
+**API, webhooks and integrations (DV)**
+- DV1. A public API: about 150 operations over appointments, classes, clients, sales and staff. No report data. **Missing**
+- DV2. API keys, owner approval of each integration, and a developer portal. **Missing**
+- DV3. API usage fees, billed to the developer per call. Two published rate cards disagree. **Missing**
+- DV4. API rate limits, a test sandbox and usage rules. The rules forbid use in a competing product. **Missing**
+- DV5. Webhooks: about 40 event types pushed to outside software. **Missing**
+- DV6. Partner network APIs for approved marketplaces. **Missing**
+- DV7. An integrations store: 103 products in 16 categories, each billed by its maker at \$65 to \$260 a month. *partner* **Missing**
+- DV8. Accounting connectors for QuickBooks and Xero. *partner, \$65 a month* **Missing** (an income report a bookkeeper can enter: VAMP 14)
+- DV9. Payroll provider connectors. *partner* **Missing** (the same as SF28 and SF29)
+- DV10. Door access control. *partner* **Missing** (the same as CK15)
+- DV11. Email, text and CRM connectors. *partner* **Missing** (the same as MS25)
+- DV12. Loyalty, referral and review products. *partner, from \$159 a month* **Missing** (the same as RF6 to RF9)
+- DV13. Streaming and on-demand video products. *partner, \$69 a month* **Missing** (the same as VD1 and VD2)
+- DV14. Website builders and online shop connectors. *partner* **Missing** (a schedule other sites can show: VAMP 29)
+- DV15. Wearables and performance tracking. *partner* **Missing** (the same as VD7)
+- DV16. Visitor analytics and ad tracking tags on the booking pages (new 8/30/2026). **Missing** (the same as AW12)
+- DV17. Automation connectors. Zapier isn't one of them. *partner* **Missing**
+- DV18. Calendar connectors and feeds. *partner* **Have** for members; a feed per instructor and room is **VAMP 30**; two-way sync is **VAMP: no**
+- DV19. Other store categories: financing, insurance, collections, tax filing, health-account payments, lobby screens. *partner* **Missing**
+
+**Staff app and hardware (HW)**
+- HW1. The staff phone app. **Partly** (the same as AW4)
+- HW2. Running classes and appointments from a phone. **Have**
+- HW3. Selling and taking payment from a phone: products, memberships, gift cards, split payments, tips. *unconfirmed* **Partly**
+- HW4. Client records, photos, documents and waiver signing on a phone. **Partly** (the same gaps as CR3, CR11 and CR18)
+- HW5. Reports on a phone. **Have**
+- HW6. Push alerts to staff (new 5/30/2026). **Missing** (the same as MS8)
+- HW7. Barcode scanners, key tags and label printers. *unconfirmed* **Missing** (the same as CK6)
+- HW8. Receipt printers and cash drawers. *unconfirmed* **Missing**
+- HW9. A tablet as a self check-in station. **Missing** (the same as CK5)
+- HW10. Runs in a web browser, with nothing to install. **Have**
+
+**Platform, support and terms (PL)**
+- PL1. Four plans (Starter, Accelerate, Ultimate, Enterprise), with features switched on by plan. **Missing**
+- PL2. Published prices: only the \$79 floor. Everything above it is by quote. **Terms**
+- PL3. Guided onboarding with a specialist, about 30 days for one location, no fee. **Terms**
+- PL4. A data transfer service when joining. "Fees may apply." **Terms** (the tool it needs is DT1 to DT6)
+- PL5. Support by phone, chat and email, said to be around the clock. No response time is promised. **Terms**
+- PL6. An AI assistant inside the product that answers staff how-to questions. **Missing** (the same as AI9)
+- PL7. A help library, courses, a certificate, an owner community and a monthly product-updates feed. **Missing**
+- PL8. Account managers: a success manager after go-live; a technical one by the hour. *add-on* **Terms**
+- PL9. Contract length: 12, 24 or 36 months, renewing automatically, with no cancelling mid-term. **Terms**
+- PL10. Price changes: fees can rise at each renewal, with no cap. **Terms**
+- PL11. Data access when leaving: 30 days, and a paid full export. **Terms** (the tool it needs is DT9)
+- PL12. A public status page with incident history. **Missing**
+- PL13. An uptime promise: 99.9% a year, paid in free months. **Terms**
+- PL14. Security certificates: HITRUST, SOC 1 and card-industry attestations, on request. **Terms**
+- PL15. Security controls in the product: encryption, backups, monitoring, staff permissions. **Partly**
+- PL16. A position on health-data rules. **Missing** (the same as CR31)
+- PL17. Accessibility. No statement or conformance claim was found for Mindbody. **Partly**
+- PL18. Languages: six for staff; 22 for booking pages on Ultimate (new 6/30/2026). **Missing**
+- PL19. Currencies, countries and regional tax rules. **Missing**
+- PL20. Three hosting regions and data-protection terms for Europe. **Missing**
 
 ## 3. Mindbody features we already support
 
@@ -371,6 +558,8 @@ Paths that start with `ui/` are under `ui/src/app/`. The rest are under `server/
 |---|---|---|---|
 | CR20 | The client's own account | My Account covers name, email and photo, password, saved cards, purchases, memberships (change or cancel online without asking the studio), sharing, vouchers, account balance, skills, waivers, schedule, attendance history and email choices. | `ui/pages/account/account.routes.ts` |
 | CR21 | Client sign-in | Email and password, an activation link by email, "Remember Me", a password reset link, limits on sign-in attempts, and a 30-minute lock after 10 wrong passwords. | `platform/business_logic/auth/login_gate.h` (honuware) |
+| SF2 | Public staff bios and photos | Public instructor and provider pages with a bio, photo and classes. Managers edit them. Members can mark a favourite instructor and get an email when that instructor is added to a class. | `endpoints/get_instructor_profile.h` |
+| SF3 | A login for every staff member | Staff are ordinary accounts given a role, with no limit and no charge per person. A manager can add an instructor who has no account yet. Taking the role away ends staff access and keeps their history. | `endpoints/admin_add_instructor.cpp` |
 
 **Marketing, distribution and apps**
 
@@ -381,7 +570,18 @@ Paths that start with `ui/` are under `ui/src/app/`. The rest are under `server/
 | AW14 | A website built and hosted for the studio | The product is the studio's website, on its own domain: home, About, Getting Started, classes, calendar, instructors, blog, gallery, location and shop. Connecting a domain is work we do for the studio, not a setting. | `ui/pages/public/public.routes.ts` |
 | AW15 | Editing the website | We're ahead. Owners change the home sections, About, Getting Started, announcements, blog posts, galleries, colours, fonts and logo themselves, at any time. Mindbody's customers can't edit theirs. | `ui/pages/manage/page-content/` |
 
-*More of section 3 is being added here.*
+**Reports and platform**
+
+| ID | Mindbody feature | What we have | Where |
+|---|---|---|---|
+| RP10 | Attendance, no-show and cancellation reports | Attendance History lists who attended, missed or cancelled each class, with a CSV download. Enrollment Trends shows weekly check-ins per class. Who's Teaching What counts classes and attendees per instructor. Every person has a reliability score. | `business_logic/scheduling/attendance_history_helper.h` |
+| RP11 | Class fill and schedule-use reports | We're ahead. The Schedule Grid colours each weekly class by how full it is, the Open-Seat Heatmap shows fill by day and hour, and the Business Overview lists the five emptiest and five fullest slots. | `endpoints/admin_open_seat_heatmap.cpp` |
+| RP28 | Data history and freshness | Every report reads live data, with no cut-off date. Mindbody's analytics start at 2021 and refresh about once a day. | `business_logic/reporting/business_overview_helper.cpp` |
+| ML10 | Time zone per location | Each location has its own time zone. Class times, emails and report days follow it. | `db_schema/facilities.h` |
+| DV18 | Calendar feeds | Each member has a private calendar feed of their bookings that any calendar app can subscribe to. | `business_logic/scheduling/personal_ical_feed_helper.h` |
+| HW2 | Running classes and appointments from a phone | In a phone browser staff check people in, add a walk-in, email a class, and ask for time off or a shift swap. Managers edit schedules and put in a substitute. | `ui/pages/staff/staff.routes.ts` |
+| HW5 | Reports on a phone | Every report page is laid out for a phone. | `ui/mobile-audit-routes.spec.ts` |
+| HW10 | Runs in a web browser | Everything, for members, staff and owners, runs in a current browser with nothing to install. | `ui/app.routes.ts` |
 
 ## 4. Mindbody features we support only partly, or not at all
 
@@ -434,6 +634,19 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | CR18 | Staff view of one client | Staff can look a person up in several separate places: Account Balances, Memberships, Entitlements, Manage People and the person's skills. | One profile page per person, with their purchases, payments and visits. The "view person" links on two Manage pages open the developer-only data editor. |
 | CR25 | Waiver expiry and reminders | A signature lasts until the studio publishes a new version with "Everyone signs again" ticked. | Expiry after a set time (say, every 12 months), and a reminder email asking people to sign. |
 | CR27 | Signatures and the signed copy | Each signature is kept against the exact text, with the typed name, the time and the device. The signer gets the signed text by email and can print it. | Initials beside single clauses, and a staff page that opens one person's signed copy (the server can already answer it). |
+| SF1 | Staff profile details | A staff member is a person (name, email, photo) with roles. Instructors add a bio; providers add service types and booking preferences. | Staff phone and address, employment dates, a payroll ID, private notes about a staff member, and a contractor or employee marker. |
+| SF4 | Owner login | The Administrator role holds every admin permission, several people can hold it, and nobody can remove their own. | A single protected owner account: one administrator can remove another. Payment keys, mail settings and many timing settings have no owner page at all; the platform operator sets them. |
+| SF5 | Permission groups | Roles bundle permissions. Seven come ready-made, a person can hold several at once, and an administrator adds or removes people on Manage, Roles. | Creating, renaming, copying or deleting a role, and changing what a role allows, from the normal admin pages (today that needs the developer-only data editor). There's no ready-made front-desk role. |
+| SF6 | Fine-grained permissions | Every protected action checks a named permission. About a dozen exist, and instructors and providers see only their own sessions. | The finer splits an owner expects: view or edit a client, who may download reports, who may see money reports. |
+| SF9 | Password rules and sign-out everywhere | Anyone can change their password or reset it by an emailed link. Accounts staff create get a temporary password that must be changed. | **Any rule on password length: a password only has to be non-empty** (checked in the code). Also "sign out on all devices". |
+| SF11 | Sign-in report | Every sign-in, failed sign-in, lock, sign-out and password change is recorded with the time and internet address. | Any page or download that shows the record. Nobody at a studio can read it. |
+| SF13 | Change logs | Several features record who did what and show it: balance adjustments, suspensions, skill grants, class emails, waiver signatures. | A record of edits to people, bookings, memberships, prices and settings, and one page to read it. Mindbody has no general record either. |
+| SF14 | Staff notifications | Same as MS8. | Same as MS8. |
+| SF18 | Class pay per client | A "specialty cost" on one class run has a per-student bonus on top of a base rate. | Per-client pay for regular instructors. (VAMP Phase 5 has no per-client rate.) |
+| SF19 | Class pay in tiers | The specialty cost has one step: a threshold above which the per-student bonus starts. | More than one step, and tiers for regular instructors. |
+| SF30 | Staff phone app | Same as AW4. | Same as AW4. |
+| DT7 | Exporting reports | Eight reports download as CSV files that open in Excel. | A download on the other report pages (Who's Teaching What, the Memberships and Entitlements lists, Room Occupancy), and a separate permission for downloading. (Money reports with downloads are VAMP Phase 14.) |
+| DT10 | Taking stored cards along | Saved cards live with Square under the studio's own Square account, so a studio that leaves us keeps them. | A list for the leaving studio that ties each Square customer and card to a person and membership, and a written process. |
 
 **Marketing, distribution and apps**
 
@@ -462,7 +675,32 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | AW11 | Web checkout | A cart for several bookings, coupons and vouchers, the account balance, saved cards and the waiver check. | Sign-in by an emailed code, and Apple Pay and Google Pay. (Google sign-in is VAMP Phase 22.) |
 | AW16 | Search-engine set-up | The server fills each page's title, description and link preview, and serves a sitemap per site. | Business markup that search engines read, and a file for AI crawlers. Page bodies are drawn in the browser; server rendering was put off earlier. |
 
-*More of section 4.1 is being added here.*
+**Reports and platform**
+
+| ID | Mindbody feature | What we have | What's missing |
+|---|---|---|---|
+| RP1 | Sales reports | The Business Overview shows money taken per month for 12 months. Membership Revenue shows 12 months of membership charges. Event Payments shows who paid for one event. | Sales by single product, staff member or location, best sellers, and period comparisons. (Income by date range, payment method and product kind is VAMP Phase 14.) |
+| RP5 | Refund reports | Refund Effectiveness reports cancellations, goodwill vouchers and refunds over a date range, with a CSV download. Mindbody has nothing like it. | A plain list of every refund with its date, amount, product and who issued it. |
+| RP6 | Gift card, promotion and balance reports | Manage pages list each voucher with what's left, each coupon with its use count, and one person's balance with its history. | Totals: sold against redeemed, money still owed on gift cards and balances, everyone's balance on one page, and which coupon brought in new members. |
+| RP7 | Revenue per class | For one class run: sessions, attendees, instructor pay, revenue and margin, with a CSV download. | One report ranking all classes by revenue, and revenue per visit for membership classes. |
+| RP8 | Autopay reports | Membership Revenue counts completed, failed and pending charges per month. The Memberships list filters by status. Members get an email before a saved card expires. | For the owner: upcoming charges by date, declined charges with the reason, and a list of cards about to expire. |
+| RP9 | Membership reports | The Business Overview shows memberships now and a month ago, the count per tier, and monthly recurring revenue. | New memberships per period, cancellations and a churn rate, memberships about to end, and growth over more than one month. |
+| RP12 | Client list reports | Same as CR17. | Also a list of people who haven't signed the waiver. |
+| RP18 | Audit and activity logs | Same as SF11 and SF13. | Same as SF11 and SF13. |
+| RP19 | Dashboards | One Business Overview panel: members, revenue, next month's forecast, a 12-month chart and seat use, with a CSV download. | Filters (dates, location, product), drill-down, day or week trends, visit and client panels, and alerts for things that need attention. |
+| RP24 | Forecasts and goals | The Business Overview forecasts next month's membership billing. | A forecast that includes classes, events and services, and goals to measure against. |
+| RP26 | Report downloads | Same as DT7. | Also Excel and PDF files, and print layouts. |
+| ML1 | Several locations in one studio | A studio can have several locations, each with an address, time zone, rooms and staff. Classes belong to a location, and three reports filter by location. | A home location per member, a sale location on purchases, and location filters on the money and membership reports. |
+| ML3 | Memberships across locations | Inside one studio a membership works at every location with no set-up. | Limiting a membership to some locations, and using one at a different studio. |
+| ML6 | Templates for a new location | A new studio is created with a baseline catalog. A site's whole look exports as one file and imports into another. | Copying products, prices, classes and policies from a template studio, from a screen. |
+| ML7 | Roles by level | Roles inside one studio (see SF5). | A role limited to one location, and any role above a studio. |
+| ML9 | Reports across locations | Three reports filter by location. | Location as a filter on the Business Overview and on the money, membership and attendance reports; locations side by side; any report across studios. |
+| ML13 | White-label and custom work | We're ahead on white-label: every studio gets its own domain, name, logo, colours, fonts and copy as standard. At Mindbody that's a custom job for large brands. | Custom development as a service. |
+| HW1 | Staff phone app | Same as AW4. | Same as AW4. |
+| HW3 | Selling from a phone | In a phone browser staff book a walk-in appointment and charge a session upgrade. Managers start a membership, give a comp, issue a gift card and adjust a balance. | A staff checkout screen for ringing up any product, cash, split payments and tips. (Adding someone to a running series with payment is VAMP Phase 17.) |
+| HW4 | Client records on a phone | Staff search people, create a quick account, take a waiver signature on their own device and see the health note at check-in. | Same as CR3, CR11 and CR18. |
+| PL15 | Security controls | Sign-in rate limits and lockout, protection against forged requests, secrets encrypted at rest, strong password hashing, security headers, and a separate database per studio. | A second sign-in step (SF8), a page to see and end your own sessions, a backup step we own and test (backups rest on the database host's settings today), and an outside penetration test. |
+| PL17 | Accessibility | Every page is in the phone-width audit, and the reduced-motion setting is respected. | Automated accessibility tests, a contrast check, and a published statement. Mindbody has no statement either. |
 
 ### 4.2 Not at all
 
@@ -514,6 +752,23 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | CR32, CR33, CR34 | Lead pipeline, follow-up tasks and rules | There's no idea of a lead: a person exists only once they register or staff create an account. Staff have no task list. |
 | CR35 | Lead capture | Same as MS24. |
 | CR36 | The older prospect tools | Nothing. |
+| SF7 | Limiting staff sign-in by internet address | Nothing. Sign-in attempts are limited per address, which is a different protection. |
+| SF8 | A second sign-in step for staff | Sign-in is a password only, for staff and members alike. |
+| SF10 | Single sign-on for large groups | Nothing. Mindbody offers it only by agreement with large customers. |
+| SF12 | Record of who opened sensitive reports | Opening or downloading a report leaves no record. |
+| SF16 | Hourly rates that differ by task | VAMP Phase 5 gives one hourly rate per person or role. A different rate for each task is left over. |
+| SF20 | Class pay as a share of revenue | No pay is worked out from class revenue. (VAMP Phase 5 has a percentage rate for service sessions only.) |
+| SF21 | Bonus pay, empty-class rate, pay when a client misses | No rule of this kind. |
+| SF22 | Assistant pay | A session can be staffed with an assistant, but assistants carry no pay rule. |
+| SF24 | Commission on sales | Nothing computes a commission, and no sale records who sold it. |
+| SF25 | Tips | A payment has no tip amount. |
+| SF28, SF29 | Payroll provider files and partners | Nothing. VAMP Phase 5 makes a plain CSV per pay period and says there's no payroll-provider link. |
+| DT1 to DT4 | Moving a studio's data in: clients, balances, passes, history, future bookings | No import of any kind. People arrive one at a time: they register, or staff create a quick account, which emails a welcome straight away. Opening balances would be typed in one person at a time. |
+| DT5 | Bringing in stored cards | Card numbers never touch our servers. Cards would be moved by Square into the studio's Square account, and we have no tool to link them to our people and memberships. |
+| DT6 | Self-serve file import | The only file a studio can load is a theme file. Mindbody has no client file import either: its team does it. |
+| DT9 | Full data export | A studio can't take a full copy of its data, on leaving or at any other time. Each studio has its own database, so a complete copy is simple for us to hand over, but no page or written process does it. |
+| DT11 | Who owns the data | There are no written terms between the platform and a studio, and no terms of service or privacy policy page on a studio's site. |
+| DT12 | Privacy requests | A member can't ask for, download or delete their data, and an admin has no tool to erase a person. |
 
 **Marketing, distribution and apps**
 
@@ -554,7 +809,67 @@ Related IDs share a row where the answer is the same.
 | VD4, VD5 | Virtual classes in the consumer app | Nothing, and no consumer app to show them in. |
 | VD7, VD8, VD10 | Heart-rate tracking, leaderboards and challenges | Nothing. This matters mainly to cycling and interval-training studios. |
 
-*More of section 4.2 is being added here.*
+**Reports and platform**
+
+| ID | Mindbody feature | Notes |
+|---|---|---|
+| RP2 | Daily closeout and cash drawer | Nothing totals a day by payment type, and no code takes a cash payment. (A one-day income report is VAMP Phase 14.) |
+| RP3 | Card settlement and payout reports | Square settles the money and the owner matches deposits in Square's own dashboard. We hold no payout, fee or dispute data, and there's no studio-wide list of payments. |
+| RP4 | Sales tax report | Purchases have a tax column that is always zero. Whether Washington taxes fitness services is an open question in [[Higher tier Knotty Yoga Memberships]]. |
+| RP13 | First visit, last visit, lapsed-client and retention reports | Nothing: no first-visit date, no days since last visit, no "hasn't been in for N weeks" list. |
+| RP14 | Marketing, referral and lead reports | Nothing records where a member came from. |
+| RP16 | Retail and stock reports | We sell no stocked goods. (Merchandise with stock counts is VAMP Phase 24. Stock reports, suppliers and cost of goods aren't in it.) |
+| RP17 | Appointment reports | Appointments are booked, staffed and checked in, but no report totals them. |
+| RP20 | Weekly AI summary | No weekly summary for the owner, and no AI anywhere in the product. |
+| RP21 | Clients at Risk | Nothing lists members whose attendance is dropping. A plain rule ("no visit in 21 days") would do before any prediction. |
+| RP22 | Big Spenders | No total spend per person. |
+| RP23 | Comparing with similar businesses | Each studio's data sits in its own database. A comparison means nothing until many studios are on the platform. |
+| RP25 | Reports emailed on a schedule | Nothing, though the job runner that would send them exists. |
+| RP27 | Saved views and favourite reports | Nothing. |
+| RP29 | A feed for business-intelligence tools | The CSV downloads are the only way out. |
+| ML2 | Linked studios in one organization | Each studio is its own database and site. A person needs a separate account at each. |
+| ML4 | Prices by location | A product has one price list for the whole studio. |
+| ML5 | Head-office dashboard | Nothing reaches more than one studio. |
+| ML8 | Franchise fees and royalties | Nothing. |
+| ML11 | Single sign-on for staff | Same as SF10. |
+| ML14 | A product for franchisors | We have studios only, with nothing above them. |
+| DV1 to DV4 | A public API, with keys, fees and limits | Our `/api` routes serve only our own website. They're undocumented and need a signed-in browser. |
+| DV5 | Webhooks | We send none and receive none. |
+| DV6 | Partner network APIs | Nothing. It matters only once many studios are on the platform. |
+| DV7, DV17, DV19 | Integrations store, automation connectors and other partner categories | No store. Four connections are built in: Square, email sending, a calendar feed and video embeds. |
+| DV8 | Accounting connectors | Nothing sends sales to accounting software. (An income report a bookkeeper can enter by hand is VAMP Phase 14.) |
+| DV9 to DV13, DV15, DV16 | Payroll, door, mailing, loyalty, video, wearables and tracking connectors | Same as SF28, CK15, MS25, RF6, VD1, VD7 and AW12. |
+| DV14 | Website builder connectors | Same as AW9 and AW17. |
+| HW6 | Push alerts to staff | Same as MS8. |
+| HW7 | Scanners, key tags and label printers | Same as CK6. |
+| HW8 | Receipt printers and cash drawers | Receipts are emails, and no cash is handled. |
+| HW9 | Tablet check-in station | Same as CK5. |
+| PL1 | Plans with features switched by plan | Every studio gets every feature. There are no plans, and no way to bill a studio at all. |
+| PL6 | AI assistant for staff | Same as AI9. |
+| PL7 | Help library, courses and a product-updates feed | Nothing for owners or staff. The only help content is what a studio writes for its own members. |
+| PL12 | Status page | Operators have a health check address and an alerts email. Nothing is public. |
+| PL16 | Health-data position | Same as CR31. |
+| PL18 | Languages | English only. Every label is fixed English text; a studio's own copy can be in any language. |
+| PL19 | Currencies and countries | US dollars only, with US date and number formats. |
+| PL20 | Hosting regions and data-protection terms | One deployment serves every studio. There are no data-protection terms, and no list of the outside services that handle member data. |
+
+### 4.3 Terms, not software
+
+These are things Mindbody offers as a business, not features to build. Each one is a choice about how we'd sell and support the platform. Section 7 and the open questions pick them up.
+
+| ID | Mindbody's term | The choice for us |
+|---|---|---|
+| PL2 | Only the \$79 floor is published. Everything above it is by quote. | A published price list (7.2, OQ-2). |
+| PL3 | A specialist leads set-up: about 30 days for one location, no fee. | We set each studio up by hand today. There's no sign-up page, set-up wizard or written runbook. |
+| PL4 | A data transfer service when joining. "Fees may apply." | Whether moving a studio's data in is free (7.3). |
+| PL5 | Phone, chat and email, said to be around the clock. No response time is promised. | Stated support hours, one contact route, and a response time one person can keep. |
+| PL8 | A success manager after go-live, and a technical one sold by the hour. | Whether you are each studio's named contact, and whether that time is included. |
+| PL9 | 12 to 36 months, automatic renewal, no cancelling mid-term. | Month to month (7.1). |
+| PL10 | Fees can rise at each renewal, with no cap. | A price that doesn't rise for a stated time (7.1). |
+| PL11 | 30 days of access after notice, a paid full export, and saved cards not handed back. | A free full export on any day (7.1). |
+| PL13 | 99.9% uptime a year. The remedy is free months, for customers who claim within 30 days. | Whether to promise an uptime figure. Nothing is measured today. |
+| PL14 | HITRUST, SOC 1 and card-industry reports, on request. | Which audits to pay for, if any. Card numbers go from the browser straight to Square, so our card-security duty is the lightest kind. |
+| ML12 | Service levels and a named account team for large groups. | Nothing to offer until a group with several studios asks. |
 
 ## 5. What we support that Mindbody doesn't (high level)
 
