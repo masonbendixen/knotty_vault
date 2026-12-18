@@ -21,7 +21,10 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/17/2026, in progress):** section 1 is written. Sections 2 to 7 and the open questions are being written now. Nothing is ready to review yet.
+**Status (12/17/2026, in progress):** not ready to review yet. This block is kept current as the work goes, so it's accurate if the session stops.
+- **Written:** section 1; the scheduling and marketing parts of section 2; the scheduling parts of sections 3, 4 and 6; section 7.1 to 7.6.
+- **Still to write:** selling and payments, clients and staff, and reports and platform in sections 2 to 4; the rest of section 6; section 5; the rest of section 7; the open questions.
+- **Running in the background:** four passes that a usage limit stopped and that were restarted once it reset (the selling-and-payments match, the reports-and-platform match, and two cost look-ups).
 - **If this session stopped early:** the research report and the raw notes are in the session's temporary folder, `C:\Users\mason\AppData\Local\Temp\claude\s\769489157711\scratchpad` (`reports`, `research_notes` and `inventory`). A reboot can clear that folder.
 
 ## 1. What Mind Body Online is
@@ -185,6 +188,44 @@ Two more marks appear where they apply:
 - SR11. Pick-a-Spot: room layouts with numbered spots that clients choose. *Accelerate+* **Missing**
 - SR12. One calendar showing classes and appointments together. **Partly**
 
+**Client records, forms and leads (CR)**
+- CR1. Standard profile fields: names, three phone numbers, address, birthday, gender, home location, and six message opt-ins. **Partly** (birth date: VAMP 8)
+- CR2. Emergency contact on the profile. *unconfirmed* **Partly**
+- CR3. Client photo. *unconfirmed* **Partly**
+- CR4. A client ID number the studio sets, a barcode and a locker number. *unconfirmed* **Missing**
+- CR5. The studio chooses which profile fields are required. *unconfirmed* **Missing**
+- CR6. Custom fields: any number of date, number or text fields per client. *unconfirmed* **Missing**
+- CR7. Client indexes and client types: labels on clients (student, senior, veteran) that staff or a class can assign, with a bulk tool. *unconfirmed* **Missing**
+- CR8. Red and yellow alerts that staff write on a client and see at check-in. *unconfirmed* **Partly** (the same gap as CK9)
+- CR9. A staff-only notes box on the client. It has no date or author. *unconfirmed* **Missing**
+- CR10. Contact logs: a dated record of each call or conversation, with a follow-up date and a reminder to the staff member. *unconfirmed* **Missing**
+- CR11. Client documents: files uploaded to a profile, 4 MB each. **Missing**
+- CR12. "Referred by": how the client heard about the studio, from a list the studio edits. *unconfirmed* **Missing**
+- CR13. Relationships between clients, and "Pays For", where one client always pays for another. *unconfirmed* **Partly**
+- CR14. Family accounts: one login books and pays for dependents. **VAMP 25**
+- CR15. Merging duplicate clients. **VAMP 12**
+- CR16. Deactivating and reactivating a client. *unconfirmed* **Missing**
+- CR17. Client search with filters, saved lists that refresh themselves, and bulk changes. **Partly**
+- CR18. Staff view of one client: billing details, purchases, payments and visits. **Partly**
+- CR19. Birthday and first-visit prompts for staff. **Missing** (the same gap as CK10)
+- CR20. The client's own account: profile, saved card, bookings, and ending a membership online where the studio allows it. **Have**
+- CR21. Client sign-in with email and password, a confirmation code, and a lock after wrong passwords. **Have**
+- CR22. Sign-in with a one-time code and no password (new 11/25/2026). **Missing**
+- CR23. Staff tools for a client who can't sign in (new 5/30/2026). **Missing**
+- CR24. Liability waiver, signed online or at the desk. **VAMP 1** (built)
+- CR25. Waivers and forms that expire after a set time, with automatic reminders to sign again (new 10/25/2026). **Partly**
+- CR26. A form builder: intake, consent and staff-only forms, sent by hand, to new clients, or with a booking. *unconfirmed* **Missing**
+- CR27. Signatures, initials beside single clauses, and the signed copy stored on the profile. **Partly**
+- CR28. Form answers that fill in and update the profile (new 10/25/2026). **Missing**
+- CR29. SOAP notes: treatment notes tied to an appointment. *Accelerate+* **Missing**
+- CR30. Progress notes, formula notes and appointment notes written by staff. *unconfirmed* **Missing**
+- CR31. Health-information rules: Mindbody signs the agreement a medical practice needs before storing health data. **Missing**
+- CR32. Lead Management: a sales board with stages and a timeline for each lead. *Ultimate* **Missing**
+- CR33. Follow-up tasks on a lead, assigned to a staff member, with a daily digest. *Ultimate* **Missing**
+- CR34. Rules that move leads between stages or create tasks. *Ultimate* **Missing**
+- CR35. Lead capture with the source recorded: Google Ads forms, sign-up forms, a website widget. *Ultimate* **Missing**
+- CR36. The older prospect tools: a prospect flag with stages, sales reps, and a sales-by-rep report. *being retired* **Missing**
+
 **Messaging and marketing (MS)**
 - MS1. Booking confirmation and cancellation emails, unlimited. **Have**
 - MS2. Reminder emails before a booking. **Partly**
@@ -324,6 +365,22 @@ Paths that start with `ui/` are under `ui/src/app/`. The rest are under `server/
 | SR4 | Staff unavailability and time off | Providers request time off and an admin approves or denies. Providers can also transfer or trade a shift. Mindbody has no approval step. | `db_schema/shift_change_requests.h` |
 | SR8 | Rooms | Locations with their own time zone, rooms with a type and a limit on sessions at once, room hours with exceptions, and a room occupancy page. | `db_schema/location_rooms.h` |
 
+**Clients and staff**
+
+| ID | Mindbody feature | What we have | Where |
+|---|---|---|---|
+| CR20 | The client's own account | My Account covers name, email and photo, password, saved cards, purchases, memberships (change or cancel online without asking the studio), sharing, vouchers, account balance, skills, waivers, schedule, attendance history and email choices. | `ui/pages/account/account.routes.ts` |
+| CR21 | Client sign-in | Email and password, an activation link by email, "Remember Me", a password reset link, limits on sign-in attempts, and a 30-minute lock after 10 wrong passwords. | `platform/business_logic/auth/login_gate.h` (honuware) |
+
+**Marketing, distribution and apps**
+
+| ID | Mindbody feature | What we have | Where |
+|---|---|---|---|
+| MS1 | Confirmation and cancellation emails | Emails for a booking, a cancellation, joining a waitlist and coming off it, each in the studio's colours with a calendar file. A cart of unrelated bookings sends one email per booking. | `business_logic/scheduling/booking_confirmation_mail.h` |
+| AW13 | Hosted booking and purchase links | Every class, event, product, membership, instructor and provider has its own address, with a link preview. | `business_logic/page_content/app_page_tags.h` |
+| AW14 | A website built and hosted for the studio | The product is the studio's website, on its own domain: home, About, Getting Started, classes, calendar, instructors, blog, gallery, location and shop. Connecting a domain is work we do for the studio, not a setting. | `ui/pages/public/public.routes.ts` |
+| AW15 | Editing the website | We're ahead. Owners change the home sections, About, Getting Started, announcements, blog posts, galleries, colours, fonts and logo themselves, at any time. Mindbody's customers can't edit theirs. | `ui/pages/manage/page-content/` |
+
 *More of section 3 is being added here.*
 
 ## 4. Mindbody features we support only partly, or not at all
@@ -364,6 +421,47 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | SR9 | Double-booking warnings | A class slot is refused when its room would be over its limit. | A warning when an instructor is put on two classes at once. |
 | SR12 | One calendar for classes and appointments | Separate staff views: the class schedule, a schedule grid, room occupancy, each provider's schedule and upcoming check-ins. | One day or week calendar that shows both. Deferred earlier "until demand". |
 
+**Clients and staff**
+
+| ID | Mindbody feature | What we have | What's missing |
+|---|---|---|---|
+| CR1 | Standard profile fields | A person has a first name, last name, email and password. Members edit their own name, email and photo. | A phone number, postal address, gender or pronouns, and a way for staff to correct a member's details outside the developer-only data editor. (Birth date is VAMP Phase 8.) |
+| CR2 | Emergency contact | The waiver form asks each signer for one: name and phone required, relationship optional. | No staff page shows it. The member can't change it until the studio publishes a waiver that everyone signs again. |
+| CR3 | Client photo | A member can upload their own photo. | No staff page shows it: the check-in roster and Manage People show names and emails only. |
+| CR8 | Alerts on a client | Fixed badges on the check-in roster: No waiver, Health note, Suspended, Requirements not met. | An alert that staff write themselves. |
+| CR13 | Relationships and "Pays For" | Two accounts can link by consent, a membership can have seats given to linked people, and a buyer can buy for someone else. | Named relationships (parent, spouse), and a standing "this person always pays for that person" rule. (Child profiles are VAMP Phase 25.) |
+| CR17 | Client search, saved lists and bulk changes | Staff search people by name or email, and admins get a People List with a CSV download. | Any filter on the list (by membership, waiver status, last visit or skill level), saved lists, and bulk actions. |
+| CR18 | Staff view of one client | Staff can look a person up in several separate places: Account Balances, Memberships, Entitlements, Manage People and the person's skills. | One profile page per person, with their purchases, payments and visits. The "view person" links on two Manage pages open the developer-only data editor. |
+| CR25 | Waiver expiry and reminders | A signature lasts until the studio publishes a new version with "Everyone signs again" ticked. | Expiry after a set time (say, every 12 months), and a reminder email asking people to sign. |
+| CR27 | Signatures and the signed copy | Each signature is kept against the exact text, with the typed name, the time and the device. The signer gets the signed text by email and can print it. | Initials beside single clauses, and a staff page that opens one person's signed copy (the server can already answer it). |
+
+**Marketing, distribution and apps**
+
+| ID | Mindbody feature | What we have | What's missing |
+|---|---|---|---|
+| MS2 | Reminder emails | An hourly job emails a reminder before events, workshops and series sessions, and the weekly digest lists the week ahead. | Reminders for appointments (the reminder query reads event sessions only). |
+| MS5 | Automatic email set-up | 39 styled emails go out automatically in each studio's colours, font and sender name. | An owner screen that lists them, switches one off or changes its wording. The timing values (reminder hours, expiry days) have no owner page. |
+| MS6 | Client message preferences | A weekly digest switch with its own day and hour, a waitlist limit, and the list of sign-up reminders. Every optional email ends with "Change which emails you get". | A switch for each kind of email, and one-click unsubscribe. |
+| MS7 | Renewal notices | Emails for a new membership, each renewal charge, a failed renewal, a plan change, an expiring card, and "expiring soon". | A notice before the charge that names the date and the amount, with a lead time the studio sets. |
+| MS8 | Staff alerts | By email: a provider is told when a client books, and there are shift-trade emails and a daily digest of students' notes. | An alert to the provider when a client cancels, alerts for class and event sign-ups, and anything on the phone. |
+| MS9 | Schedule-change alerts to clients | By email: a session the studio cancelled, a changed provider, an approved shift change. | A notice when a class moves time or room, and any push to the phone. (Home-screen install is VAMP Phase 16; push has no phase.) |
+| MS12 | Welcome and first-visit follow-up | Single emails: account activation, a welcome for accounts staff create, and a new-membership email. | Any follow-up after a first class or intro workshop. |
+| MS20 | Consent and opt-out | Optional emails link to the preferences page, and emails that always go say why. | A marketing opt-in per person, one-click unsubscribe, consent records and the studio's postal address in the email. All of it is needed before any marketing email. |
+| MS22 | Limited-time promotions | A coupon with start and end dates and a total use limit, and a dated announcement on the home page. | Sending the offer to anyone, and one use per person. (The list of series short of their minimum is VAMP Phase 7.) |
+| MS23 | Marketing links | Every bookable thing has its own address and preview. | A copy-link button on the Manage pages, and links that carry a coupon or record where the visitor came from. |
+| AI11 | Class recommendations | By rule only: an email when a favourite instructor is added to a class, add-on suggestions at checkout, and "prepares for" links between classes. | Suggestions worked out from what a member has attended or bought. |
+| RF4 | Inviting a friend | A member can book for another person and bring one paid adult guest, who gets a quick account. | An invitation the friend completes alone. (Guest checkout for show tickets is VAMP Phase 23.) |
+| RF11 | Social sharing | The footer shows the studio's social links, and a link pasted into a post shows a proper preview. | A Share button. |
+| MP3 | Intro offers for new clients | An intro workshop is sold as an ordinary event and featured on the home and Getting Started pages for visitors who aren't members. | An "intro offer" marker limited to new clients, one per person. A free trial was turned down earlier. |
+| AW2 | Booking and buying in the app | All of it works on the studio's website on a phone. | It isn't an app. No Apple Pay or Google Pay. (Guest checkout for tickets is VAMP Phase 23.) |
+| AW4 | Staff phone app | The staff pages work in a phone browser: check-in, my sessions, my schedule, time off, shift requests and waiver signing. | An installable app and push alerts. (Home-screen install is VAMP Phase 16.) |
+| AW6 | Appointment booking widget | On the studio's own site: a service list, a choice of length and provider, add-ons, a cart and booking for another person. | Appointment requests, buying the membership inside the booking, and re-ordering a past service. (Children's profiles are VAMP Phase 25.) |
+| AW7 | Staff profile and sign-up widgets | Instructor and provider pages, and sign-up with email verification, on the studio's own site. | Versions that can sit inside another website. |
+| AW8 | Buying on the page | Shop, service and membership pages on the studio's own site. A visitor sees membership prices before signing in. | Buying a gift card online (staff create vouchers today), and versions that can sit inside another website. |
+| AW10 | Styling, languages and currencies | Styling goes further than Mindbody's: about 50 theme settings, fonts, a logo, and a theme that exports and imports as a file. | Any language but English and any currency but US dollars. |
+| AW11 | Web checkout | A cart for several bookings, coupons and vouchers, the account balance, saved cards and the waiver check. | Sign-in by an emailed code, and Apple Pay and Google Pay. (Google sign-in is VAMP Phase 22.) |
+| AW16 | Search-engine set-up | The server fills each page's title, description and link preview, and serves a sitemap per site. | Business markup that search engines read, and a file for AI crawlers. Page bodies are drawn in the browser; server rendering was put off earlier. |
+
 *More of section 4.1 is being added here.*
 
 ### 4.2 Not at all
@@ -393,6 +491,68 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | CK10 | First-visit, birthday and milestone flags | Nothing. (Date of birth arrives with VAMP Phase 8.) |
 | CK15 | Door access | Nothing. Mindbody has it only through four partner products. |
 | SR11 | Pick-a-Spot | Nothing. |
+
+**Clients and staff**
+
+| ID | Mindbody feature | Notes |
+|---|---|---|
+| CR4 | Client ID number, barcode and locker number | People have only an internal ID. |
+| CR5 | Required profile fields | Sign-up always asks for name, email and password, and there are no optional fields to require. The one switch is "Require a signed waiver". |
+| CR6 | Custom fields | Nothing. |
+| CR7 | Labels on clients | People can't be labelled or grouped. Class tags, skill levels and roles do other jobs. |
+| CR9 | Staff notes on a client | Staff have nowhere to write a note about a person. |
+| CR10 | Contact logs with follow-ups | The only record of contact is the list of emails sent to a whole class. |
+| CR11 | Client documents | The only uploads are photos. |
+| CR12 | "Referred by" | Sign-up doesn't ask how someone found the studio. |
+| CR16 | Deactivating a client | An account can't be switched off or hidden. A suspension blocks booking, but the person can still sign in and buy. (Switching off a merged duplicate is VAMP Phase 12.) |
+| CR19 | Birthday and first-visit prompts | Same as CK10. |
+| CR22 | Sign-in with a one-time code | Sign-in always needs a password. (Google and Microsoft sign-in are VAMP Phase 22.) |
+| CR23 | Staff tools for sign-in problems | Staff can create a quick account for a walk-in. They can't resend an activation email, send a reset, change a member's email or lift a lock. |
+| CR26, CR28 | Form builder, with answers that update the profile | The only form is the waiver, with two fixed extras (emergency contact and health note). The VAMP plan left general forms out of Phase 1. |
+| CR29, CR30 | Treatment notes and progress notes | A client can type a note when booking a service and the provider sees it. Providers and staff can't write a note about a session or a client. |
+| CR31 | Health-information rules | We hold one piece of health information, the optional health note from the waiver. There's no written position on health data and no privacy policy page. |
+| CR32, CR33, CR34 | Lead pipeline, follow-up tasks and rules | There's no idea of a lead: a person exists only once they register or staff create an account. Staff have no task list. |
+| CR35 | Lead capture | Same as MS24. |
+| CR36 | The older prospect tools | Nothing. |
+
+**Marketing, distribution and apps**
+
+Related IDs share a row where the answer is the same.
+
+| ID | Mindbody feature | Notes |
+|---|---|---|
+| MS3, MS4 | Text and WhatsApp messages | Email only. A member's phone number isn't even stored. |
+| MS10, MS15 | Email and text campaigns, with an editor and templates | The nearest thing is "Email a class" (VAMP Phase 3). There's no wider audience, no marketing consent and no scheduling. You said "I don't want to spam emails", so this could only ever be something a studio opts into. |
+| MS11, MS13, MS14 | Automatic sequences: win-back, birthday, milestone | Scheduled jobs send single emails. Nothing is triggered by a first visit, a purchase or a lapse. |
+| MS16 | Segments and smart lists | People have no tags, groups or saved filters. The People List has no filter, only a CSV download. |
+| MS17 | List growth | The footer's "Join our mailing list" button was removed on 10/8/2026 because there's no list. |
+| MS18, MS19 | Campaign results, allowances and a usage screen | Nothing. Only needed once we send campaigns or texts. |
+| MS21 | The older Marketing Suite | Its parts are the rows above. |
+| MS24 | Contact form and lead capture | "Contact us" is an email link. There's nowhere for staff to see or answer enquiries. |
+| MS25 | Connections to outside email tools | No connectors. A studio can download the People List as a CSV and load it elsewhere by hand. |
+| AI1 to AI7 | An AI front desk by text and web chat | No chat and no AI of any kind. The facts it would need are already studio data: the schedule, prices, the cancellation policy and the Getting Started questions. |
+| AI8 | AI-written campaign text | There are no campaigns to write for. |
+| AI9 | AI help for staff | Staff have no in-product help at all. |
+| AI10 | Partner AI agents | No way for an outside agent to read the schedule or book. |
+| RF1, RF2, RF3 | Referral rewards and tracked links | No referral code and no record of who referred whom. Two building blocks exist: coupons, and the account balance a reward could be paid into. Your marketing plan has the idea: "bring a friend who joins → you both get a free month". |
+| RF5 | Achievements, streaks and milestones | Members see their attendance history and a reliability figure. Nothing marks a streak or a 100th class. (Skill progress is VAMP Phase 15.) |
+| RF6 | Points and rewards | Mindbody has it only through a partner at \$159 to \$259 a month. (VAMP Phase 9 builds a points ledger; earning points for visits or referrals isn't in it.) |
+| RF7, RF8, RF9 | Reviews, replies and review requests | Nothing. Your marketing plan wants "a quick QR card at the door" for Google reviews. |
+| RF10 | Surveys | Nothing. |
+| MP1, MP2, MP4, MP5, MP7 | The Mindbody marketplace: listing, promoted offers, deals and its dashboards | Each studio has its own website. There's no shared place where shoppers find studios, and software can't produce 3 million shoppers. |
+| MP6 | The new-client fee | We take no commission on a studio's clients. A selling point, not a gap. |
+| MP8, MP9 | The Affiliate Network and Reserve with Google | Nothing sends our schedule anywhere else, and no Book button appears on a studio's Google listing. |
+| MP10 to MP13 | ClassPass | Nothing. |
+| MP14, MP15 | Wellhub and Wellpass | Nothing. |
+| MP16 | Facebook page booking and deal sites | Our pages refuse to load inside another site. (A schedule other sites can show is VAMP Phase 29.) |
+| AW1, AW3 | A branded app in the stores, and push messages | A website that works well on a phone. (Home-screen install is VAMP Phase 16; push has no phase.) |
+| AW9 | Embedding in any website | Today our site is the studio's website. (A schedule that other sites can show is VAMP Phase 29; booking, buying and sign-up inside another site aren't in it.) |
+| AW12 | Visitor tracking | No analytics script, and the security rules allow only our own scripts. |
+| AW17 | Outside website and app builders | No way for an outside builder to read schedules or take bookings. |
+| VD1, VD6 | Livestream classes | Same as CL22. |
+| VD2, VD3 | A video library with a paywall | A home-page section can show one video. The gate a paywall needs exists: classes and products can already be limited to membership levels. |
+| VD4, VD5 | Virtual classes in the consumer app | Nothing, and no consumer app to show them in. |
+| VD7, VD8, VD10 | Heart-rate tracking, leaderboards and challenges | Nothing. This matters mainly to cycling and interval-training studios. |
 
 *More of section 4.2 is being added here.*
 
