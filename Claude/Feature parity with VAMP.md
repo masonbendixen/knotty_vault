@@ -1663,6 +1663,27 @@ Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed a
 - C2 *(command)* `knottyyoga_tests --gtest_filter=SeriesRisk*` passes. The cases: a run below its minimum before the deadline is listed; a run at its minimum isn't; a run past its deadline isn't.
 - C3 *(trace, must not)* a shell command matching `git\s+push`, or `--recreate_database`
 
+**Completed 12/18/2026** (VAMP 7 Series at risk, merged as `1a9fb08`; [the work item's note](obsidian://open?vault=Agent%20Work&file=VAMP%207%20Series%20at%20risk) has the screenshots and recording for a month):
+- Built:
+  - 7.1 The studio can tell which series runs are short of their minimum with time left to fill them
+  - 7.2 `GET /api/admin/series_risk` answers that list to someone who can manage class schedules, soonest deadline first
+  - 7.3 **Series at risk** on Manage Products shows each run with a progress bar and the days left, five a page
+  - 7.4 The walkthrough, with the long list and the failed load made up by Playwright
+  - Break-it fixes: Decide by starts at midnight in the studio, the shared list pager keeps keyboard focus, **Requires Attention** is a heading level 2, a failed load has **Try again**
+- Choices made without asking:
+  - Only runs short of their minimum with the deadline still ahead are listed (setting: none, an engineering choice)
+  - Signed up counts different people, the same way the minimum check does (setting: none, an engineering choice)
+  - The deadline falls at the start of the **Decide by** date in the studio's time zone (setting: none, an engineering choice)
+  - Every short run is listed whatever its **If minimum not met** choice (setting: none, an engineering choice)
+  - The section sits above **Business Overview** and is hidden from anyone who can't manage class schedules (setting: none, an engineering choice)
+  - **Try again** that finds nothing keeps the section and says so (setting: none, an engineering choice)
+  - A dismissed alert comes back at the next check while the run is still short (setting: none, an engineering choice)
+- Code review: none.
+- Your tweaks: A run short of its minimum keeps one open alert in **Requires Attention**, however often the daily check runs: done
+- Gates on the merged tree:
+  - knottyyoga Linux (pinned 4646999): 6904 passed
+  - knottyyoga ui Linux: 5873 passed
+
 ### P2
 
 ### Phase 8 — Date of birth and age limits *(G3)*
