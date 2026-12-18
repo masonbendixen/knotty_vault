@@ -22,8 +22,8 @@ Please create a plan with phases of implementation. Within each phase, please re
 # Place plan here
 
 **Status (12/17/2026, in progress):** not ready to review yet. This block is kept current as the work goes, so it's accurate if the session stops.
-- **Written:** section 1; sections 2 to 4 for every area except selling and payments; section 6.1 to 6.3 (scheduling); section 7.1 to 7.6.
-- **Still to write:** selling and payments in sections 2 to 4; the rest of section 6; section 5; the rest of section 7; the open questions.
+- **Written:** sections 1 to 4 in full (490 Mindbody features compared); section 6.1 to 6.3 (scheduling); section 7.1 to 7.6.
+- **Still to write:** the rest of section 6; section 5; the rest of section 7; the open questions.
 - **Running in the background:** two cost look-ups (text messages and outside channels; payments, tax and legal rules).
 - **If this session stopped early:** the research report and the raw notes are in the session's temporary folder, `C:\Users\mason\AppData\Local\Temp\claude\s\769489157711\scratchpad` (`reports`, `research_notes` and `inventory`). A reboot can clear that folder.
 
@@ -224,6 +224,62 @@ Mindbody calls anything that pays for visits a "pricing option" (here: a pass) a
 - PM29. Agreement terms the client accepts at purchase by typing their name, with the signed copy kept. *unconfirmed* **Missing**
 - PM30. Managing one member's billing: the schedule, a one-off charge, a different amount, the card. *unconfirmed* **Partly**
 - PM31. Price list tools: a pricing screen and one-click duplicate (new in 2026). **Have**
+
+**Selling, checkout and discounts (SL)**
+- SL1. A front-desk sale screen that sells anything to a named client, with saved tickets and the staff member credited. *unconfirmed* **Partly**
+- SL2. Sales with no client record. *unconfirmed* **Missing** (guest checkout for show tickets: VAMP 23)
+- SL3. One sale split across several payment methods. *unconfirmed* **Partly**
+- SL4. Cash, cheque and payment methods the studio defines. *unconfirmed* **Missing**
+- SL5. A discount typed in at the desk, as a percentage or an amount. *unconfirmed* **Partly**
+- SL6. Promo codes: a percentage or amount off between two dates, with a total-use cap, limited by category or pass. *Accelerate+* **Partly**
+- SL7. Rules for how discounts combine. Only one kind applies to an item. *unconfirmed* **Have**
+- SL8. Early-bird prices between two dates. *unconfirmed* **Partly**
+- SL9. Dynamic pricing: class prices that move with demand between a floor and a ceiling. **Missing**
+- SL10. Sales tax: up to five rates per location, set per item, with tax-inclusive prices. *unconfirmed* **Missing**
+- SL11. Revenue categories on every item. **Missing** (income by product kind: VAMP 14)
+- SL12. Receipts by email and on paper, with wording the studio edits. *unconfirmed* **Partly**
+- SL13. Refunds and voids of any sale, to the card or to account credit. *unconfirmed* **Partly**
+- SL14. Returns and exchanges of goods, back into stock. *unconfirmed* **Missing**
+- SL15. Chargebacks: a disputes tool to accept or challenge each one. *unconfirmed* **Missing**
+- SL16. Money owed: a client's account can go negative, and unpaid visits are settled later. *unconfirmed* **Missing** (the same gap as CK12)
+- SL17. Online cart and checkout. **Have**
+- SL18. Tips. *unconfirmed* **Missing** (the same as SF25)
+- SL19. Cash drawer and end-of-day closeout. *unconfirmed* **Missing** (the same as RP2)
+- SL20. Payment plans: paying in instalments. *unconfirmed* **VAMP: no**
+- SL21. Rewards points used as payment. *unconfirmed* **Missing** (points as a kind of pass: VAMP 9)
+
+**Retail and gift cards (RT)**
+- RT1. Retail product records: cost price, supplier, maker, categories and barcode. **Partly** (merchandise: VAMP 24)
+- RT2. Sizes and colours. **VAMP 24**
+- RT3. Barcodes on products, passes and clients, scanned at the till. *unconfirmed* **Missing**
+- RT4. Stock levels, reorder levels, counts and corrections. **VAMP 24**
+- RT5. Suppliers and purchase orders, with an order built from everything below its reorder level. *unconfirmed* **Missing**
+- RT6. Moving stock between locations. *unconfirmed* **Missing**
+- RT7. Selling goods online, for pickup. **VAMP 24** (shipping: VAMP: no)
+- RT8. Gift cards sold at the desk, each with its own number. *unconfirmed* **Partly**
+- RT9. E-gift cards bought online: the buyer picks a design, an amount, a message and a delivery date. **Missing**
+- RT10. Physical gift cards from outside card companies. *partner* **Missing**
+- RT11. Reloading a gift card. *unconfirmed* **Partly**
+- RT12. Checking a gift card's balance. **Have**
+- RT13. Spending a gift card online and at the desk. *unconfirmed* **Have**
+- RT14. Gift value loaded straight into someone's account. *unconfirmed* **Partly**
+- RT15. Account credit: sold, given and spent. *unconfirmed* **VAMP 4** (built)
+
+**Payment processing (PY)**
+- PY1. Built-in card processing (Mindbody Payments, which runs on Stripe), with a portal for bank details, payouts and disputes. **Have**
+- PY2. A choice of processor. **VAMP 13** and **VAMP 26**
+- PY3. Processing rates: not published, quoted in a demo. **Have** (our studios pay Square directly, at Square's published rates)
+- PY4. Cards kept on file. **Have**
+- PY5. Bank debit (ACH) for memberships. *unconfirmed* **Missing**
+- PY6. Apple Pay and Google Pay online. **Missing**
+- PY7. Pay later with Klarna. The studio pays 4.99% plus 30¢. *partner* **Missing**
+- PY8. Card readers at the desk. **Missing**
+- PY9. Tap to Pay on a staff member's phone, 15¢ a tap. *unconfirmed* **Missing**
+- PY10. Passing the card fee on to the client (new 11/25/2026). **VAMP: no**
+- PY11. Payouts, and matching them to the bank. **Missing** (the same as RP3)
+- PY12. Card security, fraud review, and the extra bank check European cards need. **Partly**
+- PY13. Local payment methods in 40 countries, and other currencies. **Missing** (the same as PL19)
+- PY14. Business financing: cash advances repaid from sales (Mindbody Capital). *partner* **Missing**
 
 **Client records, forms and leads (CR)**
 - CR1. Standard profile fields: names, three phone numbers, address, birthday, gender, home location, and six message opt-ins. **Partly** (birth date: VAMP 8)
@@ -552,6 +608,28 @@ Paths that start with `ui/` are under `ui/src/app/`. The rest are under `server/
 | SR4 | Staff unavailability and time off | Providers request time off and an admin approves or denies. Providers can also transfer or trade a shift. Mindbody has no approval step. | `db_schema/shift_change_requests.h` |
 | SR8 | Rooms | Locations with their own time zone, rooms with a type and a limit on sessions at once, room hours with exceptions, and a room occupancy page. | `db_schema/location_rooms.h` |
 
+**Selling and payments**
+
+| ID | Mindbody feature | What we have | Where |
+|---|---|---|---|
+| PM3 | Unlimited passes for a set time | A product can grant a membership level for a set number of days, which opens every class that level covers. | `db_schema/product_entitlement_rules.h` |
+| PM8 | Member prices and members-only items | We're ahead. Every product can have its own price for each membership level, and a person pays the lowest price among the levels they hold. A product can be visible or bookable only for chosen levels. Mindbody has one discount percentage for services and one for retail. | `business_logic/payment/catalog_helper.h` |
+| PM11 | Sharing with family | We're ahead. A membership or purchase can have several named seats: one person pays, each seat holder agrees first, and people without an account can be invited. | `business_logic/payment/membership_sharing_helper.h` |
+| PM13 | Paying for someone else | A member can buy for another person by email and change the recipient later. Mindbody's clients can't hand a pass over themselves. On our side staff can't move a sale between two accounts; only the payer can. | `endpoints/change_purchase_recipient.cpp` |
+| PM15 | Month-to-month membership | Monthly memberships renew on the 1st until cancelled. A renewal takes the member's balance first, then the saved card, and sends a receipt. | `business_logic/payment/subscription_helper.h` |
+| PM19 | Start date and proration | A member picks "start today" (the rest of the month charged by the day) or "next month". Staff can also give the rest of the month free, or start on the 1st of a later month. | `business_logic/payment/subscription_start_planner.h` |
+| PM22 | Upgrade or downgrade | Member or staff can upgrade now and pay the difference for the days left, or switch down at the end of the paid month, with a preview first. | `business_logic/payment/subscription_helper.h` |
+| PM24 | Clients cancel online | We're ahead. Every member can cancel their own membership, in any state. At Mindbody the studio has to allow it, and only in some US states. | `endpoints/subscriptions.cpp` |
+| PM25 | Staff end a membership | Staff cancel at the end of the paid month, or now with a refund for the unused days to the card or the balance, with a typed reason. There's no list of reason codes to report on. | `endpoints/admin_subscription_actions.cpp` |
+| PM31 | Price list tools | A pricing overview with an assistant that suggests member and non-member prices from the teacher's cost, and a duplicate action for products. | `endpoints/admin_duplicate_product.cpp` |
+| SL7 | How discounts combine | We're ahead. Discounts add up: the member price first, then a promo code, then bundle discounts. Mindbody applies one kind per item. | `business_logic/payment/purchase_helper.cpp` |
+| SL17 | Online cart and checkout | A cart holds several appointments, events and add-ons. It takes a promo code, a gift card, the account balance and a card, and warns when the same order was placed minutes ago. | `endpoints/cart_checkout.cpp` |
+| RT12 | Checking a gift card's balance | A member checks what's left on a code and sees their own cards. Staff see every use. | `endpoints/check_voucher.cpp` |
+| RT13 | Spending a gift card | Any gift card works at online checkout, wherever it was issued. Part can be used and the rest stays on the card. | `endpoints/purchase_pay_voucher.cpp` |
+| PY1 | Card processing | Each studio takes cards through its own Square account, and manages bank details and payouts in Square's own dashboard. We enter the studio's Square key for it; there's no owner page for that. | `business_logic/app_secret_keys.h` |
+| PY3 | Processing rates | Nothing to build. The studio pays Square's published rates directly, and we add no fee. | `square/util/square/square_client.h` (honuware) |
+| PY4 | Cards kept on file | Members keep several saved cards, name them, pick a default and remove them. Staff can add a card for a member. An email warns when a card is about to expire. | `business_logic/payment/card_helper.h` |
+
 **Clients and staff**
 
 | ID | Mindbody feature | What we have | Where |
@@ -620,6 +698,33 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | SR7 | Mass cancel | One date, or a whole series run, can be cancelled with refunds and emails. | Cancelling everything in a date range in one step, and undo. |
 | SR9 | Double-booking warnings | A class slot is refused when its room would be over its limit. | A warning when an instructor is put on two classes at once. |
 | SR12 | One calendar for classes and appointments | Separate staff views: the class schedule, a schedule grid, room occupancy, each provider's schedule and upcoming check-ins. | One day or week calendar that shows both. Deferred earlier "until demand". |
+
+**Selling and payments**
+
+| ID | Mindbody feature | What we have | What's missing |
+|---|---|---|---|
+| PM4 | When a pass starts and ends | Every pass starts at purchase and runs a set number of days, or doesn't expire. An email goes out before it ends. | A pass that starts on the first visit, and a length in months. |
+| PM7 | Online and in-person prices | A product can be switched off, or shown only to people who hold a chosen membership level. | A separate online price, a "desk only" or "online only" switch, and "sold only inside a bundle". |
+| PM12 | Guest passes | Same as CL19. | Same as CL19. |
+| PM14 | Packages | An add-on can be discounted when bought with its base product, add-ons are suggested at checkout, and several products can share one shop card. | A free-standing package of any mix of items, sold as one line at one price. |
+| PM16 | Billing schedules | One schedule: monthly, on the 1st. | Weekly and yearly billing, billing on the sign-up date, and "bill again when the pack runs out". |
+| PM20 | Free months and promo prices on memberships | Staff can start a membership with the rest of the month free, or add money to the member's balance, which then pays the next renewal. | Promo codes on memberships, first month free as a setting, a lower price for the first few months, and a standing discount for one member. |
+| PM21 | Pre-sale memberships | A member can sign up now to start next month. Staff can sign someone up for the 1st of a later month, with nothing charged until then. | Members choosing a later month themselves, and one shared opening date that can be moved for everyone at once. |
+| PM26 | Renewal and cancellation notices | A receipt at each renewal, an email when a renewal fails, and an "expiring soon" email. | A notice before each renewal (the same gap as MS7), and an email confirming a cancellation. |
+| PM27 | Failed payments | A declined renewal starts a grace period (7 days by default) and emails the member. The member can retry, and staff can extend the grace period. When it runs out the membership ends. | Automatic retries and reminder emails during the grace period, a retry that staff can run, and one list of failed payments. The staff page shows a Retry Payment button, but the server refuses it for anyone except the member. |
+| PM30 | Managing one member's billing | Staff see a membership with its seat holders, each billing period and the next charge date. They can extend a grace period, change the level, and manage cards and the balance. | A special price for one member, moving one charge date, and an extra one-off charge. You turned down keeping old prices for existing members in [[Payment Design Document]]. |
+| SL1 | Front-desk sale screen | On separate pages, staff book and charge a walk-in for an appointment or event, start a membership, add a card, comp a product and adjust a balance. | One screen that sells any item to any client, a record of who made the sale, and a staff view of all sales or of one client's purchases. |
+| SL3 | Split payments | One purchase can be paid from the account balance and a card together, or from a gift card and a card. | Cash or cheque as one of the parts, and two cards. |
+| SL5 | Desk discounts | Staff can comp a product, or add any amount to a balance with a reason. | A percentage or amount taken off one sale at the desk and shown on the receipt. |
+| SL6 | Promo codes | Codes give a percentage or amount off, with a total-use cap, dates, a list of products, an on-off switch and a list of who used them. Checkout suggests codes the member can use. | Codes on memberships, a staff-only switch, and one use per person (Mindbody lacks that too). |
+| SL8 | Dated prices | One event session can have its own price, and promo codes have dates. Price schedules with start and end dates exist in the data. | A page to give any product a lower price between two dates. Today that needs the developer-only data editor. |
+| SL12 | Receipts | Every payment sends an emailed receipt under the studio's name. Members see their purchase history. | A printable receipt, wording the studio edits, and staff sending a receipt again. |
+| SL13 | Refunds and voids | We're ahead on policy: a cancellation refunds by the studio's own time windows, with a preview, to the card or the balance. | "Refund this purchase" or "refund this amount" for any sale. |
+| RT1 | Retail product records | A simple one-time product with a name, description, picture and a price per membership level. | Cost price, suppliers and product categories. (Sizes, colours and stock are VAMP Phase 24.) |
+| RT8 | Gift cards at the desk | Staff issue a gift card for any amount with a code, an optional owner, an optional single product, an expiry date and notes. | Taking payment for the card as part of issuing it (no sale is recorded), and emailing or printing it. |
+| RT11 | Reloading a gift card | A member can move a gift card into their account balance and add money to the balance by card. | Adding paid value to an existing card. |
+| RT14 | Gift value into someone's account | Staff can issue credit tied to one person or add money to a balance. A member can buy an item for another person. | A client paying online to put money on someone else's balance. |
+| PY12 | Card security | Card numbers are typed into Square's own form and never reach our server. Each charge carries a one-time key, so nobody is charged twice by accident. | The extra bank check that European cards need. |
 
 **Clients and staff**
 
@@ -729,6 +834,41 @@ Features that a VAMP phase covers are left out. Where a VAMP phase covers part o
 | CK10 | First-visit, birthday and milestone flags | Nothing. (Date of birth arrives with VAMP Phase 8.) |
 | CK15 | Door access | Nothing. Mindbody has it only through four partner products. |
 | SR11 | Pick-a-Spot | Nothing. |
+
+**Selling and payments**
+
+| ID | Mindbody feature | Notes |
+|---|---|---|
+| PM5 | Changing a pass after it's sold | The staff passes page is read-only. The nearest thing is extending the grace period of a past-due membership. |
+| PM6 | Intro offers | Nothing limits an offer to one per person or to new clients. Same gap as CL15 and MP3. |
+| PM9 | A price per staff member | A price belongs to a product, a length and a membership level. The workaround is a separate product per provider. |
+| PM10 | Visit limits | A membership level opens its classes without a count. (A set number of visits a month is VAMP Phase 9. A weekly limit isn't in it.) |
+| PM17 | Fixed terms and minimum commitment | A membership runs month to month until someone cancels. A 3-month minimum is an open question in [[Higher tier Knotty Yoga Memberships]]. |
+| PM18 | Sign-up fees, deposits and ending fees | Nothing. An onboarding fee is the other half of that open question. |
+| PM23 | Freezing a membership | Nothing. Our "suspensions" are booking bans, a different thing. A pause for travel is an open question in [[Higher tier Knotty Yoga Memberships]]. |
+| PM28 | Card updater | A job emails members whose saved card is about to expire, and the member replaces it. |
+| PM29 | Agreement terms at purchase | Membership sign-up has no terms box. The signing machinery exists for the liability waiver only (built in VAMP Phase 1). |
+| SL2 | Sales with no client record | Every purchase belongs to a signed-in account. At the desk staff first make a quick account. (Guest checkout for show tickets is VAMP Phase 23.) |
+| SL4, SL19 | Cash, cheque, the studio's own payment methods, and the cash drawer | No screen records a cash or cheque payment. (VAMP Phase 17 adds "at the desk" for one kind of sale only.) |
+| SL9 | Dynamic pricing | Nothing. It also needs a drop-in price to start from (VAMP Phase 28). |
+| SL10 | Sales tax | Tax is always zero. Same as RP4. |
+| SL11 | Revenue categories | Income can be grouped only by the kind of product (VAMP Phase 14). Categories the studio defines aren't in it. |
+| SL14 | Returns and exchanges of goods | Nothing returns a product. (VAMP Phase 24 adds merchandise but not returns.) |
+| SL15 | Chargebacks | The studio deals with disputes in its own Square dashboard. Our software isn't told, and the purchase stays marked paid. |
+| SL16 | Money owed | A balance can't go below zero, and a booking needs payment first. Same gap as CK12. |
+| SL18 | Tips | Same as SF25. |
+| SL21 | Points earned and spent like money | VAMP Phase 9 builds points as a kind of pass. Points earned from visits or referrals, and spent on any sale, aren't in it. Same as RF6. |
+| RT3 | Barcodes | Nothing. Same as CK6. |
+| RT5, RT6 | Suppliers, purchase orders and stock transfers | Nothing. (VAMP Phase 24 covers stock counts and a low-stock alert. Uploading a full count and stock per location aren't in it.) |
+| RT9 | E-gift cards bought online | Gift cards are issued by staff only. |
+| RT10 | Outside gift card companies | Nothing. Staff can type a printed card's number in as the code of one of our own gift cards. |
+| PY5 | Bank debit | Card only. |
+| PY6 | Apple Pay and Google Pay | The card form is the only way to pay. |
+| PY7 | Pay later | Nothing. |
+| PY8, PY9 | Card readers and Tap to Pay | At the desk staff type the card in or charge the member's saved card. |
+| PY11 | Payouts | Same as RP3. |
+| PY13 | Local payment methods and currencies | Same as PL19. |
+| PY14 | Business financing | Nothing. |
 
 **Clients and staff**
 
@@ -1151,7 +1291,7 @@ Every rival moves studios by hand, in two to eight weeks. The horror stories are
 
 - **The numbers:** Andreessen Horowitz estimated in 2020 that Mindbody made about \$250 a month per customer, \$100 of it from card fees. The European vendor bsport earns 40% of its revenue that way. Mindbody's rates are unpublished; a consultancy reports 3.6% plus 30¢ online.
 - **Where we are:** each studio uses its own Square account and pays Square directly. We earn nothing on payments. You chose this in the VAMP plan, and Stripe's platform product was turned down there.
-- **The option that keeps that choice:** Square lets an app add its own fee to each payment when the studio connects its account by signing in to Square (today the studio pastes in its keys). The money and the cards still belong to the studio's account. At half a percent, a studio taking \$15,000 a month in cards would pay us \$75 a month, which nearly doubles a \$99 subscription.
+- **The option that keeps that choice:** Square lets an app add its own fee to each payment when the studio connects its account by signing in to Square (today we enter each studio's keys by hand). The money and the cards still belong to the studio's account. At half a percent, a studio taking \$15,000 a month in cards would pay us \$75 a month, which nearly doubles a \$99 subscription.
 - **The cost:** it muddies "one price, everything included", and the studio would pay more than Square's normal rate. It's a different thing from the client-facing fee you called tacky, because members never see it. Studios do.
 - **Verdict: your call** (OQ-3). My default is no for now: the plain promise is worth more while nobody knows us.
 
