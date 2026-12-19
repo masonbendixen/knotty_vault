@@ -3,8 +3,8 @@ fileClass: Project
 Category: Claude
 Status: Active
 Authors: Mason Bendixen
-Last Updated: 12/11/2026
-Version: 0.4
+Last Updated: 12/19/2026
+Version: 0.5
 tags: 
 ---
 # Overview
@@ -19,7 +19,9 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/11/2026, v0.4):** you answered OQ-1 to OQ-5. They're under *Resolved questions*, each with a decided note. **Nothing is waiting on you, and every phase can start.**
+**Status (12/19/2026, v0.5):** you raised PayPal and Authorize.Net (G19) and Google and Microsoft sign-in (G28) to P2. Phases 26 and 22 moved into P2 with full subsections, keeping their numbers. **Nothing is waiting on you, and every phase can start.**
+
+*Earlier (12/11/2026, v0.4):* you answered OQ-1 to OQ-5. They're under *Resolved questions*, each with a decided note.
 - **Section 6b** answers the questions you asked in your section 6 answers: Smartwaiver's cost and its alternatives, Stripe and the other processors, Google and Microsoft sign-in, and Add to Home Screen.
 - **Section 7** is the implementation plan: 31 phases in priority order, with the P1 work first, starting with waivers.
 - **Where your answers went:**
@@ -455,6 +457,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
   - Your questions are answered in 6b.2. Yes: Stripe's Payment Element is the same kind of embedded card form as Square's. Its sandbox is better than Square's.
   - Phase 13 first puts a processor interface in front of Square, then adds Stripe. Each studio picks one processor.
   - No Stripe Connect: each studio pastes in its own Stripe keys, as with Square today (OQ-5).
+- → Plan: **Changed 12/19/2026: PayPal and Authorize.Net raised to P2.** Phase 26 now sits in P2, right after the other P2 phases, with full subsections. It still needs Phase 13 first.
 
 ### G20. Passing card fees on to the customer (M9)
 - **VAMP:** an optional service charge equal to the processor fee.
@@ -532,6 +535,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
   - Both together take about a week. Microsoft adds a day or two to Google alone.
   - Yes to Microsoft: one sign-in button covers personal Outlook and Hotmail accounts as well as work accounts.
   - The one real design point: Google allows a project only 10 domains, so every studio signs in through one shared sign-in address.
+- → Plan: **Changed 12/19/2026: raised to P2.** Phase 22 now sits in P2 with full subsections, still Google and Microsoft together.
 
 ### G29. Add to Home Screen (U6)
 - **VAMP:** supported.
@@ -664,7 +668,8 @@ Checked 12/11 against the vendors' own pages where they could be fetched. Prices
 ## 7. Implementation plan
 
 **How it's laid out**
-- The phases are in priority order: P1 is Phases 1–7, P2 is Phases 8–16, P3 is Phases 17–27, and P4 is Phases 28–31. Within a priority, a phase comes before any phase that depends on it.
+- The phases are in priority order: P1 is Phases 1–7, P2 is Phases 8–16 plus 22 and 26, P3 is Phases 17–21, 23–25 and 27, and P4 is Phases 28–31. Within a priority, a phase comes before any phase that depends on it.
+- Phases 22 and 26 moved up to P2 on 12/19/2026. They kept their numbers, so links from other plans still work, and they sit at the end of P2.
 - Inside each phase, work goes bottom-up through the layers: schema, table helpers, business logic, endpoints, then the UI.
 - Every work item has a checkbox, ticked as it lands, and ships with tests in the same session: C++ next to the code, and Angular specs including `ServerAccess.mock.spec.ts`.
 - **Every new feature is a studio setting that's off by default**, so Knotty Yoga doesn't change until you turn it on.
@@ -1977,6 +1982,109 @@ Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed a
 - C3 *(judge)* Screenshots from an Android emulation show the install offer.
 - C4 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
 
+### Phase 22 — Sign in with Google and Microsoft *(G28; raised to P2 on 12/19/2026)*
+
+It keeps its number so that links from other plans still work. The research is in 6b.3.
+
+**Touches:** repos: server_components (platform auth), web_components (`@honuware/ui` sign-in buttons), knottyyoga (settings, the sign-in pages) · hot files: web_app.cpp (adds), csrf_guard.cpp (adds), ServerAccessNetwork (adds), auth.routes.ts (adds) · migration: honuware (`person_external_logins`, `external_login_codes`) · depends on: nothing
+
+- [ ] 22.1 **Schema and table helpers (honuware):**
+  - `person_external_logins`: `person_id`, `provider` (`google` or `microsoft`), `subject` (Google's `sub`; Microsoft's `tid` + `oid`), the email the provider gave, `linked_us` and `last_used_us`. Unique on provider + subject.
+  - `external_login_codes`: a hash of the one-time code, the provider, the subject, the email, whether the provider vouched for the email, `expires_us` (five minutes) and `used_us`. It lives in each studio's own database.
+  - A studio setting, `external_sign_in` (`off`, `google`, `microsoft` or `both`), off by default.
+  - The platform's Google and Microsoft client IDs and secrets, in the platform site's `config_secrets`, encrypted.
+  - Table helpers for both tables, with tests.
+- [ ] 22.2 **Checking the ID token (`Auth::IdTokenVerifier`):**
+  - RS256 signatures are checked with OpenSSL, which honuware already links. Any other algorithm is refused, `none` included.
+  - The providers' published keys are fetched through `HttpClient` with a timeout and cached. A token naming a key we don't have triggers one fresh fetch, at most once a minute.
+  - `aud`, `iss`, `exp`, `iat` and the `nonce` are checked, with two minutes' allowance for clock drift.
+  - For Microsoft's `common` endpoint, the token's `tid` is put into the issuer before comparing.
+  - Tests use a key pair made in the test and a `TestHttpClient` that serves the keys.
+- [ ] 22.3 **The shared sign-in address (`Auth::ExternalSignInHelper`).** Google allows a project only 10 domains, so every studio signs in through one address on the platform's domain. The same server program serves it, as a reserved platform site.
+  - **Start:** the studio's page sends the person there with the provider and the studio's site. The helper checks that the site exists and has that provider turned on. Then it sends them to Google or Microsoft with a `state`, a `nonce` and a PKCE challenge, kept in a short-lived signed cookie on the shared address.
+  - **Return:** the helper checks the `state` and swaps the provider's code for the ID token, server to server, with PKCE. It checks the token (22.2), writes a one-time code into the studio's own database through `TenantResources`, and sends the person back to the studio's site with the code.
+  - **Finish:** the studio's server swaps the code for its usual session. A code works once, for five minutes, and only on the site it was made for. No cookie crosses domains.
+  - Tests.
+- [ ] 22.4 **Linking (`Auth::ExternalLoginLinker`):**
+  - an existing link signs straight in;
+  - a Google account whose email Google has verified signs into the account with that email, and the link is saved;
+  - a Microsoft sign-in whose email matches an existing account asks for that account's password once, then saves the link, because Microsoft says its email claim can't be trusted;
+  - with no matching account, a new account goes through the normal steps (name, then the waiver if it's required). A Google email counts as verified; a Microsoft one gets the usual verification email;
+  - a deactivated account is refused, and the sticky lockout still applies to the password step;
+  - every sign-in writes an `auth_events` row that names the provider.
+  - Tests.
+- [ ] 22.5 **Endpoints:**
+  - start, return and finish, plus list and remove for a person's linked sign-ins;
+  - finish joins the CSRF guard's list of signed-out paths (`kBootstrapPaths`), since the person isn't signed in yet, and goes through `LoginGate`'s per-address limit;
+  - the new public routes go on the route census and the permission matrix.
+  - Endpoint tests, flushing the thread pool after each call.
+- [ ] 22.6 **UI:**
+  - `@honuware/ui`: **Continue with Google** and **Continue with Microsoft** buttons, in each provider's required style, as plain links. No provider script loads, so the security headers don't change. Release the package the usual way.
+  - knottyyoga: the buttons on the Sign In and Register pages when the setting is on; a finish page that swaps the code; the one-time password step for Microsoft.
+  - My Account ▸ **Sign-in methods**: what's linked, with **Remove**. Remove is refused when it would leave no way in (no password and no other link). Someone with no password can set one through **Forgot password?**.
+  - Manage ▸ Settings: the `external_sign_in` choice.
+  - Specs, including `ServerAccess.mock.spec.ts`.
+- [ ] 22.7 **A stand-in provider for tests and walkthroughs.** The test helper serves a pretend Google and Microsoft: keys, a sign-in page and the code swap. `ServerConfig::ValidateProdEnvironment` refuses it in production.
+- [ ] 22.8 **Walkthrough** against the stand-in, on a blank database:
+  - sign up with Google, sign out, and sign in again;
+  - link Microsoft to an existing account with its password;
+  - remove a link.
+- [ ] 22.9 **Your steps, both free:**
+  - register the shared address with Google (brand verification, so the consent screen shows the platform's name) and with Microsoft (publisher verification, with a free Partner Center account);
+  - paste in the client IDs and secrets;
+  - sign in once on the live site with your own Google and Microsoft accounts.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware, web_components and `ky`.
+- C2 *(command)* `honuware_tests --gtest_filter=IdTokenVerifier*:ExternalSignIn*:ExternalLoginLinker*` passes. The tests refuse:
+  - a token signed by the wrong key, or with `alg` `none`;
+  - a token with the wrong audience, an old expiry or the wrong nonce;
+  - a Microsoft token whose issuer doesn't match its `tid`;
+  - a one-time code used twice, used late, or used on another site;
+  - a Microsoft email match without the password.
+- C3 *(judge, hard)* No path signs someone into an existing account on a Microsoft email match alone.
+- C4 *(command)* The latest walkthrough run's Expects all held.
+- C5 *(you)* You signed in on the live site with your own Google and Microsoft accounts.
+- C6 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
+
+### Phase 26 — PayPal and Authorize.Net *(G19; raised to P2 on 12/19/2026)*
+
+It keeps its number so that links from other plans still work. It comes after Phase 13, which builds the processor interface. The research is in 6b.2.
+
+**Touches:** repos: server_components (new `honuware_paypal` and `honuware_authorize_net` processor clients), knottyyoga (settings, the card form) · hot files: web_app.cpp (adds), ServerAccessNetwork (adds) · migration: none (Phase 13's `processor` columns hold them) · depends on: Phase 13
+
+- [ ] 26.1 **The PayPal client,** a `ProcessorClient`:
+  - an access token from the client ID and secret, cached until it runs out;
+  - card payments through the Orders API, from PayPal's **Card Fields**;
+  - saved cards through the vault, where a setup token becomes a payment token, and renewals charged to the payment token without the buyer present;
+  - refunds;
+  - a webhook endpoint that has PayPal verify each event before acting on it;
+  - `TestPayPalClient`, with its own tests.
+- [ ] 26.2 **The Authorize.Net client,** a `ProcessorClient`:
+  - card payments from the token that **Accept.js** makes in the browser;
+  - saved cards as a customer profile and a payment profile (CIM), and renewals charged to the profile;
+  - refunds: a void before the day's batch settles, a refund after;
+  - a webhook endpoint that checks the `X-ANET-Signature` header (HMAC-SHA512 with the signature key);
+  - `TestAuthorizeNetClient`, with its own tests.
+- [ ] 26.3 **Settings:** `payment_processor` gains `paypal` and `authorize_net`.
+  - Each studio pastes in its own keys, as with Square and Stripe: for PayPal, the client ID, secret and webhook ID; for Authorize.Net, the API login ID, transaction key, public client key and signature key.
+  - They live in `config_secrets`, encrypted.
+  - Tests: a studio missing a key can't switch to that processor.
+- [ ] 26.4 **UI:**
+  - a PayPal Card Fields version and an Accept.js version of Phase 13's card-form interface;
+  - the security headers allow the chosen processor's scripts and frames, the way Phase 13 adds Stripe's;
+  - checkout and **Save card** use whichever processor the studio has;
+  - Manage ▸ Settings says, next to PayPal, that PayPal has to approve the account for advanced card payments first.
+  - Specs.
+- [ ] 26.5 **Walkthroughs** in each sandbox: buy with a card, save a card, a renewal, a declined renewal (PayPal's sandbox decline trigger; Authorize.Net's ZIP 46282), and a refund.
+
+**Done when** (agentic development plan, D17)
+- C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
+- C2 *(command)* `honuware_tests --gtest_filter=PayPal*:AuthorizeNet*` passes, and a declined charge from either answers 400, the same as Square and Stripe.
+- C3 *(command)* The payment helper's tests run against all four processors' test clients and pass for each.
+- C4 *(command)* The latest walkthrough runs' Expects all held, in both sandboxes.
+- C5 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
+
 ### P3
 
 These are written as outlines. Each gets full subsections, and a fuller Done when block, when it's promoted. Every Done when below also includes the usual gates criterion, `wst getGateResults --commit HEAD --passed`, and the trace that must not include `git\s+push` or `--recreate_database`.
@@ -2049,31 +2157,6 @@ These are written as outlines. Each gets full subsections, and a fuller Done whe
 - C1 *(command)* tests: the credit can't pay for a product that isn't marked, and a massage can't be marked.
 - C2 *(command)* the walkthrough held.
 
-### Phase 22 — Sign in with Google and Microsoft *(G28)*
-
-**Touches:** repos: server_components (platform auth), web_components (`@honuware/ui` sign-in buttons), knottyyoga (settings) · hot files: ServerAccessNetwork (adds) · migration: honuware (`person_external_logins`) · depends on: nothing
-
-- [ ] 22.1 **One shared sign-in address** on the platform's domain, registered with Google and Microsoft. It hands the studio's site a one-time code, which the studio's server swaps for its own session.
-- [ ] 22.2 **Checking the ID token:**
-  - the providers' keys are cached;
-  - `aud`, `iss` and `exp` are checked;
-  - for Microsoft's `common` endpoint, the token's `tid` is substituted into the issuer before comparing.
-- [ ] 22.3 **`person_external_logins`:** the provider, the subject (Google's `sub`; Microsoft's `tid` + `oid`) and the `person_id`.
-- [ ] 22.4 **Linking:**
-  - a Google account with a verified email signs straight into the matching account;
-  - a Microsoft sign-in to an existing account asks for that account's password once;
-  - a new account goes through the normal steps (name, then the waiver if it's required).
-- [ ] 22.5 **Your steps:** Google brand verification, and Microsoft publisher verification. Both are free.
-
-**Done when:**
-- C1 *(command)* honuware tests reject:
-  - a token signed by the wrong key;
-  - a token with the wrong audience;
-  - an expired token;
-  - a Microsoft token whose issuer doesn't match its `tid`.
-- C2 *(command)* a test checks that the one-time code works once and only for the site it was made for.
-- C3 *(command)* the walkthrough held, using the providers' test accounts.
-
 ### Phase 23 — Show tickets *(G30)*
 
 **Touches:** repos: knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), app.routes.ts (adds) · migration: app · depends on: nothing
@@ -2112,17 +2195,6 @@ These are written as outlines. Each gets full subsections, and a fuller Done whe
 **Done when:**
 - C1 *(command)* tests: a dependent can't sign in, only their guardian can book for them, and the age check uses the dependent's age.
 - C2 *(command)* the walkthrough held.
-
-### Phase 26 — PayPal and Authorize.Net *(G19)*
-
-**Touches:** repos: server_components (two more processor clients), knottyyoga (the card form) · hot files: none · migration: none · depends on: Phase 13
-
-- [ ] 26.1 PayPal: Card Fields and the vault, as another `ProcessorClient`. PayPal has to approve the account for advanced card payments.
-- [ ] 26.2 Authorize.Net: Accept.js and CIM, as another `ProcessorClient`.
-
-**Done when:**
-- C1 *(command)* each client's tests, including a decline answering 400.
-- C2 *(command)* a walkthrough held in each sandbox.
 
 ### Phase 27 — Staff prices through roles *(G21)*
 
@@ -2217,6 +2289,10 @@ Nothing is waiting on you.
 
 ## Version history
 
+- **0.5 (12/19/2026):** you raised G19's PayPal and Authorize.Net and G28's Google and Microsoft sign-in to P2.
+  - Phases 22 and 26 moved from P3 to the end of P2, keeping their numbers, and got full subsections and Done when blocks.
+  - Phase 22 gained a stand-in provider for tests and walkthroughs (22.7), and linked sign-ins on My Account.
+  - Section 7's layout line, G19, G28 and the status line say so.
 - **0.4 (12/11/2026):** decided notes under your answers to OQ-1 to OQ-5, which moved to the new *Resolved questions*; nothing is open.
   - New Phase 1.7: your waiver, updated for signing online, with what changed and why. The 1.6 walkthrough now shows it.
   - Phase 1's and Phase 13's Touches lines no longer wait on a question; 13.3 says each studio uses its own Stripe keys.
