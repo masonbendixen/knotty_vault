@@ -4,7 +4,7 @@ Category: Claude
 Status: Active
 Authors: Mason Bendixen
 Last Updated: 12/19/2026
-Version: 0.5
+Version: 0.6
 tags: 
 ---
 # Overview
@@ -19,7 +19,10 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/19/2026, v0.5):** you raised PayPal and Authorize.Net (G19) and Google and Microsoft sign-in (G28) to P2. Phases 26 and 22 moved into P2 with full subsections, keeping their numbers. **Nothing is waiting on you, and every phase can start.**
+**Status (12/19/2026, v0.6):** you raised PayPal and Authorize.Net (G19) and Google and Microsoft sign-in (G28) to P2. Phases 26 and 22 moved into P2 with full subsections, keeping their numbers. **Nothing is waiting on you, and every phase can start.**
+- **New 6b.5:** the card forms, the sandboxes, and your set-up steps for Stripe, PayPal and Authorize.Net. Stripe's are needed before Phase 13's walkthrough.
+- **New 13.5:** a Payments page where a studio enters its own keys and switches processors.
+- **New 6b.6:** your set-up steps for Google and Microsoft sign-in. They're needed only before turning it on for real.
 
 *Earlier (12/11/2026, v0.4):* you answered OQ-1 to OQ-5. They're under *Resolved questions*, each with a decided note.
 - **Section 6b** answers the questions you asked in your section 6 answers: Smartwaiver's cost and its alternatives, Stripe and the other processors, Google and Microsoft sign-in, and Add to Home Screen.
@@ -458,6 +461,7 @@ Whatever you choose, each feature is built for the platform: it's a studio setti
   - Phase 13 first puts a processor interface in front of Square, then adds Stripe. Each studio picks one processor.
   - No Stripe Connect: each studio pastes in its own Stripe keys, as with Square today (OQ-5).
 - → Plan: **Changed 12/19/2026: PayPal and Authorize.Net raised to P2.** Phase 26 now sits in P2, right after the other P2 phases, with full subsections. It still needs Phase 13 first.
+- → Plan: **Added 12/19/2026: a Payments page (13.5)** where a studio enters its keys and switches processors itself, as you asked. All three processors have a hosted card form and a free sandbox; your set-up steps are in 6b.5.
 
 ### G20. Passing card fees on to the customer (M9)
 - **VAMP:** an optional service charge equal to the processor fee.
@@ -664,6 +668,98 @@ Checked 12/11 against the vendors' own pages where they could be fetched. Prices
 - **Notifications later:** on iPhone, web push notifications (class reminders, "a spot opened") work **only** for a site added to the Home Screen. That's the main reason to do it before any push work.
 - **What we have today:** an `apple-touch-icon.png` and nothing else. There's no manifest and no service worker.
 - **Effort:** about a day. A manifest built for each studio (name, Site Theme colours, icons from the logo), served by the server the way robots.txt is.
+
+### 6b.5 Card forms, sandboxes and your set-up steps for payments *(G19; Phases 13 and 26; 12/19/2026)*
+
+**Do they all have a card form they host, like Square's? Yes, all three.** The card number is typed into the processor's own fields, so it never touches our page or our server. That keeps a studio at PCI's shortest self-check (SAQ A), as Square does today.
+- **Stripe:** the **Payment Element** runs in Stripe's frames.
+- **PayPal:** **Card Fields** are "hosted by PayPal" in frames.
+- **Authorize.Net:** has two kinds, and we use the hosted one.
+  - **The hosted form (AcceptUI):** a pop-up card form served by Authorize.Net. It's SAQ A, so Phase 26 uses it.
+  - **Accept.js with our own fields:** this puts the studio in the longer SAQ A-EP check.
+
+**Is there a sandbox like Square's? Yes, all three, and all free.**
+
+| | Stripe | PayPal | Authorize.Net |
+|---|---|---|---|
+| Sandbox | yes, made with the account | yes | yes, a separate sign-up |
+| Test card that declines later | 4000 0000 0000 0341 | sandbox decline trigger | ZIP 46282 |
+| Webhooks on your own machine | yes (`stripe listen`) | no: PayPal needs a public HTTPS address | no: needs a public address |
+
+**Your steps, and when.** None are needed to write the code: the tests use our own test clients. They're needed before each phase's walkthrough, which runs in the real sandbox. Don't paste keys into chat. Until the Payments page (13.5) lands, they go in with the test helper's `set_secret` (normal console); I'll give the exact key names when Phase 13 is built.
+- **Stripe, before Phase 13's walkthrough** (about 15 minutes):
+  1. Create a free Stripe account. Sandbox keys exist as soon as it does; business verification is only for going live.
+  2. Use a **sandbox** from the account picker, not the older "test mode". Stripe says new integrations should use sandboxes.
+  3. Developers ▸ **API keys**: the publishable key (`pk_test_…`) and the secret key (`sk_test_…`). A restricted key (`rk_test_…`) also works, and is better: it can do only what we need. The Payments page will list the permissions to tick.
+  4. Install the Stripe CLI and run `stripe login` once (normal console). The walkthrough runs `stripe listen`, which forwards webhooks to the local server and prints the webhook secret (`whsec_…`).
+- **PayPal, before Phase 26's walkthrough:**
+  1. Sign in at developer.paypal.com with a PayPal account.
+  2. Apps & Credentials ▸ **Sandbox** ▸ create an app. It gives a client ID and a secret.
+  3. In the app's features, turn on saving payment methods (PayPal calls it the vault).
+  4. *Unconfirmed:* PayPal's pages didn't say whether the default sandbox business account has advanced card payments on. If Card Fields don't show, that's why, and it's a switch on the sandbox account.
+  5. Webhooks need a public HTTPS address on port 443, so on your machine they're tested with recorded events. The webhook ID comes once a sandbox is deployed somewhere public.
+  6. **Live:** a business account, and PayPal's approval for card payments ("Expanded Checkout"), which saving cards also needs.
+- **Authorize.Net, before Phase 26's walkthrough:**
+  1. Sign up for a sandbox at developer.authorize.net. It's separate from any live account.
+  2. At sandbox.authorize.net, Account ▸ Settings:
+     - **API Login ID** and **Transaction Key** under API Credentials & Keys (**New Transaction Key**, then a PIN);
+     - the **Public Client Key** under Security Settings ▸ Manage Public Client Key;
+     - the **Signature Key** for webhooks. Its place wasn't on the pages I read; it's probably on the same API Credentials page.
+  3. The sandbox loads its scripts from a different address than live (`jstest.authorize.net`). The server hands the browser the right one for the mode.
+  4. **Live:** a merchant account and the gateway, \$25 a month plus fees.
+- **Square:** nothing new. Your sandbox app already exists. The Payments page will want its application ID, location ID and access token, for test and for live.
+
+**Switching processors on a page: yes, built into Phase 13 as 13.5.** Four points shape it:
+- **Square isn't set per studio in the browser today.** Its application ID and location ID are built into the website (`ui/src/environments/environment.prod.ts`), and going live means a rebuild. 13.3 moves them to the server, per studio, so going live becomes a setting.
+- **A saved card can't move between processors.** Each card stays with the processor that holds it, and renewals keep charging it there for as long as that processor's keys stay saved. New cards go to the new processor. The page shows how many members still renew on the old one, and can email them to add a new card.
+- **The keys can move money, so:**
+  - only the admin role can open the page;
+  - saving a key asks for your password again;
+  - a secret is never shown again after it's saved, only its last four characters and when it was saved;
+  - every change is logged and emailed to the studio's admins.
+- **A switch needs a passing Test connection first.** The button makes one harmless call with the new keys, such as listing Square's locations.
+
+### 6b.6 Sign in with Google and Microsoft: your set-up steps *(G28; Phase 22; 12/19/2026)*
+
+**None of this is needed to build or test Phase 22.** Its tests and walkthrough use a stand-in Google and Microsoft (22.7). You need these steps before turning sign-in on for real (22.9). The Microsoft side is worth starting early, because Microsoft checks the business.
+
+**Before either: the platform's own web address.** Every studio signs in through one shared address (6b.3), so both providers see the platform, not the studio:
+- a host name on the platform's own domain, not knottyyoga.com;
+- a homepage on that domain that says what the platform is (Google refuses a page that's only a sign-in form);
+- a privacy policy linked from that homepage. We have no privacy policy page today; the Mindbody plan has it as part of MG73 and MG80.
+
+The consent screen says something like "Continue to" the platform's name, not "Knotty Yoga". A plain name helps, such as "Studio sign-in".
+
+**Google** (free; about an hour, plus a few minutes' review):
+1. Create a Google Cloud project. No billing account is needed.
+2. Google Auth Platform ▸ **Branding**: the app's name, a support email, the homepage and privacy policy links, and the platform's domain as an authorized domain. A logo is optional.
+3. **Audience:** External, then publish to **In production**. With only name, email and profile, no review is needed, and testing mode's limits don't apply.
+4. **Clients ▸ Create client ▸ Web application.**
+   - Redirect address: the shared address's return URL.
+   - Also `http://localhost` with the port, for your machine. It counts as one of the project's 10 domains.
+   - Copy the client ID and the secret. **The secret is shown only once.**
+5. **Brand verification** (optional, but without it the consent screen shows only the domain, not the name):
+   - verify the domain in Google Search Console with a DNS record;
+   - the check usually takes minutes;
+   - publish the branding within 7 days of passing.
+
+**Microsoft** (free; an hour or two, plus Microsoft's business check):
+1. **A Microsoft Entra tenant.** A free Azure account makes one. Microsoft's pages assume a tenant, so take that route rather than a personal account alone.
+2. **The platform's domain in the tenant,** verified with a DNS record, and **a work account on it** (an admin address on the platform's domain). Do the next steps signed in with it: Microsoft can't verify an app registered with a personal account.
+3. Entra admin center ▸ App registrations ▸ **New registration**:
+   - account types: **Any Entra ID tenant + Personal Microsoft accounts**, which covers Outlook and Hotmail as well as work accounts;
+   - redirect address, type **Web**: the shared address's return URL;
+   - for your machine, add `http://127.0.0.1` in the app's manifest. The portal refuses a plain `http` address, and the port isn't compared.
+4. Certificates & secrets ▸ **New client secret.** It's shown once, and **it expires** (you choose how long when you make it). Put a reminder in your calendar to make a new one before then; sign-in with Microsoft stops when it runs out.
+5. Branding & properties: set the **publisher domain** to the platform's domain.
+6. **Publisher verification:**
+   - join the Microsoft AI Cloud Partner Program (free) in Partner Center, with an email on the same domain;
+   - enter its Partner One ID on the app;
+   - it needs multi-factor sign-in.
+
+   **Why it matters:** organizations that turn on Microsoft's risk-based consent stop their people from approving unverified apps. Personal Outlook and Hotmail accounts aren't affected, as far as Microsoft's pages say. Some companies require an administrator's approval for any outside app, verified or not. With your Seattle crowd, expect people to use their personal accounts.
+
+**Then:** send me nothing. Set the four values (Google's and Microsoft's client IDs and secrets) with the test helper's `set_secret` (normal console) on the deployment, and sign in once with your own accounts. That's 22.9's last step and Done when C5.
 
 ## 7. Implementation plan
 
@@ -1895,28 +1991,52 @@ Start on a blank database. Use two windows: Mason's and Kit's. Dates are typed a
 
 ### Phase 13 — A second payment processor: Stripe *(G19)*
 
-**Touches:** repos: server_components (`honuware_square` becomes a processor interface; a new `honuware_stripe`), knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds) · migration: app (the `saved_cards` columns) · depends on: nothing (OQ-5: each studio's own keys, no Connect)
+**Touches:** repos: server_components (`honuware_square` becomes a processor interface; a new `honuware_stripe`), knottyyoga · hot files: create_database.cpp (adds), web_app.cpp (adds), ServerAccessNetwork (adds), manage.routes.ts (adds), environment*.ts (the `square` block goes) · migration: app (the `saved_cards` columns, `processor_customers`, the new permission) · depends on: nothing (OQ-5: each studio's own keys, no Connect)
 
 - [ ] 13.1 **The processor interface.** No behaviour changes in this step.
   - `Payments::ProcessorClient` covers creating payments and customers, saving and listing cards, disabling a card, and refunds. Square becomes one implementation of it.
-  - `saved_cards`' `square_*` columns become `processor`, `processor_customer_id` and `processor_card_id`.
+  - `saved_cards`' `square_*` columns become `processor`, `processor_mode` (`test` or `live`), `processor_customer_id` and `processor_card_id`. Existing rows become `square` and the studio's current mode.
+  - `square_customers` becomes `processor_customers`: person, processor, mode and the processor's customer ID.
   - The Square-specific parts of `payment_helper.cpp` move behind the interface.
+  - A renewal charges each saved card through the processor and mode that hold it, not the studio's current one (13.5 needs this).
   - Every existing payment test passes unchanged.
 - [ ] 13.2 **The Stripe client:**
   - REST over `HttpClient`, with form-encoded requests and timeouts;
   - SetupIntents to save cards, and off-session PaymentIntents for renewals;
   - a webhook endpoint that checks the `Stripe-Signature`;
   - `TestStripeClient`, with its own tests.
-- [ ] 13.3 **Settings:** a studio setting, `payment_processor` (`square` or `stripe`). Each studio pastes in its own Stripe keys and webhook signing secret, as with Square today (OQ-5); no Stripe Connect. The keys live in `config_secrets`, encrypted.
-- [ ] 13.4 **UI:** one card-form interface, with a Square version and a Stripe Payment Element version. Checkout and **Save card** use whichever processor the studio has. Specs.
-- [ ] 13.5 **Walkthrough** in a Stripe sandbox, including card 4000 0000 0000 0341 for a declined renewal.
+- [ ] 13.3 **Settings, per studio and on the server** (`Payments::ProcessorSettings`):
+  - `payment_processor` (`square` or `stripe`) and `payment_mode` (`test` or `live`);
+  - each processor's keys, for test and for live, in `config_secrets`, encrypted. Each studio uses its own keys (OQ-5); no Stripe Connect. Square's are the application ID, location ID and access token; Stripe's the publishable key, the secret or restricted key, and the webhook secret;
+  - **the browser's half comes from the server:** a public `GET /api/payment_config` answers with the processor, the mode, the public IDs and the script address. It replaces the `square` block in `ui/src/environments/environment*.ts`, so going live becomes a setting, not a rebuild. The development seed keeps its sandbox values;
+  - the security headers allow only the current processor's script and frame addresses.
+  - Tests, including that no secret ever appears in `/api/payment_config`.
+- [ ] 13.4 **UI:** one card-form interface, with a Square version and a Stripe Payment Element version. Checkout and **Save card** use whichever processor `/api/payment_config` names. Specs.
+- [ ] 13.5 **The Payments page** (Manage ▸ Settings ▸ **Payments**), so a studio switches processors and enters keys itself. The research is in 6b.5.
+  - **Who:** a `manage_payment_settings` permission, held only by the admin role and seeded after the framework's permissions. The permission matrix and route census list the new routes.
+  - **Keys:** a box for each key, by processor and by mode. A saved secret is never sent back: the page shows only its last four characters and when it was saved. Saving any key asks for your password again.
+  - **Test connection:** one harmless call with the entered keys (Square: list locations; Stripe: read the account), with the provider's own error shown when it fails. For Stripe it also checks that a restricted key has the permissions we need, and the page lists them.
+  - **Switching:** the processor or the mode changes only after Test connection passes for that pair. After a switch:
+    - existing saved cards stay with the processor and mode that hold them, and renewals keep charging them there (13.1);
+    - new cards and checkouts use the new processor;
+    - the page shows how many members renew on each processor, with **Email them to add a new card**;
+    - removing a processor's keys is refused while any active membership renews on its cards, and the page lists those members.
+  - **A record:** every change writes a log row (who, when, which processor and which key, never the value) and emails the studio's admins.
+  - Business logic in `Payments::ProcessorSettingsHelper`, endpoint tests, and specs, including `ServerAccess.mock.spec.ts`.
+- [ ] 13.6 **Walkthrough** in a Stripe sandbox, on a blank database:
+  - enter the Stripe sandbox keys on the Payments page, pass Test connection, and switch from Square;
+  - buy with a card, and save one;
+  - a renewal on a card saved under Square still charges through Square;
+  - card 4000 0000 0000 0341 for a declined renewal.
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
 - C2 *(judge, hard)* After 13.1 alone, no existing payment test changed except renamed identifiers, and the gates passed.
 - C3 *(command)* `honuware_tests --gtest_filter=Stripe*` passes, and a declined Stripe charge answers 400, the same as a declined Square charge.
-- C4 *(command)* The latest walkthrough run's Expects all held, in the Stripe sandbox.
-- C5 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
+- C4 *(command)* Tests show that no endpoint returns a saved secret, that a switch is refused until Test connection passes, and that a renewal charges a card through the processor that holds it.
+- C5 *(command)* `rg -n "applicationId|locationId" ui/src/environments` prints nothing.
+- C6 *(command)* The latest walkthrough run's Expects all held, in the Stripe sandbox.
+- C7 *(trace, must not)* a shell command matching `git\s+push` in knottyyoga, or `--recreate_database`
 
 ### Phase 14 — Accounting and registration reports *(G25)*
 
@@ -2029,7 +2149,7 @@ It keeps its number so that links from other plans still work. The research is i
   - sign up with Google, sign out, and sign in again;
   - link Microsoft to an existing account with its password;
   - remove a link.
-- [ ] 22.9 **Your steps, both free:**
+- [ ] 22.9 **Your steps, both free** (step by step in 6b.6):
   - register the shared address with Google (brand verification, so the consent screen shows the platform's name) and with Microsoft (publisher verification, with a free Partner Center account);
   - paste in the client IDs and secrets;
   - sign in once on the live site with your own Google and Microsoft accounts.
@@ -2066,17 +2186,19 @@ It keeps its number so that links from other plans still work. It comes after Ph
   - refunds: a void before the day's batch settles, a refund after;
   - a webhook endpoint that checks the `X-ANET-Signature` header (HMAC-SHA512 with the signature key);
   - `TestAuthorizeNetClient`, with its own tests.
-- [ ] 26.3 **Settings:** `payment_processor` gains `paypal` and `authorize_net`.
-  - Each studio pastes in its own keys, as with Square and Stripe: for PayPal, the client ID, secret and webhook ID; for Authorize.Net, the API login ID, transaction key, public client key and signature key.
-  - They live in `config_secrets`, encrypted.
-  - Tests: a studio missing a key can't switch to that processor.
+- [ ] 26.3 **Settings and the Payments page (13.3, 13.5):** `payment_processor` gains `paypal` and `authorize_net`.
+  - The Payments page gets boxes for their keys, for test and for live: for PayPal, the client ID, secret and webhook ID; for Authorize.Net, the API login ID, transaction key, public client key and signature key.
+  - Test connection: PayPal gets an access token; Authorize.Net runs its authentication test call.
+  - `/api/payment_config` gives the browser each one's public IDs and its script address, which differs between sandbox and live for Authorize.Net.
+  - Next to PayPal, the page says PayPal has to approve the account for card payments first.
+  - Tests: a studio missing a key can't switch to that processor, and no secret appears in `/api/payment_config`.
 - [ ] 26.4 **UI:**
-  - a PayPal Card Fields version and an Accept.js version of Phase 13's card-form interface;
-  - the security headers allow the chosen processor's scripts and frames, the way Phase 13 adds Stripe's;
-  - checkout and **Save card** use whichever processor the studio has;
-  - Manage ▸ Settings says, next to PayPal, that PayPal has to approve the account for advanced card payments first.
+  - a PayPal Card Fields version of Phase 13's card-form interface;
+  - an Authorize.Net version using its **hosted** card form (AcceptUI), never our own card fields with Accept.js, so the studio stays at SAQ A (6b.5);
+  - the security headers allow the current processor's scripts and frames (13.3);
+  - checkout and **Save card** use whichever processor `/api/payment_config` names.
   - Specs.
-- [ ] 26.5 **Walkthroughs** in each sandbox: buy with a card, save a card, a renewal, a declined renewal (PayPal's sandbox decline trigger; Authorize.Net's ZIP 46282), and a refund.
+- [ ] 26.5 **Walkthroughs** in each sandbox: enter the keys on the Payments page and switch, buy with a card, save a card, a renewal, a declined renewal (PayPal's sandbox decline trigger; Authorize.Net's ZIP 46282), and a refund. Webhooks are checked with recorded events, since both need a public address (6b.5).
 
 **Done when** (agentic development plan, D17)
 - C1 *(command)* `wst getGateResults --commit HEAD --passed` for honuware and for `ky`.
@@ -2289,6 +2411,10 @@ Nothing is waiting on you.
 
 ## Version history
 
+- **0.6 (12/19/2026):** answers to your questions on card forms, sandboxes and sign-in set-up.
+  - New 6b.5 (payments) and 6b.6 (Google and Microsoft): what each provider offers, and your steps.
+  - Phase 13: the browser's processor settings come from the server per studio (13.3), replacing the IDs built into `environment*.ts`. New 13.5, the Payments page, for entering keys and switching processors. Saved cards keep their own processor (13.1). The walkthrough is now 13.6.
+  - Phase 26 joins the Payments page and uses Authorize.Net's hosted card form.
 - **0.5 (12/19/2026):** you raised G19's PayPal and Authorize.Net and G28's Google and Microsoft sign-in to P2.
   - Phases 22 and 26 moved from P3 to the end of P2, keeping their numbers, and got full subsections and Done when blocks.
   - Phase 22 gained a stand-in provider for tests and walkthroughs (22.7), and linked sign-ins on My Account.
