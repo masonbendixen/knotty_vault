@@ -19,7 +19,7 @@ Please create a plan with phases of implementation. Within each phase, please re
 
 # Place plan here
 
-**Status (12/19/2026, v0.6):** you raised PayPal and Authorize.Net (G19) and Google and Microsoft sign-in (G28) to P2. Phases 26 and 22 moved into P2 with full subsections, keeping their numbers. **Nothing is waiting on you, and every phase can start.**
+**Status (12/19/2026, v0.6):** you raised PayPal and Authorize.Net (G19) and Google and Microsoft sign-in (G28) to P2. Phases 26 and 22 moved into P2 with full subsections, keeping their numbers. **Every phase can start.** One new question, OQ-6 (which domain the shared sign-in address uses), is needed only before Phase 22's last step.
 - **New 6b.5:** the card forms, the sandboxes, and your set-up steps for Stripe, PayPal and Authorize.Net. Stripe's are needed before Phase 13's walkthrough.
 - **New 13.5:** a Payments page where a studio enters its own keys and switches processors.
 - **New 6b.6:** your set-up steps for Google and Microsoft sign-in. They're needed only before turning it on for real.
@@ -758,6 +758,8 @@ The consent screen says something like "Continue to" the platform's name, not "K
    - it needs multi-factor sign-in.
 
    **Why it matters:** organizations that turn on Microsoft's risk-based consent stop their people from approving unverified apps. Personal Outlook and Hotmail accounts aren't affected, as far as Microsoft's pages say. Some companies require an administrator's approval for any outside app, verified or not. With your Seattle crowd, expect people to use their personal accounts.
+
+**None of this waits on pointing knottyyoga.com at AWS** (Beta feedback, release step L3). Registering the apps works at any time, and return addresses can be added later: the `cloudfront.net` address and your own machine now, the real domain once it's live. Verifying a domain with Microsoft or Google is a `TXT` record in Route 53, which doesn't change where the site points. Only Google's brand verification waits, because it checks a live homepage on the domain. Which domain the shared address uses is OQ-6.
 
 **Then:** send me nothing. Set the four values (Google's and Microsoft's client IDs and secrets) with the test helper's `set_secret` (normal console) on the deployment, and sign in once with your own accounts. That's 22.9's last step and Done when C5.
 
@@ -2372,7 +2374,12 @@ These are written as outlines. Each gets full subsections, and a fuller Done whe
 
 ## Open questions
 
-Nothing is waiting on you.
+Nothing blocks building. OQ-6 is needed only before Phase 22's last step (22.9).
+
+- **OQ-6. Which domain does the shared sign-in address use?** *(G28, Phase 22; 6b.6)* Google and Microsoft are registered against this one address, and every studio signs in through it.
+  - **A (default):** a plain platform domain you buy for it. Other studios' sign-in screens don't say Knotty Yoga. You'd need a mailbox on it, for Microsoft's free partner sign-up, and a one-page homepage with a privacy policy.
+  - **B:** a name on knottyyoga.com, such as `signin.knottyyoga.com`. Nothing to buy, and it's fine while Knotty Yoga is the only studio. Moving later means registering new apps with Google and Microsoft, and everyone who used them approves once more.
+  - Mason-
 
 ## Resolved questions
 
