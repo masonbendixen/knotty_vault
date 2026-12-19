@@ -2146,7 +2146,7 @@ It keeps its number so that links from other plans still work. The research is i
   - My Account ▸ **Sign-in methods**: what's linked, with **Remove**. Remove is refused when it would leave no way in (no password and no other link). Someone with no password can set one through **Forgot password?**.
   - Manage ▸ Settings: the `external_sign_in` choice.
   - Specs, including `ServerAccess.mock.spec.ts`.
-- [ ] 22.7 **A stand-in provider for tests and walkthroughs.** The test helper serves a pretend Google and Microsoft: keys, a sign-in page and the code swap. `ServerConfig::ValidateProdEnvironment` refuses it in production.
+- [ ] 22.7 **A stand-in provider for tests and walkthroughs, which we build.** Neither Google nor Microsoft has a sandbox like Square's, and their real sign-in pages block automated browsers. So the test helper serves a pretend Google and Microsoft: keys, a sign-in page and the code swap, with tokens shaped like theirs. It proves our side of the exchange; 22.9's sign-in with your own accounts proves theirs. `ServerConfig::ValidateProdEnvironment` refuses it in production.
 - [ ] 22.8 **Walkthrough** against the stand-in, on a blank database:
   - sign up with Google, sign out, and sign in again;
   - link Microsoft to an existing account with its password;
