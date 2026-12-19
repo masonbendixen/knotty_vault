@@ -3080,6 +3080,32 @@ Your words: two items should run to completion overnight, and the pilot's way "r
 - C2 *(command)* The queue's record for an item shows no full test run that repeats one that had passed, with nothing it covers changed in between. *(Reworded 12/15 with the second change above; it was "at most twice".)*
 - C3 *(command)* Two items queued in the evening are both in `For you` by 7 AM, with no help from me during the night, and their run records show under 4 hours each.
 
+## Phase 11c — Faster merges *(12/18, from the merge line)*
+You signed off 11 items on 12/18 and they merged at about one an hour. The record for that day's 10 merges:
+- the merge stage itself: 1 to 46 minutes, about 10 for most (the merge, the gates on the merged tree, the completion summary);
+- GitLab CI after the push: about 23 minutes (the 19-minute backend test is most of it);
+- the ci stage looks every 10 minutes, and its looks were 10 to 20 minutes apart, so a green pipeline waited that long to be seen;
+- the next merge waited for that look to say green, then 5 to 10 minutes more to start.
+
+### 11c.1 The next merge doesn't wait for CI
+- [x] A pushed merge whose CI is still running no longer holds the merge line. The next merge starts once it's pushed; a red or blocked push still holds it.
+- [x] GitLab cancels the older `master` pipeline when the next push lands, so the ci stage judges a superseded push by the newest `master` pipeline that contains its commit.
+- *Expected:* about 10 to 15 minutes a merge instead of about an hour, so 11 signed-off items in about 2½ hours instead of 11.
+
+### 11c.2 Merge a batch as one *(your idea, 12/18; not built yet)*
+Merge every signed-off item that's ready into the merge slot, one on top of the other, run the gates once on the result, and push it once.
+- **What it would save on top of 11c.1:** the gates on each item's merged tree, about 10 minutes an item. 11 items would take about an hour instead of about 2½.
+- **What it costs:** it changes the one path that pushes to `master`:
+  - the push check would have to accept several items' merges in one push, each still signed off;
+  - one merge session would write every item's completion summary and Opportunities section;
+  - a batch whose gates fail would have to find which item broke them and send the rest on without it.
+- **Why not yet:** with 11c.1, the line clears in a couple of hours, while the queue's building takes about 40 slot-hours. Merging stops being what you wait for. I'll build it if the next days' records show the merge line is still behind.
+
+**Done when**
+- C1 *(command)* On the next day with three or more signed-off items in a repo, the queue's record shows a merge stage starting while the previous item's pipeline was still running, and every one of those items ends `completed` with its `## CI` line naming a green pipeline.
+- C2 *(command)* A push whose CI went red holds the next merge in that repo: a kernel test (`kernel.test.ts`, "starts the next merge while a pushed one's CI runs").
+- C3 *(judge)* After a week, the record's merge times are listed here, with a decision on 11c.2: built, or not needed and why.
+
 ## Phase 12 — The second machine *(was Phase 7; only if Phase 11 says it's necessary)*
 - [ ] Buy, set up Docker and the build images, register it as a runner.
 - [ ] The queue sends Linux jobs there.
